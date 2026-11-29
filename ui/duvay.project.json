@@ -85,6 +85,36 @@
       },
       "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f",
       "notes": []
+    },
+    {
+      "tag": "w-icon",
+      "folder": "components/w-icon",
+      "defines": [
+        "w-icon"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/icon.js"
+      },
+      "checksum": "sha256:6861c5fe957cabc61eec32109a1e190dbf61e24341e5be5d145f42952f3ad880",
+      "notes": []
+    },
+    {
+      "tag": "w-avatar",
+      "folder": "components/w-avatar",
+      "defines": [
+        "w-avatar"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/avatar.js"
+      },
+      "checksum": "sha256:ec1a90bdf739b9cd1a61f15b878057ccf50eda0cf6116b4befe914c4019b6462",
+      "notes": []
     }
   ]
 }

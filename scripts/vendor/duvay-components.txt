@@ -1,12 +1,12 @@
 base
-icon
+ui:w-icon
 btn
 icon-btn
 btn-toggle
 btn-group
 chip
 chip-group
-avatar
+ui:w-avatar
 avatar-group
 badge
 list

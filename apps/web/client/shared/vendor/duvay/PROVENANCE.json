@@ -9,14 +9,12 @@
   },
   "components": [
     "base",
-    "icon",
     "btn",
     "icon-btn",
     "btn-toggle",
     "btn-group",
     "chip",
     "chip-group",
-    "avatar",
     "avatar-group",
     "badge",
     "list",
@@ -139,7 +137,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-11-29T02:01:58Z"
+    "builtAt": "2026-11-29T02:03:43Z"
   },
   "inputs": {
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",
@@ -151,7 +149,6 @@
     "src/components/autocomplete.js": "2521c1e6241e119b5a85483357e7739ed2d3764e253df321b64b16d1d31781cf",
     "src/components/autocompletes.css": "73827b9ce9ba739f0c84e8663eb5499fb417f3aa5f4049602ce6ccebb23541d0",
     "src/components/avatar-group.js": "24e315153aec4f37ddfbc5040f00d026ae77e0d69189b213ead1f5aa511aa63c",
-    "src/components/avatar.js": "1b696f5f0fc711c011271d5d985776d2433ff751630e0835b1c3acddfe497319",
     "src/components/avatars.css": "d4e0f61938f98e64bcd6382648f74e4720b75c46dc9a83d90ac1179831171961",
     "src/components/badge.js": "06908e2e1eca0e145fb2d3c998d3d9d5b39d9586d9cf3515cc18a659b62cdd67",
     "src/components/badges.css": "52ba7a59e8cb9a8693a0af9abf1dcf39ce2aa417e0f8dc43f7d6ec59b3e1bb55",
@@ -213,7 +210,6 @@
     "src/components/hotkey.js": "4eb1de7d04d60c9ddf11c9f90a099101fb36fc7f8121b949c5ee3312075f6e6a",
     "src/components/hover-card.js": "096217dc6ecac55d76fc70263fd31a62bc56874939752ae997f6e5e87de988c7",
     "src/components/icon-btn.js": "f76ece87db00fae0bdb17cbe21f95bd50f3a7ac5b3e3edb55c295b8b77c20490",
-    "src/components/icon.js": "5372ae162720e2bcf7067fd9ddd28cc726e3f976e35863f7490cd666d4c5367a",
     "src/components/infinite-scroll.css": "b440962f8801fcfdf07cf388e78d3a012cb23f29b7e4b769694561205ffbc196",
     "src/components/infinite-scroll.js": "9078892235471d4b9648d2ea54875da22e3d7ff06f203e6877c83e86670cced0",
     "src/components/inputs.css": "a0fe2f82153c878d1f9be94f3e15a6dbd9c7f09630637f837fbaf383bdbc168f",
@@ -297,17 +293,21 @@
     "src/utilities.css": "2eb7cea0bd4ff36197762105d54c8ec55bcaa06e30dfff248c7abb0db0da9ba7",
     "ui/components/w-alert/w-alert.css": "abbb2897301fdef557372fcd36bd42ea16cf8087670359fe86344c994fe1393f",
     "ui/components/w-alert/w-alert.js": "7b9b8636e80fabad94dd4c1879ec788efa2c592d7dfb822c4c11fbcecfe8b9e1",
+    "ui/components/w-avatar/w-avatar.css": "49bb11420bcc8a72133fae14d6dadc6e6025f9aa064495b7bf2e63d49f1e7466",
+    "ui/components/w-avatar/w-avatar.js": "a02ec1fe37fe2c21e96b3f26de6f729e0c6d2af6d920ac21224912d7f72a5dba",
     "ui/components/w-empty-state/w-empty-state.css": "96d5ed911114b876821e2a873c35073f5153773d5cf3577a7ca58d1848337d44",
     "ui/components/w-empty-state/w-empty-state.js": "d0ee881afbe13b32bb402798e92df1190f7acd6fe05390b1f919b9fbdaee183f",
     "ui/components/w-empty/w-empty.css": "76d4ff6b97f54a1e6446415ec42d5eda0474b4b646b346f657847ff26dc17baf",
     "ui/components/w-empty/w-empty.js": "d525f228770decb8710553bb6871748b72066d8c596f25d21234a64e9a432f3a",
+    "ui/components/w-icon/w-icon.css": "dbce516f12dd4c5c7c7ce354c6902a4ac1e3f595f497c201d6533583e52c2056",
+    "ui/components/w-icon/w-icon.js": "88e1089aaa0250294d4b6fa5061be1769194c0fdd3dc3cbe1e0eb6f9ba28914c",
     "ui/components/w-skeleton-loader/w-skeleton-loader.css": "f584e9628595ad23400257d665d3a5ef8717da012accd9f4526c2314835a9107",
     "ui/components/w-skeleton-loader/w-skeleton-loader.js": "56e949a1b67bf44b54fbf13228919bc56494c3796fbffcc9c84a37bcedbca10a",
     "ui/components/w-skeleton/w-skeleton.css": "639959aa25bb30acecf17b968a08c0136159d854403ad0ad1b4ed60810905df1",
     "ui/components/w-skeleton/w-skeleton.js": "d4993222a6a3c61d6ddfa318e05bd800fbe9295069a1154a3eeeb970f3c800ca"
   },
   "outputs": {
-    "duvay-mesail.js": "34cfd5e2e2d8f165fee6434ef02b9fc7d2feebe5b5421629db467f6084e12717",
+    "duvay-mesail.js": "9d065c8b165abac5b71126425ade1a44b59a9b9834d7be0f3ba57e4bf86af32c",
     "duvay-mesail.css": "79e6e0db9bede688fb0896529cac3f7cb94a1e5f2be263273e05564a1301dfc8",
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7"
   },
@@ -319,6 +319,15 @@
       "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
       "sourceFile": "src/components/alert.js",
       "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f",
+      "notes": []
+    },
+    {
+      "tag": "w-avatar",
+      "kind": "copy",
+      "folder": "ui/components/w-avatar",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/avatar.js",
+      "checksum": "sha256:ec1a90bdf739b9cd1a61f15b878057ccf50eda0cf6116b4befe914c4019b6462",
       "notes": []
     },
     {
@@ -337,6 +346,15 @@
       "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
       "sourceFile": "src/components/empty-state.js",
       "checksum": "sha256:798469cabf63bf49a0299f2d2789b4f46dc3fb018e2bd04efd32b8b78191f261",
+      "notes": []
+    },
+    {
+      "tag": "w-icon",
+      "kind": "copy",
+      "folder": "ui/components/w-icon",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/icon.js",
+      "checksum": "sha256:6861c5fe957cabc61eec32109a1e190dbf61e24341e5be5d145f42952f3ad880",
       "notes": []
     },
     {
