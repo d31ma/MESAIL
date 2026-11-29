@@ -11,6 +11,8 @@ package_license() { echo "MIT"; }
 script_name() { echo "duvay-mesail.js"; }
 style_name() { echo "duvay-mesail.css"; }
 bundle_flags() { echo "--target=browser --format=esm --minify"; }
+ui_folder() { echo "ui"; }
+ui_prefix() { echo "ui:"; }
 
 fail() {
   echo "duvay: $1" >&2
@@ -29,8 +31,10 @@ check_commit_override() {
 }
 
 usage() {
-  echo "usage: scripts/vendor/duvay.sh [--app <app>] [--check]" >&2
+  echo "usage: scripts/vendor/duvay.sh [--app <app>] [--check] | --source" >&2
   echo "  MESAIL_DUVAY_COMMIT=<40-character sha> vendors that DuVay commit instead of the pin (scripts/int/run.sh)" >&2
+  echo "  a line ui:<tag> in duvay-components.txt bundles the component <tag> of $(ui_folder)/duvay.project.json" >&2
+  echo "  --source  fetch the DuVay source of that commit and print its folder as the last line" >&2
   exit 2
 }
 
@@ -63,6 +67,60 @@ read_names() {
     [[ "$name" =~ ^[a-z0-9-]+$ ]] || fail "bad name '$name' in $list_file"
     echo "$name"
   done < "$list_file"
+}
+
+read_entries() {
+  local list_file="$1" name
+  while IFS= read -r name || [ -n "$name" ]; do
+    [ -n "$name" ] || continue
+    [[ "$name" =~ ^(ui:)?[a-z0-9-]+$ ]] || fail "bad name '$name' in $list_file"
+    echo "$name"
+  done < "$list_file"
+}
+
+module_names() {
+  read_entries "$1" | grep -v "^$(ui_prefix)" || true
+}
+
+ui_tags() {
+  read_entries "$1" | sed -n "s/^$(ui_prefix)//p"
+}
+
+uses_ui() {
+  [ -n "$(ui_tags "$1")" ]
+}
+
+ui_project_file() {
+  echo "$(repository_root)/$(ui_folder)/duvay.project.json"
+}
+
+ui_component() {
+  local tag="$1" filter="$2"
+  jq -r --arg tag "$tag" "[.components[]?, .copied[]?] | map(select(.tag == \$tag)) | .[0] | $filter // empty" "$(ui_project_file)"
+}
+
+ui_component_folder() {
+  ui_component "$1" ".folder"
+}
+
+check_ui_entry() {
+  local tag="$1" folder
+  folder="$(ui_component_folder "$tag")"
+  [ -n "$folder" ] || fail "$(ui_folder)/duvay.project.json has no component $tag"
+  [ -f "$(repository_root)/$(ui_folder)/$folder/$tag.js" ] || fail "missing $(ui_folder)/$folder/$tag.js"
+  [ -f "$(repository_root)/$(ui_folder)/$folder/$tag.css" ] || fail "missing $(ui_folder)/$folder/$tag.css"
+}
+
+check_ui() {
+  local source="$1" components_file="$2" tag pinned
+  uses_ui "$components_file" || return 0
+  [ -f "$(ui_project_file)" ] || fail "no $(ui_folder)/duvay.project.json for the ui: components"
+  [ -f "$source/sdk/runtime.js" ] || fail "DuVay $(duvay_commit) has no SDK (sdk/runtime.js), which the ui: components need"
+  pinned="$(jq -r '.duvay.commit // empty' "$(ui_project_file)")"
+  [ "$pinned" = "$(duvay_commit)" ] || echo "note: the ui: components pin DuVay $pinned; this build takes the rest from $(duvay_commit)"
+  for tag in $(ui_tags "$components_file"); do
+    check_ui_entry "$tag"
+  done
 }
 
 source_is_pinned() {
@@ -98,7 +156,7 @@ fetch_source() {
 
 check_components() {
   local source="$1" components_file="$2" name
-  for name in $(read_names "$components_file"); do
+  for name in $(module_names "$components_file"); do
     [ -f "$source/src/components/$name.js" ] || fail "DuVay has no component src/components/$name.js"
   done
 }
@@ -113,21 +171,43 @@ check_icon_set() {
   fail "Mesail's icon set $(icon_set_path) is missing; it comes from mesail-ux's mockups build on develop, so rebase onto develop after that merge and run again"
 }
 
+write_entry_line() {
+  local name="$1" tag
+  case "$name" in
+    "$(ui_prefix)"*)
+      tag="${name#"$(ui_prefix)"}"
+      echo "import './$(ui_folder)/$(ui_component_folder "$tag")/$tag.js';"
+      ;;
+    *) echo "import './src/components/$name.js';" ;;
+  esac
+}
+
 write_script_entry() {
   local components_file="$1" name
   echo "import './src/icons.js';"
   echo "import './mesail-icons.js';"
   echo "import './src/components/base.js';"
-  for name in $(read_names "$components_file"); do
-    echo "import './src/components/$name.js';"
+  for name in $(read_entries "$components_file"); do
+    write_entry_line "$name"
   done
+}
+
+stage_ui() {
+  local source="$1" work="$2" components_file="$3"
+  uses_ui "$components_file" || return 0
+  mkdir -p "$work/$(ui_folder)/vendor" &&
+  cp -R "$source/sdk" "$work/sdk" &&
+  cp -R "$(repository_root)/$(ui_folder)/components" "$work/$(ui_folder)/components" &&
+  ln -s ../.. "$work/$(ui_folder)/vendor/duvay"
 }
 
 bundle_script() {
   local source="$1" work="$2" components_file="$3" flags
   read -ra flags <<< "$(bundle_flags)"
   check_components "$source" "$components_file"
+  check_ui "$source" "$components_file"
   cp -R "$source/src" "$work/src" || return 1
+  stage_ui "$source" "$work" "$components_file" || return 1
   cp "$(repository_root)/$(icon_set_path)" "$work/mesail-icons.js" || return 1
   write_script_entry "$components_file" > "$work/entry.js" || return 1
   (cd "$work" && bun build entry.js "${flags[@]}" --metafile=meta.json --outfile="out/$(script_name)")
@@ -154,21 +234,33 @@ ordered_styles() {
   grep -x -F -f <(read_names "$styles_file") <<< "$order"
 }
 
+strip_style() {
+  perl -0pe 's{/\*.*?\*/}{}gs; s{\@import[^;]*;}{}g' "$1"
+}
+
+assemble_ui_styles() {
+  local work="$1" tag
+  for tag in $(bundled_ui_tags "$work"); do
+    strip_style "$(repository_root)/$(ui_folder)/$(ui_component_folder "$tag")/$tag.css" || return 1
+  done
+}
+
 assemble_styles() {
-  local source="$1" styles_file="$2" name
+  local source="$1" styles_file="$2" work="$3" name
   echo "@layer duvay {"
   for name in $(core_styles "$source"); do
     perl "$(vendor_folder)/duvay-utility-filter.pl" < "$source/src/$name.css" || return 1
   done
   for name in $(ordered_styles "$source" "$styles_file"); do
-    perl -0pe 's{/\*.*?\*/}{}gs; s{\@import[^;]*;}{}g' "$source/src/components/$name.css" || return 1
+    strip_style "$source/src/components/$name.css" || return 1
   done
+  assemble_ui_styles "$work" || return 1
   echo "}"
 }
 
 bundle_styles() {
   local source="$1" work="$2" styles_file="$3"
-  assemble_styles "$source" "$styles_file" > "$work/styles.css" || return 1
+  assemble_styles "$source" "$styles_file" "$work" > "$work/styles.css" || return 1
   (cd "$work" && bun build styles.css --minify --outfile="out/$(style_name)")
 }
 
@@ -182,24 +274,59 @@ sha256_of() {
 }
 
 style_inputs() {
-  local source="$1" styles_file="$2" name
+  local source="$1" styles_file="$2" work="$3" name tag
   for name in $(core_styles "$source"); do
     echo "src/$name.css"
   done
   for name in $(ordered_styles "$source" "$styles_file"); do
     echo "src/components/$name.css"
   done
+  for tag in $(bundled_ui_tags "$work"); do
+    echo "$(ui_folder)/$(ui_component_folder "$tag")/$tag.css"
+  done
+}
+
+script_inputs() {
+  local work="$1"
+  jq -r '.inputs | keys[] | select(startswith("src/") or startswith("sdk/") or startswith("ui/"))' "$work/meta.json"
+}
+
+input_file() {
+  local source="$1" input="$2"
+  case "$input" in
+    "$(ui_folder)"/*) echo "$(repository_root)/$input" ;;
+    *) echo "$source/$input" ;;
+  esac
 }
 
 input_hashes() {
   local source="$1" work="$2" styles_file="$3" input
   {
-    jq -r '.inputs | keys[] | select(startswith("src/"))' "$work/meta.json"
-    style_inputs "$source" "$styles_file"
+    script_inputs "$work"
+    style_inputs "$source" "$styles_file" "$work"
     echo "LICENSE"
   } | LC_ALL=C sort -u | while IFS= read -r input; do
-    echo "$input $(sha256_of "$source/$input")"
+    echo "$input $(sha256_of "$(input_file "$source" "$input")")"
   done
+}
+
+bundled_ui_tags() {
+  local work="$1" tag
+  script_inputs "$work" | sed -n "s|^$(ui_folder)/.*/\([a-z0-9-]*\)\.js$|\1|p" | LC_ALL=C sort -u
+}
+
+ui_record() {
+  local tag="$1"
+  jq --arg tag "$tag" --arg folder "$(ui_folder)" '
+    ([.copied[]? | select(.tag == $tag) | {tag, kind: "copy", folder: "\($folder)/\(.folder)", sourceCommit: .source.commit, sourceFile: .source.file, checksum, notes: [.notes[]?.text]}]
+     + [.components[]? | select(.tag == $tag) | {tag, kind: "own", folder: "\($folder)/\(.folder)"}])[0]' "$(ui_project_file)"
+}
+
+ui_records() {
+  local work="$1" tag
+  for tag in $(bundled_ui_tags "$work"); do
+    ui_record "$tag"
+  done | jq -s .
 }
 
 output_hashes() {
@@ -227,16 +354,18 @@ write_provenance() {
     --arg built_at "$built_at" \
     --arg icon_set "$(icon_set_path)" \
     --arg icon_set_sha "$(sha256_of "$(repository_root)/$(icon_set_path)")" \
-    --argjson components "$(read_names "$components_file" | jq -R . | jq -s .)" \
+    --argjson components "$(module_names "$components_file" | jq -R . | jq -s .)" \
     --argjson styles "$(ordered_styles "$source" "$styles_file" | jq -R . | jq -s .)" \
     --argjson inputs "$(input_hashes "$source" "$work" "$styles_file" | lines_to_object)" \
     --argjson outputs "$(output_hashes "$work" | lines_to_object)" \
+    --argjson ui "$(ui_records "$work")" \
     '{package: $package, version: $version, license: $license,
       source: {repository: $repository, release: $release, commit: $commit},
       components: $components, styles: $styles,
       iconSet: {file: $icon_set, sha256: $icon_set_sha},
       build: {bundler: $bundler, flags: ($flags | split(" ")), cssLayer: "duvay", builtAt: $built_at},
-      inputs: $inputs, outputs: $outputs}' > "$work/out/PROVENANCE.json"
+      inputs: $inputs, outputs: $outputs}
+     + (if ($ui | length) > 0 then {ui: $ui} else {} end)' > "$work/out/PROVENANCE.json"
 }
 
 work_folder() {
@@ -256,7 +385,7 @@ previous_build_date() {
 build_into() {
   local source="$1" work="$2" components_file="$3" styles_file="$4" built_at="$5"
   mkdir -p "$work/out"
-  read_names "$components_file" > /dev/null
+  read_entries "$components_file" > /dev/null
   ordered_styles "$source" "$styles_file" > /dev/null
   run_step bundle-script bundle_script "$source" "$work" "$components_file"
   run_step bundle-styles bundle_styles "$source" "$work" "$styles_file"
@@ -304,6 +433,14 @@ manifest_entries() {
       styleSources: {($style): {kind: "vendor", package: $package, version: $version, license: $license, sha256: $style_sha}}}'
 }
 
+print_source() {
+  local source
+  source="$(cache_folder)"
+  check_commit_override >&2
+  run_step fetch fetch_source "$source" >&2
+  echo "$source"
+}
+
 parse_arguments() {
   local app="web" mode="build"
   while [ "$#" -gt 0 ]; do
@@ -319,6 +456,7 @@ parse_arguments() {
 
 main() {
   local arguments app mode root output source work built_at
+  if [ "$#" = 1 ] && [ "$1" = --source ]; then print_source; return; fi
   parse_arguments "$@" > /dev/null
   arguments="$(parse_arguments "$@")"
   app="${arguments% *}"

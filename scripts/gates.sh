@@ -371,7 +371,18 @@ app_gate_steps() {
   if has_responsive_test "$app"; then
     run_step "$name responsive" "$log" responsive_test "$app" || status=1
   fi
+  if has_ui_check "$app"; then
+    run_step "$name ui components" "$log" ui_check || status=1
+  fi
   return "$status"
+}
+
+has_ui_check() {
+  [ "$(basename "$1")" = web ] && [ -f "$(repository_root)/ui/duvay.project.json" ]
+}
+
+ui_check() {
+  env -u MESAIL_DUVAY_COMMIT "$(repository_root)/scripts/vendor/duvay-ui.sh" check
 }
 
 app_kind_has_client() {
