@@ -17,8 +17,9 @@ DuVay SDK plan (DuVay's `PLAN.md`, part 4).
 A copy keeps its `w-` name, so no page changes. Its styles still come from
 DuVay's CSS.
 
-Mesail's rules (`CLAUDE.md`) allow JavaScript only for these DuVay copies, so
-`ui/` holds copies. A new component of Mesail's own needs a rule change first.
+Mesail's rules (`CLAUDE.md`, ADR 0004) allow JavaScript only for these DuVay
+copies, their tests and their test tools, so `ui/` holds copies only. A new
+component of Mesail's own needs a rule change first.
 
 ## How the app gets them
 
@@ -60,4 +61,6 @@ The SDK guide for people and agents is `ui/vendor/duvay/sdk/AGENTS.md`.
 3. Every copy Mesail changed needs a note first (`sdk note`).
 4. Merge: `scripts/vendor/duvay-ui.sh sdk update`.
 5. Fix any conflict, then `sdk note`.
-6. Run `check`, then rebuild both apps' bundles.
+6. Add a note to each copy whose code changed (`sdk note <tag> "why"`); the
+   rules ask for a note on every change.
+7. Run `check`, then rebuild both apps' bundles.
