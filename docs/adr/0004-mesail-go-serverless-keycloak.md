@@ -27,6 +27,10 @@
   Mesail owns may be JavaScript and may be edited, with a note for each change
   under the SDK's rule. The vendored DuVay files stay read-only. The owner
   decided this on 2026-11-28; CLAUDE.md and AGENTS.md say the same.
+- Amended 2026-11-29 (sections 1 and 9, DuVay): the tests that come with DuVay
+  component copies, and the SDK's test tools (bun, Playwright, axe-core), may be
+  JavaScript. The owner decided this on 2026-11-29; CLAUDE.md and AGENTS.md say
+  the same.
 
 ## Context
 
@@ -96,8 +100,9 @@ Facts that constrain the design (from reading TACHYON 26.46.02 and FYLO
   `// @Name` with an ASCII `@`. No other annotation or code-generation
   system is used.
 - No TypeScript or JavaScript is written for the app, except DuVay component
-  copies that Mesail owns (made with DuVay's SDK `copy`): those may be
-  JavaScript. Files that Tachyon itself generates or requires (`.tachyon/`,
+  copies that Mesail owns (made with DuVay's SDK `copy`): those, and their
+  tests and build tools, may be JavaScript. Files that Tachyon itself generates
+  or requires (`.tachyon/`,
   runtime glue) are allowed and are not edited by hand.
 - Pure domain logic that needs no framework (recipient rules, MIME, SMTP
   parsing, token checks, event types) lives in plain Go packages in `kit/`
@@ -528,7 +533,9 @@ already combines DuVay and Tailwind (`website/client/manifest.json`,
   insets respected (`env(safe-area-inset-*)`), `prefers-reduced-motion` and
   dark mode honored, and right-to-left layout intact. The check is a Go test
   in `tests/responsive/` that drives a headless browser against the built
-  `dist/web` (no JavaScript test code). Native builds for the six targets are
+  `dist/web` (no JavaScript test code, except the tests that come with
+  DuVay component copies, which may be JavaScript). Native builds for the six
+  targets are
   release gates, not slice gates.
 
 ### 9. Environments
