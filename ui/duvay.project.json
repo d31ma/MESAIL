@@ -115,6 +115,132 @@
       },
       "checksum": "sha256:ec1a90bdf739b9cd1a61f15b878057ccf50eda0cf6116b4befe914c4019b6462",
       "notes": []
+    },
+    {
+      "tag": "w-menu",
+      "folder": "components/w-menu",
+      "defines": [
+        "w-menu"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/menu.js"
+      },
+      "checksum": "sha256:bf6893df4e45f314d08ebcd6e015bb0586725b0d5b6dd925134fce8c5faf9dd8",
+      "notes": []
+    },
+    {
+      "tag": "w-badge",
+      "folder": "components/w-badge",
+      "defines": [
+        "w-badge"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/badge.js"
+      },
+      "checksum": "sha256:f030cc62dd57c0cce50b4cd83121b082ec8585d8d50e19c2225229b1e7b89c8a",
+      "notes": []
+    },
+    {
+      "tag": "w-snackbar",
+      "folder": "components/w-snackbar",
+      "defines": [
+        "w-snackbar"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/snackbar.js"
+      },
+      "checksum": "sha256:0dbcb7e31edea43041041d5bece67f84c6a80d03229911611bea7eb18c655e30",
+      "notes": []
+    },
+    {
+      "tag": "w-tabs",
+      "folder": "components/w-tabs",
+      "defines": [
+        "w-tabs"
+      ],
+      "needs": [
+        "w-tab"
+      ],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/tabs.js"
+      },
+      "checksum": "sha256:3d782e786e9cdf0a062d7ee64c6630a8021fe01ee7307e7a2fbec71fc91beb1f",
+      "notes": []
+    },
+    {
+      "tag": "w-tab",
+      "folder": "components/w-tab",
+      "defines": [
+        "w-tab"
+      ],
+      "needs": [
+        "w-tabs"
+      ],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/tab.js"
+      },
+      "checksum": "sha256:14b0333bda0d3bafc1fb24f915f79ed3a9af7962cfc936371f5d289367df64dd",
+      "notes": []
+    },
+    {
+      "tag": "w-bottom-navigation",
+      "folder": "components/w-bottom-navigation",
+      "defines": [
+        "w-bottom-navigation"
+      ],
+      "needs": [
+        "w-bottom-nav-item"
+      ],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/bottom-navigation.js"
+      },
+      "checksum": "sha256:dcd4cf1d479d0862c8cf802a6157283fffedde8f5380fba281583164eb3f3e4b",
+      "notes": []
+    },
+    {
+      "tag": "w-bottom-nav-item",
+      "folder": "components/w-bottom-nav-item",
+      "defines": [
+        "w-bottom-nav-item"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/bottom-nav-item.js"
+      },
+      "checksum": "sha256:ec9109e8326fa4f06b2c3fbdb410eedd1c1f9399a8078a83e10b7088cc9d6565",
+      "notes": []
+    },
+    {
+      "tag": "w-banner",
+      "folder": "components/w-banner",
+      "defines": [
+        "w-banner"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/banner.js"
+      },
+      "checksum": "sha256:2fb93e3681a0f40ad077b8337014b83e3bad2c9575bf08b8903afeceddfc5b9f",
+      "notes": []
     }
   ]
 }
