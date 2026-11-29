@@ -23,6 +23,10 @@
   folders on ATLAS (Rec.)"), not ext4 inside a VM disk file; backups are
   Platform's btrfs snapshots with history on HAVEN. Development and tests
   never touch ATLAS.
+- Amended 2026-11-28 (sections 1 and 8, DuVay): DuVay component copies that
+  Mesail owns may be JavaScript and may be edited, with a note for each change
+  under the SDK's rule. The vendored DuVay files stay read-only. The owner
+  decided this on 2026-11-28; CLAUDE.md and AGENTS.md say the same.
 
 ## Context
 
@@ -91,9 +95,10 @@ Facts that constrain the design (from reading TACHYON 26.46.02 and FYLO
 - Behavior is declared only with Tachyon's comment markers, written
   `// @Name` with an ASCII `@`. No other annotation or code-generation
   system is used.
-- No TypeScript or JavaScript is written for the app. Files that Tachyon
-  itself generates or requires (`.tachyon/`, runtime glue) are allowed and
-  are not edited by hand.
+- No TypeScript or JavaScript is written for the app, except DuVay component
+  copies that Mesail owns (made with DuVay's SDK `copy`): those may be
+  JavaScript. Files that Tachyon itself generates or requires (`.tachyon/`,
+  runtime glue) are allowed and are not edited by hand.
 - Pure domain logic that needs no framework (recipient rules, MIME, SMTP
   parsing, token checks, event types) lives in plain Go packages in `kit/`
   (section 6), where `go vet` and `go test` apply directly.
@@ -454,7 +459,9 @@ already combines DuVay and Tailwind (`website/client/manifest.json`,
   `tac.scriptSources` and `tac.styles` / `tac.styleSources` (`"kind":
   "vendor"`) with `package`, `version`, `license` and `sha256`; TACHYON
   refuses the page when the bytes differ (TY1403). The vendored files are
-  never edited by hand. Measured at that commit: all 257 components are
+  never edited by hand. Copies that Mesail makes with DuVay's SDK are separate
+  files that Mesail owns; section 1 covers them. Measured at that commit: all
+  257 components are
   about 137 KB Brotli (of the 200 KB route script budget) and 53 KB of CSS;
   a Mesail-sized subset of 22 components is about 35 KB of script and 21 KB
   of CSS. A slice that needs another component adds it to the list (owned
