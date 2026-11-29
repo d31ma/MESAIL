@@ -15,7 +15,8 @@ the scripts in `scripts/`, CI and documentation.
 
 - Go for both Tac (frontend) and Yon (backend) on TACHYON 26.46.02, using
   only Tachyon's comment markers, written `// @Name` with an ASCII `@`. No
-  TypeScript or JavaScript app code.
+  TypeScript or JavaScript app code, except the DuVay component copies that
+  Mesail vendors and owns: those may be JavaScript.
 - One Tachyon app per backend service and per frontend app, each built and
   deployed on its own.
 - On-premise only (ADR 0007): Mesail runs on the owner's own machines with
