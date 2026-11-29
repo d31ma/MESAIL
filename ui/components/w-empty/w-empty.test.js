@@ -37,7 +37,6 @@ test('w-empty without a title or text draws only its decorative media', async ({
 });
 
 test('a new title replaces the old one when the attribute changes', async ({ mount, page }) => {
-  test.fail(true, 'DuVay bug: a redraw puts the old drawing into a slot, so the old title stays (found 2026-11-28 in ee803f8)');
   await mount('<w-empty title="Old title"></w-empty>');
   await page.locator('w-empty').evaluate((element) => element.setAttribute('title', 'New title'));
   await expect(page.getByRole('heading', { name: 'New title' })).toHaveCount(1);

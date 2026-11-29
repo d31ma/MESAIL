@@ -5,7 +5,7 @@
   "source": {
     "repository": "https://github.com/d31ma/DUVAY",
     "release": "develop",
-    "commit": "ee803f845ed091c69119826e5e8987323375e23d"
+    "commit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0"
   },
   "components": [
     "base",
@@ -102,7 +102,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-11-29T02:23:23Z"
+    "builtAt": "2026-11-29T02:44:38Z"
   },
   "inputs": {
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",
@@ -116,7 +116,7 @@
     "src/components/badges.css": "52ba7a59e8cb9a8693a0af9abf1dcf39ce2aa417e0f8dc43f7d6ec59b3e1bb55",
     "src/components/banners.css": "955bf0dc4ea56cef7361f7f02a7683b1ece5337c902c4da2b886734aa2d1a8dd",
     "src/components/base-transition.js": "5e5950787415a466a2648cd740ce3a2e32eff2d7f07ba33002c68e45f7f7fe5c",
-    "src/components/base.js": "4aff7d52344469a426ed1e992a79e92404fcc369bdafd90875e8ee076fb5719d",
+    "src/components/base.js": "bbb766ce6691dd0e070fdd2a6a4c5b135f6af20c9c7896ce214917a294c4c7ae",
     "src/components/bottom-navigation.css": "cc4d1354c6f457455bc5c8339b7f52e0cfc57bbe2d51b33808a3a0d0a0f946bb",
     "src/components/bottom-sheet.js": "177a497f50b329110a9b3c9b4d3601d3957d373eb09cb21df13b5c738c4cd4bd",
     "src/components/bottom-sheets.css": "73fbfb6ccee7231efc40fdeb0ec2a0fceacb400a27bf1f5e653e798d40f0d219",
@@ -178,7 +178,7 @@
     "src/components/progress-circular.js": "7fba6897ad33697eb56367b5369ccecabbeb0e1c8de568c0704852a3557d917c",
     "src/components/progress-linear.js": "1dfd2bdca3ce3d914e7aa0bd89853164ce80a17fee7dd32dfd501f072be13d02",
     "src/components/progress.css": "7ff677760fac46c1919775fa7ac25d3d0c0be24608cf66a4d8390a7995dd0cd3",
-    "src/components/progress.js": "21bc9fce5490ede4a6fa91368d90f167d31955ceb8f7cb74a94cdc5eef1c92e9",
+    "src/components/progress.js": "da794e59d475842bce89e2e7fc19d598125a05498b7b5a7a87626d4f1ef859e7",
     "src/components/radio-group.js": "28cd187f87ed383b580923abb438afbe280140d0b4ce1308474da487972fb009",
     "src/components/radio.js": "8ebc6f2c25ee6b473d11641fea65381881f8628141e6c4554f8dc1bc92b108d7",
     "src/components/render-patch.js": "2cb2e5cd88a3c22a53d8c1fa434d7a03bf687a25edae57235a38ee72c6f4ac37",
@@ -228,7 +228,7 @@
     "ui/components/w-empty-state/w-empty-state.css": "96d5ed911114b876821e2a873c35073f5153773d5cf3577a7ca58d1848337d44",
     "ui/components/w-empty-state/w-empty-state.js": "d0ee881afbe13b32bb402798e92df1190f7acd6fe05390b1f919b9fbdaee183f",
     "ui/components/w-empty/w-empty.css": "76d4ff6b97f54a1e6446415ec42d5eda0474b4b646b346f657847ff26dc17baf",
-    "ui/components/w-empty/w-empty.js": "d525f228770decb8710553bb6871748b72066d8c596f25d21234a64e9a432f3a",
+    "ui/components/w-empty/w-empty.js": "c99f10b5da04cce40f6cfe3bed864be987c11cc7021a93e549e56174c43f1b7d",
     "ui/components/w-icon/w-icon.css": "dbce516f12dd4c5c7c7ce354c6902a4ac1e3f595f497c201d6533583e52c2056",
     "ui/components/w-icon/w-icon.js": "88e1089aaa0250294d4b6fa5061be1769194c0fdd3dc3cbe1e0eb6f9ba28914c",
     "ui/components/w-menu/w-menu.css": "e437dd1908f044c21f969a577be36ff793993d05200ece49a43add4d24473bad",
@@ -236,7 +236,7 @@
     "ui/components/w-skeleton-loader/w-skeleton-loader.css": "f584e9628595ad23400257d665d3a5ef8717da012accd9f4526c2314835a9107",
     "ui/components/w-skeleton-loader/w-skeleton-loader.js": "56e949a1b67bf44b54fbf13228919bc56494c3796fbffcc9c84a37bcedbca10a",
     "ui/components/w-skeleton/w-skeleton.css": "639959aa25bb30acecf17b968a08c0136159d854403ad0ad1b4ed60810905df1",
-    "ui/components/w-skeleton/w-skeleton.js": "d4993222a6a3c61d6ddfa318e05bd800fbe9295069a1154a3eeeb970f3c800ca",
+    "ui/components/w-skeleton/w-skeleton.js": "0aa5593bf3057867959c0f55ced4bb8dedee5c0f1e70954506b43763762ed630",
     "ui/components/w-snackbar/w-snackbar.css": "1187c03dd98b20ad6dee9dfd5d6dcffbb09a0e55675bf1ed3cae48e9e2557f12",
     "ui/components/w-snackbar/w-snackbar.js": "63743034a07d012a10d782a1eb756d7e689f3e5a71e037507539e8f882722579",
     "ui/components/w-tab/w-tab.css": "7f1ad4538f52e125444c51b79f8863e460822d70a8cdea564101a8abaf317913",
@@ -245,7 +245,7 @@
     "ui/components/w-tabs/w-tabs.js": "4a7f29855ca2c12b7fb660cb78cc0022156cd0893a8099c8c605226877eacd20"
   },
   "outputs": {
-    "duvay-mesail.js": "03bab41c26e3bea233de8d2421a7266dce5adb176d80ebd879cbf60cfc8a7bc9",
+    "duvay-mesail.js": "e25fe21fd5563162b15147a9d0ef2325427bc7ebc96eac4832cb4af924444318",
     "duvay-mesail.css": "79e6e0db9bede688fb0896529cac3f7cb94a1e5f2be263273e05564a1301dfc8",
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7"
   },
@@ -254,7 +254,7 @@
       "tag": "w-alert",
       "kind": "copy",
       "folder": "ui/components/w-alert",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/alert.js",
       "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f",
       "notes": [
@@ -265,7 +265,7 @@
       "tag": "w-avatar",
       "kind": "copy",
       "folder": "ui/components/w-avatar",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/avatar.js",
       "checksum": "sha256:ec1a90bdf739b9cd1a61f15b878057ccf50eda0cf6116b4befe914c4019b6462",
       "notes": [
@@ -276,7 +276,7 @@
       "tag": "w-badge",
       "kind": "copy",
       "folder": "ui/components/w-badge",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/badge.js",
       "checksum": "sha256:f030cc62dd57c0cce50b4cd83121b082ec8585d8d50e19c2225229b1e7b89c8a",
       "notes": [
@@ -287,7 +287,7 @@
       "tag": "w-banner",
       "kind": "copy",
       "folder": "ui/components/w-banner",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/banner.js",
       "checksum": "sha256:2fb93e3681a0f40ad077b8337014b83e3bad2c9575bf08b8903afeceddfc5b9f",
       "notes": [
@@ -298,7 +298,7 @@
       "tag": "w-bottom-nav-item",
       "kind": "copy",
       "folder": "ui/components/w-bottom-nav-item",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/bottom-nav-item.js",
       "checksum": "sha256:ec9109e8326fa4f06b2c3fbdb410eedd1c1f9399a8078a83e10b7088cc9d6565",
       "notes": [
@@ -309,7 +309,7 @@
       "tag": "w-bottom-navigation",
       "kind": "copy",
       "folder": "ui/components/w-bottom-navigation",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/bottom-navigation.js",
       "checksum": "sha256:dcd4cf1d479d0862c8cf802a6157283fffedde8f5380fba281583164eb3f3e4b",
       "notes": [
@@ -320,18 +320,19 @@
       "tag": "w-empty",
       "kind": "copy",
       "folder": "ui/components/w-empty",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/empty.js",
-      "checksum": "sha256:1162c0f8aee4467ca128c57bd4223f331d25cf7c609978455eca26940bf23673",
+      "checksum": "sha256:f3569a3db5318a56bc7d5f1248352d8f881e81fe72c36027fa83ab4322ea0ecb",
       "notes": [
-        "import paths only"
+        "import paths only",
+        "DuVay redraw fix ebdab2f, taken with duvay-sdk update"
       ]
     },
     {
       "tag": "w-empty-state",
       "kind": "copy",
       "folder": "ui/components/w-empty-state",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/empty-state.js",
       "checksum": "sha256:798469cabf63bf49a0299f2d2789b4f46dc3fb018e2bd04efd32b8b78191f261",
       "notes": [
@@ -342,7 +343,7 @@
       "tag": "w-icon",
       "kind": "copy",
       "folder": "ui/components/w-icon",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/icon.js",
       "checksum": "sha256:6861c5fe957cabc61eec32109a1e190dbf61e24341e5be5d145f42952f3ad880",
       "notes": [
@@ -353,7 +354,7 @@
       "tag": "w-menu",
       "kind": "copy",
       "folder": "ui/components/w-menu",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/menu.js",
       "checksum": "sha256:bf6893df4e45f314d08ebcd6e015bb0586725b0d5b6dd925134fce8c5faf9dd8",
       "notes": [
@@ -364,18 +365,19 @@
       "tag": "w-skeleton",
       "kind": "copy",
       "folder": "ui/components/w-skeleton",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/skeleton.js",
-      "checksum": "sha256:c4427a15cd2f9f97c2793056cc6c7e0dfbb9f42791592ae85e015eed629a7623",
+      "checksum": "sha256:6c9d5b2dcd745f205e7c26e5cb97b0410d2c86b427c9d50db6aa956386004df6",
       "notes": [
-        "import paths only"
+        "import paths only",
+        "DuVay redraw fix ebdab2f, taken with duvay-sdk update"
       ]
     },
     {
       "tag": "w-skeleton-loader",
       "kind": "copy",
       "folder": "ui/components/w-skeleton-loader",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/skeleton-loader.js",
       "checksum": "sha256:6a91618d33181997ae30fb90b61b8e7dd97a728950c050b7253f6d7bd35c7995",
       "notes": [
@@ -386,7 +388,7 @@
       "tag": "w-snackbar",
       "kind": "copy",
       "folder": "ui/components/w-snackbar",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/snackbar.js",
       "checksum": "sha256:0dbcb7e31edea43041041d5bece67f84c6a80d03229911611bea7eb18c655e30",
       "notes": [
@@ -397,7 +399,7 @@
       "tag": "w-tab",
       "kind": "copy",
       "folder": "ui/components/w-tab",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/tab.js",
       "checksum": "sha256:14b0333bda0d3bafc1fb24f915f79ed3a9af7962cfc936371f5d289367df64dd",
       "notes": [
@@ -408,7 +410,7 @@
       "tag": "w-tabs",
       "kind": "copy",
       "folder": "ui/components/w-tabs",
-      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceCommit": "ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0",
       "sourceFile": "src/components/tabs.js",
       "checksum": "sha256:3d782e786e9cdf0a062d7ee64c6630a8021fe01ee7307e7a2fbec71fc91beb1f",
       "notes": [

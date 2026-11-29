@@ -8,9 +8,10 @@
   names and behaviour; only their imports changed. The vendor script bundles
   them through `ui:<tag>` lines in `scripts/vendor/duvay-components.txt`,
   and the web app's gates run `duvay-sdk check` on them. The bundle no
-  longer holds the unused custom DuVay modules: 60,533 bytes Brotli, from
-  70,761. Until DuVay releases the SDK, the build needs
-  `MESAIL_DUVAY_COMMIT=ee803f845ed091c69119826e5e8987323375e23d`.
+  longer holds the unused custom DuVay modules: 60,839 bytes Brotli, from
+  70,761. DuVay's fix for redraws that kept old content (`ebdab2f`) came in
+  with `duvay-sdk pin` and `update`. Until DuVay releases the SDK, the build
+  needs `MESAIL_DUVAY_COMMIT=ebdab2ff3bf66fa014f7ff46dbdb8110afc617c0`.
 
 - The Floci test stack proves mail to outside addresses (slice K34).
   `mail-out` relays it to a small SMTP sink from `tests/relaysink`, in the

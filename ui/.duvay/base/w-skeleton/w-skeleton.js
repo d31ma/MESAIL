@@ -155,11 +155,7 @@ class WSkeleton extends WElement {
   }
 
   _hasDefaultSlot() {
-    return Array.from(this.childNodes).some((n) => {
-      if (n.nodeType === Node.ELEMENT_NODE) return !n.hasAttribute('slot');
-      if (n.nodeType === Node.TEXT_NODE) return n.textContent.trim().length > 0;
-      return false;
-    });
+    return this._hasAuthoredContent();
   }
 }
 

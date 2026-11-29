@@ -50,9 +50,16 @@ test('w-skeleton-loader passes WCAG A/AA', async ({ mount, accessibilityErrors }
 });
 
 test('a new type replaces the old bones when the attribute changes', async ({ mount, page }) => {
-  test.fail(true, 'DuVay bug: a redraw puts the old drawing into a slot, so the old bones stay (found 2026-11-28 in ee803f8)');
   await mount('<w-skeleton-loader type="text@2"></w-skeleton-loader>');
   await page.locator('w-skeleton-loader').evaluate((element) => element.setAttribute('type', 'avatar'));
   await expect(page.locator('w-skeleton-loader .w-skeleton-avatar')).toHaveCount(1);
   await expect(page.locator('w-skeleton-loader .w-skeleton-text')).toHaveCount(0);
+});
+
+test('content inside a loading skeleton shows once loading ends', async ({ mount, page }) => {
+  await mount('<w-skeleton-loader loading type="text"><p>Real content</p></w-skeleton-loader>');
+  await expect(page.locator('w-skeleton-loader p')).toHaveCount(0);
+  await page.locator('w-skeleton-loader').evaluate((element) => element.removeAttribute('loading'));
+  await expect(page.locator('w-skeleton-loader p')).toHaveText('Real content');
+  await expect(page.locator('w-skeleton-loader .w-skeleton-loader')).toHaveCount(0);
 });
