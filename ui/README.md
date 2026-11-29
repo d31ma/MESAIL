@@ -17,6 +17,9 @@ DuVay SDK plan (DuVay's `PLAN.md`, part 4).
 A copy keeps its `w-` name, so no page changes. Its styles still come from
 DuVay's CSS.
 
+Mesail's rules (`CLAUDE.md`) allow JavaScript only for these DuVay copies, so
+`ui/` holds copies. A new component of Mesail's own needs a rule change first.
+
 ## How the app gets them
 
 `scripts/vendor/duvay-components.txt` lists the DuVay modules Mesail bundles.

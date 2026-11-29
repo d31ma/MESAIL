@@ -330,6 +330,9 @@ super responsive on every platform the frontend ships to.
   standalone CLI (no Node packages); F1's Go tool `tools/styles` writes each component's utilities into
   its `tac.css` and `--check` gates staleness, so no layout lives in a global file. The files in
   `mockups/build/` build the mockups only.
+- **Mesail's own DuVay components** (SDK trial): the custom DuVay tags the screens use (`w-alert`,
+  `w-icon`, `w-menu`, ... ) are Mesail copies in `ui/`, made with the DuVay SDK. A screen that needs
+  another custom DuVay tag copies it there (`ui/README.md`); it is not added to the DuVay module list.
 - **Sizes (measured):** DuVay JS subset of 73 elements 341 KB minified, 77 KB gzip, 60 KiB Brotli (the Tac
   per-route script budget is 200 KiB Brotli); DuVay CSS subset 262 KB, 37 KB gzip;
   Tailwind output for all 47 mockups 53 KB, 9.3 KB gzip. Never load DuVay's full bundle next to the

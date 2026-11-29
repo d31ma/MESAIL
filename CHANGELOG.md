@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- DuVay SDK trial (branch only; DuVay's SDK plan, part 4). Mesail now owns
+  its copies of the 13 custom DuVay tags its screens use, plus `w-empty` and
+  `w-skeleton`, in `ui/` (see `ui/README.md`). The copies keep their `w-`
+  names and behaviour; only their imports changed. The vendor script bundles
+  them through `ui:<tag>` lines in `scripts/vendor/duvay-components.txt`,
+  and the web app's gates run `duvay-sdk check` on them. The bundle no
+  longer holds the unused custom DuVay modules: 60,533 bytes Brotli, from
+  70,761. Until DuVay releases the SDK, the build needs
+  `MESAIL_DUVAY_COMMIT=ee803f845ed091c69119826e5e8987323375e23d`.
+
 - The Floci test stack proves mail to outside addresses (slice K34).
   `mail-out` relays it to a small SMTP sink from `tests/relaysink`, in the
   test stack only (`deploy/floci/compose.relay-sink.yaml`, its own
