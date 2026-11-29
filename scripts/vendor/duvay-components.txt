@@ -28,10 +28,10 @@ snackbar-queue
 banner
 banner-text
 banner-actions
-alert
+ui:w-alert
 alert-title
-empty-state
-skeleton-loader
+ui:w-empty-state
+ui:w-skeleton-loader
 progress-linear
 progress-circular
 tabs

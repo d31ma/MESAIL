@@ -1,0 +1,90 @@
+{
+  "prefix": "mesail",
+  "duvay": {
+    "release": "26.46.03",
+    "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+    "checksum": "sha256:f5fc927ed62e9d344153068af36f44ba53a8d734eb794eccd2405f500d8e2c59"
+  },
+  "components": [],
+  "copied": [
+    {
+      "tag": "w-empty-state",
+      "folder": "components/w-empty-state",
+      "defines": [
+        "w-empty-state"
+      ],
+      "needs": [
+        "w-empty"
+      ],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/empty-state.js"
+      },
+      "checksum": "sha256:798469cabf63bf49a0299f2d2789b4f46dc3fb018e2bd04efd32b8b78191f261",
+      "notes": []
+    },
+    {
+      "tag": "w-empty",
+      "folder": "components/w-empty",
+      "defines": [
+        "w-empty"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/empty.js"
+      },
+      "checksum": "sha256:1162c0f8aee4467ca128c57bd4223f331d25cf7c609978455eca26940bf23673",
+      "notes": []
+    },
+    {
+      "tag": "w-skeleton-loader",
+      "folder": "components/w-skeleton-loader",
+      "defines": [
+        "w-skeleton-loader"
+      ],
+      "needs": [
+        "w-skeleton"
+      ],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/skeleton-loader.js"
+      },
+      "checksum": "sha256:6a91618d33181997ae30fb90b61b8e7dd97a728950c050b7253f6d7bd35c7995",
+      "notes": []
+    },
+    {
+      "tag": "w-skeleton",
+      "folder": "components/w-skeleton",
+      "defines": [
+        "w-skeleton"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/skeleton.js"
+      },
+      "checksum": "sha256:c4427a15cd2f9f97c2793056cc6c7e0dfbb9f42791592ae85e015eed629a7623",
+      "notes": []
+    },
+    {
+      "tag": "w-alert",
+      "folder": "components/w-alert",
+      "defines": [
+        "w-alert"
+      ],
+      "needs": [],
+      "source": {
+        "release": "26.46.03",
+        "commit": "ee803f845ed091c69119826e5e8987323375e23d",
+        "file": "src/components/alert.js"
+      },
+      "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f",
+      "notes": []
+    }
+  ]
+}

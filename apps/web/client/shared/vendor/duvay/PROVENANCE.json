@@ -38,10 +38,7 @@
     "banner",
     "banner-text",
     "banner-actions",
-    "alert",
     "alert-title",
-    "empty-state",
-    "skeleton-loader",
     "progress-linear",
     "progress-circular",
     "tabs",
@@ -142,13 +139,13 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-11-29T01:50:42Z"
+    "builtAt": "2026-11-29T02:01:58Z"
   },
   "inputs": {
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",
+    "sdk/runtime.js": "cb55f19ead239790a1c2195f0c37c2f1a5dfc999a728b0a0b123244c9a7599cc",
     "src/components/alert-dialog.js": "562a19b00a0bce7e7ba8f37daf60a5f50624729335d29389a3bbf5dd14d2b51d",
     "src/components/alert-title.js": "940d34d70dbde723aca7952260aa94dcb2d7b1de755e1a6b43c7d03e61ce8337",
-    "src/components/alert.js": "c2cf6ff462a2649cf0005c0d98073da2e45105bd30e398e7860393153445c3c3",
     "src/components/alerts.css": "a0461bd52f4d75cd90679411fee15eef9acc84c1e782ddd85a05570000f754f1",
     "src/components/application.css": "06a05b0a470fd478d707b3f83d2bf72ddbb9419d713b49a11601d0249ab892e3",
     "src/components/autocomplete.js": "2521c1e6241e119b5a85483357e7739ed2d3764e253df321b64b16d1d31781cf",
@@ -162,6 +159,7 @@
     "src/components/banner-text.js": "d818c4eb54ffe314a111e706b0468aa12f3b8f4225f3121f9a3125435e26c292",
     "src/components/banner.js": "439a3d8e1bcf4cfdd425a6deca8f726d65b13feb24a70c842a275d7033cfcdfc",
     "src/components/banners.css": "955bf0dc4ea56cef7361f7f02a7683b1ece5337c902c4da2b886734aa2d1a8dd",
+    "src/components/base-transition.js": "5e5950787415a466a2648cd740ce3a2e32eff2d7f07ba33002c68e45f7f7fe5c",
     "src/components/base.js": "4aff7d52344469a426ed1e992a79e92404fcc369bdafd90875e8ee076fb5719d",
     "src/components/bottom-nav-item.js": "864e300c42809e4fdc1277fa1d2167b624679ef4eebb273d702a60a4d87ff969",
     "src/components/bottom-navigation.css": "cc4d1354c6f457455bc5c8339b7f52e0cfc57bbe2d51b33808a3a0d0a0f946bb",
@@ -173,6 +171,7 @@
     "src/components/btn.js": "6820613c553a4b980f025479471d37804040a9567866d97a434d43e9ca4239e2",
     "src/components/button-groups.css": "33564b1e8a8045ef7e9e0659dfee7da9e2ccdfc5086868964a1401e14721243c",
     "src/components/buttons.css": "69b5a0494502817382a0abde3949d9441882935d3312d55a8c9f7cd11cfbaa53",
+    "src/components/calendar-utils.js": "c41f8c41f8e72061c7e637a597b68ae3f0bd74be49875b8a5bce4192682c0369",
     "src/components/card-actions.js": "c1fa522ee6f66894a48caf37e7d804eddd15722bdd793b1d30c9ae65149c12cb",
     "src/components/card-subtitle.js": "23985fb052e9f5d92ddca842f88ef5dc0292b6acd0f5adb7cab8797ec767112f",
     "src/components/card-text.js": "b25731a9040e193bac4c5cd2d3dc03c7d59351e8782a5b9514731b12c2886055",
@@ -196,9 +195,7 @@
     "src/components/dialog.js": "bf915ebb902f7c6771b3edb210d9397bdcd4faf653765e3428dd4aa7f1e0f664",
     "src/components/dialogs.css": "4ea1972d6784b092e6f3703c4d827549b6e92517761a9918f527cd0ec1ec9234",
     "src/components/divider.js": "5ba0f1696b9c187c93f9a27c65763800a3ac791452322ef9a0dc67677e3db1c4",
-    "src/components/empty-state.js": "6b0fb7245c61969dd03c7f0b48ebf84149f67b81c6562dbf4f62ec70153d6d01",
     "src/components/empty-states.css": "b0675712863266615134effd506ac3ba10187854133f1c4c30d10a70f5be5299",
-    "src/components/empty.js": "8da94f146aca2f7d4f8d5f1acbe296581ae412edc7facd757017d5ceecab4a77",
     "src/components/expansion-panel-text.js": "b6b47311dd88779bcef46b061bae7a1ec4dd10feb95ee1400682db3d9e84850c",
     "src/components/expansion-panel-title.js": "2c1fdd2dfbeedbd70cb0221f5c36cd10583d42af4725ee02522264bd595177ed",
     "src/components/expansion-panel.js": "c0e7a72b7e58006ab012811db7cc475e2dabb5159f43b6c4bfb122a6942e22fa",
@@ -230,6 +227,7 @@
     "src/components/list.js": "a0f0a7d90e4746b1f2f5ad07a2915f4038eb5dc49878933b44d820329713c670",
     "src/components/listener-ledger.js": "d6d438bd562824963959048a768ab23da7487a2608c0d609c5f8c4869c0e1eb7",
     "src/components/lists.css": "c2ad066241559def807fd634e6549df6816c99368e144a0e2ea590039a4fda52",
+    "src/components/live-announcer.js": "dce3205af914e668e614b5641e50c2416937e8b54e5138a46ea49ee990beb977",
     "src/components/menu.js": "701f6c46b8faf629212199dee88ab21d9fdb3de3aa16db0eb4615a7f832f45d2",
     "src/components/menus.css": "6b928cadb21266a4424221e1e2a076cde096f9c2842a967462e46cafdaf7f693",
     "src/components/messages.css": "13744afab157c2ee951e8aaebcc85eaa7351ed8a79b91f0b35439dfbba963064",
@@ -237,6 +235,7 @@
     "src/components/mobile-utils.js": "7e5d7e2055b264504ffb56796f2db5ebb0e64d4d02c9d2950eb5cc536741204c",
     "src/components/navigation-drawer.js": "a7601a0dd0926a241508452d1d687238f2774aa4c2b56a4dab19a2e63f3fc368",
     "src/components/navigation-drawers.css": "a2288f16d46ec6e200b5dc3eeac8d593a58b5f6c244135b79434e3bac8da910d",
+    "src/components/offline-text.js": "34f26d33c2457af44fe2ac5a6bc811f6db22f36e97f02d1fa649448e4b69c97c",
     "src/components/otp-field.js": "350cbd774936391d24129048c0970e7d9653a1757cf6607a57e8b830bcd20268",
     "src/components/otp-group.js": "41ad6b02a8547154dccbc434b75e471dca275aecf38fe5415aa3bb95b402e593",
     "src/components/otp-input.js": "3dac2b11ac95918f9ccf1ae31289c3b2c75975b76f448952ae8ea3bdca709af8",
@@ -263,9 +262,7 @@
     "src/components/selection-control.js": "a5af2a471213ce2feb06cbac5abe7bd42e7850a736df1e2385da4b282dbfc8c5",
     "src/components/selection-controls.css": "a1af6df8acdf268be96e0b9e892507c475b5b9ca62ce744e7f19eb8498854d5b",
     "src/components/selects.css": "bb03166cf00cd5beba21e77aa4a6db602cd3138a6b824aed19a164f211040948",
-    "src/components/skeleton-loader.js": "898082c11e240c5be6882a4e2361467c1f9b15b3399870a4a1cccbb238b9d1df",
     "src/components/skeleton-loaders.css": "95a57f720c7d800191559a13cf4f11c24bf029021b5956a7bafaa8693e2ccd84",
-    "src/components/skeleton.js": "9cfa930cb2dd4fc49949c2011fb4c417946ba6120f1fa4b23d89884030058491",
     "src/components/snackbar-queue.js": "4e38235028387afc7b9fb0e095bfbb45f630e44098b3c44732d4caac30ef4cf8",
     "src/components/snackbar.js": "460d17ed609526d557e56c74bf3bad576785f8fd8553caad31f68741481bd270",
     "src/components/snackbars.css": "0ab5868818e6a2df7af1a518fce629e7e32619b0db0d8507ce799b9ce90e72ff",
@@ -297,11 +294,68 @@
     "src/themes.css": "2bb456cd9af9e3c1223bc68566ade772dbaaba0c8ec576858365a05a5ceee7e6",
     "src/tokens.css": "80c9094884f088bbe1cb98d508c665354105caa2f838b2163bfb130a7e2c8574",
     "src/typography.css": "c32ca77882bf8531891720200b555f34a5e2e67a120f07f16f25191182708ba6",
-    "src/utilities.css": "2eb7cea0bd4ff36197762105d54c8ec55bcaa06e30dfff248c7abb0db0da9ba7"
+    "src/utilities.css": "2eb7cea0bd4ff36197762105d54c8ec55bcaa06e30dfff248c7abb0db0da9ba7",
+    "ui/components/w-alert/w-alert.css": "abbb2897301fdef557372fcd36bd42ea16cf8087670359fe86344c994fe1393f",
+    "ui/components/w-alert/w-alert.js": "7b9b8636e80fabad94dd4c1879ec788efa2c592d7dfb822c4c11fbcecfe8b9e1",
+    "ui/components/w-empty-state/w-empty-state.css": "96d5ed911114b876821e2a873c35073f5153773d5cf3577a7ca58d1848337d44",
+    "ui/components/w-empty-state/w-empty-state.js": "d0ee881afbe13b32bb402798e92df1190f7acd6fe05390b1f919b9fbdaee183f",
+    "ui/components/w-empty/w-empty.css": "76d4ff6b97f54a1e6446415ec42d5eda0474b4b646b346f657847ff26dc17baf",
+    "ui/components/w-empty/w-empty.js": "d525f228770decb8710553bb6871748b72066d8c596f25d21234a64e9a432f3a",
+    "ui/components/w-skeleton-loader/w-skeleton-loader.css": "f584e9628595ad23400257d665d3a5ef8717da012accd9f4526c2314835a9107",
+    "ui/components/w-skeleton-loader/w-skeleton-loader.js": "56e949a1b67bf44b54fbf13228919bc56494c3796fbffcc9c84a37bcedbca10a",
+    "ui/components/w-skeleton/w-skeleton.css": "639959aa25bb30acecf17b968a08c0136159d854403ad0ad1b4ed60810905df1",
+    "ui/components/w-skeleton/w-skeleton.js": "d4993222a6a3c61d6ddfa318e05bd800fbe9295069a1154a3eeeb970f3c800ca"
   },
   "outputs": {
-    "duvay-mesail.js": "76f617c397e1f0a94c24f67287bef68626f0ef5f1c04700559d27967e449fca0",
+    "duvay-mesail.js": "34cfd5e2e2d8f165fee6434ef02b9fc7d2feebe5b5421629db467f6084e12717",
     "duvay-mesail.css": "79e6e0db9bede688fb0896529cac3f7cb94a1e5f2be263273e05564a1301dfc8",
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7"
-  }
+  },
+  "ui": [
+    {
+      "tag": "w-alert",
+      "kind": "copy",
+      "folder": "ui/components/w-alert",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/alert.js",
+      "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f",
+      "notes": []
+    },
+    {
+      "tag": "w-empty",
+      "kind": "copy",
+      "folder": "ui/components/w-empty",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/empty.js",
+      "checksum": "sha256:1162c0f8aee4467ca128c57bd4223f331d25cf7c609978455eca26940bf23673",
+      "notes": []
+    },
+    {
+      "tag": "w-empty-state",
+      "kind": "copy",
+      "folder": "ui/components/w-empty-state",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/empty-state.js",
+      "checksum": "sha256:798469cabf63bf49a0299f2d2789b4f46dc3fb018e2bd04efd32b8b78191f261",
+      "notes": []
+    },
+    {
+      "tag": "w-skeleton",
+      "kind": "copy",
+      "folder": "ui/components/w-skeleton",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/skeleton.js",
+      "checksum": "sha256:c4427a15cd2f9f97c2793056cc6c7e0dfbb9f42791592ae85e015eed629a7623",
+      "notes": []
+    },
+    {
+      "tag": "w-skeleton-loader",
+      "kind": "copy",
+      "folder": "ui/components/w-skeleton-loader",
+      "sourceCommit": "ee803f845ed091c69119826e5e8987323375e23d",
+      "sourceFile": "src/components/skeleton-loader.js",
+      "checksum": "sha256:6a91618d33181997ae30fb90b61b8e7dd97a728950c050b7253f6d7bd35c7995",
+      "notes": []
+    }
+  ]
 }
