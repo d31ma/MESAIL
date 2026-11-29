@@ -22,7 +22,12 @@
         "file": "src/components/empty-state.js"
       },
       "checksum": "sha256:798469cabf63bf49a0299f2d2789b4f46dc3fb018e2bd04efd32b8b78191f261",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:798469cabf63bf49a0299f2d2789b4f46dc3fb018e2bd04efd32b8b78191f261"
+        }
+      ]
     },
     {
       "tag": "w-empty",
@@ -37,7 +42,12 @@
         "file": "src/components/empty.js"
       },
       "checksum": "sha256:1162c0f8aee4467ca128c57bd4223f331d25cf7c609978455eca26940bf23673",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:1162c0f8aee4467ca128c57bd4223f331d25cf7c609978455eca26940bf23673"
+        }
+      ]
     },
     {
       "tag": "w-skeleton-loader",
@@ -54,7 +64,12 @@
         "file": "src/components/skeleton-loader.js"
       },
       "checksum": "sha256:6a91618d33181997ae30fb90b61b8e7dd97a728950c050b7253f6d7bd35c7995",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:6a91618d33181997ae30fb90b61b8e7dd97a728950c050b7253f6d7bd35c7995"
+        }
+      ]
     },
     {
       "tag": "w-skeleton",
@@ -69,7 +84,12 @@
         "file": "src/components/skeleton.js"
       },
       "checksum": "sha256:c4427a15cd2f9f97c2793056cc6c7e0dfbb9f42791592ae85e015eed629a7623",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:c4427a15cd2f9f97c2793056cc6c7e0dfbb9f42791592ae85e015eed629a7623"
+        }
+      ]
     },
     {
       "tag": "w-alert",
@@ -84,7 +104,12 @@
         "file": "src/components/alert.js"
       },
       "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:c9ec6297aed48f63ac298ee1277cb38378ff6629473e89bfcbbf0b7dd9073d9f"
+        }
+      ]
     },
     {
       "tag": "w-icon",
@@ -99,7 +124,12 @@
         "file": "src/components/icon.js"
       },
       "checksum": "sha256:6861c5fe957cabc61eec32109a1e190dbf61e24341e5be5d145f42952f3ad880",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:6861c5fe957cabc61eec32109a1e190dbf61e24341e5be5d145f42952f3ad880"
+        }
+      ]
     },
     {
       "tag": "w-avatar",
@@ -114,7 +144,12 @@
         "file": "src/components/avatar.js"
       },
       "checksum": "sha256:ec1a90bdf739b9cd1a61f15b878057ccf50eda0cf6116b4befe914c4019b6462",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:ec1a90bdf739b9cd1a61f15b878057ccf50eda0cf6116b4befe914c4019b6462"
+        }
+      ]
     },
     {
       "tag": "w-menu",
@@ -129,7 +164,12 @@
         "file": "src/components/menu.js"
       },
       "checksum": "sha256:bf6893df4e45f314d08ebcd6e015bb0586725b0d5b6dd925134fce8c5faf9dd8",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:bf6893df4e45f314d08ebcd6e015bb0586725b0d5b6dd925134fce8c5faf9dd8"
+        }
+      ]
     },
     {
       "tag": "w-badge",
@@ -144,7 +184,12 @@
         "file": "src/components/badge.js"
       },
       "checksum": "sha256:f030cc62dd57c0cce50b4cd83121b082ec8585d8d50e19c2225229b1e7b89c8a",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:f030cc62dd57c0cce50b4cd83121b082ec8585d8d50e19c2225229b1e7b89c8a"
+        }
+      ]
     },
     {
       "tag": "w-snackbar",
@@ -159,7 +204,12 @@
         "file": "src/components/snackbar.js"
       },
       "checksum": "sha256:0dbcb7e31edea43041041d5bece67f84c6a80d03229911611bea7eb18c655e30",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:0dbcb7e31edea43041041d5bece67f84c6a80d03229911611bea7eb18c655e30"
+        }
+      ]
     },
     {
       "tag": "w-tabs",
@@ -176,7 +226,12 @@
         "file": "src/components/tabs.js"
       },
       "checksum": "sha256:3d782e786e9cdf0a062d7ee64c6630a8021fe01ee7307e7a2fbec71fc91beb1f",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:3d782e786e9cdf0a062d7ee64c6630a8021fe01ee7307e7a2fbec71fc91beb1f"
+        }
+      ]
     },
     {
       "tag": "w-tab",
@@ -193,7 +248,12 @@
         "file": "src/components/tab.js"
       },
       "checksum": "sha256:14b0333bda0d3bafc1fb24f915f79ed3a9af7962cfc936371f5d289367df64dd",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:14b0333bda0d3bafc1fb24f915f79ed3a9af7962cfc936371f5d289367df64dd"
+        }
+      ]
     },
     {
       "tag": "w-bottom-navigation",
@@ -210,7 +270,12 @@
         "file": "src/components/bottom-navigation.js"
       },
       "checksum": "sha256:dcd4cf1d479d0862c8cf802a6157283fffedde8f5380fba281583164eb3f3e4b",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:dcd4cf1d479d0862c8cf802a6157283fffedde8f5380fba281583164eb3f3e4b"
+        }
+      ]
     },
     {
       "tag": "w-bottom-nav-item",
@@ -225,7 +290,12 @@
         "file": "src/components/bottom-nav-item.js"
       },
       "checksum": "sha256:ec9109e8326fa4f06b2c3fbdb410eedd1c1f9399a8078a83e10b7088cc9d6565",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:ec9109e8326fa4f06b2c3fbdb410eedd1c1f9399a8078a83e10b7088cc9d6565"
+        }
+      ]
     },
     {
       "tag": "w-banner",
@@ -240,7 +310,12 @@
         "file": "src/components/banner.js"
       },
       "checksum": "sha256:2fb93e3681a0f40ad077b8337014b83e3bad2c9575bf08b8903afeceddfc5b9f",
-      "notes": []
+      "notes": [
+        {
+          "text": "import paths only",
+          "checksum": "sha256:2fb93e3681a0f40ad077b8337014b83e3bad2c9575bf08b8903afeceddfc5b9f"
+        }
+      ]
     }
   ]
 }
