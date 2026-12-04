@@ -13,7 +13,7 @@ server. It is the rewrite of CADUCEUS.
 
 The frontend (Tac) and the backend (Yon) are Go, built with
 `ty`, a build of [KWYCKR](https://github.com/d31ma/KWYCKR) develop 0e31dd3a3 (it prints 26.46.02). Data lives in
-[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build 48461b9, the storage program once called FYLO), one database per service.
+[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build 2007bd4, the storage program once called FYLO), one database per service.
 
 ## Status
 
@@ -57,7 +57,7 @@ An app is chosen for its own files and for any `kit/<package>` its
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
 `scripts/gates.sh` needs the pinned `ty` (KWYCKR develop 0e31dd3a3, version 26.46.02;
-set `MESAIL_TY` to its path if it is not the pinned copy), `byckr` 26.45.07-develop.48461b9 (set `MESAIL_BYCKR` to its
+set `MESAIL_TY` to its path if it is not the pinned copy), `byckr` 26.45.07-develop.2007bd4 (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
 release WebAssembly. BYCKR and this KWYCKR `ty` have no release, so `scripts/ci/install-tools.sh`
 installs the `byckr` pin from the folder that `MESAIL_BYCKR_BUILDS` names (the folder that holds the

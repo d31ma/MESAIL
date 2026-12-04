@@ -184,7 +184,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 ### Lambda image (`Dockerfile` target `lambda`)
 
 - Ubuntu 24.04, because the FYLO Linux binary needs glibc 2.39.
-- Go 1.27.3, `ty` (a KWYCKR develop build that prints 26.46.02) and `byckr` 26.45.07-develop.48461b9
+- Go 1.27.3, `ty` (a KWYCKR develop build that prints 26.46.02) and `byckr` 26.45.07-develop.2007bd4
   (neither has a Linux release or a pinned Linux build: both come in the `int-tools` build context,
   `MESAIL_INT_TOOLS`, with `INT_TY_SHA256` and `INT_BYCKR_SHA256`), each checked against its
   SHA-256. The Go toolchain stays in the image because `ty start`

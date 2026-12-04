@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The `byckr` pin in `scripts/ci/tools.lock` moves from the gated BYCKR build `48461b9`
+  to the published, gated BYCKR develop build `2007bd49ad38` (version
+  `26.45.07-develop.2007bd4`) for macos-arm64 and linux-arm64. The url keeps the
+  `file://${MESAIL_BYCKR_BUILDS}/<commit>/<platform>/byckr` form, with the new commit and
+  checksums; the Dockerfile defaults (`BYCKR_VERSION`, `BYCKR_SHA256_ARM64`), the native run's
+  default folder and the devicebox test's default folder follow it. `tool-lock_test.sh` now
+  fails when one of them drifts from the lock. The new build may report machine protocol 2.
 - The `ty` pin in `scripts/ci/tools.lock` moves from the TACHYON release 26.46.02 to a
   build of KWYCKR develop `0e31dd3a3f1e` (`cargo build --locked --offline --bin ty`,
   debug; it still prints 26.46.02). The lock has one macos-arm64 line whose url is
