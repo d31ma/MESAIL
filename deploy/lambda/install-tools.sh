@@ -1,14 +1,6 @@
 #!/bin/sh
 set -eu
 
-release_name() {
-  case "$1" in
-    arm64) echo arm64 ;;
-    amd64) echo x64 ;;
-    *) echo "unsupported architecture: $1" >&2; return 1 ;;
-  esac
-}
-
 checksum_for() {
   case "$1" in
     arm64) echo "$2" ;;
@@ -41,12 +33,9 @@ install_local() {
 }
 
 install_tachyon() {
-  architecture="$1"
   if [ -n "${INT_TY_SHA256:-}" ]; then install_local ty "$INT_TY_SHA256"; return; fi
-  expected="$(checksum_for "$architecture" "$TY_SHA256_ARM64" "$TY_SHA256_AMD64")"
-  download_checked "https://github.com/d31ma/TACHYON/releases/download/v${TACHYON_VERSION}/ty-linux-$(release_name "$architecture")" "$expected" /tmp/ty
-  install -m 755 /tmp/ty /usr/local/bin/ty
-  rm /tmp/ty
+  echo "no ty build is pinned for linux: give a ty built from KWYCKR develop in the int-tools context (INT_TY_SHA256 and MESAIL_INT_TY_SHA256)" >&2
+  return 1
 }
 
 install_byckr() {
@@ -58,8 +47,7 @@ install_byckr() {
 }
 
 check_tachyon_version() {
-  if [ -n "${INT_TY_SHA256:-}" ]; then echo "ty $(ty --version) (integration build)"; return; fi
-  test "$(ty --version)" = "$TACHYON_VERSION"
+  echo "ty $(ty --version) (integration build)"
 }
 
 check_byckr_version() {
@@ -77,7 +65,7 @@ check_versions() {
 main() {
   architecture="$(dpkg --print-architecture)"
   install_go "$architecture"
-  install_tachyon "$architecture"
+  install_tachyon
   install_byckr "$architecture"
   check_versions
 }
