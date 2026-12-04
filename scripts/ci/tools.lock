@@ -2,10 +2,8 @@ ty 26.46.02 linux-x64 https://github.com/d31ma/TACHYON/releases/download/v26.46.
 ty 26.46.02 linux-arm64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-linux-arm64 3006c7bcd1bd7e879055d60492b307c2903dde61ec72bb36950ace7ff3031b2e -
 ty 26.46.02 macos-arm64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-macos-arm64 a062ed5e7523739515b25117dc3426bd1b9f7e82a6eac110611df06adff462a6 -
 ty 26.46.02 macos-x64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-macos-x64 28268aa54999298eb9663e1bd7ed8b52467804e9157e0771fe00f18d879d3ed8 -
-fylo 26.45.07 linux-x64 https://github.com/d31ma/FYLO/releases/download/v26.45.07/fylo-linux-x64 c198bd3cb9651578756229eddde732ab810422c6ba5fc4a3cb4678d542bdc1cd -
-fylo 26.45.07 linux-arm64 https://github.com/d31ma/FYLO/releases/download/v26.45.07/fylo-linux-arm64 45b83a0211a45bc3d50ee487867513c2c135b53bc914c728f78311f8b712667c -
-fylo 26.45.07 macos-arm64 https://github.com/d31ma/FYLO/releases/download/v26.45.07/fylo-macos-arm64 3a9451ccfa8b95474c2cb1871d86d2aafada637d0bf31f50dbce01e1de83a868 -
-fylo 26.45.07 macos-x64 https://github.com/d31ma/FYLO/releases/download/v26.45.07/fylo-macos-x64 f5b0f08d5ae1ee927727497203124a7287c5e6652ead54ca36ee7de84464a62a -
+byckr 26.45.07-develop.48461b9 linux-arm64 file://${MESAIL_BYCKR_BUILDS}/48461b9dc7b3ff3ea0c52f2b8f29fb7c21b3a28c/linux-arm64/byckr 7e1e4727ea40e09ca41e84159188fb6c8b185797caf517c54678d0858081ffa8 -
+byckr 26.45.07-develop.48461b9 macos-arm64 file://${MESAIL_BYCKR_BUILDS}/48461b9dc7b3ff3ea0c52f2b8f29fb7c21b3a28c/macos-arm64/byckr f76371d4c887a4ffa502ed5de40a69526d02ed41f32f741dcc33a9558aec923d -
 go 1.27.3 linux-x64 https://go.dev/dl/go1.27.3.linux-amd64.tar.gz 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 go/bin
 go 1.27.3 linux-arm64 https://go.dev/dl/go1.27.3.linux-arm64.tar.gz a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49 go/bin
 tinygo 0.43.0 linux-x64 https://github.com/tinygo-org/tinygo/releases/download/v0.43.0/tinygo0.43.0.linux-amd64.tar.gz ca9fc6d055e3889462dea4450a2e42a92242d88b5c362a7ec39bdb563413d78a tinygo/bin

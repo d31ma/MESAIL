@@ -54,7 +54,8 @@ extract() {
 install_tool() {
   local destination="$1" tool="$2" platform="$3" entry archive
   entry="$(tool_lock_entry "$tool" "$platform")" || return 1
-  read -r _ version _ url sha binary_folder <<< "$entry"
+  read -r _ version _ _ sha binary_folder <<< "$entry"
+  url="$(tool_lock_url "$tool" "$platform")" || return 1
   echo "=== install $tool $version for $platform" >&2
   archive="$(cached_download "$url" "$sha" "$(download_folder "$destination")")" || return 1
   unpack "$tool" "$archive" "$destination" "$binary_folder" "$url"

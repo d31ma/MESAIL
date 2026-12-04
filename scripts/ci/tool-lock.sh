@@ -36,6 +36,26 @@ tool_lock_field() {
   echo "$entry" | awk -v column="$column" '{ print $column }'
 }
 
+tool_lock_builds_placeholder() {
+  echo '${MESAIL_BYCKR_BUILDS}'
+}
+
+tool_lock_builds_folder() {
+  local folder="${MESAIL_BYCKR_BUILDS:-}"
+  [ -n "$folder" ] || { echo "set MESAIL_BYCKR_BUILDS to the folder that holds the gated BYCKR builds, for example <folder>/fylo-builds" >&2; return 1; }
+  [[ "$folder" == /* ]] || { echo "MESAIL_BYCKR_BUILDS must be an absolute path, found $folder" >&2; return 1; }
+  echo "${folder%/}"
+}
+
+tool_lock_url() {
+  local tool="$1" platform="$2" url placeholder folder
+  url="$(tool_lock_field "$tool" "$platform" 4)" || return 1
+  placeholder="$(tool_lock_builds_placeholder)"
+  [[ "$url" == *"$placeholder"* ]] || { echo "$url"; return; }
+  folder="$(tool_lock_builds_folder)" || return 1
+  echo "${url//"$placeholder"/$folder}"
+}
+
 tool_lock_version() {
   awk -v tool="$1" '$1 == tool { print $2; exit }' "$(tool_lock_file)"
 }
