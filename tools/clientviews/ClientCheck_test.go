@@ -138,7 +138,7 @@ func writeAppFile(t *testing.T, app string, name string, source string) {
 func serverApp(t *testing.T, app string) string {
 	t.Helper()
 	writeAppFile(t, app, "server/application.json", cleanApplication)
-	writeAppFile(t, app, ".env.example", "YON_DATASOURCE_DRIVER=fylo\n")
+	writeAppFile(t, app, ".env.example", "YON_DATASOURCE_DRIVER=byckr\n")
 	return app
 }
 

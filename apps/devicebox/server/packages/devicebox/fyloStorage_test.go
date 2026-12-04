@@ -21,13 +21,13 @@ type fyloStorage struct {
 
 func fyloBinary(t *testing.T) string {
 	t.Helper()
-	binary := os.Getenv("MESAIL_FYLO")
+	binary := os.Getenv("MESAIL_BYCKR")
 	if binary == "" {
 		home, _ := os.UserHomeDir()
-		binary = filepath.Join(home, "Developer", "Tools", "fylo-26.45.07", "fylo")
+		binary = filepath.Join(home, "Developer", "Tools", "byckr-26.45.07-develop.48461b9", "byckr")
 	}
 	if _, err := os.Stat(binary); err != nil {
-		t.Skipf("no fylo binary at %s (set MESAIL_FYLO)", binary)
+		t.Skipf("no byckr binary at %s (set MESAIL_BYCKR)", binary)
 	}
 	return binary
 }
@@ -35,7 +35,7 @@ func fyloBinary(t *testing.T) string {
 func newFyloStorage(t *testing.T) *fyloStorage {
 	t.Helper()
 	command := exec.Command(fyloBinary(t), "exec", "--loop", "--root", t.TempDir())
-	command.Env = append(os.Environ(), "FYLO_ALLOW_SYSTEM_DISK=1")
+	command.Env = append(os.Environ(), "YCKR_ALLOW_SYSTEM_DISK=1")
 	input, err := command.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

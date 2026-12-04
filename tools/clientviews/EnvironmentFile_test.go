@@ -10,13 +10,13 @@ func environmentProblems(source string) []Problem {
 }
 
 func TestAnEnvironmentFileWithoutTheSwitchIsFine(t *testing.T) {
-	if problems := environmentProblems("YON_DATASOURCE_DRIVER=fylo\nYON_SERVICE_CLIENT_SECRET=\n"); len(problems) != 0 {
+	if problems := environmentProblems("YON_DATASOURCE_DRIVER=byckr\nYON_SERVICE_CLIENT_SECRET=\n"); len(problems) != 0 {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestAnEnvironmentFileThatTurnsTheTacCheckOffIsAProblem(t *testing.T) {
-	problems := environmentProblems("YON_DATASOURCE_DRIVER=fylo\nTAC_DEPENDENCIES_CHECK=false\n")
+	problems := environmentProblems("YON_DATASOURCE_DRIVER=byckr\nTAC_DEPENDENCIES_CHECK=false\n")
 	if len(problems) != 1 || problems[0].Line != 2 || !strings.Contains(problems[0].Reason, "TAC_DEPENDENCIES_CHECK=false") {
 		t.Fatalf("got %v", problems)
 	}
