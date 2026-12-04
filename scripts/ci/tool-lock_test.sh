@@ -5,7 +5,7 @@ set -uo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
 
 tool_lock_test_byckr_commit() {
-  echo 48461b9dc7b3ff3ea0c52f2b8f29fb7c21b3a28c
+  echo 2007bd49ad3829323b6b39fcd91107bb138c0439
 }
 
 tool_lock_test_kwyckr_commit() {
@@ -69,9 +69,24 @@ tool_lock_test_has_entry() {
 }
 
 tool_lock_test_byckr_version_and_checksums() {
-  tool_lock_test_expect_equal "byckr version" "26.45.07-develop.48461b9" "$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "f76371d4c887a4ffa502ed5de40a69526d02ed41f32f741dcc33a9558aec923d" "$(tool_lock_field byckr macos-arm64 5)"
-  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "7e1e4727ea40e09ca41e84159188fb6c8b185797caf517c54678d0858081ffa8" "$(tool_lock_field byckr linux-arm64 5)"
+  tool_lock_test_expect_equal "byckr version" "26.45.07-develop.2007bd4" "$(tool_lock_version byckr)"
+  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "53713baf104469311192cd1fa58828250bc479fefc7949c426f1062ead1d8df1" "$(tool_lock_field byckr macos-arm64 5)"
+  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "e6f5a999944d1f7e3fa6d3ba31183cd9b69c30327c6348fce32020c82b175cda" "$(tool_lock_field byckr linux-arm64 5)"
+  tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
+}
+
+tool_lock_test_repository_file() {
+  echo "$(cd "$(dirname "$0")/../.." && pwd)/$1"
+}
+
+tool_lock_test_defaults_follow_the_lock() {
+  local dockerfile version
+  dockerfile="$(tool_lock_test_repository_file Dockerfile)"
+  version="$(tool_lock_version byckr)"
+  tool_lock_test_expect_equal "the Dockerfile names the pinned byckr version" "ARG BYCKR_VERSION=$version" "$(grep '^ARG BYCKR_VERSION=' "$dockerfile")"
+  tool_lock_test_expect_equal "the Dockerfile names the pinned linux-arm64 checksum" "ARG BYCKR_SHA256_ARM64=$(tool_lock_field byckr linux-arm64 5)" "$(grep '^ARG BYCKR_SHA256_ARM64=' "$dockerfile")"
+  tool_lock_test_expect_equal "the native run looks in the pinned byckr folder" 1 "$(grep -c "Tools/byckr-$version}" "$(tool_lock_test_repository_file scripts/native/run-all.sh)")"
+  tool_lock_test_expect_equal "the devicebox test looks in the pinned byckr folder" 1 "$(grep -c "\"byckr-$version\"" "$(tool_lock_test_repository_file apps/devicebox/server/packages/devicebox/fyloStorage_test.go)")"
 }
 
 tool_lock_test_no_invented_byckr_platforms() {
@@ -178,6 +193,7 @@ tool_lock_test_main() {
   local work byckr_builds="${MESAIL_BYCKR_BUILDS:-}" kwyckr_builds="${MESAIL_KWYCKR_BUILDS:-}"
   work="$(mktemp -d)"
   tool_lock_test_byckr_version_and_checksums
+  tool_lock_test_defaults_follow_the_lock
   tool_lock_test_no_invented_byckr_platforms
   tool_lock_test_old_name_is_gone
   tool_lock_test_byckr_pins_the_gated_commit

@@ -60,7 +60,7 @@ ty_binary() {
 }
 
 byckr_folder() {
-  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07-develop.48461b9}"
+  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07-develop.2007bd4}"
 }
 
 atlas_image() {
