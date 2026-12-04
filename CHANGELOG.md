@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The `ty` pin in `scripts/ci/tools.lock` moves from the TACHYON release 26.46.02 to a
+  build of KWYCKR develop `0e31dd3a3f1e` (`cargo build --locked --offline --bin ty`,
+  debug; it still prints 26.46.02). The lock has one macos-arm64 line whose url is
+  `file://${MESAIL_KWYCKR_BUILDS}/<commit>/macos-arm64/ty`: set `MESAIL_KWYCKR_BUILDS` to
+  the folder that holds the KWYCKR builds, for example `<folder>/kwyckr-builds`
+  (`install-tools.sh` stops with that message when it is unset, empty or relative). There
+  is no Linux and no x64 `ty` build, so the CI install steps and the Lambda image stop with
+  a clear message until one exists; the Lambda image takes `ty` only from the `int-tools`
+  build context (`INT_TY_SHA256`). A binary with another checksum is refused by the gates,
+  with the fix named: install the pin, or set `MESAIL_TY`. `scripts/int/run.sh` calls a
+  pin a version, not a release.
 - Mesail moves from the FYLO names to the BYCKR names (FYLO was renamed
   BYCKR). `scripts/ci/tools.lock` pins the gated BYCKR build
   `48461b9dc7b3` (version `26.45.07-develop.48461b9`) for macos-arm64 and
