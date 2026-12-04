@@ -79,7 +79,6 @@ install_k3s_binary() {
   guest_sha_matches /usr/local/bin/k3s "$(pin 'k3s/files/k3s-arm64')"
   put_file "$node/config.yaml" /etc/rancher/k3s/config.yaml 0600
   put_file "$node/registries.yaml" /etc/rancher/k3s/registries.yaml 0644
-  guest sudo ln -sfn /usr/local/bin/k3s /usr/local/bin/kubectl
 }
 
 bind_targets() {

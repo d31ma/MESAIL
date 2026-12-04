@@ -55,6 +55,27 @@ Workloads on this node: FYLO owners set `terminationGracePeriodSeconds: 40` (nev
 that can block a drain; no DaemonSets; volumes only on the data disk, static local PVs only (one per `<name>.vol` folder that `node-folders.sh` makes), never a
 `hostPath`.
 
+## No `kubectl` link in the guest
+
+`install-node.sh` copies only the `k3s` binary. It does not make `/usr/local/bin/kubectl`, and the dev host must
+not have that link. Lima's guest agent runs `kubectl` about every 30 seconds as root. With the link in place, that
+run unpacks K3s's tools into `/var/lib/rancher/k3s/data` on the VM's own disk, also at boot, before the supervisor
+binds the image disk. The next bind is then refused (the folder is not empty) and the dev host is blocked (found
+2026-12-04). So every command, script and unit here uses `sudo k3s kubectl ...`.
+
+A K3s reinstall or upgrade with K3s's own install script makes the link again. Check for it before each host
+start, and rename it (never delete it) if it is back:
+
+```bash
+mesail-devhost exec ls -l /usr/local/bin/kubectl
+mesail-devhost exec sudo mv /usr/local/bin/kubectl /usr/local/bin/kubectl.off-<yyyymmdd>
+```
+
+On 2026-12-04 the dev host's link was renamed to `/usr/local/bin/kubectl.off-20261204`. To get the link back by
+hand (only for a short debug session), rename it back with
+`mesail-devhost exec sudo mv /usr/local/bin/kubectl.off-20261204 /usr/local/bin/kubectl`, and rename it again
+before the VM stops.
+
 ## What the dev host session sets up first
 
 - The dev host's memory from 6 to 8 GiB.
