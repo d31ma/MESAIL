@@ -23,8 +23,8 @@ tachyon_binary() {
   pinned_binary ty "${MESAIL_TY:-}" tachyon
 }
 
-fylo_binary() {
-  pinned_binary fylo "${MESAIL_FYLO:-}" fylo
+byckr_binary() {
+  pinned_binary byckr "${MESAIL_BYCKR:-}" byckr
 }
 
 log_folder() {
@@ -55,7 +55,7 @@ show_failure() {
 override_sha256() {
   case "$1" in
     ty) echo "${MESAIL_TY_SHA256:-}" ;;
-    fylo) echo "${MESAIL_FYLO_SHA256:-}" ;;
+    byckr) echo "${MESAIL_BYCKR_SHA256:-}" ;;
   esac
 }
 
@@ -77,15 +77,15 @@ pinned_tool_matches() {
 }
 
 check_versions() {
-  local ty="$1" fylo="$2"
+  local ty="$1" byckr="$2"
   pinned_tool_matches ty "$ty" || return 1
-  pinned_tool_matches fylo "$fylo" || return 1
+  pinned_tool_matches byckr "$byckr" || return 1
   go version | grep -Eq 'go1\.(2[7-9]|[3-9][0-9])' || { echo "Go 1.27 or newer is required"; return 1; }
 }
 
 use_pinned_tools() {
-  local ty="$1" fylo="$2"
-  PATH="$(dirname "$ty"):$(dirname "$fylo"):$PATH"
+  local ty="$1" byckr="$2"
+  PATH="$(dirname "$ty"):$(dirname "$byckr"):$PATH"
   export PATH
 }
 
@@ -238,23 +238,23 @@ slice_id() {
 
 fylo_root_base() {
   local root="$1" slice
-  if [ -n "${MESAIL_FYLO_ROOT:-}" ]; then echo "$MESAIL_FYLO_ROOT"; return; fi
+  if [ -n "${MESAIL_BYCKR_ROOT:-}" ]; then echo "$MESAIL_BYCKR_ROOT"; return; fi
   slice="$(slice_id "$root")" || return 1
   echo "$(atlas_mount_point)/slice-$slice"
 }
 
-uses_fylo() {
-  grep -qx 'YON_DATASOURCE_DRIVER=fylo' "$1/.env.example" 2> /dev/null
+uses_byckr() {
+  grep -qx 'YON_DATASOURCE_DRIVER=byckr' "$1/.env.example" 2> /dev/null
 }
 
 datasource_folder() {
-  sed -n 's|^YON_DATASOURCE_URL=fylo://||p' "$1/.env" | tail -1
+  sed -n 's|^YON_DATASOURCE_URL=\(/.*\)$|\1|p' "$1/.env" | tail -1
 }
 
 new_app_env() {
   local root="$1" app="$2" base
   base="$(fylo_root_base "$root")" || return 1
-  printf 'YON_DATASOURCE_DRIVER=fylo\nYON_DATASOURCE_URL=fylo://%s\n' "$base/$(basename "$app")" > "$app/.env"
+  printf 'YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL=%s\n' "$base/$(basename "$app")" > "$app/.env"
   echo "created $app/.env"
 }
 
@@ -267,7 +267,7 @@ ensure_app_env() {
 atlas_image_attached() {
   local mount_point
   mount_point="$(atlas_mount_point)"
-  MESAIL_FYLO_IMAGE_MOUNT="$mount_point" mesail_fylo_image_ready && return 0
+  MESAIL_BYCKR_IMAGE_MOUNT="$mount_point" mesail_fylo_image_ready && return 0
   echo "the FYLO test image is not attached at $mount_point and could not be attached; attach it by hand:"
   echo "diskutil image attach --mountOptions nobrowse --mountPoint $mount_point $(mesail_fylo_image_file)"
   return 1
@@ -294,7 +294,7 @@ emptied_fylo_folder() {
 
 ensure_fylo_folder() {
   local folder="$1"
-  [ -n "$folder" ] || { echo "no fylo:// YON_DATASOURCE_URL in .env"; return 0; }
+  [ -n "$folder" ] || { echo "no absolute path in YON_DATASOURCE_URL in .env (a url that starts with fylo:// is the old form; delete .env so it is made again)"; return 0; }
   folder_storage_ready "$folder" || return 1
   emptied_fylo_folder "$folder" || return 1
   mkdir -p "$folder" && echo "fylo root $folder"
@@ -347,7 +347,7 @@ app_gate_steps() {
   local ty="$1" app="$2" log="$3"
   local name status=0
   name="$(basename "$app")"
-  if uses_fylo "$app"; then
+  if uses_byckr "$app"; then
     run_step "$name fylo root" "$log" prepare_fylo_root "$(repository_root)" "$app" || return 1
   fi
   if app_kind_has_server "$app"; then
@@ -616,14 +616,14 @@ usage() {
   echo "                 dependencies.check on and .env and .env.example never turn TAC_DEPENDENCIES_CHECK off)" >&2
   echo "  FYLO roots go under ~/Developer/AtlasFylo/mesail/slice-<id>: <id> is MESAIL_SLICE when set, else" >&2
   echo "  the worktree folder's name without a slice- prefix (e12-kit-errors -> slice-e12-kit-errors);" >&2
-  echo "  MESAIL_FYLO_ROOT overrides the whole folder. A worktree that set MESAIL_SLICE before keeps" >&2
+  echo "  MESAIL_BYCKR_ROOT overrides the whole folder. A worktree that set MESAIL_SLICE before keeps" >&2
   echo "  its folder only while it still sets it; otherwise the old slice-<id> folder is left behind," >&2
   echo "  and its owner removes it after the merge (native runs keep \$TMPDIR/mesail-native/<owner>)" >&2
   echo "  each app's build output (apps/<app>/.tachyon) is removed when its steps end, pass or fail;" >&2
   echo "  MESAIL_KEEP_TACHYON=1 keeps it (for debugging)" >&2
   echo "  every run also checks docs/mesail/ERRORS.md against the error numbers in code" >&2
   echo "  (tools/errornumbers, ADR 0009; apps in tools/controllers/unconverted.list are skipped)" >&2
-  echo "  MESAIL_TY, MESAIL_FYLO  another ty or fylo binary; with MESAIL_TY_SHA256 or MESAIL_FYLO_SHA256" >&2
+  echo "  MESAIL_TY, MESAIL_BYCKR  another ty or byckr binary; with MESAIL_TY_SHA256 or MESAIL_BYCKR_SHA256" >&2
   echo "                  it may be a build other than the pin (checked by that SHA-256; scripts/int/run.sh)" >&2
   echo "  MESAIL_GOCACHE  the Go build cache (default on macOS: ~/Library/Caches/go-build-mesail," >&2
   echo "                  a local disk (on this Mac a link to HANGAR), not the ANVIL NFS link of ~/Library/Caches/go-build)" >&2
@@ -653,11 +653,11 @@ wanted() {
 run_gates() {
   local root="$1" folder="$2" selection="$3"
   shift 3
-  local ty fylo status=0
+  local ty byckr status=0
   ty="$(tachyon_binary)"
-  fylo="$(fylo_binary)"
-  run_step "versions" "$folder/versions.log" check_versions "$ty" "$fylo" || return 1
-  use_pinned_tools "$ty" "$fylo"
+  byckr="$(byckr_binary)"
+  run_step "versions" "$folder/versions.log" check_versions "$ty" "$byckr" || return 1
+  use_pinned_tools "$ty" "$byckr"
   run_step "error numbers" "$folder/error-numbers.log" error_number_check "$root" || status=1
   if wanted --apps-only "$@"; then shared_gates "$root" "$ty" "$folder" || status=1; fi
   if wanted --shared-only "$@"; then all_app_gates "$root" "$ty" "$folder" "$selection" || status=1; fi

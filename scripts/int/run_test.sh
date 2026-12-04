@@ -45,7 +45,7 @@ int_test_arguments() {
   local work="$1"
   int_test_rejects "$work" "an unknown step" "--steps takes native, a11y, menus, floci" --steps native,deploy
   int_test_rejects "$work" "a file without its hash" "--ty and --ty-sha256 go together" --ty "$work/ty"
-  int_test_rejects "$work" "a short hash" "--fylo-sha256 must be 64 lowercase hex characters" --fylo "$work/ty" --fylo-sha256 abc
+  int_test_rejects "$work" "a short hash" "--byckr-sha256 must be 64 lowercase hex characters" --byckr "$work/ty" --byckr-sha256 abc
   int_test_rejects "$work" "a short DuVay commit" "--duvay must be a full 40-character commit SHA" --duvay e08ae67
   int_test_rejects "$work" "a bad app list" "--native-apps takes a comma list of app names" --native-apps 'directory;rm'
   int_test_rejects "$work" "an unknown option" "unknown option --fast" --fast
@@ -81,6 +81,20 @@ int_test_missing_clone() {
   int_test_expect_contains "the worktree step failed" "| worktree | FAIL" "$summary"
 }
 
+int_test_byckr_summary() {
+  local work="$1" status summary hash
+  printf 'not a real byckr\n' > "$work/byckr"
+  hash="$(shasum -a 256 "$work/byckr" | awk '{ print $1 }')"
+  MESAIL_INT_LOGS="$work/byckr-logs" MESAIL_INT_WORK="$work/trees" MESAIL_INT_CLONE="$work/no-clone" "$(int_test_script)" \
+    --byckr-linux "$work/byckr" --byckr-linux-sha256 "$hash" --byckr-commit def456 --steps floci > "$work/byckr.out" 2>&1
+  status=$?
+  summary="$(int_test_only_summary "$work/byckr-logs")"
+  int_test_expect_status "a run with a byckr build ends as a failure here (no clone)" 1 "$status"
+  int_test_expect_contains "a matching byckr hash passes the builds step" "| builds | pass |" "$summary"
+  int_test_expect_contains "the summary names the BYCKR commit and the linux build" "- BYCKR: commit def456; macOS pin; linux byckr sha256 $hash" "$summary"
+  int_test_expect_missing "no byckr copy is left" "$(dirname "$summary")/tools"
+}
+
 main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-int-test.XXXXXX")"
@@ -90,6 +104,7 @@ main() {
   int_test_arguments "$work"
   int_test_checksum_mismatch "$work"
   int_test_missing_clone "$work"
+  int_test_byckr_summary "$work"
   echo "int harness: all checks passed"
 }
 

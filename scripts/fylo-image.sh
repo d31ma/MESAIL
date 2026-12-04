@@ -4,31 +4,31 @@
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/time-limit.sh"
 
 mesail_fylo_image_mount_point() {
-  echo "${MESAIL_FYLO_IMAGE_MOUNT:-$HOME/Developer/AtlasFylo/mesail}"
+  echo "${MESAIL_BYCKR_IMAGE_MOUNT:-$HOME/Developer/AtlasFylo/mesail}"
 }
 
 mesail_fylo_image_file() {
-  echo "${MESAIL_FYLO_IMAGE:-/Volumes/HANGAR/mesail-test/mesail-fylo-test.sparsebundle}"
+  echo "${MESAIL_BYCKR_IMAGE:-/Volumes/HANGAR/mesail-test/mesail-fylo-test.sparsebundle}"
 }
 
 mesail_fylo_image_lock() {
-  echo "${MESAIL_FYLO_IMAGE_LOCK:-$HOME/Library/Caches/mac-locks/mesail-fylo-image.lock}"
+  echo "${MESAIL_BYCKR_IMAGE_LOCK:-$HOME/Library/Caches/mac-locks/mesail-fylo-image.lock}"
 }
 
 mesail_fylo_image_check_seconds() {
-  echo "${MESAIL_FYLO_IMAGE_CHECK_SECONDS:-10}"
+  echo "${MESAIL_BYCKR_IMAGE_CHECK_SECONDS:-10}"
 }
 
 mesail_fylo_image_attach_seconds() {
-  echo "${MESAIL_FYLO_IMAGE_ATTACH_SECONDS:-120}"
+  echo "${MESAIL_BYCKR_IMAGE_ATTACH_SECONDS:-120}"
 }
 
 mesail_fylo_image_lock_wait_seconds() {
-  echo "${MESAIL_FYLO_IMAGE_LOCK_WAIT_SECONDS:-180}"
+  echo "${MESAIL_BYCKR_IMAGE_LOCK_WAIT_SECONDS:-180}"
 }
 
 mesail_fylo_image_busy_seconds() {
-  echo "${MESAIL_FYLO_IMAGE_BUSY_SECONDS:-30}"
+  echo "${MESAIL_BYCKR_IMAGE_BUSY_SECONDS:-30}"
 }
 
 mesail_fylo_image_real_mount_point() {

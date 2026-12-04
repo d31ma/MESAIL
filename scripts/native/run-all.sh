@@ -59,8 +59,8 @@ ty_binary() {
   echo "${MESAIL_TY:-$HOME/Developer/Tools/tachyon-26.46.02/ty}"
 }
 
-fylo_folder() {
-  echo "${MESAIL_FYLO_DIR:-$HOME/Developer/Tools/fylo-26.45.07}"
+byckr_folder() {
+  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07-develop.48461b9}"
 }
 
 atlas_image() {
@@ -101,8 +101,8 @@ yon_apps() {
   find "$(mesail_root)/apps" -mindepth 3 -maxdepth 3 -path '*/server/application.json' | awk -F/ '{print $(NF-2)}' | sort
 }
 
-owns_fylo() {
-  [ "$(jq -r --arg name "$1" '.services[] | select(.name == $name) | .fylo' "$(mesail_stack_file)")" = true ]
+owns_byckr() {
+  [ "$(jq -r --arg name "$1" '.services[] | select(.name == $name) | .byckr' "$(mesail_stack_file)")" = true ]
 }
 
 copy_app() {
@@ -123,7 +123,7 @@ declares_datasource() {
 point_copy_at_this_run() {
   local app="$1" file
   file="$(run_folder)/apps/$app/server/application.json"
-  sed -E -i '' -e "s#fylo:///mnt/data/$app#fylo://$(app_root_of "$app")#g" \
+  sed -E -i '' -e "s#\"/mnt/data/$app\"#\"$(app_root_of "$app")\"#g" \
     -e "s#\"dnsresolver\": *\"[^\"]*\"#\"dnsresolver\": \"http://directory.localhost:$(router_port)/_dev/dns-query\"#" "$file"
   "$(mesail_root)/deploy/lambda/rewrite-config.sh" "$file" "$(native_keycloak_url)" "port:$(router_port)"
 }
@@ -135,8 +135,8 @@ router_port() {
 add_datasource() {
   local app="$1"
   point_copy_at_this_run "$app"
-  if ! owns_fylo "$app" || declares_datasource "$app"; then return 0; fi
-  printf 'YON_DATASOURCE_DRIVER=fylo\nYON_DATASOURCE_URL=fylo://%s\n' "$(app_root_of "$app")" >> "$(run_folder)/apps/$app/.env"
+  if ! owns_byckr "$app" || declares_datasource "$app"; then return 0; fi
+  printf 'YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL=%s\n' "$(app_root_of "$app")" >> "$(run_folder)/apps/$app/.env"
 }
 
 write_profile() {
@@ -328,7 +328,7 @@ choose_app_ports() {
 start_app() {
   local app="$1" port
   port="$(app_port "$app")"
-  (cd "$(run_folder)/apps/$app" && PATH="$(fylo_folder):$PATH" YON_PROFILE=native \
+  (cd "$(run_folder)/apps/$app" && PATH="$(byckr_folder):$PATH" YON_PROFILE=native \
     exec "$(ty_binary)" start "$(run_folder)/apps/$app" --port "$port") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
   echo "$!" >> "$(run_folder)/pids"
   echo "$app $!" >> "$(run_folder)/servers"

@@ -21,6 +21,12 @@ fylo_image_test_expect_contains() {
   echo "ok   $name"
 }
 
+fylo_image_test_expect_equal() {
+  local name="$1" expected="$2" actual="$3"
+  if [ "$expected" != "$actual" ]; then fylo_image_test_fail "$name" "expected '$expected', got '$actual'"; fi
+  echo "ok   $name"
+}
+
 fylo_image_test_expect_at_most() {
   local name="$1" limit="$2" actual="$3"
   if [ "$actual" -gt "$limit" ]; then fylo_image_test_fail "$name" "took $actual s, limit $limit s"; fi
@@ -78,7 +84,7 @@ fylo_image_test_dead_hangar() {
   local work="$1" started finished status
   fylo_image_test_detach
   started="$(date +%s)"
-  ( export MESAIL_FYLO_IMAGE_CHECK_SECONDS=1
+  ( export MESAIL_BYCKR_IMAGE_CHECK_SECONDS=1
     mesail_fylo_image_present() { sleep 5; }
     mesail_fylo_image_ready 2> "$work/dead.err" )
   status=$?
@@ -167,7 +173,7 @@ fylo_image_test_stops_when_attached_read_only() {
 
 fylo_image_test_missing_image_file() {
   local work="$1" status
-  ( export MESAIL_FYLO_IMAGE="$work/no-such.sparsebundle"
+  ( export MESAIL_BYCKR_IMAGE="$work/no-such.sparsebundle"
     mesail_fylo_image_ready 2> "$work/missing.err" )
   status=$?
   fylo_image_test_expect_status "a missing image file fails" 1 "$status"
@@ -179,13 +185,26 @@ fylo_image_test_cleanup() {
   rm -rf "$1"
 }
 
+fylo_image_test_reads_the_byckr_names() {
+  ( export MESAIL_BYCKR_IMAGE=/test/image.sparsebundle MESAIL_BYCKR_IMAGE_MOUNT=/test/mount MESAIL_BYCKR_IMAGE_LOCK=/test/lock
+    export MESAIL_BYCKR_IMAGE_CHECK_SECONDS=11 MESAIL_BYCKR_IMAGE_ATTACH_SECONDS=22 MESAIL_BYCKR_IMAGE_LOCK_WAIT_SECONDS=33 MESAIL_BYCKR_IMAGE_BUSY_SECONDS=44
+    fylo_image_test_expect_equal "the image file comes from MESAIL_BYCKR_IMAGE" /test/image.sparsebundle "$(mesail_fylo_image_file)"
+    fylo_image_test_expect_equal "the mount point comes from MESAIL_BYCKR_IMAGE_MOUNT" /test/mount "$(mesail_fylo_image_mount_point)"
+    fylo_image_test_expect_equal "the lock comes from MESAIL_BYCKR_IMAGE_LOCK" /test/lock "$(mesail_fylo_image_lock)"
+    fylo_image_test_expect_equal "the check time comes from MESAIL_BYCKR_IMAGE_CHECK_SECONDS" 11 "$(mesail_fylo_image_check_seconds)"
+    fylo_image_test_expect_equal "the attach time comes from MESAIL_BYCKR_IMAGE_ATTACH_SECONDS" 22 "$(mesail_fylo_image_attach_seconds)"
+    fylo_image_test_expect_equal "the lock wait comes from MESAIL_BYCKR_IMAGE_LOCK_WAIT_SECONDS" 33 "$(mesail_fylo_image_lock_wait_seconds)"
+    fylo_image_test_expect_equal "the busy time comes from MESAIL_BYCKR_IMAGE_BUSY_SECONDS" 44 "$(mesail_fylo_image_busy_seconds)" )
+}
+
 fylo_image_test_main() {
   local work
+  fylo_image_test_reads_the_byckr_names || exit 1
   work="$(mktemp -d)"
   # shellcheck disable=SC2064
   trap "fylo_image_test_cleanup '$work'" EXIT
-  export MESAIL_FYLO_IMAGE="$work/test.sparsebundle" MESAIL_FYLO_IMAGE_MOUNT="$work/mount" MESAIL_FYLO_IMAGE_LOCK="$work/locks/fylo-image.lock"
-  fylo_image_test_make_image "$MESAIL_FYLO_IMAGE" || fylo_image_test_fail "setup" "hdiutil could not make $MESAIL_FYLO_IMAGE"
+  export MESAIL_BYCKR_IMAGE="$work/test.sparsebundle" MESAIL_BYCKR_IMAGE_MOUNT="$work/mount" MESAIL_BYCKR_IMAGE_LOCK="$work/locks/fylo-image.lock"
+  fylo_image_test_make_image "$MESAIL_BYCKR_IMAGE" || fylo_image_test_fail "setup" "hdiutil could not make $MESAIL_BYCKR_IMAGE"
   fylo_image_test_attaches_when_missing "$work"
   fylo_image_test_keeps_a_mounted_image "$work"
   fylo_image_test_two_gates_at_once "$work"
