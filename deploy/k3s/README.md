@@ -40,7 +40,9 @@ The dev host supervisor's procedure is the one to use (staged at
 
 1. `sudo k3s kubectl drain mesail --ignore-daemonsets --delete-emptydir-data --grace-period=-1 --timeout=150s`
    (each pod gets its own grace period; the node stays cordoned), then wait up to 60 s until no container runs.
-2. `sudo systemctl stop zot-forward.service k3s.service`.
+2. `sudo systemctl stop zot-forward.service`, then `develop-sites-forward.service` (PaaS `develop`'s forward), then
+   `k3s.service`. The supervisor runs each stop by itself and only logs its return code, so a forward unit that is
+   not installed yet does not stop the procedure.
 3. Leftover `containerd-shim-runc-v2` processes under `/var/lib/rancher/k3s/data`: TERM, then KILL, each pid logged.
 4. Unmount only the mounts below the three binds, deepest first.
 5. `fuser -vm /mnt/mesail-k3s`: if anything is open, the VM stop is refused and retried every 15 s; otherwise
@@ -104,6 +106,11 @@ This node is for local development on this Mac and is NEVER exposed to the inter
 - No `LoadBalancer`, external IPs, public Ingress, Tailscale or public DNS. A NodePort stays inside the VM:
   the guard rejects the K3s ports (API 6443, kubelet, kube-proxy, NodePorts, flannel) on `eth0`.
 - Zot is `ClusterIP`, reached through a port-forward on the guest's loopback and the Lima forward to `127.0.0.1:15000`.
+- The site Caddy of PaaS `develop` is reached the same way. PaaS owns the unit `develop-sites-forward.service`
+  (`apps/k3s-pilot/develop-forwards/` in the PaaS repository, not here). It runs
+  `/usr/local/bin/k3s kubectl ... -n develop port-forward --address 127.0.0.1 service/develop-sites 28000:8080` in the
+  guest, and the Lima forward sends guest `127.0.0.1:28000` to `127.0.0.1:28000` on the Mac. The dev host installs the
+  unit after `develop/develop-sites` has a Ready pod; until then port 28000 does not answer.
 - `node-check.sh` fails on a `LoadBalancer` or external-IP Service, on port 15000 listening anywhere but
   `127.0.0.1`, or when the guard is missing.
 
