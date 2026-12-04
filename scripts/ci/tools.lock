@@ -1,4 +1,4 @@
-ty 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/0e31dd3a3f1e058a172f1e1e79582b69886d4ae9/macos-arm64/ty dac86c2e800a6aad2b9bd9b131501e55376ee7962448fbf9a2c64c02b1b66944 -
+ty 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/d3057120aab54336d354c8c8a2e45a6896840ffc/macos-arm64/ty 10ccb79c6ae1166fa46474d9abef84c04611367aedb224a08fc07d08f0fb8cb0 -
 byckr 26.45.07-develop.2007bd4 linux-arm64 file://${MESAIL_BYCKR_BUILDS}/2007bd49ad3829323b6b39fcd91107bb138c0439/linux-arm64/byckr e6f5a999944d1f7e3fa6d3ba31183cd9b69c30327c6348fce32020c82b175cda -
 byckr 26.45.07-develop.2007bd4 macos-arm64 file://${MESAIL_BYCKR_BUILDS}/2007bd49ad3829323b6b39fcd91107bb138c0439/macos-arm64/byckr 53713baf104469311192cd1fa58828250bc479fefc7949c426f1062ead1d8df1 -
 go 1.27.3 linux-x64 https://go.dev/dl/go1.27.3.linux-amd64.tar.gz 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 go/bin

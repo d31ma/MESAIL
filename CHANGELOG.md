@@ -10,7 +10,7 @@
   default folder and the devicebox test's default folder follow it. `tool-lock_test.sh` now
   fails when one of them drifts from the lock. The new build may report machine protocol 2.
 - The `ty` pin in `scripts/ci/tools.lock` moves from the TACHYON release 26.46.02 to a
-  build of KWYCKR develop `0e31dd3a3f1e` (`cargo build --locked --offline --bin ty`,
+  build of KWYCKR develop `d3057120aab5` (gated, `cargo build --locked --bin ty`,
   debug; it still prints 26.46.02). The lock has one macos-arm64 line whose url is
   `file://${MESAIL_KWYCKR_BUILDS}/<commit>/macos-arm64/ty`: set `MESAIL_KWYCKR_BUILDS` to
   the folder that holds the KWYCKR builds, for example `<folder>/kwyckr-builds`
