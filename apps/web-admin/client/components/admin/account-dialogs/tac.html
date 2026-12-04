@@ -1,7 +1,7 @@
 <div class="contents">
   <switch :value="accountAction.dialog">
     <case :when="'reset'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.resetHeading" heading-level="2" aria-describedby="account-reset-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.resetHeading" heading-level="2" aria-describedby="account-reset-text" on:close="accountAction.close()">
         <form method="dialog" class="dialog-text grid gap-4" aria-label="Reset the password" on:submit="accountAction.resetWith($event.target.elements.newPassword.value)">
           <p id="account-reset-text">This is the one password of {accountAction.firstName} for every domain. {accountAction.firstName} is signed out everywhere and must choose a new password at the next sign-in.</p>
           <logic :if="accountAction.passwordProblem != ''">
@@ -18,7 +18,7 @@
       </w-dialog>
     </case>
     <case :when="'totp'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.twoStepHeading" heading-level="2" aria-describedby="account-totp-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.twoStepHeading" heading-level="2" aria-describedby="account-totp-text" on:close="accountAction.close()">
         <div class="dialog-text grid gap-4">
           <p id="account-totp-text">Use this when {accountAction.firstName} lost the phone with the authenticator app. {accountAction.firstName} then signs in with the password only, in every domain, and can set up 2-step sign-in again in Settings.</p>
           <div class="dialog-actions flex flex-wrap justify-end gap-2">
@@ -29,7 +29,7 @@
       </w-dialog>
     </case>
     <case :when="'disable'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.turnOffHeading" heading-level="2" aria-describedby="account-disable-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.turnOffHeading" heading-level="2" aria-describedby="account-disable-text" on:close="accountAction.close()">
         <div class="dialog-text grid gap-4">
           <p id="account-disable-text">{accountAction.firstName} is signed out within a minute and cannot sign in to any domain. Messages and addresses stay. You can turn the account on again later.</p>
           <div class="dialog-actions flex flex-wrap justify-end gap-2">
@@ -40,7 +40,7 @@
       </w-dialog>
     </case>
     <case :when="'rename'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.renameHeading" heading-level="2" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.renameHeading" heading-level="2" on:close="accountAction.close()">
         <form method="dialog" class="dialog-text grid gap-4" aria-label="Change the name" on:submit="accountAction.renameWith($event.target.elements.displayName.value)">
           <logic :if="accountAction.nameProblem != ''">
             <w-text-field label="Display name" name="displayName" autocomplete="off" required autofocus :value="accountAction.name" :error="accountAction.nameProblem"></w-text-field>
@@ -56,7 +56,7 @@
       </w-dialog>
     </case>
     <case :when="'delete'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.deleteHeading" heading-level="2" aria-describedby="account-delete-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.deleteHeading" heading-level="2" aria-describedby="account-delete-text" on:close="accountAction.close()">
         <form method="dialog" class="dialog-text grid gap-4" aria-label="Delete the person" on:submit="accountAction.deleteWith($event.target.elements.confirm.value)">
           <ul class="dialog-list grid gap-2" id="account-delete-text">
             <li>The account of {accountAction.firstName} is deleted, and {accountAction.firstName} leaves every domain.</li>
@@ -78,7 +78,7 @@
       </w-dialog>
     </case>
     <case :when="'done'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.doneTitle" heading-level="2" aria-describedby="account-done-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.doneTitle" heading-level="2" aria-describedby="account-done-text" on:close="accountAction.close()">
         <div class="dialog-text grid gap-4">
           <p class="note note--ok flex items-start gap-3 px-4 py-3" role="status"><w-icon name="check" class="mt-0.5" aria-hidden="true"></w-icon><span id="account-done-text">{accountAction.doneText}</span></p>
           <div class="dialog-actions flex flex-wrap justify-end gap-2"><w-btn variant="flat" on:click="accountAction.close()">Done</w-btn></div>
@@ -86,7 +86,7 @@
       </w-dialog>
     </case>
     <case :when="'forbidden'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" :heading="accountAction.forbiddenHeading" heading-level="2" role="alertdialog" aria-describedby="account-forbidden-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.forbiddenHeading" heading-level="2" role="alertdialog" aria-describedby="account-forbidden-text" on:close="accountAction.close()">
         <div class="dialog-text grid gap-4">
           <div class="grid gap-2" id="account-forbidden-text">
             <p>{accountAction.name} is also a member of a domain you do not manage. A change to the account would change the sign-in there too.</p>
@@ -97,7 +97,7 @@
       </w-dialog>
     </case>
     <case :when="'failed'">
-      <w-dialog open class="sheet-dialog" max-width="32rem" heading="Nothing changed" heading-level="2" role="alertdialog" aria-describedby="account-failed-text" on:close="accountAction.close()">
+      <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" heading="Nothing changed" heading-level="2" role="alertdialog" aria-describedby="account-failed-text" on:close="accountAction.close()">
         <div class="dialog-text grid gap-4">
           <p id="account-failed-text">We cannot reach the directory right now. Try again in a minute.</p>
           <div class="dialog-actions flex flex-wrap justify-end gap-2"><w-btn variant="flat" on:click="accountAction.close()">OK</w-btn></div>
