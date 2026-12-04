@@ -173,7 +173,7 @@ ul {
 }
 
 .w-dialog-body {
-  padding-top: var(--w-space-2);
+  padding-top: calc(var(--w-space-2) + 12px);
   padding-bottom: var(--w-space-5);
 }
 

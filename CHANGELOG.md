@@ -47,6 +47,18 @@
   build context (`MESAIL_INT_TOOLS`), checked against the pinned SHA-256.
   This needs a `ty` built from KWYCKR develop: the pinned `ty` 26.46.02
   knows only the `fylo` driver, the `fylo://` url and the `fylo` program.
+
+- The vendored DuVay moves from v26.46.03 (ba8f682) to the DuVay develop
+  commit 1d4cc7d5f95a1cc0ad5d1d7d07dc8149f98f7a34, which has no release tag.
+  `scripts/vendor/duvay.sh` pins the commit with the release label `develop`;
+  `PROVENANCE.json` names the commit, and the version stays 26.46.03 (the
+  value in DuVay's own `package.json`). `duvay-mesail.js`, `duvay-mesail.css`,
+  `PROVENANCE.json` and the two `manifest.json` checksums of `web` and
+  `web-admin` are regenerated with `scripts/vendor/duvay.sh`. Visible changes:
+  the light-theme `--w-text-very-subtle` colour is darker, the one `info`
+  alert in settings uses the new info colours, dialog padding moves, and
+  closed menus are hidden and leave the Tab order.
+
 - The Floci test stack proves mail to outside addresses (slice K34).
   `mail-out` relays it to a small SMTP sink from `tests/relaysink`, in the
   test stack only (`deploy/floci/compose.relay-sink.yaml`, its own

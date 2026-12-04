@@ -2,8 +2,8 @@
 set -euo pipefail
 
 duvay_repository() { echo "https://github.com/d31ma/DUVAY"; }
-pinned_release() { echo "v26.46.03"; }
-pinned_commit() { echo "ba8f682a266fdfe28627d5331f457db52a0ae73e"; }
+pinned_release() { echo "develop"; }
+pinned_commit() { echo "1d4cc7d5f95a1cc0ad5d1d7d07dc8149f98f7a34"; }
 duvay_version() { echo "26.46.03"; }
 duvay_commit() { echo "${MESAIL_DUVAY_COMMIT:-$(pinned_commit)}"; }
 package_name() { echo "@d31ma/duvay"; }
