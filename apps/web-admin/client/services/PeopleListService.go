@@ -101,6 +101,7 @@ func (people *PeopleListService) rowsOf(items []PersonSummary) []PersonRow {
 
 func (people *PeopleListService) rowOf(item PersonSummary) PersonRow {
 	state := people.shownState(item)
+	menuId := "person-menu-" + item.PersonId
 	return PersonRow{
 		PersonId:       item.PersonId,
 		Name:           item.DisplayName,
@@ -115,7 +116,8 @@ func (people *PeopleListService) rowOf(item PersonSummary) PersonRow {
 		Deleting:       state == people.deleting(),
 		Disabled:       item.State == people.disabled(),
 		AccountManaged: item.State != people.deleted(),
-		MenuId:         "person-menu-" + item.PersonId,
+		MenuId:         menuId,
+		Account:        AccountPerson{PersonId: item.PersonId, Name: item.DisplayName, Username: item.Username, MenuId: menuId},
 		ActionsLabel:   "Actions for " + item.DisplayName,
 		AccountLabel:   "Account of " + item.DisplayName + ", in every domain",
 		DomainsLabel:   "Domains of " + item.DisplayName,

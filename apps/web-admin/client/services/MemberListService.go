@@ -93,6 +93,7 @@ func (list *MemberListService) rowsOf(items []MemberSummary) []MemberRow {
 }
 
 func (list *MemberListService) rowOf(item MemberSummary) MemberRow {
+	menuId := "member-menu-" + item.MemberId
 	return MemberRow{
 		MemberId:       item.MemberId,
 		Name:           item.DisplayName,
@@ -102,7 +103,8 @@ func (list *MemberListService) rowOf(item MemberSummary) MemberRow {
 		Admin:          item.Admin,
 		AccountManaged: item.AccountManaged,
 		You:            item.Username != "" && item.Username == list.session.Username,
-		MenuId:         "member-menu-" + item.MemberId,
+		MenuId:         menuId,
+		Account:        AccountPerson{PersonId: item.MemberId, Name: item.DisplayName, Username: item.Username, MenuId: menuId},
 		ActionsLabel:   "Actions for " + item.DisplayName,
 		AccountLabel:   "Account of " + item.DisplayName + ", in every domain",
 	}

@@ -741,6 +741,15 @@
   local-calendar request identities so reconnect retries cannot duplicate an
   accepted operation after a lost HTTP response.
 
+- A dialog opened from a row menu of the admin app gives focus back to that
+  menu's button when it closes. The account dialogs of the People and Members
+  screens are removed from the page when they close, so the menu button
+  was no longer the focused element and focus fell to the page. Each row now
+  carries its `account` (person id, name, username and the id of its menu
+  button), `AccountActionService.Ask` takes that value, and every dialog sets
+  `return-focus` to `returnFocusId`. This works with the DuVay bundle that
+  knows `return-focus` (commit 1d4cc7d5 or later).
+
 ## Unreleased — Phase 1 Go Runtime Foundation
 
 - Completed native mail-transport qualification with real ESMTP/STARTTLS/MIME

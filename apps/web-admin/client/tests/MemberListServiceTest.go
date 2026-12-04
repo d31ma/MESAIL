@@ -28,6 +28,15 @@ func (test *MemberListServiceTest) TestOpenedListsTheMembersOfTheDomain() {
 	Assert.Equals("Role in example.com", list.RoleLabel)
 }
 
+func (test *MemberListServiceTest) TestEveryRowCarriesThePersonOfItsMenu() {
+	list := test.opened()
+	Assert.Equals("ana-id", list.Rows[0].Account.PersonId)
+	Assert.Equals("Ana Ruiz", list.Rows[0].Account.Name)
+	Assert.Equals("ana", list.Rows[0].Account.Username)
+	Assert.Equals("member-menu-ana-id", list.Rows[0].Account.MenuId)
+	Assert.Equals(list.Rows[0].MenuId, list.Rows[0].Account.MenuId)
+}
+
 func (test *MemberListServiceTest) TestOpenedCountsTheMembers() {
 	list := test.opened()
 	Assert.Equals("2 members", list.Heading)

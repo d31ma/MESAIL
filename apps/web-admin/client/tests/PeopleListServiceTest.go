@@ -29,6 +29,15 @@ func (test *PeopleListServiceTest) TestOpenedListsEveryPerson() {
 	Assert.Equals("AR", people.Rows[0].Initials)
 }
 
+func (test *PeopleListServiceTest) TestEveryRowCarriesThePersonOfItsMenu() {
+	people := test.opened()
+	Assert.Equals("ana-id", people.Rows[0].Account.PersonId)
+	Assert.Equals("Ana Ruiz", people.Rows[0].Account.Name)
+	Assert.Equals("ana", people.Rows[0].Account.Username)
+	Assert.Equals("person-menu-ana-id", people.Rows[0].Account.MenuId)
+	Assert.Equals(people.Rows[0].MenuId, people.Rows[0].Account.MenuId)
+}
+
 func (test *PeopleListServiceTest) TestStatesHavePlainNames() {
 	people := test.opened()
 	Assert.Equals("Active", people.Rows[0].StateText)

@@ -12,7 +12,7 @@ func (test *AccountActionServiceTest) asked(dialog string, personId string) *Acc
 	test.construct(session)
 	account := &AccountActionService{session: session, problems: &AdminProblemService{}, rules: &UsernameRuleService{}}
 	test.construct(account)
-	account.Ask(dialog, personId, "Dan Example", "dan")
+	account.Ask(dialog, AccountPerson{PersonId: personId, Name: "Dan Example", Username: "dan", MenuId: "person-menu-" + personId})
 	return account
 }
 
@@ -21,6 +21,17 @@ func (test *AccountActionServiceTest) TestAskOpensTheDialogForThePerson() {
 	Assert.Equals("reset", account.Dialog)
 	Assert.Equals("Dan", account.FirstName)
 	Assert.Equals("dan", account.Username)
+}
+
+func (test *AccountActionServiceTest) TestAskKeepsTheMenuButtonToReturnFocusTo() {
+	account := test.asked("reset", "dan-id")
+	Assert.Equals("person-menu-dan-id", account.ReturnFocusId)
+}
+
+func (test *AccountActionServiceTest) TestAskForANewPersonReplacesTheMenuButton() {
+	account := test.asked("reset", "dan-id")
+	account.Ask("rename", AccountPerson{PersonId: "eve-id", Name: "Eve Example", Username: "eve", MenuId: "person-menu-eve-id"})
+	Assert.Equals("person-menu-eve-id", account.ReturnFocusId)
 }
 
 func (test *AccountActionServiceTest) TestAskNamesThePersonInEveryDialog() {

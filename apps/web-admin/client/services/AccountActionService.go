@@ -3,6 +3,7 @@ import "strings"
 // @Service
 type AccountActionService struct {
 	Dialog           string
+	ReturnFocusId    string
 	PersonId         string
 	Name             string
 	FirstName        string
@@ -33,12 +34,13 @@ type AccountActionService struct {
 	applicationEventPublisher ApplicationEventPublisher
 }
 
-func (account *AccountActionService) Ask(dialog string, personId string, name string, username string) {
-	account.PersonId = personId
-	account.Name = name
-	account.FirstName = strings.Fields(name + " " + username)[0]
-	account.Username = username
-	account.writeHeadings(name, username)
+func (account *AccountActionService) Ask(dialog string, person AccountPerson) {
+	account.PersonId = person.PersonId
+	account.Name = person.Name
+	account.FirstName = strings.Fields(person.Name + " " + person.Username)[0]
+	account.Username = person.Username
+	account.ReturnFocusId = person.MenuId
+	account.writeHeadings(person.Name, person.Username)
 	account.PasswordProblem = ""
 	account.NameProblem = ""
 	account.ConfirmProblem = ""
@@ -71,7 +73,7 @@ func (account *AccountActionService) TurnOff() {
 }
 
 func (account *AccountActionService) TurnOn(personId string, name string) {
-	account.Ask("", personId, name, "")
+	account.Ask("", AccountPerson{PersonId: personId, Name: name})
 	account.changeState("active")
 	account.Notice = account.noticeAfter(account.Problem, name+" can sign in again.")
 	account.Dialog = account.dialogAfter(account.Problem, "")
