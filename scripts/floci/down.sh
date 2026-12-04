@@ -78,7 +78,7 @@ trace_order() {
 
 save_trace() {
   local container="$1" folder
-  if [ "$MESAIL_FYLO_TRACE" != 1 ]; then return 0; fi
+  if [ "$MESAIL_BYCKR_TRACE" != 1 ]; then return 0; fi
   folder="$(mesail_log_dir)/fylo-trace/$container"
   mkdir -p "$folder"
   docker cp "$container:/tmp/fylo-trace-start.log" "$folder/" > /dev/null 2>&1 || return 0

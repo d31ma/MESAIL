@@ -63,7 +63,7 @@ data:
       fi
       printf '%s\n' '{"op":"findDocs","collection":"probe","query":{"$ops":[]},"page":{"limit":256}}'
     }
-    answers=$(requests | fylo exec --loop --root /mnt/data/nodecheck)
+    answers=$(requests | byckr exec --loop --root /mnt/data/nodecheck)
     echo "$answers"
     grep -q "$PROBE_MARKER" <<< "$answers" || { echo "probe: marker $PROBE_MARKER not read back"; exit 1; }
     echo "probe: $PROBE_MODE ok, root /mnt/data/nodecheck"

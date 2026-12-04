@@ -22,8 +22,8 @@ service_secrets() {
 }
 
 write_env() {
-  printf 'YON_DATASOURCE_DRIVER=fylo\n'
-  printf 'YON_DATASOURCE_URL=fylo://%s\n' "$MESAIL_DATA_ROOT"
+  printf 'YON_DATASOURCE_DRIVER=byckr\n'
+  printf 'YON_DATASOURCE_URL=%s\n' "$MESAIL_DATA_ROOT"
   printf 'YON_REALTIME_GATEWAY_URL=http://%s\n' "$management_address"
   printf 'YON_REALTIME_GATEWAY_SECRET=%s\n' "$MESAIL_REALTIME_GATEWAY_SECRET"
   service_secrets

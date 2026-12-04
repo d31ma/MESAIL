@@ -11,9 +11,9 @@ answer_seconds() {
   echo 600
 }
 
-fylo_binary() {
-  if [ -x /usr/local/lib/mesail/fylo.real ]; then echo /usr/local/lib/mesail/fylo.real; return; fi
-  command -v fylo
+byckr_binary() {
+  if [ -x /usr/local/lib/mesail/byckr.real ]; then echo /usr/local/lib/mesail/byckr.real; return; fi
+  command -v byckr
 }
 
 marker_file() {
@@ -101,13 +101,13 @@ unpack() {
 
 start_fylo() {
   local name="$1"
-  coproc FYLO { exec "$(fylo_binary)" exec --loop --root "/mnt/data/$name" --max-request-bytes 1048576 --max-response-bytes 8388608 2>> /tmp/fylo-capture-stderr.log; }
+  coproc BYCKR { exec "$(byckr_binary)" exec --loop --root "/mnt/data/$name" --max-request-bytes 1048576 --max-response-bytes 8388608 2>> /tmp/fylo-capture-stderr.log; }
 }
 
 ask() {
   local request="$1" answer
-  printf '%s\n' "$request" >&"${FYLO[1]}"
-  if ! IFS= read -r -t "$(answer_seconds)" answer <&"${FYLO[0]}"; then echo "no-answer-within-$(answer_seconds)s"; return 1; fi
+  printf '%s\n' "$request" >&"${BYCKR[1]}"
+  if ! IFS= read -r -t "$(answer_seconds)" answer <&"${BYCKR[0]}"; then echo "no-answer-within-$(answer_seconds)s"; return 1; fi
   jq -r '"ok=\(.ok) code=\(.error.code // .code // "none")"' <<< "$answer" 2> /dev/null || echo "answer=not-json"
 }
 
@@ -126,9 +126,9 @@ store_steps() {
 }
 
 stop_fylo() {
-  local input="${FYLO[1]}"
+  local input="${BYCKR[1]}"
   exec {input}>&-
-  wait "$FYLO_PID" 2> /dev/null
+  wait "$BYCKR_PID" 2> /dev/null
   echo "fylo exit rc=$?"
 }
 
@@ -154,7 +154,7 @@ main() {
   : > "$(created_list)"
   # shellcheck disable=SC2064
   trap "remove_copy '$name' '$volume'" EXIT
-  echo "fylo $("$(fylo_binary)" --version 2>&1 | head -1), user $(id -u):$(id -g), FYLO_ variables: $(env | grep -c '^FYLO_')"
+  echo "byckr $("$(byckr_binary)" --version 2>&1 | head -1), user $(id -u):$(id -g), YCKR_ variables: $(env | grep -c '^YCKR_')"
   unpack "$name" "$volume" || return 1
   time_fylo "$name" "$steps" || echo "timing stopped early (see the line above)"
   remember_owner_files "$name"

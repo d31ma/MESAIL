@@ -67,7 +67,7 @@ image_uri() {
 
 storage_arguments() {
   local service="$1"
-  if [ "$(mesail_service_field "$service" fylo)" != true ]; then return; fi
+  if [ "$(mesail_service_field "$service" byckr)" != true ]; then return; fi
   echo "--vpc-config SubnetIds=$(mesail_stack .network.subnet),SecurityGroupIds=$(mesail_stack .network.securityGroup)"
   echo "--file-system-configs Arn=$(access_point_arn "$(access_point_name "$service")"),LocalMountPath=$(mesail_stack .fileSystem.mountPath)"
 }
@@ -158,7 +158,7 @@ update_function() {
 
 stop_old_writers() {
   local service="$1"
-  if [ "$(mesail_service_field "$service" fylo)" != true ]; then return; fi
+  if [ "$(mesail_service_field "$service" byckr)" != true ]; then return; fi
   "$(dirname "$0")/writers.sh" before-redeploy "$service"
 }
 
@@ -174,7 +174,7 @@ ensure_function() {
 
 limit_writers() {
   local service="$1"
-  if [ "$(mesail_service_field "$service" fylo)" != true ]; then return; fi
+  if [ "$(mesail_service_field "$service" byckr)" != true ]; then return; fi
   mesail_aws lambda put-function-concurrency --function-name "$(function_name "$service")" --reserved-concurrent-executions 1
 }
 

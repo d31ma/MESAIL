@@ -30,7 +30,7 @@ mesail_load_settings() {
   export MESAIL_ROUTER_URL="${MESAIL_ROUTER_URL:-http://127.0.0.1:$MESAIL_ROUTER_PORT}"
   export MESAIL_IMAGE_TAG="${MESAIL_IMAGE_TAG:-dev}"
   export MESAIL_SMTP_PORT="${MESAIL_SMTP_PORT:-$(mesail_stack .smtp.port)}"
-  export MESAIL_FYLO_TRACE="${MESAIL_FYLO_TRACE:-0}"
+  export MESAIL_BYCKR_TRACE="${MESAIL_BYCKR_TRACE:-0}"
   export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1 AWS_PAGER=""
   unset AWS_PROFILE AWS_SESSION_TOKEN
   mesail_log_dir > /dev/null
@@ -113,7 +113,7 @@ mesail_load_secrets() {
 }
 
 mesail_single_writers() {
-  mesail_stack '[.services[] | select(.fylo and (.kind // "lambda") == "lambda") | .name] | join(",")'
+  mesail_stack '[.services[] | select(.byckr and (.kind // "lambda") == "lambda") | .name] | join(",")'
 }
 
 mesail_directory_setting() {

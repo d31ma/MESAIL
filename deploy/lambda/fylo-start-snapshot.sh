@@ -37,7 +37,7 @@ skip_line() {
 
 main() {
   local root="${1:-}" size
-  if [ "${MESAIL_FYLO_TRACE:-0}" != 1 ]; then return 0; fi
+  if [ "${MESAIL_BYCKR_TRACE:-0}" != 1 ]; then return 0; fi
   if [ -z "$root" ] || [ ! -d "$root" ]; then skip_line "${root:-none}" "no root folder"; return 0; fi
   size="$(root_bytes "$root")"
   if [ "$size" -gt "$(limit_bytes)" ]; then skip_line "$root" "root is $size bytes, over $(limit_bytes)"; return 0; fi

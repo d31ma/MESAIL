@@ -58,11 +58,11 @@ ARG GO_SHA256_AMD64=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e37
 ARG TACHYON_VERSION=26.46.02
 ARG TY_SHA256_ARM64=3006c7bcd1bd7e879055d60492b307c2903dde61ec72bb36950ace7ff3031b2e
 ARG TY_SHA256_AMD64=125423c88dac3e888cc442c807f1beffc10ff8e5db2ac4cd70b331ecda5ea1fd
-ARG FYLO_VERSION=26.45.07
-ARG FYLO_SHA256_ARM64=45b83a0211a45bc3d50ee487867513c2c135b53bc914c728f78311f8b712667c
-ARG FYLO_SHA256_AMD64=c198bd3cb9651578756229eddde732ab810422c6ba5fc4a3cb4678d542bdc1cd
+ARG BYCKR_VERSION=26.45.07-develop.48461b9
+ARG BYCKR_SHA256_ARM64=7e1e4727ea40e09ca41e84159188fb6c8b185797caf517c54678d0858081ffa8
+ARG BYCKR_SHA256_AMD64=
 ARG INT_TY_SHA256=
-ARG INT_FYLO_SHA256=
+ARG INT_BYCKR_SHA256=
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 COPY --chmod=755 deploy/lambda/install-tools.sh /usr/local/lib/mesail/install-tools.sh
 COPY --from=int-tools / /tmp/int-tools/
@@ -73,16 +73,16 @@ RUN set -eu \
  && apt-get purge -y -q curl \
  && apt-get autoremove -y -q \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log /tmp/*
-ARG MESAIL_FYLO_TRACE=0
+ARG MESAIL_BYCKR_TRACE=0
 COPY --chmod=755 deploy/lambda/fylo-trace.sh /usr/local/lib/mesail/fylo-trace.sh
 COPY --chmod=755 deploy/lambda/fylo-start-snapshot.sh /usr/local/lib/mesail/fylo-start-snapshot.sh
 COPY --chmod=755 deploy/lambda/install-fylo-trace.sh /usr/local/lib/mesail/install-fylo-trace.sh
-RUN /usr/local/lib/mesail/install-fylo-trace.sh "${MESAIL_FYLO_TRACE}"
-ENV MESAIL_FYLO_TRACE=${MESAIL_FYLO_TRACE}
+RUN /usr/local/lib/mesail/install-fylo-trace.sh "${MESAIL_BYCKR_TRACE}"
+ENV MESAIL_BYCKR_TRACE=${MESAIL_BYCKR_TRACE}
 
 FROM lambda-tools AS lambda
 ARG APP
-ARG FYLO=false
+ARG BYCKR=false
 ARG KEYCLOAK_URL=http://keycloak.localhost:18180/idp
 ARG SERVICE_BASE=http://router.localhost:18080
 ARG FORWARDS=18180=keycloak:8080,18080=router:8080
@@ -107,7 +107,7 @@ RUN set -eu \
  && mkdir -p /opt/mesail /tmp/tac-cache \
  && /usr/local/lib/mesail/rewrite-config.sh /tmp/mesail-app/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" "${DEV_DNS_RESOLVER}" \
  && ty bundle /tmp/mesail-app \
- && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${FYLO}" > /opt/mesail/data-root \
+ && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${BYCKR}" > /opt/mesail/data-root \
  && mv /tmp/mesail-app /opt/mesail/app \
  && mv /tmp/tac-cache /opt/mesail/cache \
  && rm -rf /tmp/* /tmp/.cache \

@@ -8,7 +8,7 @@ container_prefix() {
 }
 
 fylo_functions() {
-  mesail_stack '.services[] | select((.kind // "lambda") == "lambda" and .fylo) | .name'
+  mesail_stack '.services[] | select((.kind // "lambda") == "lambda" and .byckr) | .name'
 }
 
 containers_oldest_first() {

@@ -34,6 +34,7 @@ install_go() {
 
 install_local() {
   name="$1" expected="$2"
+  [ -f "/tmp/int-tools/$name" ] || { echo "no file $name in the int-tools context (MESAIL_INT_TOOLS must be a folder that holds it)" >&2; return 1; }
   echo "=== local $name for an integration run (not the pin)"
   echo "$expected  /tmp/int-tools/$name" | sha256sum --check --strict
   install -m 755 "/tmp/int-tools/$name" "/usr/local/bin/$name"
@@ -48,13 +49,12 @@ install_tachyon() {
   rm /tmp/ty
 }
 
-install_fylo() {
+install_byckr() {
   architecture="$1"
-  if [ -n "${INT_FYLO_SHA256:-}" ]; then install_local fylo "$INT_FYLO_SHA256"; return; fi
-  expected="$(checksum_for "$architecture" "$FYLO_SHA256_ARM64" "$FYLO_SHA256_AMD64")"
-  download_checked "https://github.com/d31ma/Fylo/releases/download/v${FYLO_VERSION}/fylo-linux-$(release_name "$architecture")" "$expected" /tmp/fylo
-  install -m 755 /tmp/fylo /usr/local/bin/fylo
-  rm /tmp/fylo
+  if [ -n "${INT_BYCKR_SHA256:-}" ]; then install_local byckr "$INT_BYCKR_SHA256"; return; fi
+  expected="$(checksum_for "$architecture" "$BYCKR_SHA256_ARM64" "$BYCKR_SHA256_AMD64")"
+  [ -n "$expected" ] || { echo "no BYCKR build is pinned for $architecture" >&2; return 1; }
+  install_local byckr "$expected"
 }
 
 check_tachyon_version() {
@@ -62,15 +62,15 @@ check_tachyon_version() {
   test "$(ty --version)" = "$TACHYON_VERSION"
 }
 
-check_fylo_version() {
-  if [ -n "${INT_FYLO_SHA256:-}" ]; then echo "fylo $(fylo --version) (integration build)"; return; fi
-  fylo --version | grep -F "$FYLO_VERSION"
+check_byckr_version() {
+  if [ -n "${INT_BYCKR_SHA256:-}" ]; then echo "byckr $(byckr --version) (integration build)"; return; fi
+  byckr --version | grep -F "$BYCKR_VERSION"
 }
 
 check_versions() {
   /usr/local/go/bin/go version | grep -F "go${GO_VERSION} "
   check_tachyon_version
-  check_fylo_version
+  check_byckr_version
   rm -rf /tmp/int-tools
 }
 
@@ -78,7 +78,7 @@ main() {
   architecture="$(dpkg --print-architecture)"
   install_go "$architecture"
   install_tachyon "$architecture"
-  install_fylo "$architecture"
+  install_byckr "$architecture"
   check_versions
 }
 

@@ -75,6 +75,13 @@ fake_root() {
   echo '{"owner":"fake"}' > "$FAKE_STATE/root/.directory.fylo-root-owner.lock.json"
   tar -C "$FAKE_STATE/root" -cf - directory .directory.fylo-root-owner.lock.json
 }
+keep_env_file() {
+  local previous=""
+  for argument in "$@"; do
+    if [ "$previous" = --env-file ]; then cp "$argument" "$FAKE_STATE/env-seen"; fi
+    previous="$argument"
+  done
+}
 fake_copy() {
   case "$1" in
     *fylo-trace-starts.log) echo "2026-11-21T10:00:00.000Z fylo-start pid=42 subcommand=exec" > "$2" ;;
@@ -86,10 +93,10 @@ fake_copy() {
 }
 case "$1" in
   ps) echo "2026-11-21 10:00:00 +0000 UTC|$container"; echo "2026-11-21 10:00:00 +0000 UTC|floci-aws-mesail-mail-in-99999999" ;;
-  inspect) if [[ "$*" == *Config.Env* ]]; then printf 'PATH=/usr/bin\nFYLO_EXAMPLE=hidden\n'; else echo "/$container created=x state=exited"; fi ;;
+  inspect) if [[ "$*" == *Config.Env* ]]; then printf 'PATH=/usr/bin\nYCKR_LEASE_HEARTBEAT_SECONDS=hidden\n'; else echo "/$container created=x state=exited"; fi ;;
   cp) fake_copy "$2" "$3" ;;
   volume) echo floci-aws-efs-fsap-1-abc ;;
-  run) if [[ "$*" == *capture-timing* ]]; then cat > /dev/null; echo "step start+handshake ms=12 ok=true code=none"; else fake_root; fi ;;
+  run) if [[ "$*" == *capture-timing* ]]; then keep_env_file "$@"; cat > /dev/null; echo "step start+handshake ms=12 ok=true code=none"; else fake_root; fi ;;
   logs) echo "container log line" ;;
 esac
 FAKE
@@ -158,9 +165,11 @@ capture_test_capture_before_retry() {
   capture_test_expect_contains "marker checked before the copy" "marker mesail-op8-capture" "$work/calls.log"
   capture_test_expect_contains "scheduler started again" "start scheduler scheduler-daily scheduler-fast" "$work/calls.log"
   if grep -q 'mail-in' "$work/calls.log"; then capture_test_fail "only the app's containers" "a mail-in container was touched"; fi
-  if grep -q 'hidden' "$work/seed.log" "$folder/timing.txt"; then capture_test_fail "no FYLO values in logs" "a FYLO_ value was written"; fi
+  capture_test_expect_contains "the timing run gets the app's YCKR_ variable" "YCKR_LEASE_HEARTBEAT_SECONDS=hidden" "$work/state/env-seen"
+  if grep -q 'PATH=' "$work/state/env-seen"; then capture_test_fail "only YCKR_ variables are passed" "another variable reached the timing run"; fi
+  if grep -q 'hidden' "$work/seed.log" "$folder/timing.txt"; then capture_test_fail "no YCKR values in logs" "a YCKR_ value was written"; fi
   if grep -q -E '^docker (rm|volume rm|compose .* (down|rm))' "$work/calls.log"; then capture_test_fail "never removes" "a remove command ran"; fi
-  echo "ok   never removes or prints FYLO values"
+  echo "ok   never removes or prints YCKR values"
 }
 
 capture_test_all_fail() {
@@ -200,6 +209,20 @@ capture_test_native_limit() {
   echo "ok   the 3000 sign-in limit is for the Floci stack only"
 }
 
+capture_test_trace_setting() {
+  local default override
+  # shellcheck disable=SC2016
+  default="$(env -u MESAIL_BYCKR_TRACE MESAIL_GOCACHE="$1/gocache" MESAIL_LOG_DIR="$1/trace-default" bash -c \
+    '. "$1/common.sh"; mesail_load_settings > /dev/null; echo "${MESAIL_BYCKR_TRACE:-unset}"' _ "$(capture_test_folder)")"
+  # shellcheck disable=SC2016
+  override="$(MESAIL_BYCKR_TRACE=1 MESAIL_GOCACHE="$1/gocache" MESAIL_LOG_DIR="$1/trace-override" bash -c \
+    '. "$1/common.sh"; mesail_load_settings > /dev/null; echo "${MESAIL_BYCKR_TRACE:-unset}"' _ "$(capture_test_folder)")"
+  if [ "$default" != 0 ]; then capture_test_fail "the trace is off by default" "MESAIL_BYCKR_TRACE is $default"; fi
+  echo "ok   the trace is off by default (MESAIL_BYCKR_TRACE)"
+  if [ "$override" != 1 ]; then capture_test_fail "the trace can be turned on" "MESAIL_BYCKR_TRACE is $override"; fi
+  echo "ok   MESAIL_BYCKR_TRACE=1 turns the trace on"
+}
+
 main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-capture-test.XXXXXX")"
@@ -208,6 +231,7 @@ main() {
   capture_test_other_error "$work"
   capture_test_native_run "$work"
   capture_test_native_limit "$work"
+  capture_test_trace_setting "$work"
   rm -rf "$work"
   echo "capture_test: all passed"
 }

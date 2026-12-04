@@ -16,7 +16,7 @@ build_image() {
   shift 2
   if uses_int_tools "$target"; then
     set -- --build-context "int-tools=$MESAIL_INT_TOOLS" \
-      --build-arg "INT_TY_SHA256=${MESAIL_INT_TY_SHA256:-}" --build-arg "INT_FYLO_SHA256=${MESAIL_INT_FYLO_SHA256:-}" "$@"
+      --build-arg "INT_TY_SHA256=${MESAIL_INT_TY_SHA256:-}" --build-arg "INT_BYCKR_SHA256=${MESAIL_INT_BYCKR_SHA256:-}" "$@"
   fi
   docker_build --platform "linux/$(mesail_stack .architecture)" \
     --provenance=false --label org.mesail.stack=dev ${target:+--target "$target"} --tag "$tag" "$@"
@@ -32,7 +32,7 @@ build_relay_sink() {
 }
 
 trace_argument() {
-  echo "MESAIL_FYLO_TRACE=$MESAIL_FYLO_TRACE"
+  echo "MESAIL_BYCKR_TRACE=$MESAIL_BYCKR_TRACE"
 }
 
 build_container() {
@@ -44,7 +44,7 @@ build_service() {
   local service="$1"
   if mesail_is_container "$service"; then build_container "$service"; return; fi
   build_image lambda "$(mesail_stack .imagePrefix)$service:$MESAIL_IMAGE_TAG" \
-    --build-arg "APP=$service" --build-arg "FYLO=$(mesail_service_field "$service" fylo)" \
+    --build-arg "APP=$service" --build-arg "BYCKR=$(mesail_service_field "$service" byckr)" \
     --build-arg "DEV_DNS_RESOLVER=http://router.localhost:18080/_dev/dns-query" --build-arg "$(trace_argument)"
 }
 
@@ -56,7 +56,7 @@ check_trace_wrapper() {
 }
 
 trace_check() {
-  if [ "$MESAIL_FYLO_TRACE" != 1 ]; then return 0; fi
+  if [ "$MESAIL_BYCKR_TRACE" != 1 ]; then return 0; fi
   mesail_step trace-wrapper-check check_trace_wrapper
 }
 
@@ -73,7 +73,7 @@ chosen_services() {
 main() {
   local service
   mesail_load_settings
-  echo "fylo trace wrapper and start snapshot: MESAIL_FYLO_TRACE=$MESAIL_FYLO_TRACE (1 = on, test images only)"
+  echo "fylo trace wrapper and start snapshot: MESAIL_BYCKR_TRACE=$MESAIL_BYCKR_TRACE (1 = on, test images only)"
   mesail_step build-router build_image router "mesail-router:$MESAIL_IMAGE_TAG"
   mesail_step build-scheduler build_image scheduler "mesail-scheduler:$MESAIL_IMAGE_TAG"
   mesail_step build-keycloak build_image mesail-keycloak "$(mesail_stack .keycloak.image):$MESAIL_IMAGE_TAG"

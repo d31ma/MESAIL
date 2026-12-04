@@ -30,7 +30,7 @@ main() {
   printf '%s\n' "$line" >> "$log"
   printf '%s\n' "$line" >> /tmp/fylo-trace-starts.log
   exec 2> >(stamp_lines >> "$log")
-  exec /usr/local/lib/mesail/fylo.real "$@"
+  exec /usr/local/lib/mesail/byckr.real "$@"
 }
 
 main "$@"

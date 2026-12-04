@@ -12,9 +12,9 @@ example MS1048), BEFORE any retry or other call to that app
 (docs: deploy/floci/README.md "Capture before retry"):
   1. stops the scheduler services and the app's containers (stop, never rm);
   2. writes <log dir>/capture-<time>/: containers.txt, fylo-trace/ (the start
-     snapshot and trace logs, when the image has MESAIL_FYLO_TRACE=1),
+     snapshot and trace logs, when the image has MESAIL_BYCKR_TRACE=1),
      root-after.tar and owner-files/ (read through a READ-ONLY mount);
-  3. times fylo on a copy at /mnt/data/<service> (the app's own names) in
+  3. times byckr on a copy at /mnt/data/<service> (the app's own names) in
      its own volume (stack.json captureVolume, never the app's volume) with
      no 5 s limit (timing.txt), then deletes only the paths the copy made
      (the volume stays);
@@ -77,7 +77,7 @@ trace_pids() {
 
 copy_trace_logs() {
   local name="$1" folder="$2" pid
-  copy_from_container "$name" fylo-trace-starts.log "$folder" || { echo "$name: no fylo trace (image without MESAIL_FYLO_TRACE=1)"; return 0; }
+  copy_from_container "$name" fylo-trace-starts.log "$folder" || { echo "$name: no fylo trace (image without MESAIL_BYCKR_TRACE=1)"; return 0; }
   for pid in $(trace_pids "$folder/fylo-trace-starts.log"); do
     copy_from_container "$name" "fylo-trace-$pid.log" "$folder" || echo "$name: no fylo-trace-$pid.log"
   done
@@ -151,7 +151,7 @@ fylo_environment_file() {
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-fylo-env.XXXXXX")"
   chmod 600 "$file"
   name="$(app_containers "$service" --all | tail -1)"
-  docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep '^FYLO_' > "$file" || true
+  docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep '^YCKR_' > "$file" || true
   echo "$file"
 }
 
@@ -202,7 +202,7 @@ write_timing() {
   source="${source:-$folder/root-after.tar}"
   {
     echo "capture $stamp of $service; timed on: $(snapshot_label "$source" "$folder")"
-    echo "same image $(app_image "$service"), same fylo options as TACHYON 26.46.02, the app's FYLO_ variables (values not shown), no 5 s limit"
+    echo "same image $(app_image "$service"), same byckr options as TACHYON 26.46.02, the app's YCKR_ variables (values not shown), no 5 s limit"
     echo "copy at /mnt/data/$service (same names as the app) in the volume $(scratch_volume) (ext4 data disk of the dev host), never in the app's volume"
     time_fylo "$service" "$source"
   } > "$folder/timing.txt" 2>&1
