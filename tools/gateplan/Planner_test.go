@@ -53,6 +53,10 @@ func TestPlanLeavesAVendoredModuleToTheSharedSteps(t *testing.T) {
 	expectPlan(t, planFor("edge/calls/vendor/mesail.dev/packages/transport/Client.go"), "-\tno app uses the 1 changed files: docs and shared code only\n")
 }
 
+func TestPlanChoosesNoAppWhenAK3sNodeScriptChanges(t *testing.T) {
+	expectPlan(t, planFor("scripts/k3s/install-node.sh", "scripts/k3s/install-node_test.sh"), "-\tno app uses the 2 changed files: docs and shared code only\n")
+}
+
 func TestPlanChoosesWebWhenTheResponsiveTestChanges(t *testing.T) {
 	expectPlan(t, planFor("tests/responsive/Checks.go"), "web\ttests/responsive checks it: tests/responsive/Checks.go\n")
 }

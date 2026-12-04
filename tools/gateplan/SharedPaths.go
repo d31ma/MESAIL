@@ -16,6 +16,7 @@ func (SharedPaths) Prefixes() []string {
 		"edge/",
 		"kit/",
 		"scripts/floci/",
+		"scripts/k3s/",
 		"scripts/native/",
 		"tests/",
 	}
