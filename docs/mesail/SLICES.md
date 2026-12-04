@@ -3730,8 +3730,9 @@ loopback ports), and the inputs PaaS needs (apps, ports, environment, FYLO
 roots, digests). Each Mesail workload: a Deployment, replicas 1,
 `Recreate`, a ClusterIP Service, terminationGracePeriodSeconds set
 explicitly (40 for FYLO owners, at most 120 for any), so the dev host's
-drain before a VM stop (`kubectl drain --grace-period=-1 --timeout=150s`)
-lets FYLO close cleanly. PaaS develop's static check refuses manifests
+drain before a VM stop (`sudo k3s kubectl drain mesail --ignore-daemonsets
+--delete-emptydir-data --grace-period=-1 --timeout=150s`) lets FYLO close
+cleanly. PaaS develop's static check refuses manifests
 that break its rules, so build them in from the start: no
 PodDisruptionBudget that blocks a single replica, no DaemonSets, never a
 hostPath into the OS disk. **Volumes are static local PVs, not
