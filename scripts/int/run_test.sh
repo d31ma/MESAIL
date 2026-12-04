@@ -91,6 +91,7 @@ int_test_byckr_summary() {
   summary="$(int_test_only_summary "$work/byckr-logs")"
   int_test_expect_status "a run with a byckr build ends as a failure here (no clone)" 1 "$status"
   int_test_expect_contains "a matching byckr hash passes the builds step" "| builds | pass |" "$summary"
+  int_test_expect_contains "the summary calls the TACHYON pin a version, not a release" "- TACHYON: the pin, version" "$summary"
   int_test_expect_contains "the summary names the BYCKR commit and the linux build" "- BYCKR: commit def456; macOS pin; linux byckr sha256 $hash" "$summary"
   int_test_expect_missing "no byckr copy is left" "$(dirname "$summary")/tools"
 }

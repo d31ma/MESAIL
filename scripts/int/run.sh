@@ -426,7 +426,7 @@ pinned_version() {
 
 build_line() {
   local name="$1" commit="$2" mac="$3" linux="$4"
-  [ -n "$mac$linux" ] || { echo "- $name: the pin, release $(pinned_version "$5")"; return; }
+  [ -n "$mac$linux" ] || { echo "- $name: the pin, version $(pinned_version "$5")"; return; }
   echo "- $name: commit ${commit:-not given}; macOS ${mac:-pin}; linux ${linux:-pin}"
 }
 
