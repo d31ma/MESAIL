@@ -69,7 +69,7 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   harmless.
 - An app that declares its own `datasource` in `application.json` (against
   the rule; `search` does today) gets no `.env` datasource; in the copy its
-  `fylo:///mnt/data/<service>` becomes this run's root. The Lambda image
+  `"/mnt/data/<service>"` becomes this run's root. The Lambda image
   likewise adds no `.env` datasource to such an app.
 - When `attachments` runs, the run makes a blob folder in the FYLO test image
   and a random link secret, writes `YON_ATTACHMENTS_ADAPTER=local`,
@@ -166,13 +166,13 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 | `MESAIL_VM` | `mesail` (default, the dev host) or `colima`. |
 | `MESAIL_ROUTER_RATE_LIMIT` | The router's sign-ins per minute per address. The Floci scripts set 3000 (`stack.json` `routerRateLimit`) when it is not set: the blackbox suite can send over 1000 sign-ins in one minute (slice K20: 1068, 30 router 429s at 1000). The `docker-compose.yml` default (1000), the native runner (1000) and production (10, OPERATIONS.md) do not change. |
 | `MESAIL_SMTP_PORT` | The Mac port of the SMTP edge (default 12525, `stack.json` `smtp.port`). |
-| `MESAIL_FYLO_TRACE=1` | Build the test images with the fylo trace wrapper and the start snapshot (see "FYLO trace and capture before retry"). Off by default; never for kestrel or production images. |
+| `MESAIL_BYCKR_TRACE=1` | Build the test images with the fylo trace wrapper and the start snapshot (see "FYLO trace and capture before retry"). Off by default; never for kestrel or production images. |
 
 ## The pieces
 
 | Path | What it is |
 | --- | --- |
-| `Dockerfile` target `lambda` | One image per Yon app: `--build-arg APP=<service> --build-arg FYLO=<true/false>`. |
+| `Dockerfile` target `lambda` | One image per Yon app: `--build-arg APP=<service> --build-arg BYCKR=<true/false>`. |
 | `Dockerfile` target `realtime` | The realtime container: the `realtime` Yon app and the `edge/realtime` gateway (helper stage `realtime-gateway-build`). |
 | `Dockerfile` target `router` | The public origin (`deploy/router`). |
 | `deploy/lambda/` | Image helpers: tool install with checksums, the Lambda profile, the Lambda start script and the realtime start script (`realtime-start.sh`). |
@@ -184,8 +184,9 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 ### Lambda image (`Dockerfile` target `lambda`)
 
 - Ubuntu 24.04, because the FYLO Linux binary needs glibc 2.39.
-- Go 1.27.3, `ty` 26.46.02 and `fylo` 26.45.07, each checked against its
-  published SHA-256. The Go toolchain stays in the image because `ty start`
+- Go 1.27.3, `ty` 26.46.02 and `byckr` 26.45.07-develop.48461b9 (no release yet:
+  the build comes in the `int-tools` build context, `MESAIL_INT_TOOLS`), each checked against its
+  SHA-256. The Go toolchain stays in the image because `ty start`
   builds handlers with it.
 - The AWS Lambda Web Adapter 0.9.1 as a Lambda extension
   (`/opt/extensions/lambda-adapter`). It forwards each invocation to
@@ -198,7 +199,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 - `YON_PROFILE=lambda` selects `server/application-lambda.json`, which the
   build writes into the image only (loopback host). A FYLO owner's datasource
   is in the app's `.env`, written by the build:
-  `YON_DATASOURCE_DRIVER=fylo` and `YON_DATASOURCE_URL=fylo:///mnt/data/<service>`
+  `YON_DATASOURCE_DRIVER=byckr` and `YON_DATASOURCE_URL=/mnt/data/<service>`
   (apps keep no datasource in `application.json`).
 - `ty` reads only the app folder's `.env`, not the process environment. So at
   cold start the start script appends the function's own `YON_*`
@@ -243,7 +244,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
      always sets the management port and the backend itself, so the
      management port never leaves the container.
 - At start the script writes the app's `.env` (mode 600, never printed):
-  `YON_DATASOURCE_DRIVER=fylo`, `YON_DATASOURCE_URL=fylo:///data/realtime`,
+  `YON_DATASOURCE_DRIVER=byckr`, `YON_DATASOURCE_URL=/data/realtime`,
   `YON_REALTIME_GATEWAY_URL=http://127.0.0.1:8117`,
   `YON_REALTIME_GATEWAY_SECRET` (copied from
   `MESAIL_REALTIME_GATEWAY_SECRET`, so both sides always hold the same value)
@@ -284,7 +285,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   70 second upstream timeout: Floci stops and replaces a container at the
   function's timeout.
 - **One live container per FYLO root** (ADR 0004 section 4, SLICES K8):
-  `fylo exec --loop` holds its root's lease until the process exits, so a
+  `byckr exec --loop` holds its root's lease until the process exits, so a
   second container of the same function would answer `EROOTLOCKED` ("store
   is not available") on every call. `scripts/floci/writers.sh` keeps one:
   - before `deploy.sh` updates an existing FYLO function, it stops that
@@ -508,12 +509,12 @@ Used to find why the first store call on a fresh `directory` takes over
 5 s (MS1048). Plan: `fylo-capture-before-retry.md` in the MESAIL Build
 Coordinator's notes.
 
-With `MESAIL_FYLO_TRACE=1`, `build.sh` passes the build argument
-`MESAIL_FYLO_TRACE=1` to the Lambda and realtime images (default `0`: the
+With `MESAIL_BYCKR_TRACE=1`, `build.sh` passes the build argument
+`MESAIL_BYCKR_TRACE=1` to the Lambda and realtime images (default `0`: the
 image is unchanged). Then:
 
-- `/usr/local/bin/fylo` is a bash wrapper (`deploy/lambda/fylo-trace.sh`);
-  the real binary is `/usr/local/lib/mesail/fylo.real`. It writes one line
+- `/usr/local/bin/byckr` is a bash wrapper (`deploy/lambda/fylo-trace.sh`);
+  the real binary is `/usr/local/lib/mesail/byckr.real`. It writes one line
   `<UTC time> fylo-start pid=<pid> subcommand=<word>` (never the arguments
   or the environment) to `/tmp/fylo-trace-<pid>.log` and to
   `/tmp/fylo-trace-starts.log`, sends only fylo's stderr, with a UTC time
@@ -527,7 +528,7 @@ image is unchanged). Then:
   files `.<root>.fylo-root-owner.lock*` to `/tmp/fylo-root-at-start.tar`,
   and one line (UTC time, bytes, seconds) to `/tmp/fylo-trace-start.log`.
   A root over 200 MB is skipped, and the line says so. With
-  `MESAIL_FYLO_TRACE=1`, the start snapshot delays a cold start: 15 s was
+  `MESAIL_BYCKR_TRACE=1`, the start snapshot delays a cold start: 15 s was
   seen for directory's 12 MB root under Mac memory pressure (2026-11-21).
 - `build.sh` runs `deploy/lambda/fylo-trace_test.sh` in the `directory`
   image (`trace-wrapper-check.log`): same pid, hidden arguments, stderr
@@ -551,13 +552,13 @@ or other call to that app:
    a one-shot container that mounts the volume READ-ONLY; and
    `owner-files/`.
 3. `timing.txt`: a one-shot container from the app's own image, as uid
-   10001, with only the app's `FYLO_` variables (values never printed),
+   10001, with only the app's `YCKR_` variables (values never printed),
    unpacks the start snapshot (or `root-after.tar` when there is none; the
    first line says which) as `/mnt/data/<service>` with its owner files
    beside it (the app's own names and layout), in its own Docker volume
    `mesail-op8-capture` (`stack.json` `captureVolume`, made with `docker
    volume create` on the dev host's ext4 data disk; never a new root in the
-   app's volume, which is only mounted read-only), starts the real fylo with
+   app's volume, which is only mounted read-only), starts the real byckr with
    TACHYON 26.46.02's options (`exec --loop --root ... --max-request-bytes
    1048576 --max-response-bytes 8388608`) with no 5 s limit (10 minutes per
    answer), and times start plus handshake apart from the failed request's

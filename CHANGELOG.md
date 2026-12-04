@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+- Mesail moves from the FYLO names to the BYCKR names (FYLO was renamed
+  BYCKR). `scripts/ci/tools.lock` pins the gated BYCKR build
+  `48461b9dc7b3` (version `26.45.07-develop.48461b9`) for macos-arm64 and
+  linux-arm64; there is no x64 build and no release yet, so the url in the lock
+  is `file://${MESAIL_BYCKR_BUILDS}/<commit>/<platform>/byckr`: set
+  `MESAIL_BYCKR_BUILDS` to the folder that holds the gated BYCKR builds
+  (`install-tools.sh` and the CI install steps need it; a local path is never
+  stored in the lock).
+  The program is `byckr`, in `~/Developer/Tools/byckr-<version>/byckr`. Every
+  app's `.env` uses `YON_DATASOURCE_DRIVER=byckr` and an absolute path as
+  `YON_DATASOURCE_URL` (no `fylo://`); delete an old `.env` so the gates make
+  it again. `deploy/floci/stack.json` marks a service that owns a root with
+  `"byckr"` instead of `"fylo"`. Environment names: `FYLO_ALLOW_SYSTEM_DISK`
+  is `YCKR_ALLOW_SYSTEM_DISK`; `MESAIL_FYLO` is `MESAIL_BYCKR`;
+  `MESAIL_FYLO_SHA256`, `MESAIL_FYLO_ROOT`, `MESAIL_FYLO_DIR`,
+  `MESAIL_FYLO_TRACE` and `MESAIL_FYLO_IMAGE*` are `MESAIL_BYCKR_` with the
+  same ending; `INT_FYLO_SHA256` and `MESAIL_INT_FYLO_SHA256` are
+  `INT_BYCKR_SHA256` and `MESAIL_INT_BYCKR_SHA256`; the Docker build arguments
+  `FYLO_VERSION` and `FYLO_SHA256_*` are `BYCKR_VERSION` and `BYCKR_SHA256_*`,
+  and `FYLO` is `BYCKR`. Names for the BYCKR build or tool use `BYCKR_`; names
+  the BYCKR engine reads keep `YCKR_` (`YCKR_ROOT`, `YCKR_ALLOW_SYSTEM_DISK`,
+  `YCKR_LEASE_*`). `scripts/int/run.sh` takes `--byckr`,
+  `--byckr-sha256`, `--byckr-linux`, `--byckr-linux-sha256` and
+  `--byckr-commit`. The Lambda image gets `byckr` only from the `int-tools`
+  build context (`MESAIL_INT_TOOLS`), checked against the pinned SHA-256.
+  This needs a `ty` built from KWYCKR develop: the pinned `ty` 26.46.02
+  knows only the `fylo` driver, the `fylo://` url and the `fylo` program.
 - The Floci test stack proves mail to outside addresses (slice K34).
   `mail-out` relays it to a small SMTP sink from `tests/relaysink`, in the
   test stack only (`deploy/floci/compose.relay-sink.yaml`, its own

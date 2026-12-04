@@ -13,7 +13,7 @@ server. It is the rewrite of CADUCEUS.
 
 The frontend (Tac) and the backend (Yon) are Go, built with
 [TACHYON](https://github.com/d31ma/TACHYON) 26.46.02. Data lives in
-[FYLO](https://github.com/d31ma/FYLO) 26.45.07, one database per service.
+[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build 48461b9, the storage program once called FYLO), one database per service.
 
 ## Status
 
@@ -57,8 +57,11 @@ An app is chosen for its own files and for any `kit/<package>` its
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
 `scripts/gates.sh` needs `ty` 26.46.02 (set `MESAIL_TY` to its path if it is
-not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
-release WebAssembly.
+not the pinned copy), `byckr` 26.45.07-develop.48461b9 (set `MESAIL_BYCKR` to its
+path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
+release WebAssembly. BYCKR has no release yet, so `scripts/ci/install-tools.sh` installs the
+`byckr` pin from the folder that `MESAIL_BYCKR_BUILDS` names (the folder that holds the gated
+BYCKR builds, for example `<folder>/fylo-builds`).
 
 The CADUCEUS code (JavaScript server and client, the Go monolith and
 SESAME) was removed when Mesail started. It remains in git history at commit

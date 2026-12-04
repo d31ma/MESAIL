@@ -65,7 +65,7 @@ that can block a drain; no DaemonSets; volumes only on the data disk, static loc
 
 1. `scripts/k3s/stage-node-files.sh`: copies the K3s files and `flux-install.yaml` from kestrel's cache and checks every SHA-256.
 2. `scripts/k3s/install-node.sh`: installs K3s, Zot and Flux's controllers (no source) in the running dev host.
-3. `scripts/k3s/node-check.sh --probe-image <image with fylo>`: K3s ready, Zot answers, a test image pushed with skopeo and pulled by digest, the FYLO root probe, Flux, and memory and disk numbers.
+3. `scripts/k3s/node-check.sh --probe-image <image with byckr>`: K3s ready, Zot answers, a test image pushed with skopeo and pulled by digest, the FYLO root probe, Flux, and memory and disk numbers.
 
 ## What lives here and what lives in PaaS
 
@@ -90,12 +90,13 @@ Use the cluster only through `mesail-devhost exec sudo k3s kubectl ...`. The K3s
 
 ## The FYLO probe image
 
-The node check needs an image with `fylo`. Build the Dockerfile's `lambda-tools` stage (Ubuntu with the pinned
-`ty` and `fylo`) on the dev host's Docker, in the mesail-docker root:
+The node check needs an image with `byckr`. Build the Dockerfile's `lambda-tools` stage (Ubuntu with the pinned
+`ty` and `byckr`) on the dev host's Docker, in the mesail-docker root. `byckr` has no release yet, so give the
+pinned build in the `int-tools` context: a folder that holds a file named `byckr` (the build `scripts/ci/tools.lock` pins):
 
 ```bash
 eval "$(mesail-devhost env)"
-MAC_HEAVY_COORDINATOR=mesail-docker mac-heavy --owner msl-k41-probe -- docker --context default buildx build --builder default --load --platform linux/arm64 --provenance=false --target lambda-tools --tag mesail/node-check-probe:local .
+MAC_HEAVY_COORDINATOR=mesail-docker mac-heavy --owner msl-k41-probe -- docker --context default buildx build --builder default --load --platform linux/arm64 --provenance=false --build-context int-tools=<folder with byckr> --target lambda-tools --tag mesail/node-check-probe:local .
 ```
 
 Then run `scripts/k3s/node-check.sh --probe-image mesail/node-check-probe:local`.
