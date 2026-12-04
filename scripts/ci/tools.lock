@@ -1,7 +1,4 @@
-ty 26.46.02 linux-x64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-linux-x64 125423c88dac3e888cc442c807f1beffc10ff8e5db2ac4cd70b331ecda5ea1fd -
-ty 26.46.02 linux-arm64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-linux-arm64 3006c7bcd1bd7e879055d60492b307c2903dde61ec72bb36950ace7ff3031b2e -
-ty 26.46.02 macos-arm64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-macos-arm64 a062ed5e7523739515b25117dc3426bd1b9f7e82a6eac110611df06adff462a6 -
-ty 26.46.02 macos-x64 https://github.com/d31ma/TACHYON/releases/download/v26.46.02/ty-macos-x64 28268aa54999298eb9663e1bd7ed8b52467804e9157e0771fe00f18d879d3ed8 -
+ty 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/0e31dd3a3f1e058a172f1e1e79582b69886d4ae9/macos-arm64/ty dac86c2e800a6aad2b9bd9b131501e55376ee7962448fbf9a2c64c02b1b66944 -
 byckr 26.45.07-develop.48461b9 linux-arm64 file://${MESAIL_BYCKR_BUILDS}/48461b9dc7b3ff3ea0c52f2b8f29fb7c21b3a28c/linux-arm64/byckr 7e1e4727ea40e09ca41e84159188fb6c8b185797caf517c54678d0858081ffa8 -
 byckr 26.45.07-develop.48461b9 macos-arm64 file://${MESAIL_BYCKR_BUILDS}/48461b9dc7b3ff3ea0c52f2b8f29fb7c21b3a28c/macos-arm64/byckr f76371d4c887a4ffa502ed5de40a69526d02ed41f32f741dcc33a9558aec923d -
 go 1.27.3 linux-x64 https://go.dev/dl/go1.27.3.linux-amd64.tar.gz 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 go/bin

@@ -36,23 +36,32 @@ tool_lock_field() {
   echo "$entry" | awk -v column="$column" '{ print $column }'
 }
 
-tool_lock_builds_placeholder() {
-  echo '${MESAIL_BYCKR_BUILDS}'
+tool_lock_builds_variable() {
+  sed -n 's/.*\${\(MESAIL_[A-Z0-9]*_BUILDS\)}.*/\1/p' <<< "$1"
+}
+
+tool_lock_builds_help() {
+  case "$1" in
+    MESAIL_BYCKR_BUILDS) echo "set MESAIL_BYCKR_BUILDS to the folder that holds the gated BYCKR builds, for example <folder>/fylo-builds" ;;
+    MESAIL_KWYCKR_BUILDS) echo "set MESAIL_KWYCKR_BUILDS to the folder that holds the KWYCKR builds, for example <folder>/kwyckr-builds" ;;
+    *) echo "set $1 to the folder that holds the builds" ;;
+  esac
 }
 
 tool_lock_builds_folder() {
-  local folder="${MESAIL_BYCKR_BUILDS:-}"
-  [ -n "$folder" ] || { echo "set MESAIL_BYCKR_BUILDS to the folder that holds the gated BYCKR builds, for example <folder>/fylo-builds" >&2; return 1; }
-  [[ "$folder" == /* ]] || { echo "MESAIL_BYCKR_BUILDS must be an absolute path, found $folder" >&2; return 1; }
+  local name="$1" folder="${!1:-}"
+  [ -n "$folder" ] || { tool_lock_builds_help "$name" >&2; return 1; }
+  [[ "$folder" == /* ]] || { echo "$name must be an absolute path, found $folder" >&2; return 1; }
   echo "${folder%/}"
 }
 
 tool_lock_url() {
-  local tool="$1" platform="$2" url placeholder folder
+  local tool="$1" platform="$2" url name folder placeholder
   url="$(tool_lock_field "$tool" "$platform" 4)" || return 1
-  placeholder="$(tool_lock_builds_placeholder)"
-  [[ "$url" == *"$placeholder"* ]] || { echo "$url"; return; }
-  folder="$(tool_lock_builds_folder)" || return 1
+  name="$(tool_lock_builds_variable "$url")"
+  [ -n "$name" ] || { echo "$url"; return; }
+  folder="$(tool_lock_builds_folder "$name")" || return 1
+  placeholder='${'"$name"'}'
   echo "${url//"$placeholder"/$folder}"
 }
 
@@ -78,8 +87,14 @@ tool_lock_verify() {
   [ "$actual" = "$expected" ] || { echo "checksum mismatch for $file: expected $expected, found $actual" >&2; return 1; }
 }
 
+tool_lock_pin_hint() {
+  local tool="$1" override
+  override="MESAIL_$(echo "$tool" | tr '[:lower:]' '[:upper:]')"
+  echo "the pinned $tool is a build, not a release: install it with scripts/ci/install-tools.sh <folder> $tool, or set $override to your own build (with ${override}_SHA256 for a build other than the pin)" >&2
+}
+
 tool_lock_verify_binary() {
   local tool="$1" binary="$2" expected
   expected="$(tool_lock_field "$tool" "$(tool_lock_platform)" 5)" || return 1
-  tool_lock_verify "$binary" "$expected"
+  tool_lock_verify "$binary" "$expected" || { tool_lock_pin_hint "$tool"; return 1; }
 }
