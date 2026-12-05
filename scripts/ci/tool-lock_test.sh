@@ -126,6 +126,12 @@ tool_lock_test_start_pair_is_in_the_image() {
   tool_lock_test_expect_equal "no Dockerfile line still runs ty" 0 "$(grep -c -E '(^| )ty (bundle|start)' "$(tool_lock_test_repository_file Dockerfile)")"
 }
 
+tool_lock_test_native_pair_path_is_made_before_the_folder_changes() {
+  tool_lock_test_expect_equal "native run-all makes the start-pair path before it changes folder" 1 "$(tool_lock_test_names_in 'pair="$(mesail_root)/scripts/start-pair.sh"' scripts/native/run-all.sh)"
+  tool_lock_test_expect_equal "native run-all starts the app with that path" 1 "$(tool_lock_test_names_in 'exec "$pair" ' scripts/native/run-all.sh)"
+  tool_lock_test_expect_equal "native run-all never finds the path after the folder changed" 0 "$(tool_lock_test_names_in 'exec "$(mesail_root)' scripts/native/run-all.sh)"
+}
+
 tool_lock_test_no_invented_byckr_platforms() {
   tool_lock_test_expect_failure "no byckr build for linux-x64" "tools.lock has no byckr for linux-x64" tool_lock_entry byckr linux-x64
   tool_lock_test_expect_failure "no byckr build for macos-x64" "tools.lock has no byckr for macos-x64" tool_lock_entry byckr macos-x64
@@ -259,6 +265,7 @@ tool_lock_test_main() {
   tool_lock_test_defaults_follow_the_lock
   tool_lock_test_engine_build_arguments_agree
   tool_lock_test_start_pair_is_in_the_image
+  tool_lock_test_native_pair_path_is_made_before_the_folder_changes
   tool_lock_test_no_invented_byckr_platforms
   tool_lock_test_old_name_is_gone
   tool_lock_test_byckr_pins_the_gated_commit

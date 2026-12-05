@@ -335,10 +335,11 @@ choose_app_ports() {
 }
 
 start_app() {
-  local app="$1" port
+  local app="$1" port pair
   port="$(app_port "$app")"
+  pair="$(mesail_root)/scripts/start-pair.sh"
   (cd "$(run_folder)/apps/$app" && PATH="$(engine_path):$PATH" YON_PROFILE=native \
-    exec "$(mesail_root)/scripts/start-pair.sh" "$(run_folder)/apps/$app" --port "$port") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
+    exec "$pair" "$(run_folder)/apps/$app" --port "$port") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
   echo "$!" >> "$(run_folder)/pids"
   echo "$app $!" >> "$(run_folder)/servers"
   echo "$app=http://127.0.0.1:$port" >> "$(run_folder)/upstreams"
