@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Mesail works with KWYCKR and KYCKR develop instead of the `ty` command (TACHYON is being
+  deleted). The `ty` line in `scripts/ci/tools.lock` becomes two lines, `kwyckr` and `kyckr`,
+  both from KWYCKR develop `4db7e25468367dc5481311f2233cbbd42ea5a946` (version 26.46.02,
+  macos-arm64 only, urls `file://${MESAIL_KWYCKR_BUILDS}/<commit>/macos-arm64/<tool>`).
+  Overrides are `MESAIL_KWYCKR` and `MESAIL_KYCKR` (each with `_SHA256`), and `scripts/int/run.sh`
+  takes `--kwyckr`, `--kyckr` and their `-linux` and `-sha256` options. The old `--ty` options
+  and `MESAIL_TY` are gone. `ty start` is replaced by the new `scripts/start-pair.sh <app> --port N`,
+  which runs `kyckr serve --production` on a loopback port and then `kwyckr start --backend` against
+  it; the native run, the gates, the Lambda start scripts and the Floci run call it. `ty bundle`,
+  `ty test`, `ty migrate check` and `ty doctor` become `kwyckr bundle`, `kyckr test` and
+  `kwyckr test`, `kwyckr migrate check` and `kwyckr doctor`. The Lambda image copies
+  `start-pair.sh` and installs the two engines from the `int-tools` build context
+  (`INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256`). `MESAIL_KEEP_TACHYON` is now
+  `MESAIL_KEEP_BUILD_OUTPUT` (the old name still works). The README has a table of old and
+  new names. The pin is a debug build made from KWYCKR develop, not a gated build, and no
+  Linux build exists yet, so the Docker image build, the Lambda start and the Floci run were
+  not run with it.
 - The `byckr` pin in `scripts/ci/tools.lock` moves from the gated BYCKR build `48461b9`
   to the published, gated BYCKR develop build `2007bd49ad38` (version
   `26.45.07-develop.2007bd4`) for macos-arm64 and linux-arm64. The url keeps the
