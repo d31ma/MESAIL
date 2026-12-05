@@ -1,10 +1,12 @@
 # Mesail on this Mac: native and Floci
 
+The commands in this file that say `ty start` mean `scripts/start-pair.sh <app folder>`, which starts `kyckr serve --production` and `kwyckr start` as a pair. `ty bundle` is `kwyckr bundle`. See "Old names" in the top README.
+
 There are two ways to run the whole of Mesail on this Mac:
 
 | Script | What runs | Who uses it |
 | --- | --- | --- |
-| `scripts/native/run-all.sh` | Every Yon app with `ty start` on macOS, the Tac apps as static files, and the router, all native. No VM. | Every slice gate (SLICES.md "Gates"). |
+| `scripts/native/run-all.sh` | Every Yon app with `scripts/start-pair.sh` on macOS, the Tac apps as static files, and the router, all native. No VM. | Every slice gate (SLICES.md "Gates"). |
 | `scripts/floci/run-all.sh` | The Lambda images in Floci, the realtime container, Keycloak and the router, in the dev host or Colima. | The integration and release gates (P1, C1). |
 
 ## Native (slice gates)
@@ -23,8 +25,8 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   (your worktree stays clean), given a profile
   `server/application-native.json` (loopback host and, for a FYLO owner, a
   root at `~/Developer/AtlasFylo/mesail/<owner>/native/<service>`, emptied
-  at each start), bundled (`ty bundle`, all apps at once) and started with
-  `YON_PROFILE=native ty start --port <free port>`. The app's own `.env` is
+  at each start), bundled (`kwyckr bundle`, all apps at once) and started with
+  `YON_PROFILE=native scripts/start-pair.sh <app folder> --port <free port>`. The app's own `.env` is
   copied too (without its datasource lines).
 - The Tac apps (`web`, `web-admin`) are bundled with `--target web` and
   served by the router from their `dist/web` folders.
@@ -130,7 +132,7 @@ scripts/floci/run-all.sh identity directory    # build and deploy only these fun
 
 `run-all.sh` takes the locks itself:
 
-1. It bundles the Tac apps (`web`, `web-admin`) with the pinned `ty` as a
+1. It bundles the Tac apps (`web`, `web-admin`) with the pinned `kwyckr` as a
    `caduceus-build` heavy job. A bundle that fails is a warning: the app's
    pages are not served, and the API tests still run.
 2. It runs `stack.sh` as one job in the `mesail-docker` root. By default
@@ -208,9 +210,9 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   variables (`YON_PROFILE`, `YON_EGRESS_ENFORCEMENT`, `YON_ISOLATION`,
   `YON_PORT`, `YON_HOST`). Set secrets as Lambda environment variables (or
   from a secret manager), never in the image.
-- `YON_EGRESS_ENFORCEMENT=proxy`: Lambda cannot confine processes (TACHYON
+- `YON_EGRESS_ENFORCEMENT=proxy`: Lambda cannot confine processes (KYCKR
   ADR 0113).
-- **Local forwarders for private addresses.** TACHYON's outgoing request
+- **Local forwarders for private addresses.** KYCKR's outgoing request
   guard drops private (RFC 1918) addresses when it resolves a name, and in
   Docker `keycloak` and `router` resolve to such addresses, so a handler could
   not reach them. A listed localhost name is the allowed way: the guard
@@ -255,7 +257,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   process ends. Compose runs it with `init: true` and a 40 s stop grace
   period (the gateway closes every connection with 1001 first).
 - **Host name:** the router's proxy sends the target's host
-  (`realtime:8106`) as `Host`. Tachyon answers only localhost names, IP
+  (`realtime:8106`) as `Host`. KWYCKR answers only localhost names, IP
   addresses and the names in `server.hosts` (else 403 TY1366). The image
   therefore has a profile `server/application-container.json`
   (`YON_PROFILE=container`, image only) with `"hosts": ["realtime"]`. If the
@@ -359,7 +361,7 @@ One HTTP origin, like FitNest's gateway:
 | `/api/v1/realtime/gateway/...` (and any `MESAIL_ROUTER_BLOCKED` prefix) | Always 404: the realtime gateway's private routes are never public. |
 | `MESAIL_ROUTER_PASSTHROUGH` prefixes | Proxied as they are, with streaming and WebSocket upgrades. When several prefixes match, the longest one wins. They are checked before `/api/v1/<service>/`, so a service reached this way needs no entry in `MESAIL_ROUTER_SERVICES`. In `docker-compose.yml`: `/api/v1/realtime/socket` and `/api/v1/realtime/stream` go to the gateway (`http://realtime:8116`), and every other `/api/v1/realtime/` path goes to the realtime Yon app (`http://realtime:8106`). The gateway's management port 8117 is never routed. |
 | `/blobs/<domain>/<name>?<signature>` | `kit/blobs` `LocalHandler` (GET and PUT only) when `MESAIL_ROUTER_BLOBS_FOLDER`, `_BASE` and `_SECRET` (32+ characters) are set: the signed upload and download links of the local blob store. The values match the attachments app's `YON_ATTACHMENTS_FOLDER`, `_LINK_BASE` and `_LINK_SECRET`. Without them, 404. |
-| `/api/v1/<service>/...` | Lambda `mesail-<service>`, invoked with an HTTP API v2.0 event. The event's `host` header is `localhost` (Tachyon answers only local names) and the original host is in `x-forwarded-host`. Unknown service: 404. Body over 6 MiB: 413. A function error: 502. |
+| `/api/v1/<service>/...` | Lambda `mesail-<service>`, invoked with an HTTP API v2.0 event. The event's `host` header is `localhost` (KWYCKR answers only local names) and the original host is in `x-forwarded-host`. Unknown service: 404. Body over 6 MiB: 413. A function error: 502. |
 | `/idp/...` | Keycloak (served under `/idp`), with the original `Host`, only when `MESAIL_ROUTER_KEYCLOAK_URL` is set. Both stacks leave it unset: only the services talk to Keycloak, so `/idp/` answers 404. |
 | `GET /_dev/dns-query` | Only when `MESAIL_ROUTER_DEV_DNS_DOMAINS` is set (native runs): a DNS-over-HTTPS (JSON) responder for those test domains, so the directory's domain check can pass locally: MX `10 <MESAIL_ROUTER_DEV_DNS_MAIL_HOST>.`, TXT `v=spf1 <MESAIL_ROUTER_DEV_DNS_SPF> -all`, any `<selector>._domainkey` a placeholder DKIM key, `_dmarc` `v=DMARC1; p=reject`; anything else NXDOMAIN. Otherwise 404. |
 | `/admin`, `/admin/...` | The `web-admin` bundle in the bucket `mesail-static` under `admin/`. |
@@ -519,9 +521,9 @@ image is unchanged). Then:
   or the environment) to `/tmp/fylo-trace-<pid>.log` and to
   `/tmp/fylo-trace-starts.log`, sends only fylo's stderr, with a UTC time
   on each line, to `/tmp/fylo-trace-<pid>.log`, and ends with `exec`, so
-  fylo keeps the wrapper's pid and TACHYON's SIGKILL reaches fylo itself.
+  fylo keeps the wrapper's pid and KYCKR's SIGKILL reaches fylo itself.
   stdin and stdout are not touched (they carry `exec --loop`). A trace with
-  no end and an MS1048 means TACHYON killed that fylo.
+  no end and an MS1048 means KYCKR killed that fylo.
 - The start scripts (`start.sh`, `realtime-start.sh`) run
   `deploy/lambda/fylo-start-snapshot.sh` BEFORE the app starts (so no fylo
   of this container runs yet): a read-only tar of the root and its owner
@@ -559,7 +561,7 @@ or other call to that app:
    `mesail-op8-capture` (`stack.json` `captureVolume`, made with `docker
    volume create` on the dev host's ext4 data disk; never a new root in the
    app's volume, which is only mounted read-only), starts the real byckr with
-   TACHYON 26.46.02's options (`exec --loop --root ... --max-request-bytes
+   KYCKR 26.46.02's options (`exec --loop --root ... --max-request-bytes
    1048576 --max-response-bytes 8388608`) with no 5 s limit (10 minutes per
    answer), and times start plus handshake apart from the failed request's
    store steps in order (`stack.json` `captureSteps`; for `directory`: read
@@ -618,7 +620,7 @@ it.
 - **mail-out:** `stack.json` `lambdaSettings.mail-out` sets
   `YON_MAILOUT_RELAYADDRESS=127.0.0.1:12526`,
   `YON_MAILOUT_RELAYREQUIRETLS=false` (the sink has no TLS; these two keys are
-  not in `apps/mail-out/server/application.json`, because TACHYON refuses an
+  not in `apps/mail-out/server/application.json`, because KYCKR refuses an
   environment value for a key the file already has, TY2010) and adds
   `12526=relay-sink:2525` to `MESAIL_FORWARDS`: the outgoing request guard
   refuses Docker's private addresses, and `127.0.0.1` is already in
@@ -641,14 +643,14 @@ it.
 ### Scheduler (Floci)
 
 In Lambda form the scheduler is the only caller of the scheduled routes.
-`ty start` still starts every `@Schedule` worker in a Lambda function (TACHYON
+`ty start` still starts every `@Schedule` worker in a Lambda function (KYCKR
 26.46.02 has no setting to stop them), so the Lambda profile turns them off
 (slice K27): `deploy/lambda/write-profile.sh` writes
 `"workers": {"enabled": false}` into `server/application-lambda.json`, and
 each worker of a Lambda app runs its work through `kit/scheduling`
 `WorkerSwitch`, which reads that setting from `YON_APPLICATION_JSON` and
 returns at once, before any token fetch, HTTP call or store call. (A handler
-cannot read `YON_PROFILE` itself: TACHYON reserves that name and starts
+cannot read `YON_PROFILE` itself: KYCKR reserves that name and starts
 handlers with a cleared environment.) Before K27 these workers called their
 routes on the local origin, so each job ran twice and the worker's call
 skipped the router's one-writer gate. Native `ty start`, the tests and the

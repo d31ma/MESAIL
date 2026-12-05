@@ -20,7 +20,7 @@ network error is retried up to 3 times, after 0.25 s, 1 s and 2 s (SLICES
 rule 9). All three routes are safe to repeat.
 
 At start the gateway sends one `connect` for the id `gateway-warmup` (retried
-every 2 s for up to 2 minutes), so `ty start` compiles the backend's handler
+every 2 s for up to 2 minutes), so the Yon backend (`kyckr`) compiles its handler
 before the first real client arrives. The log line `backend.warmed` says
 whether it worked.
 

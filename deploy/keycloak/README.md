@@ -377,8 +377,8 @@ That is expected: these SPIs are internal to Keycloak.
 **Access log.** Both images log every HTTP call as
 `[org.keycloak.http.access-log] <method> <path> <status> <milliseconds> ms`.
 The path has no query string, and no header, body, cookie or client address
-is logged. `identity` cannot log from inside a TACHYON 26.46.02 handler
-(TACHYON keeps a handler's stderr only when the handler crashes), so this
+is logged. `identity` cannot log from inside a KYCKR 26.46.02 handler
+(KYCKR keeps a handler's stderr only when the handler crashes), so this
 log is where a slow or failed Keycloak call shows; `directory` calls show in
 the router's log.
 

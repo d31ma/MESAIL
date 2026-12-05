@@ -10,7 +10,7 @@ They are behind the `blackbox` build tag, so `go vet ./...` and
 
     go vet -tags blackbox ./...
 
-To run them against a running Mesail (all-in-one image or `ty preview` of
+To run them against a running Mesail (all-in-one image or `kwyckr preview` of
 each app behind the router):
 
     MESAIL_BASE_URL=http://127.0.0.1:8080 \

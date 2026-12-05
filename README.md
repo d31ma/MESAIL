@@ -12,7 +12,7 @@ server. It is the rewrite of CADUCEUS.
 - Sign-in through Keycloak (OpenID Connect).
 
 The frontend (Tac) and the backend (Yon) are Go, built with
-`ty`, a build of [KWYCKR](https://github.com/d31ma/KWYCKR) develop d3057120a (it prints 26.46.02). Data lives in
+`kwyckr` (Tac) and `kyckr` (Yon), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) develop 4db7e25 (they print 26.46.02). Data lives in
 [BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build 2007bd4, the storage program once called FYLO), one database per service.
 
 ## Status
@@ -56,14 +56,35 @@ An app is chosen for its own files and for any `kit/<package>` its
 `tools/`, `.github/`, a `go.mod` or `go.sum` changed, or when the changed
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
-`scripts/gates.sh` needs the pinned `ty` (KWYCKR develop d3057120a, version 26.46.02;
-set `MESAIL_TY` to its path if it is not the pinned copy), `byckr` 26.45.07-develop.2007bd4 (set `MESAIL_BYCKR` to its
+`scripts/gates.sh` needs the pinned `kwyckr` and `kyckr` (KWYCKR develop 4db7e25, version 26.46.02;
+set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07-develop.2007bd4 (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
-release WebAssembly. BYCKR and this KWYCKR `ty` have no release, so `scripts/ci/install-tools.sh`
+release WebAssembly. BYCKR and these KWYCKR builds have no release, so `scripts/ci/install-tools.sh`
 installs the `byckr` pin from the folder that `MESAIL_BYCKR_BUILDS` names (the folder that holds the
-gated BYCKR builds, for example `<folder>/fylo-builds`) and the `ty` pin from the folder that
-`MESAIL_KWYCKR_BUILDS` names (for example `<folder>/kwyckr-builds`). Only macos-arm64 has a `ty` build
+gated BYCKR builds, for example `<folder>/fylo-builds`) and the `kwyckr` and `kyckr` pins from the folder that
+`MESAIL_KWYCKR_BUILDS` names (for example `<folder>/kwyckr-builds`). Only macos-arm64 has a `kwyckr` and `kyckr` build
 in the lock; there is none for Linux or x64.
+
+`scripts/start-pair.sh <app folder> --port <number>` starts one app the way `ty start` did: `kyckr serve
+--production` on a loopback port, then `kwyckr start` with `--backend` set to it. Every script that
+started an app (native runs, the Lambda image, the Floci run) calls it.
+
+### Old names
+
+| Old name | Now |
+| --- | --- |
+| TACHYON | KWYCKR (Tac, the frontend), KYCKR (Yon, the backend) and YCKR (shared crates and the `yckr` launcher) |
+| FYLO | BYCKR (`byckr`) |
+| `ty start APP` | `scripts/start-pair.sh APP` |
+| `ty bundle APP --target web` | `kwyckr bundle APP --target web` |
+| `ty test APP --coverage` | `kyckr test APP --coverage` (backend) and `kwyckr test APP --coverage` (frontend) |
+| `ty migrate check APP` | `kwyckr migrate check APP` |
+| `ty doctor APP` | `kwyckr doctor APP` |
+| `MESAIL_TY`, `--ty`, `--ty-sha256` | `MESAIL_KWYCKR` and `MESAIL_KYCKR`, `--kwyckr` and `--kyckr` (each with `-sha256`) |
+| `MESAIL_KEEP_TACHYON` | `MESAIL_KEEP_BUILD_OUTPUT` (the old name still works) |
+
+The engines still use some old names inside: the `.tachyon` build folder, the `TAC_` and `YON_`
+variable prefixes, the `TY` error codes, and the BYCKR root lock file names. Mesail keeps them as they are.
 
 The CADUCEUS code (JavaScript server and client, the Go monolith and
 SESAME) was removed when Mesail started. It remains in git history at commit

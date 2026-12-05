@@ -202,7 +202,7 @@ write_timing() {
   source="${source:-$folder/root-after.tar}"
   {
     echo "capture $stamp of $service; timed on: $(snapshot_label "$source" "$folder")"
-    echo "same image $(app_image "$service"), same byckr options as TACHYON 26.46.02, the app's YCKR_ variables (values not shown), no 5 s limit"
+    echo "same image $(app_image "$service"), same byckr options as KYCKR 26.46.02, the app's YCKR_ variables (values not shown), no 5 s limit"
     echo "copy at /mnt/data/$service (same names as the app) in the volume $(scratch_volume) (ext4 data disk of the dev host), never in the app's volume"
     time_fylo "$service" "$source"
   } > "$folder/timing.txt" 2>&1

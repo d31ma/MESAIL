@@ -53,7 +53,7 @@ answered `400` MS6509. Codecs: Opus for audio, VP8 for video.
 Header extensions the device sends (they are not encrypted):
 - `urn:ietf:params:rtp-hdrext:ssrc-audio-level` on audio: who speaks.
 - `rtp-stream-id` with simulcast layers `q`, `h` and `f` on the camera.
-- Keyframes: the server reads them from the VP8 header, which TACHYON's
+- Keyframes: the server reads them from the VP8 header, which KWYCKR's
   SFrame transform keeps in clear (the payload descriptor and the first
   byte of the frame: start of partition 0 with the inter-frame bit off).
   The `http://tools.ietf.org/html/draft-ietf-avtext-framemarking-07`

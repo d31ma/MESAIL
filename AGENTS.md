@@ -13,12 +13,12 @@ the scripts in `scripts/`, CI and documentation.
 
 ## Target Architecture
 
-- Go for both Tac (frontend) and Yon (backend) on TACHYON 26.46.02, using
-  only Tachyon's comment markers, written `// @Name` with an ASCII `@`. No
+- Go for both Tac (frontend) and Yon (backend) on KWYCKR and KYCKR 26.46.02, using
+  only their comment markers, written `// @Name` with an ASCII `@`. No
   TypeScript or JavaScript app code, except the DuVay component copies that
   Mesail vendors and owns: those, and their tests and build tools, may be
   JavaScript.
-- One Tachyon app per backend service and per frontend app, each built and
+- One app per backend service and per frontend app, each built and
   deployed on its own.
 - On-premise only (ADR 0007): Mesail runs on the owner's own machines with
   no cloud account, cloud service or SaaS. There is no cloud target, so no
@@ -27,12 +27,12 @@ the scripts in `scripts/`, CI and documentation.
   downloads anything.
 - Production runs every Yon app as a Lambda container image in Floci, in a
   dedicated VM on kestrel (ADR 0004 section 4, ADR 0007 section 4): one
-  function per service, and per domain for FYLO-owning services, each
+  function per service, and per domain for BYCKR-owning services, each
   with one call at a time. The Mesail router serves the Tac bundles and
   routes the API; `edge/realtime` and `edge/smtp` run beside it. Every
-  slice is also tested with plain `ty start` processes
+  slice is also tested with plain `kyckr` and `kwyckr` process pairs
   (`scripts/native/run-all.sh`).
-- FYLO 26.45.07, one root per service (and domain), one live writer
+- BYCKR 26.45.07 (once called FYLO), one root per service (and domain), one live writer
   process per root, on a disk attached to the machine that runs it. Never
   share a root between services or instances.
 - Events stay in the producer's outbox and are pushed over HTTP; long
@@ -60,7 +60,7 @@ the scripts in `scripts/`, CI and documentation.
   inside the files your slice owns (`docs/mesail/SLICES.md`).
 - Keep presentation, transport, business logic and persistence apart:
   controllers and Tac services coordinate; rules live in services or in
-  plain Go packages in `kit/`; FYLO access goes through `@Store` ports.
+  plain Go packages in `kit/`; BYCKR access goes through `@Store` ports.
 - Controllers are thin (ADR 0009, SLICES rule 18): every Yon route method
   has one statement that returns the result of one Service method. The
   caller lookup, checks, branches and wire mapping live in the app's
