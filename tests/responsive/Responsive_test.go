@@ -393,7 +393,7 @@ func TestSafeAreas(t *testing.T) {
 			t.Cleanup(visit.Close)
 			snapshot := takeSnapshot(t, visit)
 			for _, warning := range viewportFitFindings(snapshot) {
-				t.Logf("WARNING %s: %s (not a failure: ADR 0004 section 8, \"Safe areas\": Tac pages get no viewport-fit=cover today, so the shell uses TACHYON's --tac-titlebar-height with env(safe-area-inset-*) as the web fallback)", label(options), warning)
+				t.Logf("WARNING %s: %s (not a failure: ADR 0004 section 8, \"Safe areas\": Tac pages get no viewport-fit=cover today, so the shell uses KWYCKR's --tac-titlebar-height with env(safe-area-inset-*) as the web fallback)", label(options), warning)
 			}
 			report(t, options, CheckSafeAreaBands(snapshot, safeAreaTop, safeAreaBottom))
 			padded := PaddedForTopInset(snapshot, safeAreaTop)

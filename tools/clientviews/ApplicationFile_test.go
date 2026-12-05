@@ -47,3 +47,10 @@ func TestApplicationSettingsWithACheckThatIsNotABooleanAreAnError(t *testing.T) 
 		t.Fatal("want an error")
 	}
 }
+
+func TestTheApplicationProblemDoesNotNameTheOldProduct(t *testing.T) {
+	problems, err := ApplicationFile{Name: "application.json", Source: []byte(`{"dependencies": {"check": false}}`)}.Problems()
+	if err != nil || len(problems) != 1 || strings.Contains(problems[0].Reason, "TACHYON") || !strings.Contains(problems[0].Reason, "the dependency check (TY1327)") {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}

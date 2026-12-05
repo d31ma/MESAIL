@@ -38,5 +38,5 @@ func (EnvironmentFile) offPattern() *regexp.Regexp {
 }
 
 func (EnvironmentFile) turnedOffReason(line string) string {
-	return "turns off TACHYON's dependency check (" + strings.TrimSpace(line) + ", TY1327); remove the line"
+	return "turns off the dependency check (" + strings.TrimSpace(line) + ", TY1327); remove the line"
 }

@@ -147,5 +147,5 @@ func (profile AppProfile) DataAnswer(request *http.Request) (any, bool) {
 }
 
 func (profile AppProfile) BuildCommand() string {
-	return "ty bundle apps/" + profile.Name + " --target web"
+	return "kwyckr bundle apps/" + profile.Name + " --target web"
 }

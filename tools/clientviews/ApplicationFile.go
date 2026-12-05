@@ -20,5 +20,5 @@ func (file ApplicationFile) Problems() ([]Problem, error) {
 }
 
 func (ApplicationFile) turnedOffReason() string {
-	return "sets dependencies.check to false, which turns off TACHYON's dependency check (TY1327) for Yon code; remove the setting"
+	return "sets dependencies.check to false, which turns off the dependency check (TY1327) for Yon code; remove the setting"
 }

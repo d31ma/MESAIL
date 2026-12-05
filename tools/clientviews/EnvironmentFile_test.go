@@ -57,3 +57,10 @@ func TestAnotherSettingTurnedOffIsFine(t *testing.T) {
 		t.Fatalf("got %v", problems)
 	}
 }
+
+func TestTheEnvironmentProblemDoesNotNameTheOldProduct(t *testing.T) {
+	problems := environmentProblems("TAC_DEPENDENCIES_CHECK=false\n")
+	if len(problems) != 1 || strings.Contains(problems[0].Reason, "TACHYON") || !strings.Contains(problems[0].Reason, "the dependency check (") {
+		t.Fatalf("got %v", problems)
+	}
+}

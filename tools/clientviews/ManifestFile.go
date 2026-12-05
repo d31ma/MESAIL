@@ -20,5 +20,5 @@ func (file ManifestFile) Problems() ([]Problem, error) {
 }
 
 func (ManifestFile) turnedOffReason() string {
-	return "sets tac.dependencies.check to false, which turns off TACHYON's dependency check (TY1327); remove the setting"
+	return "sets tac.dependencies.check to false, which turns off the dependency check (TY1327); remove the setting"
 }

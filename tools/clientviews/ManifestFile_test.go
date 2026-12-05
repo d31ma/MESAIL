@@ -40,3 +40,10 @@ func TestAManifestWithACheckThatIsNotABooleanIsAnError(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+func TestTheManifestProblemDoesNotNameTheOldProduct(t *testing.T) {
+	problems, err := ManifestFile{Name: "manifest.json", Source: []byte(`{"tac": {"dependencies": {"check": false}}}`)}.Problems()
+	if err != nil || len(problems) != 1 || strings.Contains(problems[0].Reason, "TACHYON") || !strings.Contains(problems[0].Reason, "the dependency check (TY1327)") {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}

@@ -12,7 +12,7 @@ It is behind the `responsive` build tag, so `go test ./...` and
 
 1. Build the app:
 
-       ty bundle apps/web --target web
+       kwyckr bundle apps/web --target web
 
    For the admin app, build `apps/web-admin` instead and set
    `MESAIL_APP=web-admin` in step 2.
@@ -76,7 +76,7 @@ domain, and a login without `@` (`ana`) opens the first hosted domain.
 ## What it serves
 
 The test serves `dist/web` itself on a random `127.0.0.1` port, with the
-same Content-Security-Policy that TACHYON 26.46.02's server sends (`'self'`,
+same Content-Security-Policy that KWYCKR 26.46.02's server sends (`'self'`,
 `'wasm-unsafe-eval'` and the hashes of the page's inline scripts). The same
 origin has a fake identity API (`docs/mesail/CONTRACTS.md`, "identity"):
 
@@ -164,7 +164,7 @@ Extra runs:
   and no pinned (fixed, sticky or non-scrolling) text or control ends in the
   bottom band. A viewport meta without `viewport-fit=cover` is only a logged
   warning: ADR 0004 section 8 ("Safe areas") says Tac pages get no
-  `viewport-fit=cover` today, and the shell uses TACHYON's
+  `viewport-fit=cover` today, and the shell uses KWYCKR's
   `--tac-titlebar-height` with `env(safe-area-inset-*)` as the web fallback.
 
 Every failure names the screen, the width and height, the pointer, and the
