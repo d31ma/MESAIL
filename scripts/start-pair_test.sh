@@ -77,14 +77,14 @@ start_pair_test_run() {
   local settings="$1" shell="$2" folder="$3"
   shift 3
   # shellcheck disable=SC2086
-  env PATH="$folder/bin:$PATH" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@"
+  env PATH="$folder/bin:/usr/bin:/bin" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@"
 }
 
 start_pair_test_start() {
   local settings="$1" shell="$2" folder="$3"
   shift 3
   # shellcheck disable=SC2086
-  env PATH="$folder/bin:$PATH" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@" > "$folder/out" 2>&1 &
+  env PATH="$folder/bin:/usr/bin:/bin" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@" > "$folder/out" 2>&1 &
   started_pid=$!
 }
 
