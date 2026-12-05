@@ -37,7 +37,7 @@ start_server() {
   /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
   echo "mesail: starting $MESAIL_SERVICE (data root: ${MESAIL_DATA_ROOT:-none})"
   /usr/local/lib/mesail/forwards.sh
-  exec ty start "$MESAIL_APP_ROOT" --port "$AWS_LWA_PORT"
+  exec /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --port "$AWS_LWA_PORT"
 }
 
 start_as_service_user() {

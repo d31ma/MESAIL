@@ -100,6 +100,32 @@ tool_lock_test_defaults_for_engines() {
   tool_lock_test_expect_equal "the integration run asks the lock for the kwyckr version" 1 "$(grep -c 'pinned_version kwyckr' "$(tool_lock_test_repository_file scripts/int/run.sh)")"
 }
 
+tool_lock_test_names_in() {
+  local name="$1" file="$2"
+  grep -c -F -- "$name" "$(tool_lock_test_repository_file "$file")" | awk '{ print ($1 > 0) }'
+}
+
+tool_lock_test_engine_build_arguments_agree() {
+  local name file root
+  root="$(tool_lock_test_repository_file .)"
+  for name in INT_KWYCKR_SHA256 INT_KYCKR_SHA256; do
+    for file in Dockerfile deploy/lambda/install-tools.sh scripts/floci/build.sh; do
+      tool_lock_test_expect_equal "$file names $name" 1 "$(tool_lock_test_names_in "$name" "$file")"
+    done
+    tool_lock_test_expect_equal "scripts/int/run.sh sets MESAIL_$name" 1 "$(tool_lock_test_names_in "MESAIL_$name" scripts/int/run.sh)"
+  done
+  tool_lock_test_expect_equal "no build argument is still named INT_TY_SHA256" 0 "$(cd "$root" && grep -r -l --exclude=tool-lock_test.sh -F INT_TY_SHA256 Dockerfile deploy scripts | wc -l | tr -d ' ')"
+}
+
+tool_lock_test_start_pair_is_in_the_image() {
+  tool_lock_test_expect_equal "the Docker build context holds scripts/start-pair.sh" 1 "$(tool_lock_test_names_in '!scripts/start-pair.sh' .dockerignore)"
+  tool_lock_test_expect_equal "the Dockerfile copies scripts/start-pair.sh" 1 "$(tool_lock_test_names_in 'COPY --chmod=755 scripts/start-pair.sh /usr/local/lib/mesail/start-pair.sh' Dockerfile)"
+  tool_lock_test_expect_equal "start.sh runs the pair start" 1 "$(tool_lock_test_names_in 'exec /usr/local/lib/mesail/start-pair.sh' deploy/lambda/start.sh)"
+  tool_lock_test_expect_equal "realtime-start.sh runs the pair start" 1 "$(tool_lock_test_names_in '/usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT"' deploy/lambda/realtime-start.sh)"
+  tool_lock_test_expect_equal "the Dockerfile bundles with kwyckr" 2 "$(grep -c 'kwyckr bundle /' "$(tool_lock_test_repository_file Dockerfile)")"
+  tool_lock_test_expect_equal "no Dockerfile line still runs ty" 0 "$(grep -c -E '(^| )ty (bundle|start)' "$(tool_lock_test_repository_file Dockerfile)")"
+}
+
 tool_lock_test_no_invented_byckr_platforms() {
   tool_lock_test_expect_failure "no byckr build for linux-x64" "tools.lock has no byckr for linux-x64" tool_lock_entry byckr linux-x64
   tool_lock_test_expect_failure "no byckr build for macos-x64" "tools.lock has no byckr for macos-x64" tool_lock_entry byckr macos-x64
@@ -231,6 +257,8 @@ tool_lock_test_main() {
   work="$(mktemp -d)"
   tool_lock_test_byckr_version_and_checksums
   tool_lock_test_defaults_follow_the_lock
+  tool_lock_test_engine_build_arguments_agree
+  tool_lock_test_start_pair_is_in_the_image
   tool_lock_test_no_invented_byckr_platforms
   tool_lock_test_old_name_is_gone
   tool_lock_test_byckr_pins_the_gated_commit

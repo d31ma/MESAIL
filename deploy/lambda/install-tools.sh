@@ -32,10 +32,16 @@ install_local() {
   install -m 755 "/tmp/int-tools/$name" "/usr/local/bin/$name"
 }
 
-install_tachyon() {
-  if [ -n "${INT_TY_SHA256:-}" ]; then install_local ty "$INT_TY_SHA256"; return; fi
-  echo "no ty build is pinned for linux: give a ty built from KWYCKR develop in the int-tools context (INT_TY_SHA256 and MESAIL_INT_TY_SHA256)" >&2
+install_engine() {
+  name="$1" expected="$2" variable="$3"
+  if [ -n "$expected" ]; then install_local "$name" "$expected"; return; fi
+  echo "no $name build is pinned for linux: give a $name built from KWYCKR develop in the int-tools context ($variable and MESAIL_$variable)" >&2
   return 1
+}
+
+install_engines() {
+  install_engine kwyckr "${INT_KWYCKR_SHA256:-}" INT_KWYCKR_SHA256
+  install_engine kyckr "${INT_KYCKR_SHA256:-}" INT_KYCKR_SHA256
 }
 
 install_byckr() {
@@ -46,8 +52,9 @@ install_byckr() {
   install_local byckr "$expected"
 }
 
-check_tachyon_version() {
-  echo "ty $(ty --version) (integration build)"
+check_engine_versions() {
+  echo "kwyckr $(kwyckr --version) (integration build)"
+  echo "kyckr $(kyckr --version) (integration build)"
 }
 
 check_byckr_version() {
@@ -57,7 +64,7 @@ check_byckr_version() {
 
 check_versions() {
   /usr/local/go/bin/go version | grep -F "go${GO_VERSION} "
-  check_tachyon_version
+  check_engine_versions
   check_byckr_version
   rm -rf /tmp/int-tools
 }
@@ -65,7 +72,7 @@ check_versions() {
 main() {
   architecture="$(dpkg --print-architecture)"
   install_go "$architecture"
-  install_tachyon
+  install_engines
   install_byckr "$architecture"
   check_versions
 }

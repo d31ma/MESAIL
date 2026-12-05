@@ -16,7 +16,8 @@ build_image() {
   shift 2
   if uses_int_tools "$target"; then
     set -- --build-context "int-tools=$MESAIL_INT_TOOLS" \
-      --build-arg "INT_TY_SHA256=${MESAIL_INT_TY_SHA256:-}" --build-arg "INT_BYCKR_SHA256=${MESAIL_INT_BYCKR_SHA256:-}" "$@"
+      --build-arg "INT_KWYCKR_SHA256=${MESAIL_INT_KWYCKR_SHA256:-}" --build-arg "INT_KYCKR_SHA256=${MESAIL_INT_KYCKR_SHA256:-}" \
+      --build-arg "INT_BYCKR_SHA256=${MESAIL_INT_BYCKR_SHA256:-}" "$@"
   fi
   docker_build --platform "linux/$(mesail_stack .architecture)" \
     --provenance=false --label org.mesail.stack=dev ${target:+--target "$target"} --tag "$tag" "$@"

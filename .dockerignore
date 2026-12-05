@@ -1,6 +1,7 @@
 *
 !apps/
 !deploy/
+!scripts/start-pair.sh
 !kit/
 !edge/realtime/
 !edge/calls/

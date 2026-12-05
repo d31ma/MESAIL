@@ -36,7 +36,7 @@ prepare_app() {
 }
 
 start_yon() {
-  ty start "$MESAIL_APP_ROOT" --host 0.0.0.0 --port "$yon_port" --allow-non-loopback &
+  /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --host 0.0.0.0 --port "$yon_port" --allow-non-loopback &
   yon_pid=$!
 }
 

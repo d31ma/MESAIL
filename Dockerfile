@@ -58,10 +58,12 @@ ARG GO_SHA256_AMD64=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e37
 ARG BYCKR_VERSION=26.45.07-develop.2007bd4
 ARG BYCKR_SHA256_ARM64=e6f5a999944d1f7e3fa6d3ba31183cd9b69c30327c6348fce32020c82b175cda
 ARG BYCKR_SHA256_AMD64=
-ARG INT_TY_SHA256=
+ARG INT_KWYCKR_SHA256=
+ARG INT_KYCKR_SHA256=
 ARG INT_BYCKR_SHA256=
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 COPY --chmod=755 deploy/lambda/install-tools.sh /usr/local/lib/mesail/install-tools.sh
+COPY --chmod=755 scripts/start-pair.sh /usr/local/lib/mesail/start-pair.sh
 COPY --from=int-tools / /tmp/int-tools/
 RUN set -eu \
  && apt-get update -q \
@@ -103,7 +105,7 @@ COPY apps/${APP} /tmp/mesail-app
 RUN set -eu \
  && mkdir -p /opt/mesail /tmp/tac-cache \
  && /usr/local/lib/mesail/rewrite-config.sh /tmp/mesail-app/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" "${DEV_DNS_RESOLVER}" \
- && ty bundle /tmp/mesail-app \
+ && kwyckr bundle /tmp/mesail-app \
  && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${BYCKR}" > /opt/mesail/data-root \
  && mv /tmp/mesail-app /opt/mesail/app \
  && mv /tmp/tac-cache /opt/mesail/cache \
@@ -195,7 +197,7 @@ USER ${USER_ID}:${USER_ID}
 RUN set -eu \
  && printf '{ "server": { "hosts": ["realtime"] } }\n' > /opt/mesail/realtime/server/application-container.json \
  && /usr/local/lib/mesail/rewrite-config.sh /opt/mesail/realtime/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" \
- && ty bundle /opt/mesail/realtime \
+ && kwyckr bundle /opt/mesail/realtime \
  && rm -rf /tmp/* /tmp/.cache
 ENV MESAIL_FORWARDS=${FORWARDS} \
     YON_PROFILE=container \

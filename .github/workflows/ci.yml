@@ -38,10 +38,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install pinned ty, byckr, Go, TinyGo and binaryen
+      - name: Install pinned kwyckr, kyckr, byckr, Go, TinyGo and binaryen
         env:
+          MESAIL_KWYCKR_BUILDS: ${{ vars.MESAIL_KWYCKR_BUILDS }}
           MESAIL_BYCKR_BUILDS: ${{ vars.MESAIL_BYCKR_BUILDS }}
-        run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" ty byckr go tinygo binaryen
+        run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" kwyckr kyckr byckr go tinygo binaryen
       - name: Run shared gates
         run: LOG_ROOT="$RUNNER_TEMP/logs" scripts/gates.sh --shared-only
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -75,10 +76,11 @@ jobs:
         app: ${{ fromJSON(needs.list-apps.outputs.apps) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install pinned ty, byckr, Go, TinyGo, binaryen and Bun
+      - name: Install pinned kwyckr, kyckr, byckr, Go, TinyGo, binaryen and Bun
         env:
+          MESAIL_KWYCKR_BUILDS: ${{ vars.MESAIL_KWYCKR_BUILDS }}
           MESAIL_BYCKR_BUILDS: ${{ vars.MESAIL_BYCKR_BUILDS }}
-        run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" ty byckr go tinygo binaryen bun
+        run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" kwyckr kyckr byckr go tinygo binaryen bun
       - name: Install Chromium for the responsive test
         if: matrix.app == 'web'
         run: bun x playwright@1.60.0 install --with-deps chromium-headless-shell

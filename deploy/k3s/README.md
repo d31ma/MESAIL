@@ -118,14 +118,15 @@ Use the cluster only through `mesail-devhost exec sudo k3s kubectl ...`. The K3s
 
 ## The FYLO probe image
 
-The node check needs an image with `byckr`. Build the Dockerfile's `lambda-tools` stage (Ubuntu with `ty` and
-`byckr`) on the dev host's Docker, in the mesail-docker root. Neither `ty` nor `byckr` has a Linux release, so give both
-linux builds in the `int-tools` context: a folder that holds files named `ty` and `byckr`, and pass their checksums
-as `INT_TY_SHA256` and `INT_BYCKR_SHA256` build arguments (`byckr` may use the pinned checksum from `scripts/ci/tools.lock`):
+The node check needs an image with `byckr`. Build the Dockerfile's `lambda-tools` stage (Ubuntu with `kwyckr`, `kyckr`
+and `byckr`) on the dev host's Docker, in the mesail-docker root. None of them has a Linux release, so give the
+linux builds in the `int-tools` context: a folder that holds files named `kwyckr`, `kyckr` and `byckr`, and pass their
+checksums as `INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` and `INT_BYCKR_SHA256` build arguments (`byckr` may use the pinned
+checksum from `scripts/ci/tools.lock`):
 
 ```bash
 eval "$(mesail-devhost env)"
-MAC_HEAVY_COORDINATOR=mesail-docker mac-heavy --owner msl-k41-probe -- docker --context default buildx build --builder default --load --platform linux/arm64 --provenance=false --build-context int-tools=<folder with ty and byckr> --build-arg INT_TY_SHA256=<sha256 of that ty> --target lambda-tools --tag mesail/node-check-probe:local .
+MAC_HEAVY_COORDINATOR=mesail-docker mac-heavy --owner msl-k41-probe -- docker --context default buildx build --builder default --load --platform linux/arm64 --provenance=false --build-context int-tools=<folder with kwyckr, kyckr and byckr> --build-arg INT_KWYCKR_SHA256=<sha256 of that kwyckr> --build-arg INT_KYCKR_SHA256=<sha256 of that kyckr> --target lambda-tools --tag mesail/node-check-probe:local .
 ```
 
 Then run `scripts/k3s/node-check.sh --probe-image mesail/node-check-probe:local`.
