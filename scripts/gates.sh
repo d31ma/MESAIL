@@ -19,8 +19,12 @@ pinned_binary() {
   command -v "$tool"
 }
 
-tachyon_binary() {
-  pinned_binary ty "${MESAIL_TY:-}" tachyon
+kwyckr_binary() {
+  pinned_binary kwyckr "${MESAIL_KWYCKR:-}" kwyckr
+}
+
+kyckr_binary() {
+  pinned_binary kyckr "${MESAIL_KYCKR:-}" kyckr
 }
 
 byckr_binary() {
@@ -54,7 +58,8 @@ show_failure() {
 
 override_sha256() {
   case "$1" in
-    ty) echo "${MESAIL_TY_SHA256:-}" ;;
+    kwyckr) echo "${MESAIL_KWYCKR_SHA256:-}" ;;
+    kyckr) echo "${MESAIL_KYCKR_SHA256:-}" ;;
     byckr) echo "${MESAIL_BYCKR_SHA256:-}" ;;
   esac
 }
@@ -77,15 +82,16 @@ pinned_tool_matches() {
 }
 
 check_versions() {
-  local ty="$1" byckr="$2"
-  pinned_tool_matches ty "$ty" || return 1
+  local kwyckr="$1" kyckr="$2" byckr="$3"
+  pinned_tool_matches kwyckr "$kwyckr" || return 1
+  pinned_tool_matches kyckr "$kyckr" || return 1
   pinned_tool_matches byckr "$byckr" || return 1
   go version | grep -Eq 'go1\.(2[7-9]|[3-9][0-9])' || { echo "Go 1.27 or newer is required"; return 1; }
 }
 
 use_pinned_tools() {
-  local ty="$1" byckr="$2"
-  PATH="$(dirname "$ty"):$(dirname "$byckr"):$PATH"
+  local kwyckr="$1" kyckr="$2" byckr="$3"
+  PATH="$(dirname "$kwyckr"):$(dirname "$kyckr"):$(dirname "$byckr"):$PATH"
   export PATH
 }
 
@@ -330,21 +336,28 @@ controller_check() {
 
 remove_app_build_output() {
   local app="$1"
-  if [ -n "${MESAIL_KEEP_TACHYON:-}" ]; then return 0; fi
+  if [ -n "${MESAIL_KEEP_BUILD_OUTPUT:-${MESAIL_KEEP_TACHYON:-}}" ]; then return 0; fi
   if [ ! -d "$app/.tachyon" ]; then return 0; fi
   echo "=== $(basename "$app"): removing $(du -sh "$app/.tachyon" | cut -f1) of build output in $app/.tachyon"
   rm -rf "$app/.tachyon"
 }
 
 app_gates() {
-  local ty="$1" app="$2" log="$3" status=0
-  app_gate_steps "$ty" "$app" "$log" || status=1
+  local app="$1" log="$2" status=0
+  app_gate_steps "$app" "$log" || status=1
   remove_app_build_output "$app" | tee -a "$log"
   return "$status"
 }
 
+app_tests() {
+  local app="$1" status=0
+  kyckr test "$app" --coverage || status=1
+  kwyckr test "$app" --coverage || status=1
+  return "$status"
+}
+
 app_gate_steps() {
-  local ty="$1" app="$2" log="$3"
+  local app="$1" log="$2"
   local name status=0
   name="$(basename "$app")"
   if uses_byckr "$app"; then
@@ -356,17 +369,17 @@ app_gate_steps() {
   if ! app_kind_has_client "$app"; then
     run_step "$name settings" "$log" client_view_check "$app" || status=1
   fi
-  run_step "$name migrate check" "$log" "$ty" migrate check "$app" || status=1
-  run_step "$name test" "$log" "$ty" test "$app" --coverage || status=1
+  run_step "$name migrate check" "$log" kwyckr migrate check "$app" || status=1
+  run_step "$name test" "$log" app_tests "$app" || status=1
   if has_local_packages "$app"; then
     run_step "$name packages" "$log" local_package_checks "$app" "$(dirname "$log")/$name-packages.cover" || status=1
   fi
   if app_kind_has_client "$app"; then
     client_checks "$app" "$log" || status=1
   fi
-  run_step "$name bundle" "$log" "$ty" bundle "$app" --target web || return 1
+  run_step "$name bundle" "$log" kwyckr bundle "$app" --target web || return 1
   if app_kind_has_server "$app"; then
-    run_step "$name starts" "$log" app_starts "$ty" "$app" || status=1
+    run_step "$name starts" "$log" app_starts "$app" || status=1
   fi
   if has_responsive_test "$app"; then
     run_step "$name responsive" "$log" responsive_test "$app" || status=1
@@ -436,7 +449,7 @@ health_code_after_retries() {
 
 health_answers() {
   local address="$1" app="$2" url code
-  [ -n "$address" ] || { echo "ty start did not report a ready address within $(start_wait_seconds) s"; return 1; }
+  [ -n "$address" ] || { echo "start-pair.sh did not report a ready address within $(start_wait_seconds) s"; return 1; }
   url="$address/api/v1/$(basename "$app")/health"
   code="$(health_code_after_retries "$url")"
   echo "GET $url -> $code"
@@ -451,9 +464,9 @@ stop_app() {
 }
 
 app_starts() {
-  local ty="$1" app="$2" log pid code
+  local app="$1" log pid code
   log="$(mktemp)"
-  "$ty" start "$app" --port 0 > "$log" 2>&1 &
+  "$(repository_root)/scripts/start-pair.sh" "$app" --port 0 > "$log" 2>&1 &
   pid=$!
   trap "kill $pid 2> /dev/null" EXIT
   health_answers "$(address_when_ready "$log" "$pid")" "$app"
@@ -477,12 +490,13 @@ selected_apps() {
 }
 
 shared_gates() {
-  local root="$1" ty="$2" folder="$3" status=0
-  run_step "doctor" "$folder/doctor.log" "$ty" doctor "$root/apps/web" || status=1
+  local root="$1" folder="$2" status=0
+  run_step "doctor" "$folder/doctor.log" kwyckr doctor "$root/apps/web" || status=1
   run_step "gofmt role files" "$folder/gofmt.log" role_files_formatted "$root" || status=1
   run_step "kit sync" "$folder/kit-sync.log" "$root/scripts/kit-sync.sh" --check || status=1
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1
   run_step "fylo image attach" "$folder/fylo-image.log" "$root/scripts/fylo-image_test.sh" || status=1
+  run_step "start pair" "$folder/start-pair.log" "$root/scripts/start-pair_test.sh" || status=1
   run_step "floci capture before retry" "$folder/floci-capture.log" "$root/scripts/floci/capture_test.sh" || status=1
   run_step "integration harness" "$folder/int-harness.log" "$root/scripts/int/run_test.sh" || status=1
   run_step "k3s node installer" "$folder/k3s-install-node.log" "$root/scripts/k3s/install-node_test.sh" || status=1
@@ -551,12 +565,12 @@ show_app_plan() {
 }
 
 all_app_gates() {
-  local root="$1" ty="$2" folder="$3" selection="$4" plan apps app status=0
+  local root="$1" folder="$2" selection="$3" plan apps app status=0
   plan="$(app_plan "$root" "$selection")"
   echo "=== apps chosen: $(echo "$plan" | plan_summary)"
   apps="$(planned_apps "$root" "$plan")" || return 1
   for app in $apps; do
-    app_gates "$ty" "$app" "$folder/$(basename "$app").log" || status=1
+    app_gates "$app" "$folder/$(basename "$app").log" || status=1
   done
   return "$status"
 }
@@ -622,10 +636,11 @@ usage() {
   echo "  its folder only while it still sets it; otherwise the old slice-<id> folder is left behind," >&2
   echo "  and its owner removes it after the merge (native runs keep \$TMPDIR/mesail-native/<owner>)" >&2
   echo "  each app's build output (apps/<app>/.tachyon) is removed when its steps end, pass or fail;" >&2
-  echo "  MESAIL_KEEP_TACHYON=1 keeps it (for debugging)" >&2
+  echo "  MESAIL_KEEP_BUILD_OUTPUT=1 keeps it (for debugging; MESAIL_KEEP_TACHYON=1 still works)" >&2
   echo "  every run also checks docs/mesail/ERRORS.md against the error numbers in code" >&2
   echo "  (tools/errornumbers, ADR 0009; apps in tools/controllers/unconverted.list are skipped)" >&2
-  echo "  MESAIL_TY, MESAIL_BYCKR  another ty or byckr binary; with MESAIL_TY_SHA256 or MESAIL_BYCKR_SHA256" >&2
+  echo "  MESAIL_KWYCKR, MESAIL_KYCKR, MESAIL_BYCKR  another kwyckr, kyckr or byckr binary; with MESAIL_KWYCKR_SHA256," >&2
+  echo "                  MESAIL_KYCKR_SHA256 or MESAIL_BYCKR_SHA256" >&2
   echo "                  it may be a build other than the pin (checked by that SHA-256; scripts/int/run.sh)" >&2
   echo "  MESAIL_GOCACHE  the Go build cache (default on macOS: ~/Library/Caches/go-build-mesail," >&2
   echo "                  a local disk (on this Mac a link to HANGAR), not the ANVIL NFS link of ~/Library/Caches/go-build)" >&2
@@ -655,14 +670,15 @@ wanted() {
 run_gates() {
   local root="$1" folder="$2" selection="$3"
   shift 3
-  local ty byckr status=0
-  ty="$(tachyon_binary)"
+  local kwyckr kyckr byckr status=0
+  kwyckr="$(kwyckr_binary)"
+  kyckr="$(kyckr_binary)"
   byckr="$(byckr_binary)"
-  run_step "versions" "$folder/versions.log" check_versions "$ty" "$byckr" || return 1
-  use_pinned_tools "$ty" "$byckr"
+  run_step "versions" "$folder/versions.log" check_versions "$kwyckr" "$kyckr" "$byckr" || return 1
+  use_pinned_tools "$kwyckr" "$kyckr" "$byckr"
   run_step "error numbers" "$folder/error-numbers.log" error_number_check "$root" || status=1
-  if wanted --apps-only "$@"; then shared_gates "$root" "$ty" "$folder" || status=1; fi
-  if wanted --shared-only "$@"; then all_app_gates "$root" "$ty" "$folder" "$selection" || status=1; fi
+  if wanted --apps-only "$@"; then shared_gates "$root" "$folder" || status=1; fi
+  if wanted --shared-only "$@"; then all_app_gates "$root" "$folder" "$selection" || status=1; fi
   return "$status"
 }
 

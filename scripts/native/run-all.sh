@@ -9,7 +9,8 @@ usage() {
   cat << 'TEXT'
 Usage: scripts/native/run-all.sh [--up | --down] [app ...]
 
-Starts every Yon app (or the named ones) with `ty start` on this Mac, the Tac
+Starts every Yon app (or the named ones) with `kyckr serve` and `kwyckr start`
+(scripts/start-pair.sh) on this Mac, the Tac
 apps as static files, and the Mesail router on one origin, then runs the
 blackbox tests in tests/blackbox against it and stops everything. The tests
 run one at a time (in file order), and the fixture people sign in again
@@ -55,8 +56,16 @@ Logs: ~/Library/Logs/local/MESAIL/<owner>/native-<time>/
 TEXT
 }
 
-ty_binary() {
-  echo "${MESAIL_TY:-$HOME/Developer/Tools/tachyon-26.46.02/ty}"
+kwyckr_binary() {
+  echo "${MESAIL_KWYCKR:-$HOME/Developer/Tools/kwyckr-26.46.02/kwyckr}"
+}
+
+kyckr_binary() {
+  echo "${MESAIL_KYCKR:-$HOME/Developer/Tools/kyckr-26.46.02/kyckr}"
+}
+
+engine_path() {
+  echo "$(byckr_folder):$(dirname "$(kwyckr_binary)"):$(dirname "$(kyckr_binary)")"
 }
 
 byckr_folder() {
@@ -299,7 +308,7 @@ prepare_app() {
   copy_app "$app"
   copy_env_file "$app"
   write_profile "$app"
-  "$(ty_binary)" bundle "$(run_folder)/apps/$app"
+  "$(kwyckr_binary)" bundle "$(run_folder)/apps/$app"
 }
 
 prepare_apps() {
@@ -328,18 +337,18 @@ choose_app_ports() {
 start_app() {
   local app="$1" port
   port="$(app_port "$app")"
-  (cd "$(run_folder)/apps/$app" && PATH="$(byckr_folder):$PATH" YON_PROFILE=native \
-    exec "$(ty_binary)" start "$(run_folder)/apps/$app" --port "$port") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
+  (cd "$(run_folder)/apps/$app" && PATH="$(engine_path):$PATH" YON_PROFILE=native \
+    exec "$(mesail_root)/scripts/start-pair.sh" "$(run_folder)/apps/$app" --port "$port") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
   echo "$!" >> "$(run_folder)/pids"
   echo "$app $!" >> "$(run_folder)/servers"
   echo "$app=http://127.0.0.1:$port" >> "$(run_folder)/upstreams"
-  echo "$app: ty start on port $port (pid $!, log app-$app.log)"
+  echo "$app: kyckr and kwyckr started on port $port (pid $!, log app-$app.log)"
 }
 
 bundle_static_app() {
   local app="$1" prefix="$2"
   copy_app "$app"
-  if "$(ty_binary)" bundle "$(run_folder)/apps/$app" --target web; then
+  if "$(kwyckr_binary)" bundle "$(run_folder)/apps/$app" --target web; then
     echo "$prefix=$(run_folder)/apps/$app/dist/web" >> "$(run_folder)/static"
     return 0
   fi

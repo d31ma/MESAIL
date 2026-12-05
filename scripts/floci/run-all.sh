@@ -51,15 +51,15 @@ engine_lock() {
   echo "--weight 1"
 }
 
-ty_binary() {
-  if [ -n "${MESAIL_TY:-}" ]; then echo "$MESAIL_TY"; return; fi
-  echo "$HOME/Developer/Tools/tachyon-26.46.02/ty"
+kwyckr_binary() {
+  if [ -n "${MESAIL_KWYCKR:-}" ]; then echo "$MESAIL_KWYCKR"; return; fi
+  echo "$HOME/Developer/Tools/kwyckr-26.46.02/kwyckr"
 }
 
 bundle_static_apps() {
   local app
   for app in $(mesail_stack '.staticApps[].app'); do
-    mesail_step "bundle-$app" "$(ty_binary)" bundle "$(mesail_root)/apps/$app" --target web || echo "warning: $app did not bundle; its pages are not served"
+    mesail_step "bundle-$app" "$(kwyckr_binary)" bundle "$(mesail_root)/apps/$app" --target web || echo "warning: $app did not bundle; its pages are not served"
   done
 }
 

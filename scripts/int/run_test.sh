@@ -44,8 +44,10 @@ int_test_rejects() {
 int_test_arguments() {
   local work="$1"
   int_test_rejects "$work" "an unknown step" "--steps takes native, a11y, menus, floci" --steps native,deploy
-  int_test_rejects "$work" "a file without its hash" "--ty and --ty-sha256 go together" --ty "$work/ty"
-  int_test_rejects "$work" "a short hash" "--byckr-sha256 must be 64 lowercase hex characters" --byckr "$work/ty" --byckr-sha256 abc
+  int_test_rejects "$work" "a kwyckr file without its hash" "--kwyckr and --kwyckr-sha256 go together" --kwyckr "$work/kwyckr"
+  int_test_rejects "$work" "a kyckr file without its hash" "--kyckr-linux and --kyckr-linux-sha256 go together" --kyckr-linux "$work/kwyckr"
+  int_test_rejects "$work" "the old ty option" "unknown option --ty" --ty "$work/kwyckr" --ty-sha256 abc
+  int_test_rejects "$work" "a short hash" "--byckr-sha256 must be 64 lowercase hex characters" --byckr "$work/kwyckr" --byckr-sha256 abc
   int_test_rejects "$work" "a short DuVay commit" "--duvay must be a full 40-character commit SHA" --duvay e08ae67
   int_test_rejects "$work" "a bad app list" "--native-apps takes a comma list of app names" --native-apps 'directory;rm'
   int_test_rejects "$work" "an unknown option" "unknown option --fast" --fast
@@ -56,14 +58,14 @@ int_test_checksum_mismatch() {
   wrong="$(printf '0%.0s' $(seq 64))"
   printf 'search\t^TestAcSr\nsome future flow\t\n' > "$work/flows.tsv"
   MESAIL_INT_FLOWS="$work/flows.tsv" MESAIL_INT_LOGS="$work/mismatch" MESAIL_INT_WORK="$work/trees" "$(int_test_script)" \
-    --ty-linux "$work/ty" --ty-linux-sha256 "$wrong" --tachyon-commit abc123 --steps floci > "$work/mismatch.out" 2>&1
+    --kwyckr-linux "$work/kwyckr" --kwyckr-linux-sha256 "$wrong" --kwyckr-commit abc123 --steps floci > "$work/mismatch.out" 2>&1
   status=$?
   summary="$(int_test_only_summary "$work/mismatch")"
   int_test_expect_status "a checksum mismatch fails the run" 1 "$status"
   int_test_expect_contains "the summary says RED" ": RED" "$summary"
   int_test_expect_contains "the builds step failed" "| builds | FAIL rc=1 |" "$summary"
-  int_test_expect_contains "the failure names the mismatch" "checksum mismatch for $work/ty" "$summary"
-  int_test_expect_contains "the summary names the TACHYON commit" "- TACHYON: commit abc123" "$summary"
+  int_test_expect_contains "the failure names the mismatch" "checksum mismatch for $work/kwyckr" "$summary"
+  int_test_expect_contains "the summary names the KWYCKR commit" "- KWYCKR: commit abc123" "$summary"
   int_test_expect_contains "an uncovered flow is listed as not covered" "| some future flow | not covered (no blackbox test yet) |" "$summary"
   int_test_expect_contains "a covered flow that did not run is not a pass" "| search | not run |" "$summary"
   int_test_expect_missing "no worktree is made" "$work/trees"
@@ -73,7 +75,7 @@ int_test_checksum_mismatch() {
 int_test_missing_clone() {
   local work="$1" status summary
   MESAIL_INT_LOGS="$work/noclone" MESAIL_INT_WORK="$work/trees" MESAIL_INT_CLONE="$work/no-clone" "$(int_test_script)" \
-    --ty-linux "$work/ty" --ty-linux-sha256 "$(shasum -a 256 "$work/ty" | awk '{ print $1 }')" --steps floci > "$work/noclone.out" 2>&1
+    --kwyckr-linux "$work/kwyckr" --kwyckr-linux-sha256 "$(shasum -a 256 "$work/kwyckr" | awk '{ print $1 }')" --steps floci > "$work/noclone.out" 2>&1
   status=$?
   summary="$(int_test_only_summary "$work/noclone")"
   int_test_expect_status "a missing clone fails the run" 1 "$status"
@@ -91,9 +93,24 @@ int_test_byckr_summary() {
   summary="$(int_test_only_summary "$work/byckr-logs")"
   int_test_expect_status "a run with a byckr build ends as a failure here (no clone)" 1 "$status"
   int_test_expect_contains "a matching byckr hash passes the builds step" "| builds | pass |" "$summary"
-  int_test_expect_contains "the summary calls the TACHYON pin a version, not a release" "- TACHYON: the pin, version" "$summary"
+  int_test_expect_contains "the summary calls the KWYCKR pin a version, not a release" "- KWYCKR: the pin, version" "$summary"
+  int_test_expect_contains "the summary calls the KYCKR pin a version, not a release" "- KYCKR: the pin, version" "$summary"
   int_test_expect_contains "the summary names the BYCKR commit and the linux build" "- BYCKR: commit def456; macOS pin; linux byckr sha256 $hash" "$summary"
   int_test_expect_missing "no byckr copy is left" "$(dirname "$summary")/tools"
+}
+
+int_test_kyckr_summary() {
+  local work="$1" status summary hash
+  printf 'not a real kyckr\n' > "$work/kyckr"
+  hash="$(shasum -a 256 "$work/kyckr" | awk '{ print $1 }')"
+  MESAIL_INT_LOGS="$work/kyckr-logs" MESAIL_INT_WORK="$work/trees" MESAIL_INT_CLONE="$work/no-clone" "$(int_test_script)" \
+    --kyckr-linux "$work/kyckr" --kyckr-linux-sha256 "$hash" --kyckr-commit ghi789 --steps floci > "$work/kyckr.out" 2>&1
+  status=$?
+  summary="$(int_test_only_summary "$work/kyckr-logs")"
+  int_test_expect_status "a run with a kyckr build ends as a failure here (no clone)" 1 "$status"
+  int_test_expect_contains "a matching kyckr hash passes the builds step" "| builds | pass |" "$summary"
+  int_test_expect_contains "the summary names the KYCKR commit and the linux build" "- KYCKR: commit ghi789; macOS pin; linux kyckr sha256 $hash" "$summary"
+  int_test_expect_missing "no kyckr copy is left" "$(dirname "$summary")/tools"
 }
 
 main() {
@@ -101,11 +118,12 @@ main() {
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-int-test.XXXXXX")"
   INT_TEST_WORK="$work"
   trap 'rm -rf "$INT_TEST_WORK"' EXIT
-  printf 'not a real ty\n' > "$work/ty"
+  printf 'not a real kwyckr\n' > "$work/kwyckr"
   int_test_arguments "$work"
   int_test_checksum_mismatch "$work"
   int_test_missing_clone "$work"
   int_test_byckr_summary "$work"
+  int_test_kyckr_summary "$work"
   echo "int harness: all checks passed"
 }
 

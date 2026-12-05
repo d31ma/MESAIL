@@ -6,17 +6,20 @@ usage() {
   cat << 'TEXT'
 Usage: scripts/int/run.sh [options]
 
-One integration run (MSL-INT): Mesail at one commit against given builds of TACHYON (ty),
+One integration run (MSL-INT): Mesail at one commit against given builds of KWYCKR (kwyckr), KYCKR (kyckr),
 BYCKR (byckr, the storage program once called FYLO) and DuVay, without changing Mesail's pins. With no options it runs the pins.
 It makes its own detached worktree of the Mesail commit, re-vendors DuVay there,
 runs the steps, writes summary.md and removes the worktree.
 
 Builds (each binary is checked by its SHA-256 before use; give a file and its hash together):
-  --ty <file> --ty-sha256 <hex>                   macOS arm64 ty for the native gates and bundles
-  --ty-linux <file> --ty-linux-sha256 <hex>       linux arm64 ty for the Floci images
+  --kwyckr <file> --kwyckr-sha256 <hex>           macOS arm64 kwyckr for the native gates and bundles
+  --kwyckr-linux <file> --kwyckr-linux-sha256 <hex>  linux arm64 kwyckr for the Floci images
+  --kyckr <file> --kyckr-sha256 <hex>             macOS arm64 kyckr for the native gates
+  --kyckr-linux <file> --kyckr-linux-sha256 <hex> linux arm64 kyckr for the Floci images
   --byckr <file> --byckr-sha256 <hex>             macOS arm64 byckr for the native gates
   --byckr-linux <file> --byckr-linux-sha256 <hex> linux arm64 byckr for the Floci images
-  --tachyon-commit <sha>   the TACHYON commit the ty files were built from (for the summary)
+  --kwyckr-commit <sha>    the commit the kwyckr files were built from (for the summary)
+  --kyckr-commit <sha>     the commit the kyckr files were built from (for the summary)
   --byckr-commit <sha>     the BYCKR commit the byckr files were built from (for the summary)
   --duvay <sha>            DuVay commit (40 characters) to vendor instead of the pin
 Run:
@@ -97,15 +100,20 @@ parse_arguments() {
   QUICK=0
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --ty) TY_MAC="$(option_value "$@")"; shift 2 ;;
-      --ty-sha256) TY_MAC_SHA256="$(option_value "$@")"; shift 2 ;;
-      --ty-linux) TY_LINUX="$(option_value "$@")"; shift 2 ;;
-      --ty-linux-sha256) TY_LINUX_SHA256="$(option_value "$@")"; shift 2 ;;
+      --kwyckr) KWYCKR_MAC="$(option_value "$@")"; shift 2 ;;
+      --kwyckr-sha256) KWYCKR_MAC_SHA256="$(option_value "$@")"; shift 2 ;;
+      --kwyckr-linux) KWYCKR_LINUX="$(option_value "$@")"; shift 2 ;;
+      --kwyckr-linux-sha256) KWYCKR_LINUX_SHA256="$(option_value "$@")"; shift 2 ;;
+      --kyckr) KYCKR_MAC="$(option_value "$@")"; shift 2 ;;
+      --kyckr-sha256) KYCKR_MAC_SHA256="$(option_value "$@")"; shift 2 ;;
+      --kyckr-linux) KYCKR_LINUX="$(option_value "$@")"; shift 2 ;;
+      --kyckr-linux-sha256) KYCKR_LINUX_SHA256="$(option_value "$@")"; shift 2 ;;
       --byckr) BYCKR_MAC="$(option_value "$@")"; shift 2 ;;
       --byckr-sha256) BYCKR_MAC_SHA256="$(option_value "$@")"; shift 2 ;;
       --byckr-linux) BYCKR_LINUX="$(option_value "$@")"; shift 2 ;;
       --byckr-linux-sha256) BYCKR_LINUX_SHA256="$(option_value "$@")"; shift 2 ;;
-      --tachyon-commit) TACHYON_COMMIT="$(option_value "$@")"; shift 2 ;;
+      --kwyckr-commit) KWYCKR_COMMIT="$(option_value "$@")"; shift 2 ;;
+      --kyckr-commit) KYCKR_COMMIT="$(option_value "$@")"; shift 2 ;;
       --byckr-commit) BYCKR_COMMIT="$(option_value "$@")"; shift 2 ;;
       --duvay) DUVAY_COMMIT="$(option_value "$@")"; shift 2 ;;
       --mesail) MESAIL_REF="$(option_value "$@")"; shift 2 ;;
@@ -130,8 +138,10 @@ paired() {
 }
 
 check_arguments() {
-  paired ty "${TY_MAC:-}" "${TY_MAC_SHA256:-}"
-  paired ty-linux "${TY_LINUX:-}" "${TY_LINUX_SHA256:-}"
+  paired kwyckr "${KWYCKR_MAC:-}" "${KWYCKR_MAC_SHA256:-}"
+  paired kwyckr-linux "${KWYCKR_LINUX:-}" "${KWYCKR_LINUX_SHA256:-}"
+  paired kyckr "${KYCKR_MAC:-}" "${KYCKR_MAC_SHA256:-}"
+  paired kyckr-linux "${KYCKR_LINUX:-}" "${KYCKR_LINUX_SHA256:-}"
   paired byckr "${BYCKR_MAC:-}" "${BYCKR_MAC_SHA256:-}"
   paired byckr-linux "${BYCKR_LINUX:-}" "${BYCKR_LINUX_SHA256:-}"
   [ -z "${DUVAY_COMMIT:-}" ] || [[ "$DUVAY_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "--duvay must be a full 40-character commit SHA"
@@ -192,9 +202,11 @@ mac_version() {
 
 verify_builds() {
   local tools="$RUN_LOGS/tools" status=0
-  if [ -n "${TY_MAC:-}" ]; then verified_copy "$TY_MAC" "$TY_MAC_SHA256" "$tools/macos/ty" && mac_version "$tools/macos/ty" || status=1; fi
+  if [ -n "${KWYCKR_MAC:-}" ]; then verified_copy "$KWYCKR_MAC" "$KWYCKR_MAC_SHA256" "$tools/macos/kwyckr" && mac_version "$tools/macos/kwyckr" || status=1; fi
+  if [ -n "${KYCKR_MAC:-}" ]; then verified_copy "$KYCKR_MAC" "$KYCKR_MAC_SHA256" "$tools/macos/kyckr" && mac_version "$tools/macos/kyckr" || status=1; fi
   if [ -n "${BYCKR_MAC:-}" ]; then verified_copy "$BYCKR_MAC" "$BYCKR_MAC_SHA256" "$tools/macos/byckr" && mac_version "$tools/macos/byckr" || status=1; fi
-  if [ -n "${TY_LINUX:-}" ]; then verified_copy "$TY_LINUX" "$TY_LINUX_SHA256" "$tools/linux/ty" || status=1; fi
+  if [ -n "${KWYCKR_LINUX:-}" ]; then verified_copy "$KWYCKR_LINUX" "$KWYCKR_LINUX_SHA256" "$tools/linux/kwyckr" || status=1; fi
+  if [ -n "${KYCKR_LINUX:-}" ]; then verified_copy "$KYCKR_LINUX" "$KYCKR_LINUX_SHA256" "$tools/linux/kyckr" || status=1; fi
   if [ -n "${BYCKR_LINUX:-}" ]; then verified_copy "$BYCKR_LINUX" "$BYCKR_LINUX_SHA256" "$tools/linux/byckr" || status=1; fi
   return "$status"
 }
@@ -257,24 +269,26 @@ vendor_duvay() {
 
 use_builds() {
   export MESAIL_SLICE="$RUN_ID" MAC_HEAVY_COORDINATOR=caduceus-build
-  if [ -n "${TY_MAC:-}" ]; then export MESAIL_TY="$RUN_LOGS/tools/macos/ty" MESAIL_TY_SHA256="$TY_MAC_SHA256"; fi
+  if [ -n "${KWYCKR_MAC:-}" ]; then export MESAIL_KWYCKR="$RUN_LOGS/tools/macos/kwyckr" MESAIL_KWYCKR_SHA256="$KWYCKR_MAC_SHA256"; fi
+  if [ -n "${KYCKR_MAC:-}" ]; then export MESAIL_KYCKR="$RUN_LOGS/tools/macos/kyckr" MESAIL_KYCKR_SHA256="$KYCKR_MAC_SHA256"; fi
   if [ -n "${BYCKR_MAC:-}" ]; then export MESAIL_BYCKR="$RUN_LOGS/tools/macos/byckr" MESAIL_BYCKR_SHA256="$BYCKR_MAC_SHA256"; fi
   if [ -n "${DUVAY_COMMIT:-}" ]; then export MESAIL_DUVAY_COMMIT="$DUVAY_COMMIT"; fi
   use_linux_builds
 }
 
 use_linux_builds() {
-  [ -n "${TY_LINUX:-}${BYCKR_LINUX:-}" ] || return 0
+  [ -n "${KWYCKR_LINUX:-}${KYCKR_LINUX:-}${BYCKR_LINUX:-}" ] || return 0
   export MESAIL_INT_TOOLS="$RUN_LOGS/tools/linux"
-  export MESAIL_INT_TY_SHA256="${TY_LINUX_SHA256:-}" MESAIL_INT_BYCKR_SHA256="${BYCKR_LINUX_SHA256:-}"
+  export MESAIL_INT_KWYCKR_SHA256="${KWYCKR_LINUX_SHA256:-}" MESAIL_INT_KYCKR_SHA256="${KYCKR_LINUX_SHA256:-}"
+  export MESAIL_INT_BYCKR_SHA256="${BYCKR_LINUX_SHA256:-}"
 }
 
 heavy() {
   "$HOME/.local/bin/mac-heavy" --owner msl-int "$@"
 }
 
-chosen_ty() {
-  echo "${MESAIL_TY:-$HOME/Developer/Tools/tachyon-$(awk '$1 == "ty" { print $2; exit }' "$WORKTREE/scripts/ci/tools.lock")/ty}"
+chosen_kwyckr() {
+  echo "${MESAIL_KWYCKR:-$HOME/Developer/Tools/kwyckr-$(pinned_version kwyckr)/kwyckr}"
 }
 
 native_gates() {
@@ -304,7 +318,7 @@ native_steps() {
 }
 
 bundle_app() {
-  cd "$WORKTREE" && heavy -- "$(chosen_ty)" bundle "$WORKTREE/apps/$1" --target web
+  cd "$WORKTREE" && heavy -- "$(chosen_kwyckr)" bundle "$WORKTREE/apps/$1" --target web
 }
 
 responsive_suite() {
@@ -321,7 +335,7 @@ suite_command() {
 browser_steps() {
   local app scheme status=0
   for app in $(client_apps); do
-    run_step "bundle-$app" "ty bundle apps/$app --target web" bundle_app "$app" || { status=1; continue; }
+    run_step "bundle-$app" "kwyckr bundle apps/$app --target web" bundle_app "$app" || { status=1; continue; }
     for scheme in $(color_schemes); do
       browser_step a11y "$app" "$scheme" 0 '.' || status=1
       browser_step menus "$app" "$scheme" 1 'TestClosedMenus|TestMenuKeyboard' || status=1
@@ -434,7 +448,8 @@ shas_section() {
   echo "## Commits"
   echo "- Mesail: $(git -C "$WORKTREE" rev-parse HEAD 2> /dev/null) ($MESAIL_REF)"
   echo "- DuVay: ${DUVAY_COMMIT:-$(pinned_duvay) (the pin)}"
-  build_line TACHYON "${TACHYON_COMMIT:-}" "${TY_MAC_SHA256:+ty sha256 $TY_MAC_SHA256}" "${TY_LINUX_SHA256:+ty sha256 $TY_LINUX_SHA256}" ty
+  build_line KWYCKR "${KWYCKR_COMMIT:-}" "${KWYCKR_MAC_SHA256:+kwyckr sha256 $KWYCKR_MAC_SHA256}" "${KWYCKR_LINUX_SHA256:+kwyckr sha256 $KWYCKR_LINUX_SHA256}" kwyckr
+  build_line KYCKR "${KYCKR_COMMIT:-}" "${KYCKR_MAC_SHA256:+kyckr sha256 $KYCKR_MAC_SHA256}" "${KYCKR_LINUX_SHA256:+kyckr sha256 $KYCKR_LINUX_SHA256}" kyckr
   build_line BYCKR "${BYCKR_COMMIT:-}" "${BYCKR_MAC_SHA256:+byckr sha256 $BYCKR_MAC_SHA256}" "${BYCKR_LINUX_SHA256:+byckr sha256 $BYCKR_LINUX_SHA256}" byckr
 }
 
