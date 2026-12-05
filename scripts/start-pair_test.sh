@@ -1,0 +1,263 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+set -uo pipefail
+
+start_pair_test_script() {
+  echo "$(cd "$(dirname "$0")" && pwd)/start-pair.sh"
+}
+
+start_pair_test_fail() {
+  echo "FAIL $1: $2" >&2
+  exit 1
+}
+
+start_pair_test_pass() {
+  echo "ok   $1"
+}
+
+start_pair_test_expect_equal() {
+  local name="$1" expected="$2" actual="$3"
+  if [ "$expected" != "$actual" ]; then start_pair_test_fail "$name" "expected '$expected', got '$actual'"; fi
+  start_pair_test_pass "$name"
+}
+
+start_pair_test_expect_contains() {
+  local name="$1" text="$2" actual="$3"
+  if [[ "$actual" != *"$text"* ]]; then start_pair_test_fail "$name" "'$text' not in '$actual'"; fi
+  start_pair_test_pass "$name"
+}
+
+start_pair_test_expect_missing() {
+  local name="$1" text="$2" actual="$3"
+  if [[ "$actual" == *"$text"* ]]; then start_pair_test_fail "$name" "'$text' is in '$actual'"; fi
+  start_pair_test_pass "$name"
+}
+
+start_pair_test_write_backend() {
+  cat > "$1/bin/kyckr" <<'EOF'
+#!/bin/sh
+echo "$@" > "$FAKE_STATE/kyckr.args"
+echo $$ > "$FAKE_STATE/kyckr.pid"
+cp "$5" "$FAKE_STATE/key.seen"
+ls -l "$5" | cut -c1-10 > "$FAKE_STATE/key.mode"
+trap 'exit 0' TERM
+case "${FAKE_BACKEND:-normal}" in
+  die-early) exit 3 ;;
+  no-ready) while :; do sleep 0.1; done ;;
+esac
+echo "yckr: kyckr 26.46.02 ready at 127.0.0.1:41001, waiting for a frontend"
+if [ "${FAKE_BACKEND:-normal}" = die-later ]; then sleep 1; exit 4; fi
+while :; do sleep 0.1; done
+EOF
+}
+
+start_pair_test_write_frontend() {
+  cat > "$1/bin/kwyckr" <<'EOF'
+#!/bin/sh
+echo "$@" > "$FAKE_STATE/kwyckr.args"
+echo $$ > "$FAKE_STATE/kwyckr.pid"
+trap 'exit 0' TERM
+echo "Tachyon production server ready at http://127.0.0.1:41002/"
+if [ "${FAKE_FRONTEND:-normal}" = die ]; then sleep 1; exit 5; fi
+while :; do sleep 0.1; done
+EOF
+}
+
+start_pair_test_make_case() {
+  local folder
+  folder="$(mktemp -d)"
+  mkdir -p "$folder/bin" "$folder/state" "$folder/app"
+  start_pair_test_write_backend "$folder"
+  start_pair_test_write_frontend "$folder"
+  chmod 755 "$folder/bin/kyckr" "$folder/bin/kwyckr"
+  echo "$folder"
+}
+
+start_pair_test_run() {
+  local settings="$1" shell="$2" folder="$3"
+  shift 3
+  # shellcheck disable=SC2086
+  env PATH="$folder/bin:$PATH" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@"
+}
+
+start_pair_test_start() {
+  local settings="$1" shell="$2" folder="$3"
+  shift 3
+  # shellcheck disable=SC2086
+  env PATH="$folder/bin:$PATH" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@" > "$folder/out" 2>&1 &
+  started_pid=$!
+}
+
+start_pair_test_wait_for_text() {
+  local file="$1" text="$2" tenths=0
+  while ! grep -q -F -- "$text" "$file" 2> /dev/null; do
+    if [ "$tenths" -ge 100 ]; then return 1; fi
+    sleep 0.1
+    tenths=$((tenths + 1))
+  done
+}
+
+start_pair_test_wait_for_exit() {
+  local pid="$1" tenths=0
+  while kill -0 "$pid" 2> /dev/null; do
+    if [ "$tenths" -ge 100 ]; then return 1; fi
+    sleep 0.1
+    tenths=$((tenths + 1))
+  done
+}
+
+start_pair_test_gone() {
+  local name="$1" file="$2" pid
+  pid="$(cat "$file" 2> /dev/null)"
+  [ -n "$pid" ] || start_pair_test_fail "$name" "no pid in $file"
+  if kill -0 "$pid" 2> /dev/null; then start_pair_test_fail "$name" "process $pid still runs"; fi
+  start_pair_test_pass "$name"
+}
+
+start_pair_test_stop() {
+  local pid="$1"
+  kill -TERM "$pid" 2> /dev/null
+  start_pair_test_wait_for_exit "$pid" || start_pair_test_fail "the script stops on TERM" "still running"
+  wait "$pid"
+}
+
+start_pair_test_finish() {
+  local pid="$1"
+  start_pair_test_wait_for_exit "$pid" || start_pair_test_fail "the script ends" "still running"
+  wait "$pid"
+  finished_code=$?
+}
+
+start_pair_test_arguments() {
+  local shell="$1" folder pid key
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --port 8080
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  key="$(awk '{ print $5 }' "$folder/state/kyckr.args")"
+  start_pair_test_expect_equal "kyckr serves the app in production on a free port" "serve $folder/app --production --key-file $key --port 0" "$(cat "$folder/state/kyckr.args")"
+  start_pair_test_expect_equal "kwyckr starts the app against the backend address with the same key" "start $folder/app --backend http://127.0.0.1:41001 --key-file $key --port 8080" "$(cat "$folder/state/kwyckr.args")"
+  start_pair_test_expect_contains "the frontend's ready line reaches the caller" "Tachyon production server ready at http://127.0.0.1:41002/" "$(cat "$folder/out")"
+  start_pair_test_expect_contains "the backend's ready line reaches the caller" "kyckr 26.46.02 ready at 127.0.0.1:41001" "$(cat "$folder/out")"
+  start_pair_test_expect_equal "the key file is private" "-rw-------" "$(cat "$folder/state/key.mode")"
+  start_pair_test_expect_equal "the key is 43 base64url characters" 1 "$(grep -c -E '^[A-Za-z0-9_-]{43}$' "$folder/state/key.seen")"
+  start_pair_test_stop "$pid"
+  start_pair_test_gone "the backend is stopped" "$folder/state/kyckr.pid"
+  start_pair_test_gone "the frontend is stopped" "$folder/state/kwyckr.pid"
+  if [ -e "$key" ]; then start_pair_test_fail "the key file is removed" "$key is left"; fi
+  start_pair_test_pass "the key file is removed"
+  rm -rf "$folder"
+}
+
+start_pair_test_host_options() {
+  local shell="$1" folder pid
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --host 0.0.0.0 --port 8106 --allow-non-loopback
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_expect_contains "the frontend gets the host and the non-loopback flag" "--port 8106 --host 0.0.0.0 --allow-non-loopback" "$(cat "$folder/state/kwyckr.args")"
+  start_pair_test_expect_missing "the backend stays on loopback" "--host" "$(cat "$folder/state/kyckr.args")"
+  start_pair_test_stop "$pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_no_host_means_loopback() {
+  local shell="$1" folder pid
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app"
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_expect_missing "no host is passed by default" "--host" "$(cat "$folder/state/kwyckr.args")"
+  start_pair_test_expect_contains "the default port is a free one" "--port 0" "$(cat "$folder/state/kwyckr.args")"
+  start_pair_test_stop "$pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_backend_stops_first() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_BACKEND=die-early "$shell" "$folder" "$folder/app"
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "a backend that stops before it is ready ends the script with a failure" 1 "$finished_code"
+  start_pair_test_expect_contains "the reason is named" "kyckr stopped before it was ready" "$(cat "$folder/out")"
+  if [ -e "$folder/state/kwyckr.args" ]; then start_pair_test_fail "the frontend is not started" "kwyckr ran"; fi
+  start_pair_test_pass "the frontend is not started"
+  rm -rf "$folder"
+}
+
+start_pair_test_backend_never_ready() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start "FAKE_BACKEND=no-ready MESAIL_START_TIMEOUT=1" "$shell" "$folder" "$folder/app"
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "a backend with no ready line ends the script with a failure" 1 "$finished_code"
+  start_pair_test_expect_contains "the time limit is named" "did not report a ready address within 1 s" "$(cat "$folder/out")"
+  start_pair_test_gone "the silent backend is stopped" "$folder/state/kyckr.pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_frontend_stops() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_FRONTEND=die "$shell" "$folder" "$folder/app"
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "the script ends with the frontend's exit code" 5 "$finished_code"
+  start_pair_test_expect_contains "the message names the exit code" "a Yon process ended (exit 5)" "$(cat "$folder/out")"
+  start_pair_test_gone "the backend is stopped with it" "$folder/state/kyckr.pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_backend_stops_later() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_BACKEND=die-later "$shell" "$folder" "$folder/app"
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "the script ends with the backend's exit code" 4 "$finished_code"
+  start_pair_test_gone "the frontend is stopped with it" "$folder/state/kwyckr.pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_bad_calls() {
+  local shell="$1" folder output code
+  folder="$(start_pair_test_make_case)"
+  output="$(start_pair_test_run FAKE_NONE=1 "$shell" "$folder" 2>&1)"
+  code=$?
+  start_pair_test_expect_equal "no argument is a usage error" 2 "$code"
+  start_pair_test_expect_contains "the usage names the app folder" "usage: start-pair.sh <app folder>" "$output"
+  output="$(start_pair_test_run FAKE_NONE=1 "$shell" "$folder" "$folder/no-such-app" 2>&1)"
+  start_pair_test_expect_contains "a missing app is named" "no app at $folder/no-such-app" "$output"
+  rm "$folder/bin/kyckr"
+  output="$(start_pair_test_run FAKE_NONE=1 "$shell" "$folder" "$folder/app" 2>&1)"
+  start_pair_test_expect_contains "a missing kyckr is named" "kyckr is not on the PATH" "$output"
+  rm -rf "$folder"
+}
+
+start_pair_test_with_shell() {
+  local shell="$1"
+  echo "=== start-pair under $shell"
+  start_pair_test_arguments "$shell"
+  start_pair_test_host_options "$shell"
+  start_pair_test_no_host_means_loopback "$shell"
+  start_pair_test_backend_stops_first "$shell"
+  start_pair_test_backend_never_ready "$shell"
+  start_pair_test_frontend_stops "$shell"
+  start_pair_test_backend_stops_later "$shell"
+  start_pair_test_bad_calls "$shell"
+}
+
+start_pair_test_shells() {
+  local shell
+  for shell in /bin/sh /bin/dash; do
+    if [ -x "$shell" ]; then echo "$shell"; fi
+  done
+}
+
+start_pair_test_main() {
+  local shell
+  for shell in $(start_pair_test_shells); do
+    start_pair_test_with_shell "$shell"
+  done
+  echo "start-pair: all checks passed"
+}
+
+start_pair_test_main
