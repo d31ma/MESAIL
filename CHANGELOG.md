@@ -4,7 +4,7 @@
 
 - Mesail works with KWYCKR and KYCKR develop instead of the `ty` command (TACHYON is being
   deleted). The `ty` line in `scripts/ci/tools.lock` becomes two lines, `kwyckr` and `kyckr`,
-  both from KWYCKR develop `4db7e25468367dc5481311f2233cbbd42ea5a946` (version 26.46.02,
+  both from KWYCKR develop `beb11ca8b1c2332c19f0440c2ce39e9f171332b1` (version 26.46.02,
   macos-arm64 only, urls `file://${MESAIL_KWYCKR_BUILDS}/<commit>/macos-arm64/<tool>`).
   Overrides are `MESAIL_KWYCKR` and `MESAIL_KYCKR` (each with `_SHA256`), and `scripts/int/run.sh`
   takes `--kwyckr`, `--kyckr` and their `-linux` and `-sha256` options. The old `--ty` options

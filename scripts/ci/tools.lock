@@ -1,5 +1,5 @@
-kwyckr 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/4db7e25468367dc5481311f2233cbbd42ea5a946/macos-arm64/kwyckr 9f80e39ad0c2de646e21980f60fac16b8b0697f42f825dc9c52cebed591aa8ff -
-kyckr 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/4db7e25468367dc5481311f2233cbbd42ea5a946/macos-arm64/kyckr f6159bf4b2f5add5018c71bc479d0d7c77a2d4fc5550939bc5a531d7eaf4a15f -
+kwyckr 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/beb11ca8b1c2332c19f0440c2ce39e9f171332b1/macos-arm64/kwyckr 27d9cd01aa3a38dd5cc96a2bcd73c9eb904b88852cedecb76d93c7bf5406166a -
+kyckr 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/beb11ca8b1c2332c19f0440c2ce39e9f171332b1/macos-arm64/kyckr 0a2b59f28b28fc6fae93a8bd51ba7756c3ea90f36c8714c87b575be960343ae2 -
 byckr 26.45.07-develop.2007bd4 linux-arm64 file://${MESAIL_BYCKR_BUILDS}/2007bd49ad3829323b6b39fcd91107bb138c0439/linux-arm64/byckr e6f5a999944d1f7e3fa6d3ba31183cd9b69c30327c6348fce32020c82b175cda -
 byckr 26.45.07-develop.2007bd4 macos-arm64 file://${MESAIL_BYCKR_BUILDS}/2007bd49ad3829323b6b39fcd91107bb138c0439/macos-arm64/byckr 53713baf104469311192cd1fa58828250bc479fefc7949c426f1062ead1d8df1 -
 go 1.27.3 linux-x64 https://go.dev/dl/go1.27.3.linux-amd64.tar.gz 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 go/bin
