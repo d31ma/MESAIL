@@ -12,7 +12,7 @@ server. It is the rewrite of CADUCEUS.
 - Sign-in through Keycloak (OpenID Connect).
 
 The frontend (Tac) and the backend (Yon) are Go, built with
-`kwyckr` (Tac) and `kyckr` (Yon), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) develop beb11ca (they print 26.46.02). Data lives in
+`kwyckr` (Tac) and `kyckr` (Yon), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) develop 044d317 (they print 26.46.02). Data lives in
 [BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build 2007bd4, the storage program once called FYLO), one database per service.
 
 ## Status
@@ -56,7 +56,7 @@ An app is chosen for its own files and for any `kit/<package>` its
 `tools/`, `.github/`, a `go.mod` or `go.sum` changed, or when the changed
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
-`scripts/gates.sh` needs the pinned `kwyckr` and `kyckr` (KWYCKR develop beb11ca, version 26.46.02;
+`scripts/gates.sh` needs the pinned `kwyckr` and `kyckr` (KWYCKR develop 044d317, version 26.46.02;
 set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07-develop.2007bd4 (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
 release WebAssembly. BYCKR and these KWYCKR builds have no release, so `scripts/ci/install-tools.sh`
