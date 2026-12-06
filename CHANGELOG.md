@@ -9,9 +9,18 @@
   with it, and the script checksum in both `manifest.json` files is now
   `b97f59f79fc8ad568005277f5082159acbf9f0a7658c07051ac3a0c99ea6cef6`. `duvay-mesail.css` and
   its checksum are unchanged. `scripts/vendor/duvay.sh --check` passes for both apps.
+- The `byckr` pin in `scripts/ci/tools.lock` moves from the gated BYCKR build `2007bd49ad38`
+  to the gated BYCKR develop build `ad4787ec71b8` (version `26.45.07-develop.ad4787e`) for
+  macos-arm64 and linux-arm64. The Dockerfile defaults (`BYCKR_VERSION`, `BYCKR_SHA256_ARM64`),
+  the native run's default folder, the devicebox test's default folder, the README and the
+  Floci README follow it; `tool-lock_test.sh` checks that they agree with the lock.
+- `scripts/native/run-all.sh` reads the test image's mount point and file from
+  `MESAIL_BYCKR_IMAGE_MOUNT` and `MESAIL_BYCKR_IMAGE`, the variables `scripts/fylo-image.sh`
+  already uses, so a native run can use another image than the shared one. The defaults are
+  unchanged.
 - Mesail works with KWYCKR and KYCKR develop instead of the `ty` command (TACHYON is being
   deleted). The `ty` line in `scripts/ci/tools.lock` becomes two lines, `kwyckr` and `kyckr`,
-  both from KWYCKR develop `044d317416c06818d221586c62f02e2734ff2b68` (version 26.46.02,
+  both from KWYCKR develop `48e34d3d709f685ea61d4b09a07d99c40e221286` (version 26.46.02,
   macos-arm64 only, urls `file://${MESAIL_KWYCKR_BUILDS}/<commit>/macos-arm64/<tool>`).
   Overrides are `MESAIL_KWYCKR` and `MESAIL_KYCKR` (each with `_SHA256`), and `scripts/int/run.sh`
   takes `--kwyckr`, `--kyckr` and their `-linux` and `-sha256` options. The old `--ty` options

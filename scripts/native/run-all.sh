@@ -52,6 +52,8 @@ deploy/keycloak files. Realm changes (deploy/keycloak/realm) need no rebuild:
 each run imports the realm from the checkout.
 
 FYLO roots: ~/Developer/AtlasFylo/mesail/<owner>/native/<service> (emptied at each start).
+MESAIL_BYCKR_IMAGE_MOUNT and MESAIL_BYCKR_IMAGE (as in scripts/fylo-image.sh) name another mount point
+and image file for the test image; the run needs that image attached and never attaches or detaches it.
 Logs: ~/Library/Logs/local/MESAIL/<owner>/native-<time>/
 TEXT
 }
@@ -69,11 +71,15 @@ engine_path() {
 }
 
 byckr_folder() {
-  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07-develop.2007bd4}"
+  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07-develop.ad4787e}"
 }
 
 atlas_image() {
-  echo "$HOME/Developer/AtlasFylo/mesail"
+  echo "${MESAIL_BYCKR_IMAGE_MOUNT:-$HOME/Developer/AtlasFylo/mesail}"
+}
+
+atlas_image_file() {
+  echo "${MESAIL_BYCKR_IMAGE:-/Volumes/HANGAR/mesail-test/mesail-fylo-test.sparsebundle}"
 }
 
 run_folder() {
@@ -97,7 +103,7 @@ heavy_job() {
 check_atlas_image() {
   if mount | grep -q " on $(atlas_image) "; then return 0; fi
   echo "The FYLO test image is not attached. Attach it (it is shared; never detach it):"
-  echo "  diskutil image attach --mountOptions nobrowse --mountPoint $(atlas_image) /Volumes/HANGAR/mesail-test/mesail-fylo-test.sparsebundle"
+  echo "  diskutil image attach --mountOptions nobrowse --mountPoint $(atlas_image) $(atlas_image_file)"
   return 1
 }
 

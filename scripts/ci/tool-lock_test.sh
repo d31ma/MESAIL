@@ -5,11 +5,11 @@ set -uo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
 
 tool_lock_test_byckr_commit() {
-  echo 2007bd49ad3829323b6b39fcd91107bb138c0439
+  echo ad4787ec71b849afdd98789586a72c08b6968351
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo 044d317416c06818d221586c62f02e2734ff2b68
+  echo 48e34d3d709f685ea61d4b09a07d99c40e221286
 }
 
 tool_lock_test_byckr_message() {
@@ -69,9 +69,9 @@ tool_lock_test_has_entry() {
 }
 
 tool_lock_test_byckr_version_and_checksums() {
-  tool_lock_test_expect_equal "byckr version" "26.45.07-develop.2007bd4" "$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "53713baf104469311192cd1fa58828250bc479fefc7949c426f1062ead1d8df1" "$(tool_lock_field byckr macos-arm64 5)"
-  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "e6f5a999944d1f7e3fa6d3ba31183cd9b69c30327c6348fce32020c82b175cda" "$(tool_lock_field byckr linux-arm64 5)"
+  tool_lock_test_expect_equal "byckr version" "26.45.07-develop.ad4787e" "$(tool_lock_version byckr)"
+  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "7ef196684cdcef6d87a34fd1cf68cc29da071cfa660ba8ce970e9efb40c1d3a3" "$(tool_lock_field byckr macos-arm64 5)"
+  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "1b3a0787936d7da501fede7aee2bb752cf53a278dab59dff8ef8079efe777e2d" "$(tool_lock_field byckr linux-arm64 5)"
   tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
 }
 
@@ -158,8 +158,8 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1" in
-    kwyckr) echo ec7cdf3d1b5a95d33915c9703c7afad068de3436f8d5db83e06517eafcbdb717 ;;
-    kyckr) echo 816f79ed6c8b5eb3ca7e3d1f18987b596744adf4ded97ed9379cd3aa8fb3e826 ;;
+    kwyckr) echo a34ef69e8e597fb268a222ef46a34c022969f0fd67815123df5355c3306e763f ;;
+    kyckr) echo 3e2fb32e808892e24ec0f6d77335fc098508b03f6e51bc38e66ac4d6f9c99540 ;;
   esac
 }
 
@@ -167,7 +167,7 @@ tool_lock_test_engine_is_the_kwyckr_build() {
   local tool="$1" entry
   entry="$(tool_lock_entry "$tool" macos-arm64)" || tool_lock_test_fail "a $tool entry for macos-arm64" "missing"
   tool_lock_test_expect_equal "$tool version is the string the build prints" "26.46.02" "$(tool_lock_version "$tool")"
-  tool_lock_test_expect_equal "the $tool macos-arm64 url names KWYCKR develop 044d3174" 'file://${MESAIL_KWYCKR_BUILDS}'"/$(tool_lock_test_kwyckr_commit)/macos-arm64/$tool" "$(echo "$entry" | awk '{ print $4 }')"
+  tool_lock_test_expect_equal "the $tool macos-arm64 url names KWYCKR develop 48e34d3d" 'file://${MESAIL_KWYCKR_BUILDS}'"/$(tool_lock_test_kwyckr_commit)/macos-arm64/$tool" "$(echo "$entry" | awk '{ print $4 }')"
   tool_lock_test_expect_equal "the $tool macos-arm64 checksum" "$(tool_lock_test_engine_checksum "$tool")" "$(echo "$entry" | awk '{ print $5 }')"
   tool_lock_test_expect_equal "the $tool entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
 }
