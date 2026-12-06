@@ -158,8 +158,8 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1" in
-    kwyckr) echo a34ef69e8e597fb268a222ef46a34c022969f0fd67815123df5355c3306e763f ;;
-    kyckr) echo 3e2fb32e808892e24ec0f6d77335fc098508b03f6e51bc38e66ac4d6f9c99540 ;;
+    kwyckr) echo e94d0d5328729b27893c4a08134b80ac71b41179c61567b9afa80309d8ffd728 ;;
+    kyckr) echo 7d9d8f4553dfe92b6a94b8d61ff219c11b1db06a98dd25032c9b4ed71d97da3b ;;
   esac
 }
 
