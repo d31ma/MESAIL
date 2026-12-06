@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The vendored DuVay moves from the develop commit 1d4cc7d5f95a1cc0ad5d1d7d07dc8149f98f7a34
+  to the DuVay develop commit 26a8fab19cabebae0364d04b47f78cdf9b6813db (still no release tag,
+  version label 26.46.03). `scripts/vendor/duvay.sh` pins the new commit; `duvay-mesail.js`
+  (373,740 to 374,259 bytes) and `PROVENANCE.json` of `web` and `web-admin` are regenerated
+  with it, and the script checksum in both `manifest.json` files is now
+  `b97f59f79fc8ad568005277f5082159acbf9f0a7658c07051ac3a0c99ea6cef6`. `duvay-mesail.css` and
+  its checksum are unchanged. `scripts/vendor/duvay.sh --check` passes for both apps.
 - Mesail works with KWYCKR and KYCKR develop instead of the `ty` command (TACHYON is being
   deleted). The `ty` line in `scripts/ci/tools.lock` becomes two lines, `kwyckr` and `kyckr`,
   both from KWYCKR develop `beb11ca8b1c2332c19f0440c2ce39e9f171332b1` (version 26.46.02,
