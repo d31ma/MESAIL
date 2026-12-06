@@ -2038,8 +2038,11 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
   default 1000). K20's second run with 3000 had no 429. `scripts/floci`
   sets 3000 for the Floci test stack when the variable is not set, and
   `deploy/floci/README.md` says so. The `docker-compose.yml` default
-  (1000), the native runner's 1000 and the production default (10,
-  OPERATIONS.md) stay as they are. Spacing the token refreshes instead was
+  (1000) and the production default (10,
+  OPERATIONS.md) stay as they are. The native runner kept 1000 then; since
+  2026-12-06 it sets 3000 too (`scripts/native/run-all.sh`): with the release
+  kwyckr and kyckr the sign-in loop test sent 1081 sign-ins in one minute and
+  the router answered 429 to 30 tests. Spacing the token refreshes instead was
   not chosen: it slows every run, and the limit protects nothing in a
   test stack.
 - **Also owns, for these:** `scripts/floci/**` (retry, capture and the

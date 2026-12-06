@@ -40,7 +40,8 @@
   `MESAIL_KEEP_BUILD_OUTPUT` (the old name still works). The README has a table of old and
   new names. The pin is a release build (macos-arm64) made from a clean export of KWYCKR develop
   48e34d3d, published in a new folder of `kwyckr-builds` with its sha256 files and a manifest. It
-  is not a gated KWYCKR build; the Mesail gates passed on a debug build of the same commit. No
+  is not a gated KWYCKR build (its manifest.json says "gated": false); the Mesail gates passed on
+  these files (99 of 99 per-app steps) and on a debug build of the same commit (126 of 126). No
   Linux build exists yet, so the Docker image build, the Lambda start and the Floci run were
   not run with it.
 - The `byckr` pin in `scripts/ci/tools.lock` moves from the gated BYCKR build `48461b9`
