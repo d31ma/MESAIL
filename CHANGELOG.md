@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `scripts/native/run-all.sh` sets `MESAIL_ROUTER_RATE_LIMIT` to 3000 for its router when the variable
+  is not set (it was 1000), the value the Floci scripts already use (`deploy/floci/stack.json`). With
+  the release builds of kwyckr and kyckr the sign-in loop test sent 1081 sign-ins in one minute and
+  the router answered 429 to 30 tests; the run with 3000 had no 429 and every blackbox test passed.
+  Only the test runner changes: the router default (10, production), the `docker-compose.yml` default
+  (1000) and `.env.example` stay as they are.
 - The vendored DuVay moves from the develop commit 1d4cc7d5f95a1cc0ad5d1d7d07dc8149f98f7a34
   to the DuVay develop commit 26a8fab19cabebae0364d04b47f78cdf9b6813db (still no release tag,
   version label 26.46.03). `scripts/vendor/duvay.sh` pins the new commit; `duvay-mesail.js`

@@ -38,7 +38,7 @@ Settings (environment):
                       mode 600); with MESAIL_KEYCLOAK=none, a file you made to load instead
   MESAIL_SECRETS_FILE NAME=value secrets (as in .env.example); generated per run when unset.
                       Each app gets the ones it uses unless its own .env already sets them.
-  MESAIL_ROUTER_RATE_LIMIT  sign-ins per minute per address at the router (default 1000 here)
+  MESAIL_ROUTER_RATE_LIMIT  sign-ins per minute per address at the router (default 3000 here, as the Floci scripts: the blackbox suite sends over 1000 in a minute)
   MESAIL_KEYCLOAK_REBUILD  1 rebuilds the shared native Keycloak before the run (see below)
   MESAIL_KEYCLOAK_TOOLS    the native Keycloak folder (default ~/Developer/Tools/mesail-keycloak)
 
@@ -397,7 +397,7 @@ start_router() {
   read -ra settings <<< "$({ blob_settings; dev_dns_settings; } | tr '\n' ' ')"
   env ${settings[@]+"${settings[@]}"} MESAIL_ROUTER_LISTEN="127.0.0.1:$(cat "$(run_folder)/router-port")" \
     MESAIL_ROUTER_UPSTREAMS="$(joined "$(run_folder)/upstreams")" MESAIL_ROUTER_STATIC_FOLDERS="$(joined "$(run_folder)/static")" \
-    MESAIL_ROUTER_RATE_LIMIT="${MESAIL_ROUTER_RATE_LIMIT:-1000}" MESAIL_ROUTER_PASSTHROUGH="$(passthrough_routes)" \
+    MESAIL_ROUTER_RATE_LIMIT="${MESAIL_ROUTER_RATE_LIMIT:-3000}" MESAIL_ROUTER_PASSTHROUGH="$(passthrough_routes)" \
     "$(run_folder)/mesail-router" > "$(mesail_log_dir)/router.log" 2>&1 &
   echo "$!" >> "$(run_folder)/pids"
   echo "export MESAIL_BASE_URL=$(router_base)" > "$(run_folder)/env"

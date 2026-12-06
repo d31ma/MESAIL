@@ -166,7 +166,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 | `MESAIL_SKIP_BUILD=1` | Reuse the images that are already built. |
 | `MESAIL_WARMUP_SECONDS=<n>` | Before the tests, repeat the directory seed and one sign-in (`ana`) every 15 s until both pass, for up to `<n>` seconds (300 for slice K6's runs). A first FYLO call after a cold start can pass the 5 s store deadline until slice K10; a failure here is that known class, not a test result. Unset: seed once. |
 | `MESAIL_VM` | `mesail` (default, the dev host) or `colima`. |
-| `MESAIL_ROUTER_RATE_LIMIT` | The router's sign-ins per minute per address. The Floci scripts set 3000 (`stack.json` `routerRateLimit`) when it is not set: the blackbox suite can send over 1000 sign-ins in one minute (slice K20: 1068, 30 router 429s at 1000). The `docker-compose.yml` default (1000), the native runner (1000) and production (10, OPERATIONS.md) do not change. |
+| `MESAIL_ROUTER_RATE_LIMIT` | The router's sign-ins per minute per address. The Floci scripts and the native runner set 3000 (`stack.json` `routerRateLimit`; `scripts/native/run-all.sh`) when it is not set: the blackbox suite can send over 1000 sign-ins in one minute (slice K20: 1068, 30 router 429s at 1000; the native run with the release kwyckr and kyckr: 1081, 30 router 429s). The `docker-compose.yml` default (1000) and production (10, OPERATIONS.md) do not change. |
 | `MESAIL_SMTP_PORT` | The Mac port of the SMTP edge (default 12525, `stack.json` `smtp.port`). |
 | `MESAIL_BYCKR_TRACE=1` | Build the test images with the fylo trace wrapper and the start snapshot (see "FYLO trace and capture before retry"). Off by default; never for kestrel or production images. |
 
