@@ -99,6 +99,7 @@ RUN test -n "${APP}" \
 COPY --from=lambda-adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY --chmod=755 deploy/lambda/start.sh /usr/local/bin/mesail-lambda-start
 COPY --chmod=755 deploy/lambda/write-profile.sh /usr/local/lib/mesail/write-profile.sh
+COPY --chmod=755 deploy/lambda/warm-up.sh /usr/local/lib/mesail/warm-up.sh
 COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
 COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
 COPY apps/${APP} /tmp/mesail-app
@@ -107,6 +108,7 @@ RUN set -eu \
  && /usr/local/lib/mesail/rewrite-config.sh /tmp/mesail-app/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" "${DEV_DNS_RESOLVER}" \
  && kwyckr bundle /tmp/mesail-app \
  && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${BYCKR}" > /opt/mesail/data-root \
+ && /usr/local/lib/mesail/warm-up.sh /tmp/mesail-app /opt/mesail/data-root \
  && mv /tmp/mesail-app /opt/mesail/app \
  && mv /tmp/tac-cache /opt/mesail/cache \
  && rm -rf /tmp/* /tmp/.cache \

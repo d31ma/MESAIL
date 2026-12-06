@@ -518,6 +518,7 @@ shared_gates() {
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1
   run_step "fylo image attach" "$folder/fylo-image.log" "$root/scripts/fylo-image_test.sh" || status=1
   run_step "start pair" "$folder/start-pair.log" "$root/scripts/start-pair_test.sh" || status=1
+  run_step "lambda warm up" "$folder/lambda-warm-up.log" "$root/deploy/lambda/warm-up_test.sh" || status=1
   run_step "floci capture before retry" "$folder/floci-capture.log" "$root/scripts/floci/capture_test.sh" || status=1
   run_step "integration harness" "$folder/int-harness.log" "$root/scripts/int/run_test.sh" || status=1
   run_step "k3s node installer" "$folder/k3s-install-node.log" "$root/scripts/k3s/install-node_test.sh" || status=1

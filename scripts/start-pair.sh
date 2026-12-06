@@ -4,6 +4,7 @@ set -eu
 app=
 port=0
 host=
+warm=0
 backend_pid=
 frontend_pid=
 forward_pid=
@@ -13,7 +14,7 @@ address=
 stopping=0
 
 usage() {
-  echo "usage: start-pair.sh <app folder> [--port <number>] [--host <address> --allow-non-loopback]" >&2
+  echo "usage: start-pair.sh <app folder> [--port <number>] [--host <address> --allow-non-loopback] [--warm]" >&2
   exit 2
 }
 
@@ -35,6 +36,7 @@ read_arguments() {
       --port) [ "$#" -ge 2 ] || usage; port="$2"; shift 2 ;;
       --host) [ "$#" -ge 2 ] || usage; host="$2"; shift 2 ;;
       --allow-non-loopback) shift ;;
+      --warm) warm=1; shift ;;
       *) usage ;;
     esac
   done
@@ -119,6 +121,12 @@ finish() {
   exit "$code"
 }
 
+finish_warm_up() {
+  stop_children
+  echo "start-pair: the handlers of $app are built" >&2
+  exit 0
+}
+
 give_up() {
   reason="stopped before it was ready"
   if kill -0 "$backend_pid" 2> /dev/null; then reason="did not report a ready address within ${MESAIL_START_TIMEOUT:-120} s"; fi
@@ -134,6 +142,7 @@ main() {
   start_backend
   wait_for_backend || give_up
   [ "$stopping" = 0 ] || { stop_children; exit 0; }
+  [ "$warm" = 0 ] || finish_warm_up
   start_frontend
   watch_children
   finish

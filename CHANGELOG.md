@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- The function (Lambda) images now build the Yon handlers when the image is built, as `ty bundle`
+  did before. `kyckr serve --production` builds them at every start, so after the change from `ty`
+  each cold start of a function took 10 to 25 seconds (a service needs about 10 seconds, over the Floci
+  limit for a function to start, and a start while the host was busy failed two `TestFlowJobs` calls
+  in the Floci run). `scripts/start-pair.sh` has a new `--warm` option: it starts the backend, waits
+  until it is ready, stops it and exits 0, without starting the frontend. `deploy/lambda/warm-up.sh`
+  runs it in the image build with the lambda profile, makes the data folder `/mnt/data/<service>` that
+  a BYCKR service needs (kyckr stops with KY2160 when it is missing), and removes it afterwards. It also
+  removes the second copy of the handlers that kyckr keeps in `TAC_CACHE_DIR/runtime/handlers-v1`
+  (143 MB for `directory`); a start without that copy takes the same time and builds nothing. Measured
+  on the dev host with the 10 function images: each image grows by 59 to 229 MB (667 to 673 MB before)
+  and a cold start takes 1.2 to 7.9 seconds instead of 7.2 to 25.6 seconds; the handlers found in a
+  running container are the same ones that were baked into the image, also when a `YON_*` variable is
+  set at run time. `deploy/lambda/warm-up_test.sh` is a gate step (`lambda warm up`).
 - `scripts/native/run-all.sh` sets `MESAIL_ROUTER_RATE_LIMIT` to 3000 for its router when the variable
   is not set (it was 1000), the value the Floci scripts already use (`deploy/floci/stack.json`). With
   the release builds of kwyckr and kyckr the sign-in loop test sent 1081 sign-ins in one minute and

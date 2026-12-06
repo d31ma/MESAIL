@@ -217,6 +217,28 @@ start_pair_test_backend_stops_later() {
   rm -rf "$folder"
 }
 
+start_pair_test_warm_up() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --warm
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "a warm-up ends with success once the backend is ready" 0 "$finished_code"
+  start_pair_test_expect_contains "the warm-up says the handlers are built" "the handlers of $folder/app are built" "$(cat "$folder/out")"
+  start_pair_test_gone "the backend is stopped after the warm-up" "$folder/state/kyckr.pid"
+  if [ -e "$folder/state/kwyckr.args" ]; then start_pair_test_fail "the frontend is not started by a warm-up" "kwyckr ran"; fi
+  start_pair_test_pass "the frontend is not started by a warm-up"
+  rm -rf "$folder"
+}
+
+start_pair_test_warm_up_backend_stops() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_BACKEND=die-early "$shell" "$folder" "$folder/app" --warm
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "a warm-up of a backend that stops fails" 1 "$finished_code"
+  rm -rf "$folder"
+}
+
 start_pair_test_bad_calls() {
   local shell="$1" folder output code
   folder="$(start_pair_test_make_case)"
@@ -242,6 +264,8 @@ start_pair_test_with_shell() {
   start_pair_test_backend_never_ready "$shell"
   start_pair_test_frontend_stops "$shell"
   start_pair_test_backend_stops_later "$shell"
+  start_pair_test_warm_up "$shell"
+  start_pair_test_warm_up_backend_stops "$shell"
   start_pair_test_bad_calls "$shell"
 }
 
