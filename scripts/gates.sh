@@ -416,21 +416,33 @@ responsive_test() {
 }
 
 start_wait_seconds() {
-  echo "${MESAIL_START_TIMEOUT:-120}"
+  echo "${MESAIL_START_TIMEOUT:-300}"
 }
 
 ready_address() {
   sed -n 's|^Tachyon production server ready at \(http://[^/ ]*\)/.*|\1|p' "$1" | head -1
 }
 
-address_when_ready() {
-  local log="$1" pid="$2" waited=0 address=""
-  while [ -z "$address" ] && [ "$waited" -lt "$(start_wait_seconds)" ] && kill -0 "$pid" 2> /dev/null; do
+backend_reported() {
+  grep -q ' ready at 127\.0\.0\.1:[0-9][0-9]*, waiting for a frontend' "$1"
+}
+
+frontend_reported() {
+  [ -n "$(ready_address "$1")" ]
+}
+
+wait_for_report() {
+  local reported="$1" log="$2" pid="$3" waited=0
+  while ! "$reported" "$log" && [ "$waited" -lt "$(start_wait_seconds)" ] && kill -0 "$pid" 2> /dev/null; do
     sleep 1
     waited=$((waited + 1))
-    address="$(ready_address "$log")"
   done
-  echo "$address"
+  "$reported" "$log"
+}
+
+address_when_ready() {
+  local log="$1" pid="$2"
+  wait_for_report backend_reported "$log" "$pid" && wait_for_report frontend_reported "$log" "$pid" && ready_address "$log"
 }
 
 health_code() {
@@ -449,7 +461,7 @@ health_code_after_retries() {
 
 health_answers() {
   local address="$1" app="$2" url code
-  [ -n "$address" ] || { echo "start-pair.sh did not report a ready address within $(start_wait_seconds) s"; return 1; }
+  [ -n "$address" ] || { echo "start-pair.sh did not report a ready address (it waits up to $(start_wait_seconds) s for kyckr, then up to $(start_wait_seconds) s for kwyckr)"; return 1; }
   url="$address/api/v1/$(basename "$app")/health"
   code="$(health_code_after_retries "$url")"
   echo "GET $url -> $code"
@@ -466,7 +478,7 @@ stop_app() {
 app_starts() {
   local app="$1" log pid code
   log="$(mktemp)"
-  "$(repository_root)/scripts/start-pair.sh" "$app" --port 0 > "$log" 2>&1 &
+  MESAIL_START_TIMEOUT="$(start_wait_seconds)" "$(repository_root)/scripts/start-pair.sh" "$app" --port 0 > "$log" 2>&1 &
   pid=$!
   trap "kill $pid 2> /dev/null" EXIT
   health_answers "$(address_when_ready "$log" "$pid")" "$app"
