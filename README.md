@@ -62,8 +62,8 @@ path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen f
 release WebAssembly. BYCKR and these KWYCKR builds have no release, so `scripts/ci/install-tools.sh`
 installs the `byckr` pin from the folder that `MESAIL_BYCKR_BUILDS` names (the folder that holds the
 gated BYCKR builds, for example `<folder>/fylo-builds`) and the `kwyckr` and `kyckr` pins from the folder that
-`MESAIL_KWYCKR_BUILDS` names (for example `<folder>/kwyckr-builds`). Only macos-arm64 has a `kwyckr` and `kyckr` build
-in the lock; there is none for Linux or x64.
+`MESAIL_KWYCKR_BUILDS` names (for example `<folder>/kwyckr-builds`). Only macos-arm64 and linux-arm64 have a `kwyckr` and `kyckr` build
+in the lock; there is none for x64.
 
 `scripts/start-pair.sh <app folder> --port <number>` starts one app the way `ty start` did: `kyckr serve
 --production` on a loopback port, then `kwyckr start` with `--backend` set to it. Every script that

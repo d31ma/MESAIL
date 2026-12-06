@@ -145,6 +145,8 @@ tool_lock_test_old_name_is_gone() {
   tool_lock_test_expect_equal "the platform's tools include byckr" 1 "$(tool_lock_tools macos-arm64 | grep -c -x byckr)"
   tool_lock_test_expect_equal "the platform's tools include kwyckr" 1 "$(tool_lock_tools macos-arm64 | grep -c -x kwyckr)"
   tool_lock_test_expect_equal "the platform's tools include kyckr" 1 "$(tool_lock_tools macos-arm64 | grep -c -x kyckr)"
+  tool_lock_test_expect_equal "the linux-arm64 tools include kwyckr" 1 "$(tool_lock_tools linux-arm64 | grep -c -x kwyckr)"
+  tool_lock_test_expect_equal "the linux-arm64 tools include kyckr" 1 "$(tool_lock_tools linux-arm64 | grep -c -x kyckr)"
 }
 
 tool_lock_test_byckr_pins_the_gated_commit() {
@@ -157,33 +159,38 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 }
 
 tool_lock_test_engine_checksum() {
-  case "$1" in
-    kwyckr) echo e94d0d5328729b27893c4a08134b80ac71b41179c61567b9afa80309d8ffd728 ;;
-    kyckr) echo 7d9d8f4553dfe92b6a94b8d61ff219c11b1db06a98dd25032c9b4ed71d97da3b ;;
+  case "$1 $2" in
+    "kwyckr macos-arm64") echo e94d0d5328729b27893c4a08134b80ac71b41179c61567b9afa80309d8ffd728 ;;
+    "kyckr macos-arm64") echo 7d9d8f4553dfe92b6a94b8d61ff219c11b1db06a98dd25032c9b4ed71d97da3b ;;
+    "kwyckr linux-arm64") echo 321b68ce3c1c4f2b92c097d3a489e1b4aa88ed4acf42f25d17d9f6eff5a1da4f ;;
+    "kyckr linux-arm64") echo 2026a3fa6913b597226c7b7f6a3487895337d1add86274af15d7b2b97af45c8d ;;
   esac
 }
 
 tool_lock_test_engine_is_the_kwyckr_build() {
-  local tool="$1" entry
-  entry="$(tool_lock_entry "$tool" macos-arm64)" || tool_lock_test_fail "a $tool entry for macos-arm64" "missing"
+  local tool="$1" platform="$2" entry
+  entry="$(tool_lock_entry "$tool" "$platform")" || tool_lock_test_fail "a $tool entry for $platform" "missing"
   tool_lock_test_expect_equal "$tool version is the string the build prints" "26.46.02" "$(tool_lock_version "$tool")"
-  tool_lock_test_expect_equal "the $tool macos-arm64 url names KWYCKR develop 48e34d3d" 'file://${MESAIL_KWYCKR_BUILDS}'"/$(tool_lock_test_kwyckr_commit)/macos-arm64/$tool" "$(echo "$entry" | awk '{ print $4 }')"
-  tool_lock_test_expect_equal "the $tool macos-arm64 checksum" "$(tool_lock_test_engine_checksum "$tool")" "$(echo "$entry" | awk '{ print $5 }')"
-  tool_lock_test_expect_equal "the $tool entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
+  tool_lock_test_expect_equal "the $tool $platform url names KWYCKR develop 48e34d3d" 'file://${MESAIL_KWYCKR_BUILDS}'"/$(tool_lock_test_kwyckr_commit)/$platform/$tool" "$(echo "$entry" | awk '{ print $4 }')"
+  tool_lock_test_expect_equal "the $tool $platform checksum" "$(tool_lock_test_engine_checksum "$tool" "$platform")" "$(echo "$entry" | awk '{ print $5 }')"
+  tool_lock_test_expect_equal "the $tool $platform entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
 }
 
 tool_lock_test_engines_are_the_kwyckr_build() {
-  tool_lock_test_engine_is_the_kwyckr_build kwyckr
-  tool_lock_test_engine_is_the_kwyckr_build kyckr
+  local tool platform
+  for tool in kwyckr kyckr; do
+    for platform in macos-arm64 linux-arm64; do
+      tool_lock_test_engine_is_the_kwyckr_build "$tool" "$platform"
+    done
+  done
 }
 
 tool_lock_test_no_invented_engine_platforms() {
   local tool
   for tool in kwyckr kyckr; do
     tool_lock_test_expect_failure "no $tool build for linux-x64" "tools.lock has no $tool for linux-x64" tool_lock_entry "$tool" linux-x64
-    tool_lock_test_expect_failure "no $tool build for linux-arm64" "tools.lock has no $tool for linux-arm64" tool_lock_entry "$tool" linux-arm64
     tool_lock_test_expect_failure "no $tool build for macos-x64" "tools.lock has no $tool for macos-x64" tool_lock_entry "$tool" macos-x64
-    tool_lock_test_expect_equal "only one $tool entry" 1 "$(awk -v tool="$tool" '$1 == tool' "$(tool_lock_file)" | wc -l | tr -d ' ')"
+    tool_lock_test_expect_equal "only two $tool entries (macos-arm64 and linux-arm64)" 2 "$(awk -v tool="$tool" '$1 == tool' "$(tool_lock_file)" | wc -l | tr -d ' ')"
   done
 }
 

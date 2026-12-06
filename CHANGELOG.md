@@ -27,7 +27,7 @@
 - Mesail works with KWYCKR and KYCKR develop instead of the `ty` command (TACHYON is being
   deleted). The `ty` line in `scripts/ci/tools.lock` becomes two lines, `kwyckr` and `kyckr`,
   both from KWYCKR develop `48e34d3d709f685ea61d4b09a07d99c40e221286` (version 26.46.02,
-  macos-arm64 only, urls `file://${MESAIL_KWYCKR_BUILDS}/<commit>/macos-arm64/<tool>`).
+  macos-arm64 and linux-arm64, urls `file://${MESAIL_KWYCKR_BUILDS}/<commit>/<platform>/<tool>`).
   Overrides are `MESAIL_KWYCKR` and `MESAIL_KYCKR` (each with `_SHA256`), and `scripts/int/run.sh`
   takes `--kwyckr`, `--kyckr` and their `-linux` and `-sha256` options. The old `--ty` options
   and `MESAIL_TY` are gone. `ty start` is replaced by the new `scripts/start-pair.sh <app> --port N`,
@@ -38,12 +38,13 @@
   `start-pair.sh` and installs the two engines from the `int-tools` build context
   (`INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256`). `MESAIL_KEEP_TACHYON` is now
   `MESAIL_KEEP_BUILD_OUTPUT` (the old name still works). The README has a table of old and
-  new names. The pin is a release build (macos-arm64) made from a clean export of KWYCKR develop
-  48e34d3d, published in a new folder of `kwyckr-builds` with its sha256 files and a manifest. It
-  is not a gated KWYCKR build (its manifest.json says "gated": false); the Mesail gates passed on
-  these files (99 of 99 per-app steps) and on a debug build of the same commit (126 of 126). No
-  Linux build exists yet, so the Docker image build, the Lambda start and the Floci run were
-  not run with it.
+  new names. The pins are release builds made from a clean export of KWYCKR develop
+  48e34d3d, published in a new folder of `kwyckr-builds` with their sha256 files and a manifest
+  for each platform: macos-arm64 (built on the Mac) and linux-arm64 (built in the Linux CI image
+  of the Colima VM, needs glibc 2.39). They are not gated KWYCKR builds (each manifest.json
+  says "gated": false); the Mesail gates passed on the macos-arm64 files (99 of 99 per-app
+  steps) and on a debug build of the same commit (126 of 126). The Linux lines have the same
+  commit and a `tool-lock_test.sh` check for each platform; there is no linux-x64 or macos-x64 build.
 - The `byckr` pin in `scripts/ci/tools.lock` moves from the gated BYCKR build `48461b9`
   to the published, gated BYCKR develop build `2007bd49ad38` (version
   `26.45.07-develop.2007bd4`) for macos-arm64 and linux-arm64. The url keeps the

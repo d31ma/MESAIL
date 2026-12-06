@@ -187,9 +187,9 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 
 - Ubuntu 24.04, because the FYLO Linux binary needs glibc 2.39.
 - Go 1.27.3, `kwyckr` and `kyckr` (KWYCKR develop builds that print 26.46.02) and `byckr` 26.45.07-develop.ad4787e
-  (none has a Linux release or a pinned Linux build: all come in the `int-tools` build context,
-  `MESAIL_INT_TOOLS`, with `INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` and `INT_BYCKR_SHA256`), each checked against its
-  SHA-256. The Go toolchain stays in the image because `kyckr serve` builds handlers with it.
+  (none has a Linux release: all come in the `int-tools` build context, `MESAIL_INT_TOOLS`, with
+  `INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` and `INT_BYCKR_SHA256`; they are the linux-arm64 files that
+  `scripts/ci/tools.lock` pins), each checked against its SHA-256. The Go toolchain stays in the image because `kyckr serve` builds handlers with it.
 - The AWS Lambda Web Adapter 0.9.1 as a Lambda extension
   (`/opt/extensions/lambda-adapter`). It forwards each invocation to
   the app's `kwyckr start` on `127.0.0.1:8080` (`start-pair.sh` starts it together with its `kyckr serve` backend) and waits for
