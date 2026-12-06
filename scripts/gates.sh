@@ -264,9 +264,18 @@ new_app_env() {
   echo "created $app/.env"
 }
 
+name_other_root() {
+  local root="$1" app="$2" wanted found
+  wanted="$(fylo_root_base "$root")/$(basename "$app")" || return 0
+  found="$(datasource_folder "$app")"
+  if [ -z "$found" ]; then return 0; fi
+  if [ "$found" = "$wanted" ]; then return 0; fi
+  echo "note: $app/.env sends its FYLO root to $found, not to $wanted, the root chosen for this run; delete the file to use the chosen root"
+}
+
 ensure_app_env() {
   local root="$1" app="$2"
-  [ -f "$app/.env" ] && return 0
+  if [ -f "$app/.env" ]; then name_other_root "$root" "$app"; return 0; fi
   new_app_env "$root" "$app"
 }
 
