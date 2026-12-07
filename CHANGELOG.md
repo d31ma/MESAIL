@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The notify app no longer gives default settings to a member whose settings document is not among the
+  first 1000 of the domain. `MemberSettingsStoreService.ForMembers` read the whole settings collection
+  with a limit of 1000, and the read returns the oldest documents first, so the newest members got the
+  defaults (no muted conversation) without any error. It now reads each asked member with the filtered
+  `Get`, once per distinct member. A new test with 1100 other settings documents failed before the
+  change (`expected: <cnv_1> but was: <>`) and passes now. `DocumentsService.collect` still cuts the
+  list at the limit without an error, because batch callers rely on it. Two other callers read a whole
+  collection with a limit of 1000 and the same cut: `JobsService.domainLimit` (the domain list) and
+  `OutboxStoreService.collectionLimit` (the outbox collections).
 - The function (Lambda) images now build the Yon handlers when the image is built, as `ty bundle`
   did before. `kyckr serve --production` builds them at every start, so after the change from `ty`
   each cold start of a function took 10 to 25 seconds (a service needs about 10 seconds, over the Floci

@@ -1,3 +1,8 @@
+import (
+	"cmp"
+	"slices"
+)
+
 // @Service
 type MemberSettingsStoreService struct {
 	// @Needs
@@ -13,9 +18,7 @@ func (store *MemberSettingsStoreService) Get(domainId string, memberId string) (
 }
 
 func (store *MemberSettingsStoreService) ForMembers(domainId string, memberIds []string) (map[string]MemberSettingsRecord, error) {
-	found := []MemberSettingsRecord{}
-	failure := store.documents.Matching(store.names.MemberSettings(domainId), map[string]any{}, store.listLimit(), &found)
-	return store.picked(store.byMemberId(found), domainId, memberIds), failure
+	return store.eachMember(domainId, store.distinct(memberIds))
 }
 
 func (store *MemberSettingsStoreService) PutPreferences(domainId string, memberId string, settings NotifySettings) error {
@@ -39,30 +42,16 @@ func (store *MemberSettingsStoreService) defaults(domainId string, memberId stri
 	return MemberSettingsRecord{DomainId: domainId, MemberId: memberId, MutedConversationIds: []string{}}
 }
 
-func (store *MemberSettingsStoreService) byMemberId(records []MemberSettingsRecord) map[string]MemberSettingsRecord {
-	keyed := map[string]MemberSettingsRecord{}
-	for _, record := range records {
-		keyed[record.MemberId] = record
-	}
-	return keyed
-}
-
-func (store *MemberSettingsStoreService) picked(keyed map[string]MemberSettingsRecord, domainId string, memberIds []string) map[string]MemberSettingsRecord {
-	picked := map[string]MemberSettingsRecord{}
+func (store *MemberSettingsStoreService) eachMember(domainId string, memberIds []string) (map[string]MemberSettingsRecord, error) {
+	records := map[string]MemberSettingsRecord{}
+	var failure error
 	for _, memberId := range memberIds {
-		picked[memberId] = store.orDefault(keyed, domainId, memberId)
+		record, problem := store.Get(domainId, memberId)
+		records[memberId], failure = record, cmp.Or(failure, problem)
 	}
-	return picked
+	return records, failure
 }
 
-func (store *MemberSettingsStoreService) orDefault(keyed map[string]MemberSettingsRecord, domainId string, memberId string) MemberSettingsRecord {
-	record, found := keyed[memberId]
-	if found {
-		return record
-	}
-	return store.defaults(domainId, memberId)
-}
-
-func (store *MemberSettingsStoreService) listLimit() int {
-	return 1000
+func (store *MemberSettingsStoreService) distinct(memberIds []string) []string {
+	return slices.Compact(slices.Sorted(slices.Values(memberIds)))
 }

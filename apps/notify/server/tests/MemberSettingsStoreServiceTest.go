@@ -1,3 +1,8 @@
+import (
+	"strconv"
+	"strings"
+)
+
 // @Test(NotifyTestSetup, {"partition":"tests"})
 type MemberSettingsStoreServiceTest struct {
 	behaviors *BehaviorContext
@@ -39,4 +44,22 @@ func (test *MemberSettingsStoreServiceTest) TestForMembersGivesEveryAskedMember(
 	Assert.IsTrue(err == nil, "read failed")
 	Assert.Equals(15, records["member-1"].EmailSummaryAfterMinutes)
 	Assert.Equals("member-2", records["member-2"].MemberId)
+}
+
+func (test *MemberSettingsStoreServiceTest) TestForMembersFindsAMemberAfterMoreThanAThousandOtherRecords() {
+	domainId := NotifyTestSetup{}.Domain()
+	store := NotifyTestSetup{}.SettingsStore()
+	test.fill(store, domainId, 1100)
+	muted := store.PutPreferences(domainId, "member-last", NotifySettings{MutedConversationIds: []string{"cnv_1"}})
+	records, err := store.ForMembers(domainId, []string{"member-last", "member-last", "member-never-seen"})
+	Assert.IsTrue(muted == nil, "put failed")
+	Assert.IsTrue(err == nil, "read failed")
+	Assert.Equals("cnv_1", strings.Join(records["member-last"].MutedConversationIds, ","))
+	Assert.Equals(2, len(records))
+}
+
+func (test *MemberSettingsStoreServiceTest) fill(store *MemberSettingsStoreService, domainId string, count int) {
+	for index := range count {
+		store.documents.insert(store.names.MemberSettings(domainId), store.defaults(domainId, "member-fill-"+strconv.Itoa(index)))
+	}
 }
