@@ -87,7 +87,9 @@ jobs:
         if: matrix.app == 'web'
         run: bun x playwright@1.60.0 install --with-deps chromium-headless-shell
       - name: Allow slow handler builds
-        run: mkdir -p "$HOME/.yckr" && printf '{ "handlers": { "compileSeconds": 300 } }\n' > "$HOME/.yckr/config.json"
+        run: |
+          mkdir -p "$HOME/.yckr"
+          printf '{ "handlers": { "compileSeconds": 300 } }\n' > "$HOME/.yckr/config.json"
       - name: Run app gates
         env:
           APP: ${{ matrix.app }}
