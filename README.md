@@ -91,6 +91,8 @@ profile file `server/application.<profile>.json`, chosen with `kyckr serve --pro
 `application.test.json` is the test profile and `application.local.json` is yours (both are ignored by git).
 A secret is a `${NAME}` placeholder in `server/application.secrets.json`; its value comes from the process
 environment or the app's `.env` (see each `.env.example`), and `.env` sets no property any more.
+The kwyckr in `scripts/ci/tools.lock` (48e34d3d) still refuses a project-root `.env` that holds a name without the `YON_`
+prefix, so export the secrets in the shell until kwyckr is built on YCKR 8bb7f22; `scripts/native/run-all.sh` does this itself.
 Machine settings (`cache.dir`, `handlers.compileSeconds`) are in `~/.yckr/config.json`.
 
 The engines still use some old names inside: the `.tachyon` build folder, the `YON_APPLICATION_JSON` handler variable,

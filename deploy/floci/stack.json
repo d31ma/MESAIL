@@ -196,7 +196,9 @@
   "nativeScheduleSeconds": 10,
   "appSettings": {
     "directory": {
-      "developmentseed": "true"
+      "directory": {
+        "developmentseed": "true"
+      }
     }
   },
   "people": [

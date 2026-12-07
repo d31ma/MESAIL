@@ -37,7 +37,8 @@ Settings (environment):
   MESAIL_TOKENS_FILE  where the tokens go (default ~/Developer/AtlasFylo/mesail/<owner>/tokens.env,
                       mode 600); with MESAIL_KEYCLOAK=none, a file you made to load instead
   MESAIL_SECRETS_FILE NAME=value secrets (as in .env.example); generated per run when unset.
-                      Each app gets the ones it uses unless its own .env already sets them.
+                      Each app gets the ones it uses in its process environment, never in a .env file
+                      (kwyckr refuses a project-root .env with non-YON_ names), unless its own .env sets them.
   MESAIL_ROUTER_RATE_LIMIT  sign-ins per minute per address at the router (default 3000 here, as the Floci scripts: the blackbox suite sends over 1000 in a minute)
   MESAIL_KEYCLOAK_REBUILD  1 rebuilds the shared native Keycloak before the run (see below)
   MESAIL_KEYCLOAK_TOOLS    the native Keycloak folder (default ~/Developer/Tools/mesail-keycloak)
@@ -187,13 +188,27 @@ copy_env_file() {
   cat "$(mesail_root)/apps/$app/.env" >> "$(run_folder)/apps/$app/.env"
 }
 
+secrets_file() {
+  echo "$(run_folder)/secret-env/$1.env"
+}
+
 add_secrets() {
   local app="$1" line
   mesail_load_secrets
+  mkdir -p "$(run_folder)/secret-env"
+  : > "$(secrets_file "$app")"
+  chmod 600 "$(secrets_file "$app")"
   while read -r line; do
     if grep -q "^${line%%=*}=" "$(run_folder)/apps/$app/.env"; then continue; fi
-    echo "$line" >> "$(run_folder)/apps/$app/.env"
+    echo "$line" >> "$(secrets_file "$app")"
   done < <(mesail_app_secrets "$(run_folder)/apps/$app")
+}
+
+load_app_secrets() {
+  set -a
+  # shellcheck disable=SC1090
+  . "$(secrets_file "$1")"
+  set +a
 }
 
 add_settings() {
@@ -348,7 +363,7 @@ start_app() {
   local app="$1" port pair
   port="$(app_port "$app")"
   pair="$(mesail_root)/scripts/start-pair.sh"
-  (cd "$(run_folder)/apps/$app" && PATH="$(engine_path):$PATH" \
+  (cd "$(run_folder)/apps/$app" && load_app_secrets "$app" && PATH="$(engine_path):$PATH" \
     exec "$pair" "$(run_folder)/apps/$app" --port "$port" --profile "$(profile_list "$app")") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
   echo "$!" >> "$(run_folder)/pids"
   echo "$app $!" >> "$(run_folder)/servers"
