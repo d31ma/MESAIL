@@ -27,9 +27,18 @@ func fyloBinary(t *testing.T) string {
 		binary = filepath.Join(home, "Developer", "Tools", "byckr-26.45.07-develop.ad4787e", "byckr")
 	}
 	if _, err := os.Stat(binary); err != nil {
-		t.Skipf("no byckr binary at %s (set MESAIL_BYCKR)", binary)
+		missingBinary(t, binary)
 	}
 	return binary
+}
+
+func missingBinary(t *testing.T, binary string) {
+	t.Helper()
+	message := fmt.Sprintf("no byckr binary at %s (set MESAIL_BYCKR)", binary)
+	if os.Getenv("MESAIL_REQUIRE_TOOLCHAINS") == "1" {
+		t.Fatal(message)
+	}
+	t.Skip(message)
 }
 
 func newFyloStorage(t *testing.T) *fyloStorage {

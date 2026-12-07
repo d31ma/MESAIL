@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `scripts/gates.sh` now exports the `byckr` it checked as `MESAIL_BYCKR` and sets
+  `MESAIL_REQUIRE_TOOLCHAINS=1` for every step. Before, the `devicebox` package tests looked for the
+  binary in `MESAIL_BYCKR` or in `~/Developer/Tools/byckr-<version>/byckr`, found none on a machine that
+  installed the pin somewhere else, and skipped 25 tests without a message in the gate. The package
+  coverage fell to 41.3% (`Mailbox.List` from 81.2% to 0.0%) and the step `devicebox packages` failed on
+  10 functions over CRAP 15,
+  so `gates.sh --all` gave a different result on each machine. With `MESAIL_REQUIRE_TOOLCHAINS=1` a
+  package test that finds no byckr binary fails (`fyloStorage_test.go`); without it the test still skips
+  as before, for a plain `go test` on a developer machine. Run without the fix and without a path,
+  `gates.sh --apps-only --app devicebox` ended `devicebox packages rc=1` (coverage 41.3%); with the fix
+  and no variable set by hand it ends `rc=0`.
 - The `kyckr` pin in `scripts/ci/tools.lock` moves from the build made in the KWYCKR repo
   (KWYCKR develop 48e34d3d, folder `kwyckr-builds`, macOS arm64 sha256 `7d9d8f45...`) to the build made
   from the KYCKR repo (KYCKR develop 0d8131ba, folder `kyckr-builds`; macOS arm64 sha256 `7bb960ef...`,

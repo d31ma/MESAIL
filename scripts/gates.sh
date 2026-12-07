@@ -93,6 +93,8 @@ use_pinned_tools() {
   local kwyckr="$1" kyckr="$2" byckr="$3"
   PATH="$(dirname "$kwyckr"):$(dirname "$kyckr"):$(dirname "$byckr"):$PATH"
   export PATH
+  export MESAIL_BYCKR="$byckr"
+  export MESAIL_REQUIRE_TOOLCHAINS=1
 }
 
 
@@ -664,6 +666,8 @@ usage() {
   echo "  MESAIL_KWYCKR, MESAIL_KYCKR, MESAIL_BYCKR  another kwyckr, kyckr or byckr binary; with MESAIL_KWYCKR_SHA256," >&2
   echo "                  MESAIL_KYCKR_SHA256 or MESAIL_BYCKR_SHA256" >&2
   echo "                  it may be a build other than the pin (checked by that SHA-256; scripts/int/run.sh)" >&2
+  echo "  MESAIL_REQUIRE_TOOLCHAINS  the gates set it to 1, and export the byckr they checked as MESAIL_BYCKR;" >&2
+  echo "                  with it a package test that finds no byckr binary fails instead of skipping" >&2
   echo "  MESAIL_GOCACHE  the Go build cache (default on macOS: ~/Library/Caches/go-build-mesail," >&2
   echo "                  a local disk (on this Mac a link to HANGAR), not the ANVIL NFS link of ~/Library/Caches/go-build)" >&2
   echo "                  Go runs with -trimpath, so worktrees share cache entries; an unusable cache" >&2

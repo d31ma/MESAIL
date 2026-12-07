@@ -65,6 +65,8 @@ gated BYCKR builds, for example `<folder>/fylo-builds`) the `kwyckr` pin from th
 `MESAIL_KWYCKR_BUILDS` names (for example `<folder>/kwyckr-builds`) and the `kyckr` pin from the folder that
 `MESAIL_KYCKR_BUILDS` names (for example `<folder>/kyckr-builds`). Only macos-arm64 and linux-arm64 have a `kwyckr` and `kyckr` build
 in the lock; there is none for x64.
+`scripts/gates.sh` exports the `byckr` it checked as `MESAIL_BYCKR` and sets `MESAIL_REQUIRE_TOOLCHAINS=1`,
+so a package test that finds no `byckr` fails instead of skipping.
 
 `scripts/start-pair.sh <app folder> --port <number>` starts one app the way `ty start` did: `kyckr serve
 --production` on a loopback port, then `kwyckr start` with `--backend` set to it. Every script that
