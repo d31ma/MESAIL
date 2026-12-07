@@ -25,19 +25,23 @@ copy_stored() {
   cp -R "$1/." "$2/"
 }
 
-add_function_secrets() {
-  env | grep -E '^YON_[A-Z0-9_]+=' | grep -v -E '^YON_(PROFILE|EGRESS_ENFORCEMENT|ISOLATION|PORT|HOST)=' >> "$MESAIL_APP_ROOT/.env" || true
-  chmod 600 "$MESAIL_APP_ROOT/.env"
+write_machine_settings() {
+  /usr/local/lib/mesail/write-machine-settings.sh "$MESAIL_CACHE_DIR"
+}
+
+profiles() {
+  if [ -f "$MESAIL_APP_ROOT/server/application.secrets.json" ]; then echo lambda,deploy,secrets; return; fi
+  echo lambda,deploy
 }
 
 start_server() {
-  copy_stored "$MESAIL_STORED_CACHE" "$TAC_CACHE_DIR"
+  copy_stored "$MESAIL_STORED_CACHE" "$MESAIL_CACHE_DIR"
+  write_machine_settings
   copy_stored "$MESAIL_STORED_APP" "$MESAIL_APP_ROOT"
-  add_function_secrets
   /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
   echo "mesail: starting $MESAIL_SERVICE (data root: ${MESAIL_DATA_ROOT:-none})"
   /usr/local/lib/mesail/forwards.sh
-  exec /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --port "$AWS_LWA_PORT"
+  exec /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --port "$AWS_LWA_PORT" --profile "$(profiles)"
 }
 
 start_as_service_user() {

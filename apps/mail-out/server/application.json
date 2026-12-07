@@ -2,7 +2,9 @@
   "server": {
     "host": "127.0.0.1",
     "port": 8110,
-    "environment": ["MESAIL_SECRET_*"]
+    "environment": [
+      "MESAIL_SECRET_*"
+    ]
   },
   "names": {
     "words": [
@@ -29,7 +31,10 @@
   "outbox": {
     "producer": "mail-out",
     "subscribers": [
-      { "name": "messaging", "url": "http://127.0.0.1:8104/api/v1/messaging/events" }
+      {
+        "name": "messaging",
+        "url": "http://127.0.0.1:8104/api/v1/messaging/events"
+      }
     ]
   },
   "mailout": {
@@ -45,5 +50,8 @@
     "maxdelayseconds": 3600,
     "leaseseconds": 300,
     "timeoutseconds": 30
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

@@ -161,6 +161,18 @@ start_pair_test_host_options() {
   rm -rf "$folder"
 }
 
+start_pair_test_profiles() {
+  local shell="$1" folder pid
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --profile lambda,secrets
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_expect_contains "kyckr gets the profiles in one list" "--port 0 --profile lambda,secrets" "$(cat "$folder/state/kyckr.args")"
+  start_pair_test_expect_missing "kwyckr gets no profile" "--profile" "$(cat "$folder/state/kwyckr.args")"
+  start_pair_test_stop "$pid"
+  rm -rf "$folder"
+}
+
 start_pair_test_no_host_means_loopback() {
   local shell="$1" folder pid
   folder="$(start_pair_test_make_case)"
@@ -259,6 +271,7 @@ start_pair_test_with_shell() {
   echo "=== start-pair under $shell"
   start_pair_test_arguments "$shell"
   start_pair_test_host_options "$shell"
+  start_pair_test_profiles "$shell"
   start_pair_test_no_host_means_loopback "$shell"
   start_pair_test_backend_stops_first "$shell"
   start_pair_test_backend_never_ready "$shell"

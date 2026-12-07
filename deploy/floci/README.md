@@ -23,11 +23,11 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   runs inside one.
 - Each Yon app is copied to `$TMPDIR/mesail-native/<owner>/apps/<app>`
   (your worktree stays clean), given a profile
-  `server/application-native.json` (loopback host and, for a FYLO owner, a
-  root at `~/Developer/AtlasFylo/mesail/<owner>/native/<service>`, emptied
+  `server/application.native.json` (loopback host, the app's non-secret settings and, for a FYLO owner, a
+  `datasource.url` root at `~/Developer/AtlasFylo/mesail/<owner>/native/<service>`, emptied
   at each start), bundled (`kwyckr bundle`, all apps at once) and started with
-  `YON_PROFILE=native scripts/start-pair.sh <app folder> --port <free port>`. The app's own `.env` is
-  copied too (without its datasource lines).
+  `scripts/start-pair.sh <app folder> --port <free port> --profile native,secrets`. The app's own `.env`
+  (secrets only) is copied too; the run's secrets are added to it by their plain names.
 - The Tac apps (`web`, `web-admin`) are bundled with `--target web` and
   served by the router from their `dist/web` folders.
 - The router (`deploy/router`, built with `go build`) runs in native mode:
@@ -50,14 +50,14 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   Lambda image runs the same script at build time (build args `KEYCLOAK_URL`,
   `SERVICE_BASE`; see the Lambda image section for the local forwarders).
 - Mail: `mail-in` and `mail-out` share the run's blob folder
-  (`YON_MAILIN_BLOBS_*`, `mailout.blobfolder`), and `mail-out` reads test DKIM
+  (`mailin.blobs.*`, `mailout.blobfolder`), and `mail-out` reads test DKIM
   keys from a private secrets folder (`mailout.secretfolder`), one RSA 2048 key
   per hosted domain at `dkim/<domain>/<selector>.pem` (selector from the
   directory's `dkimselector`).
 - Realtime: when `realtime` runs, the run builds and starts `edge/realtime`
   (public and management ports chosen by the run, the shared
-  `MESAIL_REALTIME_GATEWAY_SECRET`), gives `realtime` `YON_REALTIME_GATEWAY_URL`
-  and `YON_REALTIME_GATEWAY_SECRET`, and the router sends
+  `MESAIL_REALTIME_GATEWAY_SECRET`), gives `realtime` the property `realtime.gateway.url`
+  and the secret `REALTIME_GATEWAY_SECRET`, and the router sends
   `/api/v1/realtime/socket` and `/stream` to the gateway.
 - Scheduled routes: each app's own `@Schedule` worker triggers its relay and
   jobs under `ty start`, every 15 to 60 seconds. So that tests do not wait
@@ -72,11 +72,11 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
 - An app that declares its own `datasource` in `application.json` (against
   the rule; `search` does today) gets no `.env` datasource; in the copy its
   `"/mnt/data/<service>"` becomes this run's root. The Lambda image
-  likewise adds no `.env` datasource to such an app.
+  likewise adds no `datasource.url` to such an app.
 - When `attachments` runs, the run makes a blob folder in the FYLO test image
-  and a random link secret, writes `YON_ATTACHMENTS_ADAPTER=local`,
-  `_FOLDER`, `_LINK_BASE` (`<router>/blobs`) and `_LINK_SECRET` into its
-  `.env`, and gives the router the same values.
+  and a random link secret, writes the properties `attachments.adapter` = `local`,
+  `attachments.folder` and `attachments.link.base` (`<router>/blobs`) into its
+  native profile and `ATTACHMENTS_LINK_SECRET` into its `.env`, and gives the router the same values.
 - `MESAIL_ROUTER_PASSTHROUGH` in your environment reaches the router, for the
   realtime gateway until the run starts it itself.
 - **Keycloak and tokens (default `MESAIL_KEYCLOAK=native`):**
@@ -94,8 +94,8 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
     directory" below), then writes the tokens to
     `~/Developer/AtlasFylo/mesail/<owner>/tokens.env` (mode 600; set
     `MESAIL_TOKENS_FILE` for another place; never in a log).
-  - The directory gets `YON_DIRECTORY_DEVELOPMENTSEED=true` in its copied
-    `.env` (`stack.json` `appSettings`; it wins over the app's own `.env`).
+  - The directory gets the property `directory.developmentseed` = `true` in its
+    native profile (`stack.json` `appSettings`).
     It turns on `POST /api/v1/directory/people/seed`. Never set it in
     production.
   - Tokens last 60 seconds. The run writes fresh ones just before the tests;
@@ -198,18 +198,19 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   `/opt/mesail`. Lambda's filesystem is read-only outside `/tmp`, and
   `ty start` writes beside the app, so the start script copies the app and
   its handler cache back to the same `/tmp` paths at cold start (16 MB each).
-- `YON_PROFILE=lambda` selects `server/application-lambda.json`, which the
-  build writes into the image only (loopback host). A FYLO owner's datasource
-  is in the app's `.env`, written by the build:
-  `YON_DATASOURCE_DRIVER=byckr` and `YON_DATASOURCE_URL=/mnt/data/<service>`
-  (apps keep no datasource in `application.json`).
-- `ty` reads only the app folder's `.env`, not the process environment. So at
-  cold start the start script appends the function's own `YON_*`
-  environment variables (its secrets, for example
-  `YON_SERVICE_CLIENT_SECRET`) to that `.env`, leaving out `ty`'s runtime
-  variables (`YON_PROFILE`, `YON_EGRESS_ENFORCEMENT`, `YON_ISOLATION`,
-  `YON_PORT`, `YON_HOST`). Set secrets as Lambda environment variables (or
-  from a secret manager), never in the image.
+- `kyckr serve --profile lambda,deploy,secrets` selects
+  `server/application.lambda.json` (loopback host, `workers.enabled` false and,
+  for a FYLO owner, `datasource.url` = `/mnt/data/<service>`),
+  `server/application.deploy.json` (the non-secret settings of `stack.json`
+  `appSettings` and `lambdaSettings`, passed to the image build as the build
+  argument `SETTINGS`) and `server/application.secrets.json` (only when the app
+  has one). The apps keep `"datasource": {"driver": "byckr"}` in `application.json`.
+- A secret is a `${NAME}` placeholder in `server/application.secrets.json`.
+  kyckr reads its value from the process environment, so the function's own
+  environment variables (for example `SERVICE_CLIENT_SECRET`) are enough. Set
+  secrets as Lambda environment variables (or from a secret manager), never in
+  the image. `~/.yckr/config.json` (written by `write-machine-settings.sh`)
+  holds `cache.dir`.
 - `YON_EGRESS_ENFORCEMENT=proxy`: Lambda cannot confine processes (KYCKR
   ADR 0113).
 - **Local forwarders for private addresses.** KYCKR's outgoing request
@@ -245,13 +246,13 @@ Settings (environment, or a `.env` file copied from `.env.example`):
      `127.0.0.1:8117`, backend `http://127.0.0.1:8106`. The start script
      always sets the management port and the backend itself, so the
      management port never leaves the container.
-- At start the script writes the app's `.env` (mode 600, never printed):
-  `YON_DATASOURCE_DRIVER=byckr`, `YON_DATASOURCE_URL=/data/realtime`,
-  `YON_REALTIME_GATEWAY_URL=http://127.0.0.1:8117`,
-  `YON_REALTIME_GATEWAY_SECRET` (copied from
+- At start the script writes `~/.yckr/config.json` (`cache.dir`) and the profile
+  `server/application.runtime.json` (`datasource.url` = `/data/realtime`,
+  `realtime.gateway.url` = `http://127.0.0.1:8117`), then starts the app with
+  `--profile container,runtime,secrets`. The secrets come from the container's
+  environment: `REALTIME_GATEWAY_SECRET` (copied from
   `MESAIL_REALTIME_GATEWAY_SECRET`, so both sides always hold the same value)
-  and every other `YON_*` variable of the container (for example
-  `YON_SERVICE_CLIENT_SECRET`). It refuses to start without
+  and `SERVICE_CLIENT_SECRET`. It refuses to start without
   `MESAIL_REALTIME_GATEWAY_SECRET`.
 - It passes `SIGTERM` to both processes, and stops the container when either
   process ends. Compose runs it with `init: true` and a 40 s stop grace
@@ -259,8 +260,8 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 - **Host name:** the router's proxy sends the target's host
   (`realtime:8106`) as `Host`. KWYCKR answers only localhost names, IP
   addresses and the names in `server.hosts` (else 403 TY1366). The image
-  therefore has a profile `server/application-container.json`
-  (`YON_PROFILE=container`, image only) with `"hosts": ["realtime"]`. If the
+  therefore has a profile `server/application.container.json`
+  (`--profile container`, image only) with `"hosts": ["realtime"]`. If the
   container gets another network name, change that list.
 - `YON_EGRESS_ENFORCEMENT=proxy`, as in the Lambda images.
 - The FYLO root is on the named volume `mesail-realtime-data`, mounted at
@@ -271,7 +272,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 - No published ports: the router reaches it on the network `backend`.
 - Compose settings: `MESAIL_REALTIME_GATEWAY_SECRET` (generated for each
   run), `MESAIL_REALTIME_ORIGINS` = `MESAIL_PUBLIC_URL`, and
-  `YON_SERVICE_CLIENT_SECRET` = `MESAIL_SERVICE_CLIENT_SECRET`.
+  `SERVICE_CLIENT_SECRET` = `MESAIL_SERVICE_CLIENT_SECRET`.
 
 ### Functions (`deploy.sh`)
 
@@ -313,8 +314,8 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   Without it every email between hosted domains stops at mail-out or mail-in.
 - `attachments` uses the same access point (slice OP7), with its own FYLO
   root `/mnt/data/attachments` and the same blob folder:
-  `YON_ATTACHMENTS_ADAPTER=local`, `YON_ATTACHMENTS_FOLDER=/mnt/data/blobs`,
-  `YON_ATTACHMENTS_LINK_BASE=http://127.0.0.1:18080/blobs` (`stack.json`
+  `attachments.adapter` = `local`, `attachments.folder` = `/mnt/data/blobs`,
+  `attachments.link.base` = `http://127.0.0.1:18080/blobs` (`stack.json`
   `lambdaSettings`) and the shared `MESAIL_LINK_SECRET`. No bucket and no
   S3 setting (ADR 0007 section 7). The link base is the router on the Mac,
   so the link works for a client there; it assumes the default router port
@@ -447,12 +448,12 @@ folder mentions it (`YON_NAME` or its dotted form, in `.env.example`, code or
 `application.json`). In Floci the values are the functions' environment
 variables, which the start script writes into the app's `.env` at cold
 start; natively they go straight into the copied `.env` (an app's own `.env`
-value wins). `YON_IDENTITY_SIGNING_PREVIOUS` and `YON_SERVICE_CLIENT_PREVIOUS`
+value wins). `IDENTITY_SIGNING_PREVIOUS` and `SERVICE_CLIENT_PREVIOUS`
 are only for a key rotation and are never generated (see `.env.example`).
 
 **Dev settings.** `stack.json` `appSettings` holds plain settings that only
-the test stacks set: `directory` gets `YON_DIRECTORY_DEVELOPMENTSEED=true`
-(Floci: the function's environment; native: the copied `.env`).
+the test stacks set: `directory` gets the property `directory.developmentseed`
+= `true` (Floci: the image's `application.deploy.json`; native: the native profile).
 
 **People** (`stack.json` `people`; one sign-in per person, the realm's dev
 people with fixed Keycloak ids):
@@ -618,10 +619,9 @@ it.
   (`stack.json` `relaySink.refusedLocalPart`, `refused`), so a refusal can
   be tested.
 - **mail-out:** `stack.json` `lambdaSettings.mail-out` sets
-  `YON_MAILOUT_RELAYADDRESS=127.0.0.1:12526`,
-  `YON_MAILOUT_RELAYREQUIRETLS=false` (the sink has no TLS; these two keys are
-  not in `apps/mail-out/server/application.json`, because KYCKR refuses an
-  environment value for a key the file already has, TY2010) and adds
+  `mailout.relayaddress` = `127.0.0.1:12526` and
+  `mailout.relayrequiretls` = `false` (the sink has no TLS; these two keys are
+  not in `apps/mail-out/server/application.json`) and adds
   `12526=relay-sink:2525` to `MESAIL_FORWARDS`: the outgoing request guard
   refuses Docker's private addresses, and `127.0.0.1` is already in
   `mail-out`'s `outgoing.hosts`, so the local forwarder is the allowed way.
@@ -646,12 +646,11 @@ In Lambda form the scheduler is the only caller of the scheduled routes.
 `ty start` still starts every `@Schedule` worker in a Lambda function (KYCKR
 26.46.02 has no setting to stop them), so the Lambda profile turns them off
 (slice K27): `deploy/lambda/write-profile.sh` writes
-`"workers": {"enabled": false}` into `server/application-lambda.json`, and
+`"workers": {"enabled": false}` into `server/application.lambda.json`, and
 each worker of a Lambda app runs its work through `kit/scheduling`
 `WorkerSwitch`, which reads that setting from `YON_APPLICATION_JSON` and
 returns at once, before any token fetch, HTTP call or store call. (A handler
-cannot read `YON_PROFILE` itself: KYCKR reserves that name and starts
-handlers with a cleared environment.) Before K27 these workers called their
+cannot read the selected profile itself: it starts with a cleared environment.) Before K27 these workers called their
 routes on the local origin, so each job ran twice and the worker's call
 skipped the router's one-writer gate. Native `ty start`, the tests and the
 `container` profile (realtime) keep their workers. The routes that the

@@ -136,13 +136,9 @@ mesail_load_compose_settings() {
   export MESAIL_ROUTER_RATE_LIMIT="${MESAIL_ROUTER_RATE_LIMIT:-$(mesail_stack .routerRateLimit)}"
 }
 
-mesail_dotted() {
-  echo "${1#YON_}" | tr 'A-Z_' 'a-z.'
-}
-
 mesail_app_uses() {
   local folder="$1" name="$2"
-  grep -rqsE --exclude-dir=.tachyon --exclude-dir=dist -e "$name" -e "$(mesail_dotted "$name")" "$folder"
+  grep -qsF -e "\${$name}" "$folder/server/application.secrets.json"
 }
 
 mesail_app_secrets() {
@@ -152,8 +148,8 @@ mesail_app_secrets() {
   done < <(mesail_stack '.secrets | to_entries[] | "\(.key) \(.value)"')
 }
 
-mesail_app_settings() {
-  jq -r --arg app "$1" '.appSettings[$app] // {} | to_entries[] | "\(.key)=\(.value)"' "$(mesail_stack_file)"
+mesail_image_settings() {
+  jq -c --arg app "$1" '(.appSettings[$app] // {}) * (.lambdaSettings[$app] // {})' "$(mesail_stack_file)"
 }
 
 mesail_service_answers() {

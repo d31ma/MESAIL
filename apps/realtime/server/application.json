@@ -17,5 +17,8 @@
   "realtime": {
     "directoryurl": "http://127.0.0.1:8102",
     "notifyurl": "http://127.0.0.1:8107"
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

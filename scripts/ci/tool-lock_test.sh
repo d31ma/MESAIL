@@ -13,7 +13,7 @@ tool_lock_test_kwyckr_commit() {
 }
 
 tool_lock_test_kyckr_commit() {
-  echo 0d8131bab3161303fdf5ef8776e853e075691b97
+  echo 534701bd94187d93d94f9cd75190c3b394f36e20
 }
 
 tool_lock_test_kyckr_message() {
@@ -190,9 +190,9 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
     "kwyckr macos-arm64") echo e94d0d5328729b27893c4a08134b80ac71b41179c61567b9afa80309d8ffd728 ;;
-    "kyckr macos-arm64") echo 7bb960efbecdf36609ea70cab1d811b6ff2017bb6855bbb0ab2245cf0dbb9a66 ;;
+    "kyckr macos-arm64") echo 7b2166b66586f58fd37ffcfff23df364714d9c81495abd399e16b94bd3241780 ;;
     "kwyckr linux-arm64") echo 321b68ce3c1c4f2b92c097d3a489e1b4aa88ed4acf42f25d17d9f6eff5a1da4f ;;
-    "kyckr linux-arm64") echo ec22e164f68154def240f7663c5fb782bce333f0a4568982f313071d696cd3cb ;;
+    "kyckr linux-arm64") echo 2c83454cf4a76b94be43c44b8b851f1cc69c0cd8f4bd47a930bc8b1578b1fe26 ;;
   esac
 }
 

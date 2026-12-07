@@ -19,6 +19,9 @@ type lambdaProfile struct {
 	Workers struct {
 		Enabled *bool `json:"enabled"`
 	} `json:"workers"`
+	Datasource struct {
+		Url string `json:"url"`
+	} `json:"datasource"`
 }
 
 func repositoryRoot(t *testing.T) string {
@@ -46,30 +49,80 @@ func wantSwitch(t *testing.T, relative string) {
 	}
 }
 
-func writtenProfile(t *testing.T) lambdaProfile {
+func runWriteProfile(t *testing.T, arguments ...string) string {
 	t.Helper()
 	app := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(app, "server"), 0o755); err != nil {
 		t.Fatalf("make server folder: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(app, "server", "application.json"), []byte("{}\n"), 0o644); err != nil {
-		t.Fatalf("write application.json: %v", err)
-	}
 	script := repositoryFile(t, filepath.Join("deploy", "lambda", "write-profile.sh"))
-	command := exec.Command("sh", "-s", app, "directory", "true")
+	command := exec.Command("sh", append([]string{"-s", app}, arguments...)...)
 	command.Stdin = strings.NewReader(script)
 	if output, err := command.CombinedOutput(); err != nil {
 		t.Fatalf("write-profile.sh: %v\n%s", err, output)
 	}
-	text, err := os.ReadFile(filepath.Join(app, "server", "application-lambda.json"))
+	return app
+}
+
+func writtenProfile(t *testing.T) lambdaProfile {
+	t.Helper()
+	app := runWriteProfile(t, "directory", "true")
+	text, err := os.ReadFile(filepath.Join(app, "server", "application.lambda.json"))
 	if err != nil {
-		t.Fatalf("read application-lambda.json: %v", err)
+		t.Fatalf("read application.lambda.json: %v", err)
 	}
 	profile := lambdaProfile{}
 	if err := json.Unmarshal(text, &profile); err != nil {
-		t.Fatalf("application-lambda.json is not JSON: %v\n%s", err, text)
+		t.Fatalf("application.lambda.json is not JSON: %v\n%s", err, text)
 	}
 	return profile
+}
+
+func TestLambdaProfileNamesTheDataFolderOfAStorageService(t *testing.T) {
+	profile := writtenProfile(t)
+	if profile.Datasource.Url != "/mnt/data/directory" {
+		t.Fatalf("datasource.url is %q, want /mnt/data/directory", profile.Datasource.Url)
+	}
+}
+
+func TestLambdaProfileHasNoDatasourceForAServiceWithoutStorage(t *testing.T) {
+	app := runWriteProfile(t, "identity", "false")
+	text, err := os.ReadFile(filepath.Join(app, "server", "application.lambda.json"))
+	if err != nil {
+		t.Fatalf("read application.lambda.json: %v", err)
+	}
+	if strings.Contains(string(text), "datasource") {
+		t.Fatalf("a service without storage has a datasource: %s", text)
+	}
+}
+
+func TestLambdaProfileWritesNoEnvironmentFile(t *testing.T) {
+	app := runWriteProfile(t, "directory", "true")
+	if _, err := os.Stat(filepath.Join(app, ".env")); err == nil {
+		t.Fatal("write-profile.sh wrote a .env file; settings are properties and secrets come from the function environment")
+	}
+}
+
+func TestDeployProfileHoldsTheSettingsItIsGiven(t *testing.T) {
+	app := runWriteProfile(t, "attachments", "true", `{"attachments":{"adapter":"local"}}`)
+	text, err := os.ReadFile(filepath.Join(app, "server", "application.deploy.json"))
+	if err != nil {
+		t.Fatalf("read application.deploy.json: %v", err)
+	}
+	if strings.TrimSpace(string(text)) != `{"attachments":{"adapter":"local"}}` {
+		t.Fatalf("application.deploy.json is %s", text)
+	}
+}
+
+func TestDeployProfileIsAnEmptyObjectWithoutSettings(t *testing.T) {
+	app := runWriteProfile(t, "directory", "true")
+	text, err := os.ReadFile(filepath.Join(app, "server", "application.deploy.json"))
+	if err != nil {
+		t.Fatalf("read application.deploy.json: %v", err)
+	}
+	if strings.TrimSpace(string(text)) != "{}" {
+		t.Fatalf("application.deploy.json is %s, want {}", text)
+	}
 }
 
 func TestLambdaProfileTurnsWorkersOff(t *testing.T) {
@@ -83,6 +136,32 @@ func TestLambdaProfileKeepsTheLoopbackHost(t *testing.T) {
 	profile := writtenProfile(t)
 	if profile.Server.Host != "127.0.0.1" {
 		t.Fatalf("server.host is %q, want 127.0.0.1", profile.Server.Host)
+	}
+}
+
+func TestMachineSettingsNameTheCacheFolder(t *testing.T) {
+	home := t.TempDir()
+	script := repositoryFile(t, filepath.Join("deploy", "lambda", "write-machine-settings.sh"))
+	command := exec.Command("sh", "-s", "/tmp/tac-cache")
+	command.Env = append(os.Environ(), "HOME="+home)
+	command.Stdin = strings.NewReader(script)
+	if output, err := command.CombinedOutput(); err != nil {
+		t.Fatalf("write-machine-settings.sh: %v\n%s", err, output)
+	}
+	text, err := os.ReadFile(filepath.Join(home, ".yckr", "config.json"))
+	if err != nil {
+		t.Fatalf("read config.json: %v", err)
+	}
+	settings := struct {
+		Cache struct {
+			Dir string `json:"dir"`
+		} `json:"cache"`
+	}{}
+	if err := json.Unmarshal(text, &settings); err != nil {
+		t.Fatalf("config.json is not JSON: %v\n%s", err, text)
+	}
+	if settings.Cache.Dir != "/tmp/tac-cache" {
+		t.Fatalf("cache.dir is %q, want /tmp/tac-cache", settings.Cache.Dir)
 	}
 }
 

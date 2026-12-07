@@ -17,5 +17,8 @@
   "search": {
     "messagingurl": "http://127.0.0.1:8104",
     "channelsurl": "http://127.0.0.1:8103"
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

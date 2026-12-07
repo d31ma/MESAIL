@@ -86,8 +86,15 @@ started an app (native runs, the Lambda image, the Floci run) calls it.
 | `MESAIL_TY`, `--ty`, `--ty-sha256` | `MESAIL_KWYCKR` and `MESAIL_KYCKR`, `--kwyckr` and `--kyckr` (each with `-sha256`) |
 | `MESAIL_KEEP_TACHYON` | `MESAIL_KEEP_BUILD_OUTPUT` (the old name still works) |
 
-The engines still use some old names inside: the `.tachyon` build folder, the `TAC_` and `YON_`
-variable prefixes, the `TY` error codes, and the BYCKR root lock file names. Mesail keeps them as they are.
+Settings (since kyckr 534701bd, YCKR 8bb7f22): a setting is a property in `server/application.json` or in a
+profile file `server/application.<profile>.json`, chosen with `kyckr serve --profile a,b` (or `kyckr test --profile`).
+`application.test.json` is the test profile and `application.local.json` is yours (both are ignored by git).
+A secret is a `${NAME}` placeholder in `server/application.secrets.json`; its value comes from the process
+environment or the app's `.env` (see each `.env.example`), and `.env` sets no property any more.
+Machine settings (`cache.dir`, `handlers.compileSeconds`) are in `~/.yckr/config.json`.
+
+The engines still use some old names inside: the `.tachyon` build folder, the `YON_APPLICATION_JSON` handler variable,
+the `TY` error codes, and the BYCKR root lock file names. Mesail keeps them as they are.
 
 The CADUCEUS code (JavaScript server and client, the Go monolith and
 SESAME) was removed when Mesail started. It remains in git history at commit

@@ -82,6 +82,7 @@ ENV MESAIL_BYCKR_TRACE=${MESAIL_BYCKR_TRACE}
 FROM lambda-tools AS lambda
 ARG APP
 ARG BYCKR=false
+ARG SETTINGS=
 ARG KEYCLOAK_URL=http://keycloak.localhost:18180/idp
 ARG SERVICE_BASE=http://router.localhost:18080
 ARG FORWARDS=18180=keycloak:8080,18080=router:8080
@@ -92,29 +93,30 @@ ENV MESAIL_APP_ROOT=/tmp/mesail-app \
     MESAIL_STORED_CACHE=/opt/mesail/cache \
     MESAIL_USER_ID=${USER_ID} \
     HOME=/tmp TMPDIR=/tmp \
-    TAC_CACHE_DIR=/tmp/tac-cache \
+    MESAIL_CACHE_DIR=/tmp/tac-cache \
     GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-buildvcs=false GOCACHE=/tmp/go-build GOPATH=/tmp/go
 RUN test -n "${APP}" \
  && useradd --system --no-create-home --home-dir /tmp --uid "${USER_ID}" --user-group mesail
 COPY --from=lambda-adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY --chmod=755 deploy/lambda/start.sh /usr/local/bin/mesail-lambda-start
 COPY --chmod=755 deploy/lambda/write-profile.sh /usr/local/lib/mesail/write-profile.sh
+COPY --chmod=755 deploy/lambda/write-machine-settings.sh /usr/local/lib/mesail/write-machine-settings.sh
 COPY --chmod=755 deploy/lambda/warm-up.sh /usr/local/lib/mesail/warm-up.sh
 COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
 COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
 COPY apps/${APP} /tmp/mesail-app
 RUN set -eu \
  && mkdir -p /opt/mesail /tmp/tac-cache \
+ && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
  && /usr/local/lib/mesail/rewrite-config.sh /tmp/mesail-app/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" "${DEV_DNS_RESOLVER}" \
  && kwyckr bundle /tmp/mesail-app \
- && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${BYCKR}" > /opt/mesail/data-root \
+ && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${BYCKR}" "${SETTINGS}" > /opt/mesail/data-root \
  && /usr/local/lib/mesail/warm-up.sh /tmp/mesail-app /opt/mesail/data-root \
  && mv /tmp/mesail-app /opt/mesail/app \
  && mv /tmp/tac-cache /opt/mesail/cache \
  && rm -rf /tmp/* /tmp/.cache \
  && chmod -R a+rX /opt/mesail
 ENV MESAIL_FORWARDS=${FORWARDS} \
-    YON_PROFILE=lambda \
     YON_EGRESS_ENFORCEMENT=proxy \
     MESAIL_SERVICE=${APP} \
     AWS_LWA_PORT=8080 \
@@ -185,24 +187,25 @@ ARG FORWARDS=18180=keycloak:8080,18080=router:8080
 ENV MESAIL_APP_ROOT=/opt/mesail/realtime \
     MESAIL_DATA_ROOT=/data/realtime \
     HOME=/tmp TMPDIR=/tmp \
-    TAC_CACHE_DIR=/opt/mesail/cache \
+    MESAIL_CACHE_DIR=/opt/mesail/cache \
     GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-buildvcs=false GOCACHE=/tmp/go-build GOPATH=/tmp/go
 RUN useradd --system --no-create-home --home-dir /tmp --uid "${USER_ID}" --user-group mesail \
  && mkdir -p /opt/mesail/realtime /opt/mesail/cache /data \
  && chown "${USER_ID}:${USER_ID}" /opt/mesail/realtime /opt/mesail/cache /data
 COPY --from=realtime-gateway-build /out/mesail-realtime-gateway /usr/local/bin/mesail-realtime-gateway
 COPY --chmod=755 deploy/lambda/realtime-start.sh /usr/local/bin/mesail-realtime-start
+COPY --chmod=755 deploy/lambda/write-machine-settings.sh /usr/local/lib/mesail/write-machine-settings.sh
 COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
 COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
 COPY --chown=${USER_ID}:${USER_ID} apps/realtime /opt/mesail/realtime
 USER ${USER_ID}:${USER_ID}
 RUN set -eu \
- && printf '{ "server": { "hosts": ["realtime"] } }\n' > /opt/mesail/realtime/server/application-container.json \
+ && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
+ && printf '{ "server": { "hosts": ["realtime"] } }\n' > /opt/mesail/realtime/server/application.container.json \
  && /usr/local/lib/mesail/rewrite-config.sh /opt/mesail/realtime/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" \
  && kwyckr bundle /opt/mesail/realtime \
  && rm -rf /tmp/* /tmp/.cache
 ENV MESAIL_FORWARDS=${FORWARDS} \
-    YON_PROFILE=container \
     YON_EGRESS_ENFORCEMENT=proxy \
     MESAIL_REALTIME_LISTEN=0.0.0.0:8116
 EXPOSE 8106 8116

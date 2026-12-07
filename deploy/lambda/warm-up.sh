@@ -12,11 +12,11 @@ remove_data_root() {
 }
 
 drop_duplicate_handlers() {
-  rm -rf "$TAC_CACHE_DIR/runtime/handlers-v1"
+  rm -rf "$MESAIL_CACHE_DIR/runtime/handlers-v1"
 }
 
 build_handlers() {
-  YON_PROFILE=lambda YON_EGRESS_ENFORCEMENT=proxy "$(dirname "$0")/start-pair.sh" "$1" --warm
+  YON_EGRESS_ENFORCEMENT=proxy "$(dirname "$0")/start-pair.sh" "$1" --warm --profile lambda,deploy
 }
 
 main() {

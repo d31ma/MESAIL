@@ -44,7 +44,7 @@ services:
     environment:
       MESAIL_REALTIME_GATEWAY_SECRET: ${MESAIL_REALTIME_GATEWAY_SECRET:?run scripts/floci/run-all.sh}
       MESAIL_REALTIME_ORIGINS: ${MESAIL_PUBLIC_URL:-http://127.0.0.1:18080}
-      YON_SERVICE_CLIENT_SECRET: ${MESAIL_SERVICE_CLIENT_SECRET:?run scripts/floci/run-all.sh}
+      SERVICE_CLIENT_SECRET: ${MESAIL_SERVICE_CLIENT_SECRET:?run scripts/floci/run-all.sh}
     volumes:
       - realtime-data:/data
     networks: [backend]

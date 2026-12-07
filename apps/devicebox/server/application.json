@@ -29,5 +29,8 @@
   },
   "devicebox": {
     "directoryurl": "http://127.0.0.1:8102"
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

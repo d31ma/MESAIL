@@ -18,3 +18,5 @@ data/
 .claude/
 .codex/
 .vscode/
+apps/*/server/application.local.json
+apps/*/server/application.test.json

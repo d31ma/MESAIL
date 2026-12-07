@@ -59,5 +59,8 @@
       "upserted",
       "vapid"
     ]
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

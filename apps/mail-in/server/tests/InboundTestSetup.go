@@ -64,7 +64,7 @@ func (InboundTestSetup) RequireFyloRoot() {
 	settings := map[string]json.RawMessage{}
 	json.Unmarshal(snapshot.Yon, &settings)
 	if _, found := settings["datasource"]; !found {
-		panic("mail-in storage tests need a FYLO root (SLICES rule 11): copy apps/mail-in/.env.example to apps/mail-in/.env, set YON_DATASOURCE_DRIVER=byckr and YON_DATASOURCE_URL to the absolute path of an existing folder, and create that folder")
+		panic("mail-in storage tests need a FYLO root (SLICES rule 11): write apps/mail-in/server/application.test.json with {\"datasource\": {\"url\": \"<absolute path of an existing folder>\"}} and create that folder")
 	}
 }
 

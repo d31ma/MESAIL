@@ -34,5 +34,8 @@
   "channels": {
     "directoryurl": "http://127.0.0.1:8102",
     "relayurl": "http://127.0.0.1:8103/api/v1/channels/outbox/relay"
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

@@ -57,5 +57,8 @@
       "spf",
       "totp"
     ]
+  },
+  "datasource": {
+    "driver": "byckr"
   }
 }

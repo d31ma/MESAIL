@@ -123,16 +123,12 @@ owns_byckr() {
 copy_app() {
   local app="$1"
   mkdir -p "$(run_folder)/apps/$app"
-  rsync -a --delete --exclude .tachyon --exclude dist --exclude .env "$(mesail_root)/apps/$app/" "$(run_folder)/apps/$app/"
+  rsync -a --delete --exclude .tachyon --exclude dist --exclude .env --exclude application.local.json --exclude application.test.json "$(mesail_root)/apps/$app/" "$(run_folder)/apps/$app/"
 }
 
 app_root_of() {
   mkdir -p "$(data_folder)/$1"
   cd "$(data_folder)/$1" && pwd -P
-}
-
-declares_datasource() {
-  grep -q '"datasource"' "$(run_folder)/apps/$1/server/application.json"
 }
 
 point_copy_at_this_run() {
@@ -147,20 +143,36 @@ router_port() {
   cat "$(run_folder)/router-port"
 }
 
+profile_file() {
+  echo "$(run_folder)/apps/$1/server/application.native.json"
+}
+
+set_property() {
+  local file
+  file="$(profile_file "$1")"
+  jq --arg path "$2" --arg value "$3" 'setpath($path | split("."); $value)' "$file" > "$file.new"
+  mv "$file.new" "$file"
+}
+
 add_datasource() {
   local app="$1"
   point_copy_at_this_run "$app"
-  if ! owns_byckr "$app" || declares_datasource "$app"; then return 0; fi
-  printf 'YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL=%s\n' "$(app_root_of "$app")" >> "$(run_folder)/apps/$app/.env"
+  if ! owns_byckr "$app"; then return 0; fi
+  set_property "$app" datasource.url "$(app_root_of "$app")"
 }
 
 write_profile() {
   local app="$1"
-  printf '{ "server": { "host": "127.0.0.1", "port": %s } }\n' "$(app_port "$app")" > "$(run_folder)/apps/$app/server/application-native.json"
+  printf '{ "server": { "host": "127.0.0.1", "port": %s } }\n' "$(app_port "$app")" > "$(profile_file "$app")"
   add_datasource "$app"
   add_blob_store "$app"
-  add_secrets "$app"
   add_settings "$app"
+  add_secrets "$app"
+}
+
+profile_list() {
+  if [ -f "$(run_folder)/apps/$1/server/application.secrets.json" ]; then echo "native,secrets"; return; fi
+  echo native
 }
 
 router_base() {
@@ -172,9 +184,7 @@ copy_env_file() {
   : > "$(run_folder)/apps/$app/.env"
   chmod 600 "$(run_folder)/apps/$app/.env"
   if [ ! -f "$(mesail_root)/apps/$app/.env" ]; then return 0; fi
-  grep -v -E '^YON_(DATASOURCE_(DRIVER|URL)|ATTACHMENTS_(ADAPTER|FOLDER|LINK_BASE|LINK_SECRET)|MAILIN_BLOBS_(ADAPTER|FOLDER|LINK_BASE|LINK_SECRET)|REALTIME_GATEWAY_(URL|SECRET))=' "$(mesail_root)/apps/$app/.env" \
-    | sed -E -e "s#(http://[a-z0-9-]+\.localhost):81(0[1-9]|1[0-9])#\1:$(router_port)#g" \
-      -e "s#http://127\.0\.0\.1:81(0[1-9]|1[0-9])#$(router_base)#g" >> "$(run_folder)/apps/$app/.env" || true
+  cat "$(mesail_root)/apps/$app/.env" >> "$(run_folder)/apps/$app/.env"
 }
 
 add_secrets() {
@@ -186,19 +196,11 @@ add_secrets() {
   done < <(mesail_app_secrets "$(run_folder)/apps/$app")
 }
 
-replace_setting() {
-  local file="$1" line="$2"
-  grep -v "^${line%%=*}=" "$file" > "$file.new" || true
-  echo "$line" >> "$file.new"
-  chmod 600 "$file.new"
-  mv "$file.new" "$file"
-}
-
 add_settings() {
-  local app="$1" line
-  while read -r line; do
-    replace_setting "$(run_folder)/apps/$app/.env" "$line"
-  done < <(mesail_app_settings "$app")
+  local app="$1" file
+  file="$(profile_file "$app")"
+  jq --slurpfile stack "$(mesail_stack_file)" --arg app "$app" '. * ($stack[0].appSettings[$app] // {})' "$file" > "$file.new"
+  mv "$file.new" "$file"
 }
 
 use_secrets() {
@@ -251,8 +253,9 @@ point_mail_out() {
 }
 
 add_mail_in_blobs() {
-  printf 'YON_MAILIN_BLOBS_ADAPTER=local\nYON_MAILIN_BLOBS_FOLDER=%s\nYON_MAILIN_BLOBS_LINK_BASE=%s/blobs\n' \
-    "$(cd "$(blob_folder)" && pwd -P)" "$(router_base)" >> "$(run_folder)/apps/mail-in/.env"
+  set_property mail-in mailin.blobs.adapter local
+  set_property mail-in mailin.blobs.folder "$(cd "$(blob_folder)" && pwd -P)"
+  set_property mail-in mailin.blobs.link.base "$(router_base)/blobs"
 }
 
 add_mail_blobs() {
@@ -271,7 +274,7 @@ gateway_port() {
 add_gateway_address() {
   local app="$1"
   if [ "$app" != realtime ]; then return 0; fi
-  echo "YON_REALTIME_GATEWAY_URL=http://127.0.0.1:$(gateway_port manage)" >> "$(run_folder)/apps/realtime/.env"
+  set_property realtime realtime.gateway.url "http://127.0.0.1:$(gateway_port manage)"
 }
 
 realtime_upstream() {
@@ -305,8 +308,9 @@ add_blob_store() {
   add_mail_blobs "$app"
   if [ "$app" != attachments ]; then return 0; fi
   mkdir -p "$(blob_folder)"
-  printf 'YON_ATTACHMENTS_ADAPTER=local\nYON_ATTACHMENTS_FOLDER=%s\nYON_ATTACHMENTS_LINK_BASE=%s/blobs\n' \
-    "$(cd "$(blob_folder)" && pwd -P)" "$(router_base)" >> "$(run_folder)/apps/$app/.env"
+  set_property "$app" attachments.adapter local
+  set_property "$app" attachments.folder "$(cd "$(blob_folder)" && pwd -P)"
+  set_property "$app" attachments.link.base "$(router_base)/blobs"
 }
 
 prepare_app() {
@@ -344,8 +348,8 @@ start_app() {
   local app="$1" port pair
   port="$(app_port "$app")"
   pair="$(mesail_root)/scripts/start-pair.sh"
-  (cd "$(run_folder)/apps/$app" && PATH="$(engine_path):$PATH" YON_PROFILE=native \
-    exec "$pair" "$(run_folder)/apps/$app" --port "$port") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
+  (cd "$(run_folder)/apps/$app" && PATH="$(engine_path):$PATH" \
+    exec "$pair" "$(run_folder)/apps/$app" --port "$port" --profile "$(profile_list "$app")") > "$(mesail_log_dir)/app-$app.log" 2>&1 &
   echo "$!" >> "$(run_folder)/pids"
   echo "$app $!" >> "$(run_folder)/servers"
   echo "$app=http://127.0.0.1:$port" >> "$(run_folder)/upstreams"

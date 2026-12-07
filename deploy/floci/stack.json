@@ -105,15 +105,15 @@
     "image": "mesail-keycloak"
   },
   "secrets": {
-    "YON_SERVICE_CLIENT_SECRET": "MESAIL_SERVICE_CLIENT_SECRET",
-    "YON_IDENTITY_CLIENT_SECRET": "MESAIL_IDENTITY_CLIENT_SECRET",
-    "YON_IDENTITY_ACCOUNT_SECRET": "MESAIL_ACCOUNT_CLIENT_SECRET",
-    "YON_IDENTITY_SESSION_KEY": "MESAIL_IDENTITY_SESSION_KEY",
-    "YON_IDENTITY_SIGNING_KEY": "MESAIL_IDENTITY_SIGNING_KEY",
-    "YON_DIRECTORY_ADMIN_SECRET": "MESAIL_KEYCLOAK_DIRECTORY_SECRET",
-    "YON_ATTACHMENTS_LINK_SECRET": "MESAIL_LINK_SECRET",
-    "YON_MAILIN_BLOBS_LINK_SECRET": "MESAIL_LINK_SECRET",
-    "YON_REALTIME_GATEWAY_SECRET": "MESAIL_REALTIME_GATEWAY_SECRET"
+    "SERVICE_CLIENT_SECRET": "MESAIL_SERVICE_CLIENT_SECRET",
+    "IDENTITY_CLIENT_SECRET": "MESAIL_IDENTITY_CLIENT_SECRET",
+    "IDENTITY_ACCOUNT_SECRET": "MESAIL_ACCOUNT_CLIENT_SECRET",
+    "IDENTITY_SESSION_KEY": "MESAIL_IDENTITY_SESSION_KEY",
+    "IDENTITY_SIGNING_KEY": "MESAIL_IDENTITY_SIGNING_KEY",
+    "DIRECTORY_ADMIN_SECRET": "MESAIL_KEYCLOAK_DIRECTORY_SECRET",
+    "ATTACHMENTS_LINK_SECRET": "MESAIL_LINK_SECRET",
+    "MAILIN_BLOBS_LINK_SECRET": "MESAIL_LINK_SECRET",
+    "REALTIME_GATEWAY_SECRET": "MESAIL_REALTIME_GATEWAY_SECRET"
   },
   "generatedSecrets": {
     "MESAIL_IDENTITY_CLIENT_SECRET": "hex",
@@ -196,7 +196,7 @@
   "nativeScheduleSeconds": 10,
   "appSettings": {
     "directory": {
-      "YON_DIRECTORY_DEVELOPMENTSEED": "true"
+      "developmentseed": "true"
     }
   },
   "people": [
@@ -272,20 +272,36 @@
   ],
   "lambdaSettings": {
     "attachments": {
-      "YON_ATTACHMENTS_ADAPTER": "local",
-      "YON_ATTACHMENTS_FOLDER": "/mnt/data/blobs",
-      "YON_ATTACHMENTS_LINK_BASE": "http://127.0.0.1:18080/blobs"
+      "attachments": {
+        "adapter": "local",
+        "folder": "/mnt/data/blobs",
+        "link": {
+          "base": "http://127.0.0.1:18080/blobs"
+        }
+      }
     },
     "mail-out": {
-      "YON_MAILOUT_BLOBFOLDER": "/mnt/data/blobs",
-      "YON_MAILOUT_RELAYADDRESS": "127.0.0.1:12526",
-      "YON_MAILOUT_RELAYREQUIRETLS": "false",
-      "MESAIL_FORWARDS": "18180=keycloak:8080,18080=router:8080,12526=relay-sink:2525"
+      "mailout": {
+        "blobfolder": "/mnt/data/blobs",
+        "relayaddress": "127.0.0.1:12526",
+        "relayrequiretls": "false"
+      }
     },
     "mail-in": {
-      "YON_MAILIN_BLOBS_ADAPTER": "local",
-      "YON_MAILIN_BLOBS_FOLDER": "/mnt/data/blobs",
-      "YON_MAILIN_BLOBS_LINK_BASE": "http://router.localhost:18080/blobs"
+      "mailin": {
+        "blobs": {
+          "adapter": "local",
+          "folder": "/mnt/data/blobs",
+          "link": {
+            "base": "http://router.localhost:18080/blobs"
+          }
+        }
+      }
+    }
+  },
+  "lambdaEnvironment": {
+    "mail-out": {
+      "MESAIL_FORWARDS": "18180=keycloak:8080,18080=router:8080,12526=relay-sink:2525"
     }
   },
   "smtp": {

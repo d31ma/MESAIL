@@ -252,18 +252,22 @@ fylo_root_base() {
 }
 
 uses_byckr() {
-  grep -qx 'YON_DATASOURCE_DRIVER=byckr' "$1/.env.example" 2> /dev/null
+  grep -q '"driver": "byckr"' "$1/server/application.json" 2> /dev/null
+}
+
+test_profile_file() {
+  echo "$1/server/application.test.json"
 }
 
 datasource_folder() {
-  sed -n 's|^YON_DATASOURCE_URL=\(/.*\)$|\1|p' "$1/.env" | tail -1
+  sed -n 's|.*"url": "\(/[^"]*\)".*|\1|p' "$(test_profile_file "$1")" 2> /dev/null | tail -1
 }
 
-new_app_env() {
+new_app_profile() {
   local root="$1" app="$2" base
   base="$(fylo_root_base "$root")" || return 1
-  printf 'YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL=%s\n' "$base/$(basename "$app")" > "$app/.env"
-  echo "created $app/.env"
+  printf '{ "datasource": { "url": "%s" } }\n' "$base/$(basename "$app")" > "$(test_profile_file "$app")"
+  echo "created $(test_profile_file "$app")"
 }
 
 name_other_root() {
@@ -272,13 +276,13 @@ name_other_root() {
   found="$(datasource_folder "$app")"
   if [ -z "$found" ]; then return 0; fi
   if [ "$found" = "$wanted" ]; then return 0; fi
-  echo "note: $app/.env sends its FYLO root to $found, not to $wanted, the root chosen for this run; delete the file to use the chosen root"
+  echo "note: $(test_profile_file "$app") sends its FYLO root to $found, not to $wanted, the root chosen for this run; delete the file to use the chosen root"
 }
 
-ensure_app_env() {
+ensure_app_profile() {
   local root="$1" app="$2"
-  if [ -f "$app/.env" ]; then name_other_root "$root" "$app"; return 0; fi
-  new_app_env "$root" "$app"
+  if [ -f "$(test_profile_file "$app")" ]; then name_other_root "$root" "$app"; return 0; fi
+  new_app_profile "$root" "$app"
 }
 
 atlas_image_attached() {
@@ -311,7 +315,7 @@ emptied_fylo_folder() {
 
 ensure_fylo_folder() {
   local folder="$1"
-  [ -n "$folder" ] || { echo "no absolute path in YON_DATASOURCE_URL in .env (a url that starts with fylo:// is the old form; delete .env so it is made again)"; return 0; }
+  [ -n "$folder" ] || { echo "no absolute datasource.url in server/application.test.json (delete the file so it is made again)"; return 0; }
   folder_storage_ready "$folder" || return 1
   emptied_fylo_folder "$folder" || return 1
   mkdir -p "$folder" && echo "fylo root $folder"
@@ -319,7 +323,7 @@ ensure_fylo_folder() {
 
 prepare_fylo_root() {
   local root="$1" app="$2"
-  ensure_app_env "$root" "$app" || return 1
+  ensure_app_profile "$root" "$app" || return 1
   ensure_fylo_folder "$(datasource_folder "$app")"
 }
 
@@ -486,10 +490,15 @@ stop_app() {
   return 0
 }
 
+start_profile_arguments() {
+  if [ -f "$(test_profile_file "$1")" ]; then echo "--profile test"; fi
+}
+
 app_starts() {
   local app="$1" log pid code
   log="$(mktemp)"
-  MESAIL_START_TIMEOUT="$(start_wait_seconds)" "$(repository_root)/scripts/start-pair.sh" "$app" --port 0 > "$log" 2>&1 &
+  # shellcheck disable=SC2046
+  MESAIL_START_TIMEOUT="$(start_wait_seconds)" "$(repository_root)/scripts/start-pair.sh" "$app" --port 0 $(start_profile_arguments "$app") > "$log" 2>&1 &
   pid=$!
   trap "kill $pid 2> /dev/null" EXIT
   health_answers "$(address_when_ready "$log" "$pid")" "$app"

@@ -5,6 +5,7 @@ app=
 port=0
 host=
 warm=0
+profiles=
 backend_pid=
 frontend_pid=
 forward_pid=
@@ -14,7 +15,7 @@ address=
 stopping=0
 
 usage() {
-  echo "usage: start-pair.sh <app folder> [--port <number>] [--host <address> --allow-non-loopback] [--warm]" >&2
+  echo "usage: start-pair.sh <app folder> [--port <number>] [--host <address> --allow-non-loopback] [--warm] [--profile <name,name>]" >&2
   exit 2
 }
 
@@ -37,6 +38,7 @@ read_arguments() {
       --host) [ "$#" -ge 2 ] || usage; host="$2"; shift 2 ;;
       --allow-non-loopback) shift ;;
       --warm) warm=1; shift ;;
+      --profile) [ "$#" -ge 2 ] || usage; profiles="$2"; shift 2 ;;
       *) usage ;;
     esac
   done
@@ -54,9 +56,15 @@ make_key_file() {
   head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n' > "$key_file"
 }
 
+profile_arguments() {
+  if [ -z "$profiles" ]; then return 0; fi
+  echo "--profile $profiles"
+}
+
 start_backend() {
   backend_log="$(mktemp)"
-  kyckr serve "$app" --production --key-file "$key_file" --port 0 > "$backend_log" 2>&1 &
+  # shellcheck disable=SC2046
+  kyckr serve "$app" --production --key-file "$key_file" --port 0 $(profile_arguments) > "$backend_log" 2>&1 &
   backend_pid=$!
   tail -n +1 -f "$backend_log" &
   forward_pid=$!

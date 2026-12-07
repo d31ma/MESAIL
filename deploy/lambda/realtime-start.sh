@@ -13,30 +13,18 @@ require_secret() {
   exit 1
 }
 
-reserved_names() {
-  printf 'PROFILE|EGRESS_ENFORCEMENT|ISOLATION|PORT|HOST|DATASOURCE_DRIVER|DATASOURCE_URL|REALTIME_GATEWAY_URL|REALTIME_GATEWAY_SECRET'
-}
-
-service_secrets() {
-  env | grep -E '^YON_[A-Z0-9_]+=' | grep -v -E "^YON_($(reserved_names))=" || true
-}
-
-write_env() {
-  printf 'YON_DATASOURCE_DRIVER=byckr\n'
-  printf 'YON_DATASOURCE_URL=%s\n' "$MESAIL_DATA_ROOT"
-  printf 'YON_REALTIME_GATEWAY_URL=http://%s\n' "$management_address"
-  printf 'YON_REALTIME_GATEWAY_SECRET=%s\n' "$MESAIL_REALTIME_GATEWAY_SECRET"
-  service_secrets
+runtime_profile() {
+  printf '{ "datasource": { "url": "%s" }, "realtime": { "gateway": { "url": "http://%s" } } }\n' "$MESAIL_DATA_ROOT" "$management_address"
 }
 
 prepare_app() {
   mkdir -p "$MESAIL_DATA_ROOT"
-  rm -f "$MESAIL_APP_ROOT/.env"
-  (umask 077 && write_env > "$MESAIL_APP_ROOT/.env")
+  /usr/local/lib/mesail/write-machine-settings.sh "$MESAIL_CACHE_DIR"
+  runtime_profile > "$MESAIL_APP_ROOT/server/application.runtime.json"
 }
 
 start_yon() {
-  /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --host 0.0.0.0 --port "$yon_port" --allow-non-loopback &
+  REALTIME_GATEWAY_SECRET="$MESAIL_REALTIME_GATEWAY_SECRET" /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --host 0.0.0.0 --port "$yon_port" --allow-non-loopback --profile container,runtime,secrets &
   yon_pid=$!
 }
 

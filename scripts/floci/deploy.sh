@@ -72,15 +72,14 @@ storage_arguments() {
   echo "--file-system-configs Arn=$(access_point_arn "$(access_point_name "$service")"),LocalMountPath=$(mesail_stack .fileSystem.mountPath)"
 }
 
-lambda_settings() {
-  jq -r --arg app "$1" '.lambdaSettings[$app] // {} | to_entries[] | "\(.key)=\(.value)"' "$(mesail_stack_file)"
+lambda_environment() {
+  jq -r --arg app "$1" '.lambdaEnvironment[$app] // {} | to_entries[] | "\(.key)=\(.value)"' "$(mesail_stack_file)"
 }
 
 environment_lines() {
   local service="$1"
   mesail_app_secrets "$(mesail_root)/apps/$service"
-  mesail_app_settings "$service"
-  lambda_settings "$service"
+  lambda_environment "$service"
 }
 
 dkim_selector() {
