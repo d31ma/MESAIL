@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The `kyckr` pin in `scripts/ci/tools.lock` moves from the build made in the KWYCKR repo
+  (KWYCKR develop 48e34d3d, folder `kwyckr-builds`, macOS arm64 sha256 `7d9d8f45...`) to the build made
+  from the KYCKR repo (KYCKR develop 0d8131ba, folder `kyckr-builds`; macOS arm64 sha256 `7bb960ef...`,
+  linux arm64 sha256 `ec22e164...`; both print 26.46.02). It has its own folder variable,
+  `MESAIL_KYCKR_BUILDS` (the CI workflow reads it from a repository variable of the same name); the
+  `kwyckr` and `byckr` pins do not change. `scripts/ci/tool-lock_test.sh` checks the new lines.
 - The notify app no longer gives default settings to a member whose settings document is not among the
   first 1000 of the domain. `MemberSettingsStoreService.ForMembers` read the whole settings collection
   with a limit of 1000, and the read returns the oldest documents first, so the newest members got the

@@ -44,6 +44,7 @@ tool_lock_builds_help() {
   case "$1" in
     MESAIL_BYCKR_BUILDS) echo "set MESAIL_BYCKR_BUILDS to the folder that holds the gated BYCKR builds, for example <folder>/fylo-builds" ;;
     MESAIL_KWYCKR_BUILDS) echo "set MESAIL_KWYCKR_BUILDS to the folder that holds the KWYCKR builds, for example <folder>/kwyckr-builds" ;;
+    MESAIL_KYCKR_BUILDS) echo "set MESAIL_KYCKR_BUILDS to the folder that holds the KYCKR builds, for example <folder>/kyckr-builds" ;;
     *) echo "set $1 to the folder that holds the builds" ;;
   esac
 }

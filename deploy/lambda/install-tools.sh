@@ -35,7 +35,7 @@ install_local() {
 install_engine() {
   name="$1" expected="$2" variable="$3"
   if [ -n "$expected" ]; then install_local "$name" "$expected"; return; fi
-  echo "no $name build is pinned for linux: give a $name built from KWYCKR develop in the int-tools context ($variable and MESAIL_$variable)" >&2
+  echo "no $name build is pinned for linux: give a $name develop build (kwyckr from KWYCKR, kyckr from KYCKR) in the int-tools context ($variable and MESAIL_$variable)" >&2
   return 1
 }
 

@@ -41,6 +41,7 @@ jobs:
       - name: Install pinned kwyckr, kyckr, byckr, Go, TinyGo and binaryen
         env:
           MESAIL_KWYCKR_BUILDS: ${{ vars.MESAIL_KWYCKR_BUILDS }}
+          MESAIL_KYCKR_BUILDS: ${{ vars.MESAIL_KYCKR_BUILDS }}
           MESAIL_BYCKR_BUILDS: ${{ vars.MESAIL_BYCKR_BUILDS }}
         run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" kwyckr kyckr byckr go tinygo binaryen
       - name: Run shared gates
@@ -79,6 +80,7 @@ jobs:
       - name: Install pinned kwyckr, kyckr, byckr, Go, TinyGo, binaryen and Bun
         env:
           MESAIL_KWYCKR_BUILDS: ${{ vars.MESAIL_KWYCKR_BUILDS }}
+          MESAIL_KYCKR_BUILDS: ${{ vars.MESAIL_KYCKR_BUILDS }}
           MESAIL_BYCKR_BUILDS: ${{ vars.MESAIL_BYCKR_BUILDS }}
         run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" kwyckr kyckr byckr go tinygo binaryen bun
       - name: Install Chromium for the responsive test
