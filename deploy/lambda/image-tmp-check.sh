@@ -3,9 +3,15 @@ set -euo pipefail
 
 readonly RUN_USER_ID="${MESAIL_USER_ID:-10001}"
 
+folder() {
+  dirname "$0"
+}
+
 foreign_entries() {
-  docker run --rm --network none --user 0:0 --entrypoint /bin/sh "$1" \
-    -c "find /tmp -mindepth 1 ! -user $RUN_USER_ID"
+  local container
+  container="$(docker create "$1")"
+  docker export "$container" | python3 -I "$(folder)/image-tmp-owners.py" "$RUN_USER_ID"
+  docker rm -f "$container" > /dev/null
 }
 
 main() {
