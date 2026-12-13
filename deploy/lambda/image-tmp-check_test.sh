@@ -10,6 +10,7 @@ image_tmp_test_fail() {
   exit 1
 }
 
+# shellcheck disable=SC2016
 image_tmp_test_make_docker() {
   mkdir -p "$1/bin"
   printf '#!/bin/sh\nprintf "%%s" "$FAKE_FOUND"\n' > "$1/bin/docker"
