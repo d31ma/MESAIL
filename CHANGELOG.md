@@ -8,8 +8,8 @@
   to `deploy/lambda/fylo-trace_test.sh`. The MSL-INT summary no longer prints the removed variable.
 - The `byckr` pin in `scripts/ci/tools.lock` moves to BYCKR develop `4ac0b0fc` (version `26.45.07-develop.4ac0b0f`; macOS arm64
   sha256 `819a9e5a...`, linux arm64 sha256 `5d2841da...`).
-- The `kwyckr` pin in `scripts/ci/tools.lock` moves to KWYCKR develop `78871f37` (built against YCKR 548a99bc; version
-  26.46.02; macOS arm64 sha256 `326a0dc1...`, linux arm64 sha256 `29393ce1...`).
+- The `kwyckr` pin in `scripts/ci/tools.lock` moves to KWYCKR develop `0196df82` (built against YCKR 548a99bc; version
+  26.46.02; macOS arm64 sha256 `a379bd92...`, linux arm64 sha256 `c3f77e92...`).
 - The `kyckr` pin in `scripts/ci/tools.lock` moves to KYCKR develop `1d0faca2` (built against YCKR d7a301a1; version
   26.46.02; macOS arm64 sha256 `e0a5bffd...`, linux arm64 sha256 `9cb0ea51...`). The YCKR machine settings file
   `~/.yckr/config.json` is now written with `"format": 1` first (the CI workflow and
