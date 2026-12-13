@@ -175,7 +175,7 @@ func TestSettingsReaderRefusesAnEmptyDocument(t *testing.T) {
 }
 
 func TestSettingsReaderReadsTheHandlerEnvironment(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://id.test/api/v1/identity","jwks":"http://id/api/v1/identity/jwks","audience":"mesail-api"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://id.test/api/v1/identity","jwks":"http://id/api/v1/identity/jwks","audience":"mesail-api"}}}`)
 	settings, err := SettingsReader{}.FromEnvironment()
 	if err != nil || settings.Audience != "mesail-api" {
 		t.Fatalf("got %+v, %v", settings, err)
@@ -183,7 +183,7 @@ func TestSettingsReaderReadsTheHandlerEnvironment(t *testing.T) {
 }
 
 func TestVerifierFactoryRefusesWithoutSettings(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", "{}")
+	t.Setenv("KYCKR_APPLICATION_JSON", "{}")
 	_, refusing := VerifierFactory{}.FromEnvironment().(RefusingVerifier)
 	if !refusing {
 		t.Fatal("want the refusing verifier")
@@ -191,7 +191,7 @@ func TestVerifierFactoryRefusesWithoutSettings(t *testing.T) {
 }
 
 func TestVerifierFactoryBuildsTheMesailVerifier(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://id.test/api/v1/identity","jwks":"http://id/api/v1/identity/jwks","audience":"mesail-api"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://id.test/api/v1/identity","jwks":"http://id/api/v1/identity/jwks","audience":"mesail-api"}}}`)
 	verifier, isMesail := VerifierFactory{}.FromEnvironment().(ExactIssuerVerifier)
 	if !isMesail || verifier.Issuer != "https://id.test/api/v1/identity" {
 		t.Fatalf("got %+v", verifier)
@@ -199,7 +199,7 @@ func TestVerifierFactoryBuildsTheMesailVerifier(t *testing.T) {
 }
 
 func TestConfiguredGateChecksTokensWhenConfigured(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://id.test/api/v1/identity","jwks":"http://id/api/v1/identity/jwks","audience":"mesail-api"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://id.test/api/v1/identity","jwks":"http://id/api/v1/identity/jwks","audience":"mesail-api"}}}`)
 	_, err := Configured().Identify("Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJhbmEifQ.")
 	refusedBy(t, err)
 }

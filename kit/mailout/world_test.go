@@ -74,7 +74,7 @@ func newWorld(t *testing.T, adjust func(*world)) *world {
 }
 
 func (w *world) environment(name string) string {
-	if name != "YON_APPLICATION_JSON" {
+	if name != "KYCKR_APPLICATION_JSON" {
 		return ""
 	}
 	snapshot := map[string]any{"yon": map[string]any{

@@ -93,7 +93,7 @@ func (test *MemberServiceTest) caller(domain string, name string) oidc.Caller {
 }
 
 func (test *MemberServiceTest) world() (*MemberWriterService, *MemberStorageService, string) {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	documents := &DocumentsService{dataSource: DataSource{}}
 	members := &MemberStorageService{documents: documents, names: &CollectionNamesService{}}
 	addresses := &AddressStorageService{documents: documents, names: &CollectionNamesService{}}

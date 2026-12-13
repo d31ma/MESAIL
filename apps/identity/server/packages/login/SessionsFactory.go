@@ -51,5 +51,5 @@ func (SessionsFactory) timeout() time.Duration {
 }
 
 func (SessionsFactory) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

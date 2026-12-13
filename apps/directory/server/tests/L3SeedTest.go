@@ -125,7 +125,7 @@ func (test *L3SeedTest) seed(domain string) PersonSeed {
 }
 
 func (test *L3SeedTest) world(enabled bool) string {
-	os.Setenv("YON_APPLICATION_JSON", fmt.Sprintf(`{"yon":{"directory":{"developmentseed":"%t"}}}`, enabled))
+	os.Setenv("KYCKR_APPLICATION_JSON", fmt.Sprintf(`{"yon":{"directory":{"developmentseed":"%t"}}}`, enabled))
 	domainId := "s3-" + test.unique() + ".test"
 	collections := &TenantCollectionsService{documents: test.documents(), names: &CollectionNamesService{}}
 	Assert.Equals("<nil>", fmt.Sprint(collections.Prepare(domainId)))

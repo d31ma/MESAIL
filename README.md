@@ -56,7 +56,7 @@ An app is chosen for its own files and for any `kit/<package>` its
 `tools/`, `.github/`, a `go.mod` or `go.sum` changed, or when the changed
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
-`scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 1915353) and `kyckr` (KYCKR develop 1d0faca), both version 26.46.02;
+`scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 1915353) and `kyckr` (KYCKR develop 6a4ecb79), both version 26.46.02;
 set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07-develop.4ac0b0f (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
 release WebAssembly. BYCKR, KWYCKR and KYCKR have no release for these builds, so `scripts/ci/install-tools.sh`
@@ -95,7 +95,7 @@ The kwyckr in `scripts/ci/tools.lock` (48e34d3d) still refuses a project-root `.
 prefix, so export the secrets in the shell until kwyckr is built on YCKR 8bb7f22; `scripts/native/run-all.sh` does this itself.
 Machine settings (`cache.dir`, `handlers.compileSeconds`) are in `~/.yckr/config.json`.
 
-The engines still use some old names inside: the `.tachyon` build folder, the `YON_APPLICATION_JSON` handler variable,
+The engines still use some old names inside: the `.tachyon` build folder,
 the `TY` error codes, and the BYCKR root lock file names. Mesail keeps them as they are.
 
 The CADUCEUS code (JavaScript server and client, the Go monolith and

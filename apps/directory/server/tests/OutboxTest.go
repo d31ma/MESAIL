@@ -44,7 +44,7 @@ func (test *OutboxTest) TestAFreshEventIsDue() {
 
 func (test *OutboxTest) TestTheRelayNeedsOutboxSettings() {
 	relay, _, _ := test.world()
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	_, err := relay.RunOnce()
 	var unavailable *Unavailable
 	Assert.IsTrue(errors.As(err, &unavailable), "want Unavailable")
@@ -98,7 +98,7 @@ func (test *OutboxTest) TestTheDeadEventsRouteListsForAnInstallWideServiceToken(
 	relay, _, eventId := test.world()
 	setup := DirectoryTestSetup{}
 	realm := setup.SignedRealm()
-	os.Setenv("YON_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
+	os.Setenv("KYCKR_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
 	controller := &OutboxController{relay: &OutboxRouteService{callers: &CallerService{}, relay: relay}}
 	dead, err := controller.GetDead(setup.ServiceBearer(realm, "*"))
 	Assert.Equals("<nil>", fmt.Sprint(err))
@@ -108,7 +108,7 @@ func (test *OutboxTest) TestTheDeadEventsRouteListsForAnInstallWideServiceToken(
 func (test *OutboxTest) TestTheOutboxRoutesHideThemselvesFromAMailDomainServiceToken() {
 	setup := DirectoryTestSetup{}
 	realm := setup.SignedRealm()
-	os.Setenv("YON_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
+	os.Setenv("KYCKR_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
 	controller := &OutboxController{relay: &OutboxRouteService{callers: &CallerService{}}}
 	_, err := controller.PostRelay(setup.ServiceBearer(realm, "outbox-unit.test"))
 	var missing *NotFound
@@ -209,7 +209,7 @@ func (test *OutboxTest) pendingMembers(domainId string, count int) {
 }
 
 func (test *OutboxTest) world() (*OutboxRelayService, outbox.Ref, string) {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"directory","subscribers":[{"name":"search","url":"http://127.0.0.1:9/api/v1/search/events"}]}}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"directory","subscribers":[{"name":"search","url":"http://127.0.0.1:9/api/v1/search/events"}]}}}`)
 	domainId := test.reset("outbox-unit.test")
 	documents := &DocumentsService{dataSource: DataSource{}}
 	names := &CollectionNamesService{}

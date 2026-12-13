@@ -73,7 +73,7 @@ func (test *EditEventsTest) TestAnEditThatWouldPassTheDocumentCapIsUnavailable()
 }
 
 func (test *EditEventsTest) retryAfterOneSecond() {
-	variable := "YON_APPLICATION_JSON"
+	variable := "KYCKR_APPLICATION_JSON"
 	retry := `"outbox":{"retry":{"basedelayseconds":1,"maxdelayseconds":1},`
 	os.Setenv(variable, strings.Replace(os.Getenv(variable), `"outbox":{`, retry, 1))
 }

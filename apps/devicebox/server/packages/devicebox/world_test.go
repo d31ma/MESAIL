@@ -49,7 +49,7 @@ type world struct {
 
 func newWorld(t *testing.T) *world {
 	t.Setenv("TMPDIR", t.TempDir())
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"devicebox","subscribers":[`+
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"devicebox","subscribers":[`+
 		`{"name":"realtime","url":"http://127.0.0.1:1/api/v1/realtime/events"},`+
 		`{"name":"notify","url":"http://127.0.0.1:1/api/v1/notify/events"}]}}}`)
 	fylo := newFyloStorage(t)

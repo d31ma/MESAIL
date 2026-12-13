@@ -18,7 +18,7 @@ func (test *NotifySettingsServiceTest) TestOutboxReadsTheProducerAndSubscriber()
 }
 
 func (test *NotifySettingsServiceTest) TestOutboxRefusesMissingSettings() {
-	os.Setenv("YON_APPLICATION_JSON", "{}")
+	os.Setenv("KYCKR_APPLICATION_JSON", "{}")
 	_, err := (&NotifySettingsService{}).Outbox()
 	unavailable := &StorageUnavailable{}
 	Assert.IsTrue(errors.As(err, &unavailable))

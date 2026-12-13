@@ -11,7 +11,7 @@ type SettingsReader struct {
 
 func (reader SettingsReader) Read() Settings {
 	snapshot := SettingsSnapshot{}
-	json.Unmarshal([]byte(reader.Environment("YON_APPLICATION_JSON")), &snapshot)
+	json.Unmarshal([]byte(reader.Environment("KYCKR_APPLICATION_JSON")), &snapshot)
 	return reader.withDefaults(snapshot.Yon.Attachments.Backup)
 }
 

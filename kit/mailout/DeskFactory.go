@@ -19,7 +19,7 @@ type DeskFactory struct {
 	Environment func(string) string
 }
 
-func (DeskFactory) variable() string { return "YON_APPLICATION_JSON" }
+func (DeskFactory) variable() string { return "KYCKR_APPLICATION_JSON" }
 
 func (factory DeskFactory) Desk(documents Documents) Desk {
 	settings, settingsErr := SettingsReader{Environment: factory.Environment}.Read()

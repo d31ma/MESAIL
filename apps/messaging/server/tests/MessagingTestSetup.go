@@ -65,7 +65,7 @@ func (world *MessagingTestSetup) SignedRealms() (oidc.SigningRealm, oidc.Signing
 	world.Must(realm.Publish(time.Now()))
 	document, err := realm.ApplicationJson()
 	world.Must(err)
-	os.Setenv("YON_APPLICATION_JSON", document)
+	os.Setenv("KYCKR_APPLICATION_JSON", document)
 	return realm.ForDomain(world.Domain), realm.ForDomain(world.OtherDomain())
 }
 

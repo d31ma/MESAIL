@@ -163,7 +163,7 @@ func TestCommandDocumentsRefuseADocumentThatIsNotAnObject(t *testing.T) {
 }
 
 func TestAssemblyBuildsAWorkingWorkflowAndDesk(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"channels","subscribers":[{"name":"search","url":"http://127.0.0.1:1/s"}]},"channels":{"directoryurl":"http://127.0.0.1:1"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"channels","subscribers":[{"name":"search","url":"http://127.0.0.1:1/s"}]},"channels":{"directoryurl":"http://127.0.0.1:1"}}}`)
 	assembly := Assembly{Source: newMemoryCommander()}
 	_, err := assembly.Workflow().List("Bearer forged")
 	if !errors.As(err, new(*Unauthenticated)) {

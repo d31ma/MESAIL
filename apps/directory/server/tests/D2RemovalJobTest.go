@@ -167,7 +167,7 @@ func (test *D2RemovalJobTest) TestTheRemovalsRouteRunsTheJobForAnInstallWideServ
 	realm := setup.SignedRealm()
 	base, _, closeServer := test.keycloak()
 	defer closeServer()
-	os.Setenv("YON_APPLICATION_JSON", setup.ApplicationJson(realm, base))
+	os.Setenv("KYCKR_APPLICATION_JSON", setup.ApplicationJson(realm, base))
 	controller := &JobsController{jobs: &JobRouteService{callers: &CallerService{}, removals: test.job()}}
 	_, err := controller.PostRemovals(setup.ServiceBearer(realm, "*"))
 	Assert.Equals("<nil>", fmt.Sprint(err))
@@ -176,7 +176,7 @@ func (test *D2RemovalJobTest) TestTheRemovalsRouteRunsTheJobForAnInstallWideServ
 func (test *D2RemovalJobTest) TestTheRemovalsRouteHidesItselfFromAMailDomainServiceToken() {
 	setup := DirectoryTestSetup{}
 	realm := setup.SignedRealm()
-	os.Setenv("YON_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
+	os.Setenv("KYCKR_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
 	controller := &JobsController{jobs: &JobRouteService{callers: &CallerService{}, removals: test.job()}}
 	_, err := controller.PostRemovals(setup.ServiceBearer(realm, "example.com"))
 	var missing *NotFound
@@ -360,7 +360,7 @@ func (test *D2RemovalJobTest) documents() *DocumentsService {
 
 func (test *D2RemovalJobTest) configure(base string) {
 	settings := `{"yon":{"directory":{"keycloakurl":%q,"admin":{"client":"mesail-directory","secret":"example-secret"}}}}`
-	os.Setenv("YON_APPLICATION_JSON", fmt.Sprintf(settings, base+"/idp"))
+	os.Setenv("KYCKR_APPLICATION_JSON", fmt.Sprintf(settings, base+"/idp"))
 }
 
 func (test *D2RemovalJobTest) keycloak() (string, func() string, func()) {

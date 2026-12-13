@@ -179,7 +179,7 @@ func TestSettingsReaderFallsBackToDefaults(t *testing.T) {
 
 func TestSettingsReaderReadsTheSnapshot(t *testing.T) {
 	snapshot := `{"yon":{"attachments":{"adapter":"local","folder":"/data/blobs","messaging":"http://messaging:8104","link":{"seconds":60,"secret":"s"},"limit":{"bytes":5}}}}`
-	settings := SettingsReader{Environment: environment(map[string]string{"YON_APPLICATION_JSON": snapshot})}.Read()
+	settings := SettingsReader{Environment: environment(map[string]string{"KYCKR_APPLICATION_JSON": snapshot})}.Read()
 	if settings.Adapter != "local" || settings.Folder != "/data/blobs" || settings.Link.Seconds != 60 || settings.Limit.Bytes != 5 || settings.Messaging != "http://messaging:8104" {
 		t.Fatalf("got %+v", settings)
 	}

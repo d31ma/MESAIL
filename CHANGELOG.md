@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Breaking: handlers read `KYCKR_APPLICATION_JSON`** (MSL-KY1). Every app, worker, test, doc and the
+  Dockerfile moves from `YON_APPLICATION_JSON` to `KYCKR_APPLICATION_JSON`, the name that kyckr from KYCKR develop
+  `6a4ecb79` (KY-SET4) sets. The old name is not read and has no alias. The `kyckr` pin in `scripts/ci/tools.lock`
+  moves from KYCKR develop `1d0faca2` to `6a4ecb79`.
 - The devicebox package test starts `byckr exec --loop` with the flag `--allow-system-disk` instead of the variable
   `YCKR_ALLOW_SYSTEM_DISK`, which byckr 26.45.07-develop.4ac0b0f no longer reads (BYCKR 8cfe8f2e); without it every
   storing test failed with "The mailbox store is not available" (byckr answered ESYSTEMDISK). The same flag is added

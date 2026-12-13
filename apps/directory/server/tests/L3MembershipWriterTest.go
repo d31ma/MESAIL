@@ -217,7 +217,7 @@ func (test *L3MembershipWriterTest) TestOtherAdminIgnoresADisabledAdmin() {
 }
 
 func (test *L3MembershipWriterTest) world() string {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	domainId := "w3-" + test.unique() + ".test"
 	collections := &TenantCollectionsService{documents: test.documents(), names: &CollectionNamesService{}}
 	Assert.Equals("<nil>", fmt.Sprint(collections.Prepare(domainId)))

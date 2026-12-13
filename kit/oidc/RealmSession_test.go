@@ -428,7 +428,7 @@ func TestRealmSessionNeedsTheSessionKey(t *testing.T) {
 func TestRealmSessionFactoryReadsTheEnvironment(t *testing.T) {
 	realm := newMesailRealm(t)
 	t.Setenv("TMPDIR", t.TempDir())
-	t.Setenv("YON_APPLICATION_JSON", realm.document())
+	t.Setenv("KYCKR_APPLICATION_JSON", realm.document())
 	session := RealmSessionFactory{}.Configured()
 	session.Sessions.Client = realm.server.Client()
 	opened, err := session.SignIn("ana", "right-password", "", false)

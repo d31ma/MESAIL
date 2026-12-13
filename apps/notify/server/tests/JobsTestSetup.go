@@ -67,7 +67,7 @@ func (JobsTestSetup) PresenceServer(states map[string]string, status int) *httpt
 
 func (JobsTestSetup) UseNotify(hosts []string, presenceUrl string) {
 	document := map[string]any{}
-	if err := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &document); err != nil {
+	if err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &document); err != nil {
 		panic(err)
 	}
 	notify := document["yon"].(map[string]any)["notify"].(map[string]any)
@@ -77,7 +77,7 @@ func (JobsTestSetup) UseNotify(hosts []string, presenceUrl string) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (setup JobsTestSetup) WithoutVapid() {
@@ -90,7 +90,7 @@ func (setup JobsTestSetup) WithPushTurnedOff() {
 
 func (JobsTestSetup) changeNotify(change func(notify map[string]any)) {
 	document := map[string]any{}
-	if err := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &document); err != nil {
+	if err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &document); err != nil {
 		panic(err)
 	}
 	change(document["yon"].(map[string]any)["notify"].(map[string]any))
@@ -98,7 +98,7 @@ func (JobsTestSetup) changeNotify(change func(notify map[string]any)) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (JobsTestSetup) Subscribe(domainId string, memberId string, platform string) PushSubscriptionRecord {
@@ -285,7 +285,7 @@ func (JobsTestSetup) Use(settings oidc.Settings) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (setup JobsTestSetup) IdentityServer(member oidc.SigningRealm, installWide oidc.SigningRealm) {

@@ -10,7 +10,7 @@ import (
 type SettingsSource struct{}
 
 func (source SettingsSource) FromEnvironment() Settings {
-	return source.FromSnapshot(os.Getenv("YON_APPLICATION_JSON"))
+	return source.FromSnapshot(os.Getenv("KYCKR_APPLICATION_JSON"))
 }
 
 func (SettingsSource) FromSnapshot(snapshot string) Settings {

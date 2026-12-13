@@ -244,7 +244,7 @@ func TestAnUnconfiguredSignerNeitherSignsNorPublishes(t *testing.T) {
 }
 
 func TestConfiguredSignerReadsTheEnvironment(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", signerDocument(generatedKeyText(t), ""))
+	t.Setenv("KYCKR_APPLICATION_JSON", signerDocument(generatedKeyText(t), ""))
 	signer := TokenSignerFactory{}.Configured()
 	if signer.Problem != nil || signer.Issuer != "https://mail.example.net/api/v1/identity" || signer.Audience != "mesail-api" || len(signer.Previous) != 0 {
 		t.Fatalf("got %+v", signer)

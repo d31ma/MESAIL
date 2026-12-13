@@ -28,5 +28,5 @@ func (ScheduledCleanup) path() string {
 }
 
 func (ScheduledCleanup) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

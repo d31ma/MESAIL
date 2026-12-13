@@ -154,7 +154,7 @@ func testEnvironment(values map[string]string) func(string) string {
 
 func goodSettings() func(string) string {
 	application := `{"yon":{"outbox":{"producer":"mail-in","subscribers":[{"name":"messaging","url":"http://127.0.0.1:9/events"}],"retry":{"maxAttempts":2}}}}`
-	return testEnvironment(map[string]string{"YON_APPLICATION_JSON": application})
+	return testEnvironment(map[string]string{"KYCKR_APPLICATION_JSON": application})
 }
 
 func fixedNow() time.Time {

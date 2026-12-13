@@ -60,7 +60,7 @@ func TestSettingsReaderReportsAYonBlockWithoutOutbox(t *testing.T) {
 }
 
 func TestSettingsReaderReadsTheHandlerEnvironment(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"messaging"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"messaging"}}}`)
 
 	settings, err := SettingsReader{}.FromEnvironment()
 	if err != nil || settings.Producer != "messaging" {

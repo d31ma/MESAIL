@@ -81,7 +81,7 @@ func (test *L3MembershipRemoveTest) keycloak(overrides map[string]int) (func() s
 		"keycloakurl": server.URL + "/idp", "admin": map[string]any{"client": "mesail-directory", "secret": "example-secret"},
 	}}}
 	encoded, _ := json.Marshal(settings)
-	os.Setenv("YON_APPLICATION_JSON", string(encoded))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(encoded))
 	return calls, server.Close
 }
 

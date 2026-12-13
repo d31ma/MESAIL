@@ -45,7 +45,7 @@ func (setup GatewayTestSetup) UseSettings(realm oidc.SigningRealm, gatewayUrl st
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(document))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(document))
 }
 
 func (setup GatewayTestSetup) Gateway(closes chan string) string {
@@ -111,7 +111,7 @@ func (setup GatewayTestSetup) UseSignallingSettings(realm oidc.SigningRealm, ins
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(document))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(document))
 }
 
 func (setup GatewayTestSetup) MemberToken(realm oidc.SigningRealm, subject string) string {

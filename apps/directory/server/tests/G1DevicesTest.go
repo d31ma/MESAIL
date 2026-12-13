@@ -485,7 +485,7 @@ func (test *G1DevicesTest) documents() *DocumentsService {
 func (test *G1DevicesTest) world() (oidc.SigningRealm, map[string]PersonDocument, func()) {
 	realm := DirectoryTestSetup{}.SignedRealm()
 	server := httptest.NewServer(http.HandlerFunc(test.keycloakAnswer))
-	os.Setenv("YON_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, server.URL))
+	os.Setenv("KYCKR_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, server.URL))
 	domainId, otherDomainId := test.hosted(), test.hosted()
 	people := map[string]PersonDocument{"ana": test.member(domainId), "bo": test.member(domainId), "eve": test.member(otherDomainId)}
 	return realm, people, func() { test.forget(people, domainId, otherDomainId); server.Close() }

@@ -6,7 +6,7 @@ type HealthControllerTest struct {
 }
 
 func (test *HealthControllerTest) withOrigins(origins string) {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{"identity":{"passkeyorigins":"`+origins+`"}}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"identity":{"passkeyorigins":"`+origins+`"}}}`)
 }
 
 func (test *HealthControllerTest) TestGetHealthNamesTheService() {

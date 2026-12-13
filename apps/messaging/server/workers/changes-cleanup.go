@@ -9,5 +9,5 @@ import (
 type Handler struct{}
 
 func (Handler) POST() {
-	scheduling.WorkerSwitch{ApplicationJson: os.Getenv("YON_APPLICATION_JSON")}.Run(func() { adapters.ScheduledCleanup{}.Run() })
+	scheduling.WorkerSwitch{ApplicationJson: os.Getenv("KYCKR_APPLICATION_JSON")}.Run(func() { adapters.ScheduledCleanup{}.Run() })
 }

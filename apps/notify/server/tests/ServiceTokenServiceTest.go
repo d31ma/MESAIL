@@ -30,7 +30,7 @@ func (test *ServiceTokenServiceTest) TestTokenForServesTheDomainItNames() {
 }
 
 func (test *ServiceTokenServiceTest) TestTokenForFailsWithoutSettings() {
-	os.Setenv("YON_APPLICATION_JSON", "{}")
+	os.Setenv("KYCKR_APPLICATION_JSON", "{}")
 	_, err := (&ServiceTokenService{}).TokenFor("example.org")
 	Assert.IsTrue(err != nil, "a token came without settings")
 }

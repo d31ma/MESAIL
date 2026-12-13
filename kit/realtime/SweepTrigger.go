@@ -60,7 +60,7 @@ func (SweepTrigger) answered(status int) error {
 }
 
 func (SweepTrigger) settingsVariable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }
 
 func (SweepTrigger) installWide() string {

@@ -9,7 +9,7 @@ import (
 type Handler struct{}
 
 func (handler Handler) POST() {
-	settings := os.Getenv("YON_APPLICATION_JSON")
+	settings := os.Getenv("KYCKR_APPLICATION_JSON")
 	scheduling.WorkerSwitch{ApplicationJson: settings}.Run(func() { trigger.InstallWideJob{Path: handler.path()}.Run(settings) })
 }
 

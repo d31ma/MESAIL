@@ -194,7 +194,7 @@ func (known KnownCollections) containerFolder() string {
 }
 
 func (KnownCollections) settingsVariable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }
 
 func (KnownCollections) folderName() string {

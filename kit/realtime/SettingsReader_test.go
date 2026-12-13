@@ -4,7 +4,7 @@ import "testing"
 
 func settingsFrom(document string) Settings {
 	return SettingsReader{Environment: func(name string) string {
-		if name != "YON_APPLICATION_JSON" {
+		if name != "KYCKR_APPLICATION_JSON" {
 			return ""
 		}
 		return document

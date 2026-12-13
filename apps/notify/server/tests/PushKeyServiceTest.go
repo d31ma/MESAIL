@@ -21,7 +21,7 @@ func (test *PushKeyServiceTest) TestKeyIsUnavailableWithoutVapidKeys() {
 	member, _ := setup.Realms(setup.Domain())
 	token := setup.Member(member, "member-1")
 	document, _ := member.ApplicationJson()
-	os.Setenv("YON_APPLICATION_JSON", document)
+	os.Setenv("KYCKR_APPLICATION_JSON", document)
 	key, err := setup.PushKeys().Key(token)
 	unavailable := &PushNotConfigured{}
 	Assert.IsTrue(errors.As(err, &unavailable))

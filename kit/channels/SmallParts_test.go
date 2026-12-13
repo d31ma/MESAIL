@@ -38,7 +38,7 @@ func TestSettingsComeFromTheYonApplicationSnapshot(t *testing.T) {
 }
 
 func TestSettingsAreReadFromTheEnvironment(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", settingsSnapshot())
+	t.Setenv("KYCKR_APPLICATION_JSON", settingsSnapshot())
 	wantEqual(t, SettingsSource{}.FromEnvironment().DirectoryUrl, "http://127.0.0.1:1")
 }
 

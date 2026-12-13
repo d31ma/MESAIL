@@ -135,7 +135,7 @@ func (test *D2RecoveryTest) keycloak(flags map[string]bool, tags map[string][]st
 		test.answer(flags, users, path, body, writer, request)
 	}))
 	settings := `{"yon":{"directory":{"keycloakurl":%q,"admin":{"client":"mesail-directory","secret":"example-secret"}}}}`
-	os.Setenv("YON_APPLICATION_JSON", fmt.Sprintf(settings, server.URL+"/idp"))
+	os.Setenv("KYCKR_APPLICATION_JSON", fmt.Sprintf(settings, server.URL+"/idp"))
 	calls := func() string {
 		lock.Lock()
 		defer lock.Unlock()

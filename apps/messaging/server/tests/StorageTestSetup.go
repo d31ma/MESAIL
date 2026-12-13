@@ -47,7 +47,7 @@ func (world *StorageTestSetup) SignedRealms() (oidc.SigningRealm, oidc.SigningRe
 	realm, err := oidc.SigningRealm{}.StartedMesail()
 	world.Must(err)
 	world.Must(realm.Publish(time.Now()))
-	os.Setenv("YON_APPLICATION_JSON", world.ApplicationJson(realm.Settings, "http://127.0.0.1:1"))
+	os.Setenv("KYCKR_APPLICATION_JSON", world.ApplicationJson(realm.Settings, "http://127.0.0.1:1"))
 	return realm.ForDomain(oidc.InstallWide{}.DomainId()), realm.ForDomain(world.Domain)
 }
 

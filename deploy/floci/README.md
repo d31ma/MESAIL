@@ -648,7 +648,7 @@ In Lambda form the scheduler is the only caller of the scheduled routes.
 (slice K27): `deploy/lambda/write-profile.sh` writes
 `"workers": {"enabled": false}` into `server/application.lambda.json`, and
 each worker of a Lambda app runs its work through `kit/scheduling`
-`WorkerSwitch`, which reads that setting from `YON_APPLICATION_JSON` and
+`WorkerSwitch`, which reads that setting from `KYCKR_APPLICATION_JSON` and
 returns at once, before any token fetch, HTTP call or store call. (A handler
 cannot read the selected profile itself: it starts with a cleared environment.) Before K27 these workers called their
 routes on the local origin, so each job ran twice and the worker's call

@@ -20,5 +20,5 @@ func (reader SettingsReader) Read() Settings {
 }
 
 func (SettingsReader) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

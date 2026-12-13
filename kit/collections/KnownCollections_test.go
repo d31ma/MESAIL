@@ -274,9 +274,9 @@ func TestANameFyloWouldRefuseIsNeverMarked(t *testing.T) {
 
 func TestTheContainerFolderDependsOnTheAppSettings(t *testing.T) {
 	t.Setenv("TMPDIR", t.TempDir())
-	t.Setenv("YON_APPLICATION_JSON", `{"server":{"port":8107}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"server":{"port":8107}}`)
 	first := KnownCollections{}.folder()
-	t.Setenv("YON_APPLICATION_JSON", `{"server":{"port":8110}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"server":{"port":8110}}`)
 	second := KnownCollections{}.folder()
 	if first == second || filepath.Dir(first) != filepath.Join(os.TempDir(), "mesail-known-collections") {
 		t.Fatalf("folders %q %q", first, second)

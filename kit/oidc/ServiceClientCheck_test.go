@@ -38,7 +38,7 @@ func TestServiceClientCheckRefusesAnEmptySecretWhenNoPreviousIsSet(t *testing.T)
 }
 
 func TestServiceClientCheckReadsTheEnvironment(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"service":{"client":{"secret":"env-secret"}}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"service":{"client":{"secret":"env-secret"}}}}`)
 	if !(ServiceClientCheck{}).Configured().Accepts("mesail-service", "env-secret") {
 		t.Fatal("did not read the environment")
 	}

@@ -6,7 +6,7 @@ import (
 )
 
 func TestAuthorizationNeedsItsSettings(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", "{}")
+	t.Setenv("KYCKR_APPLICATION_JSON", "{}")
 	_, err := ServiceTokensFactory{}.Configured().Authorization("example.com")
 	if !errors.Is(err, NotConfigured{}) {
 		t.Fatalf("got %v", err)

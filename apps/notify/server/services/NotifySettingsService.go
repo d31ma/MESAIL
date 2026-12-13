@@ -63,5 +63,5 @@ func (settings *NotifySettingsService) unavailable(failure error) error {
 }
 
 func (settings *NotifySettingsService) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

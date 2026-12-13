@@ -217,7 +217,7 @@ func TestRealmAccountNeedsTheAccountSecret(t *testing.T) {
 func TestRealmAccountFactoryReadsTheEnvironment(t *testing.T) {
 	realm := newMesailRealm(t)
 	t.Setenv("TMPDIR", t.TempDir())
-	t.Setenv("YON_APPLICATION_JSON", realm.document())
+	t.Setenv("KYCKR_APPLICATION_JSON", realm.document())
 	account := RealmAccountFactory{}.Configured()
 	account.Session.Sessions.Client = realm.server.Client()
 	enabled, err := account.TotpEnabled(realmCaller())

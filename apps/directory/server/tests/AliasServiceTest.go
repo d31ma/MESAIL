@@ -62,7 +62,7 @@ func (test *AliasServiceTest) TestARefusedCallerAddsNothing() {
 }
 
 func (test *AliasServiceTest) world() (*AliasService, oidc.Caller, string) {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	domainId := test.reset("alias-unit.test")
 	documents := &DocumentsService{dataSource: DataSource{}}
 	members := &MemberStorageService{documents: documents, names: &CollectionNamesService{}}

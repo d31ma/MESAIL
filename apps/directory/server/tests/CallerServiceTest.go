@@ -52,7 +52,7 @@ func (test *CallerServiceTest) TestTheOldOperatorRealmNameIsNotInstallWide() {
 func (test *CallerServiceTest) TestAMesailTokenNamesTheCallerAndItsDomain() {
 	setup := DirectoryTestSetup{}
 	realm := setup.SignedRealm()
-	os.Setenv("YON_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
+	os.Setenv("KYCKR_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
 	caller, err := (&CallerService{}).Caller(setup.PersonBearer(realm, "person-1", "example.com", "mesail-member"))
 	Assert.Equals("<nil>", fmt.Sprint(err))
 	Assert.Equals("person-1", caller.MemberId)
@@ -63,7 +63,7 @@ func (test *CallerServiceTest) TestAMesailTokenNamesTheCallerAndItsDomain() {
 func (test *CallerServiceTest) TestAnInstallWideServiceTokenIsInstallWide() {
 	setup := DirectoryTestSetup{}
 	realm := setup.SignedRealm()
-	os.Setenv("YON_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
+	os.Setenv("KYCKR_APPLICATION_JSON", setup.ApplicationJson(realm, "http://127.0.0.1:1"))
 	caller, err := (&CallerService{}).Caller(setup.ServiceBearer(realm, oidc.InstallWide{}.DomainId()))
 	Assert.Equals("<nil>", fmt.Sprint(err))
 	Assert.Equals("<nil>", fmt.Sprint((&CallerService{}).InstallWide(caller)))

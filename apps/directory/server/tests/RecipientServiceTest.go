@@ -97,7 +97,7 @@ func (test *RecipientServiceTest) resolve(service *RecipientService, caller oidc
 }
 
 func (test *RecipientServiceTest) world() (*RecipientService, oidc.Caller, map[string]string) {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	domain := test.reset("one-service.test")
 	otherDomain := test.reset("two-service.test")
 	documents := &DocumentsService{dataSource: DataSource{}}

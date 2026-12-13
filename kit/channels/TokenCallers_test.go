@@ -14,7 +14,7 @@ func signingRealm(t *testing.T) oidc.SigningRealm {
 	wantNoError(t, err)
 	document, err := realm.ApplicationJson()
 	wantNoError(t, err)
-	t.Setenv("YON_APPLICATION_JSON", document)
+	t.Setenv("KYCKR_APPLICATION_JSON", document)
 	wantNoError(t, realm.Publish(time.Now()))
 	return realm
 }

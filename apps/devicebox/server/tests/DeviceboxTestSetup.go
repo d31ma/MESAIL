@@ -69,7 +69,7 @@ func (world *DeviceboxTestSetup) SignedRealms() (oidc.SigningRealm, oidc.Signing
 	realm, err := oidc.SigningRealm{}.StartedMesail()
 	world.Must(err)
 	world.Must(realm.Publish(time.Now()))
-	os.Setenv("YON_APPLICATION_JSON", world.ApplicationJson(realm.Settings))
+	os.Setenv("KYCKR_APPLICATION_JSON", world.ApplicationJson(realm.Settings))
 	return realm.ForDomain(world.Domain), realm.ForDomain("other-" + world.Domain)
 }
 

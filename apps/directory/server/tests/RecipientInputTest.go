@@ -68,7 +68,7 @@ func (test *RecipientInputTest) resolve(service *RecipientService, caller oidc.C
 }
 
 func (test *RecipientInputTest) world() (*RecipientService, oidc.Caller, map[string]string) {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	domain := test.reset("one-input.test")
 	otherDomain := test.reset("two-input.test")
 	documents := &DocumentsService{dataSource: DataSource{}}

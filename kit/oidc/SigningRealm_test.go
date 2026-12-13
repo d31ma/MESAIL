@@ -40,7 +40,7 @@ func startedMesailRealm(t *testing.T) SigningRealm {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("YON_APPLICATION_JSON", document)
+	t.Setenv("KYCKR_APPLICATION_JSON", document)
 	if err := realm.Publish(time.Now()); err != nil {
 		t.Fatal(err)
 	}

@@ -2660,9 +2660,9 @@ section 4) and only Mesail's own code drops collections.
   26.46.02 starts one handler process per request, so a set in memory
   would forget everything after each request. `KnownCollections` keeps one
   empty marker file per collection in
-  `os.TempDir()/mesail-known-collections/<hash of YON_APPLICATION_JSON>/`
+  `os.TempDir()/mesail-known-collections/<hash of KYCKR_APPLICATION_JSON>/`
   (a Yon handler gets only `PATH`, `LANG`, `LC_ALL`, `TMPDIR` and
-  `YON_APPLICATION_JSON`, not the root's path; the settings name the
+  `KYCKR_APPLICATION_JSON`, not the root's path; the settings name the
   data source, so each root still gets its own folder) (Lambda keeps `/tmp` for the container's life, the same life as its
   `fylo` process), plus a set in memory for the current request. A
   marker skips the check. When a write or read still finds the

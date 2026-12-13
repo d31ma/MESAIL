@@ -145,7 +145,7 @@ func (world *SearchTestSetup) SignedIn(domainId string, subject string, realmRol
 	snapshot.Yon.Oidc = realm.Settings
 	snapshot.Yon.Search = search.Settings{MessagingUrl: "http://127.0.0.1:9", ChannelsUrl: "http://127.0.0.1:9"}
 	text, _ := json.Marshal(snapshot)
-	os.Setenv("YON_APPLICATION_JSON", string(text))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(text))
 	realm.Publish(time.Now())
 	request := oidc.TokenRequest{Subject: subject, Email: subject + "@" + domainId, Name: subject, Username: subject, RealmRoles: []string{realmRole}, Audience: "mesail-api", AuthorizedParty: party, ExpiresAt: time.Now().Unix() + 60}
 	token, _ := realm.Token(request)

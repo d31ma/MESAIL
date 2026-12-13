@@ -19,7 +19,7 @@ func NewScheduledSweep() ScheduledSweep {
 }
 
 func (sweep ScheduledSweep) Run() error {
-	return sweep.RunWith(os.Getenv("YON_APPLICATION_JSON"))
+	return sweep.RunWith(os.Getenv("KYCKR_APPLICATION_JSON"))
 }
 
 func (sweep ScheduledSweep) RunWith(snapshot string) error {

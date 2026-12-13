@@ -44,7 +44,7 @@ func (setup BackupsTestSetup) started(domainId string) oidc.SigningRealm {
 	section["backup"] = map[string]any{"link": map[string]any{"seconds": 600}, "limit": map[string]any{"bytes": 50}}
 	snapshot := map[string]any{"yon": map[string]any{"attachments": section, "oidc": realm.Settings}}
 	text, _ = json.Marshal(snapshot)
-	os.Setenv("YON_APPLICATION_JSON", string(text))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(text))
 	realm.Publish(time.Now())
 	return realm
 }

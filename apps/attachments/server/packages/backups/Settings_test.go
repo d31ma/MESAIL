@@ -22,7 +22,7 @@ func TestSettingsReaderReadsTheBackupSection(t *testing.T) {
 func TestDeskFactoryReportsAMissingLinkSecret(t *testing.T) {
 	text := `{"yon":{"attachments":{"adapter":"local"}}}`
 	factory := DeskFactory{Environment: func(name string) string {
-		if name == "YON_APPLICATION_JSON" {
+		if name == "KYCKR_APPLICATION_JSON" {
 			return text
 		}
 		return ""

@@ -151,7 +151,7 @@ func (test *DomainServiceTest) worldWith(createStatus int, deleteStatus int, dis
 		"dnsresolver": dns.URL + "/dns-query",
 	}}}
 	encoded, _ := json.Marshal(settings)
-	os.Setenv("YON_APPLICATION_JSON", string(encoded))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(encoded))
 	documents := &DocumentsService{dataSource: DataSource{}}
 	settingsService := &SettingsService{}
 	service := &DomainService{

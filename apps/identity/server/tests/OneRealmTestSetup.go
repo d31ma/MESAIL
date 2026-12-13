@@ -37,7 +37,7 @@ func (setup OneRealmTestSetup) Start() oidc.SigningKey {
 		`"keycloak":"` + keycloak.URL + `/realms/mesail/protocol/openid-connect","admin":"` + keycloak.URL + `/admin/realms/mesail"},` +
 		`"identity":{"issuer":"` + setup.Issuer() + `","client":{"secret":"client-secret"},"account":{"secret":"account-secret"},"session":{"key":"` + sessionKey + `"},"signing":{"key":"` + signingText + `"},"passkeyorigins":"https://mail.mesail.test"},` +
 		`"directory":{"url":"` + directory.URL + `"},"service":{"client":{"secret":"service-secret"}}}}`
-	os.Setenv("YON_APPLICATION_JSON", document)
+	os.Setenv("KYCKR_APPLICATION_JSON", document)
 	os.Setenv(setup.EndedVariable(), "")
 	return signingKey
 }
@@ -186,7 +186,7 @@ func (OneRealmTestSetup) CredentialWithPrf(id string) string {
 }
 
 func (OneRealmTestSetup) Unconfigured() {
-	os.Setenv("YON_APPLICATION_JSON", "{}")
+	os.Setenv("KYCKR_APPLICATION_JSON", "{}")
 }
 
 func (OneRealmTestSetup) Account() *AccountController {

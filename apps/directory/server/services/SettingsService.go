@@ -26,5 +26,5 @@ func (service *SettingsService) yon() []byte {
 }
 
 func (service *SettingsService) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

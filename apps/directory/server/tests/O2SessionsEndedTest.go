@@ -146,7 +146,7 @@ func (test *O2SessionsEndedTest) TestTheRouteAcceptsAnInstallWideServiceToken() 
 	realm := DirectoryTestSetup{}.SignedRealm()
 	base, _, closeServer := test.keycloak(false, http.StatusNoContent)
 	defer closeServer()
-	os.Setenv("YON_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, base))
+	os.Setenv("KYCKR_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, base))
 	domainId := test.hosted("active")
 	person := test.member(domainId)
 	defer test.forget([]string{domainId}, person)
@@ -159,7 +159,7 @@ func (test *O2SessionsEndedTest) TestTheRouteRefusesAServiceTokenForOneDomain() 
 	realm := DirectoryTestSetup{}.SignedRealm()
 	base, _, closeServer := test.keycloak(false, http.StatusNoContent)
 	defer closeServer()
-	os.Setenv("YON_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, base))
+	os.Setenv("KYCKR_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, base))
 	domainId := test.hosted("active")
 	person := test.member(domainId)
 	defer test.forget([]string{domainId}, person)
@@ -259,7 +259,7 @@ func (test *O2SessionsEndedTest) operator() oidc.Caller {
 
 func (test *O2SessionsEndedTest) configure(base string) {
 	settings := `{"yon":{"directory":{"keycloakurl":%q,"admin":{"client":"mesail-directory","secret":"example-secret"}}}}`
-	os.Setenv("YON_APPLICATION_JSON", fmt.Sprintf(settings, base+"/idp"))
+	os.Setenv("KYCKR_APPLICATION_JSON", fmt.Sprintf(settings, base+"/idp"))
 }
 
 func (test *O2SessionsEndedTest) keycloak(operator bool, passwordStatus int) (string, func() string, func()) {

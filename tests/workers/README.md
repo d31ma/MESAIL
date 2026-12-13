@@ -7,7 +7,7 @@ Checks that Mesail's `@Schedule` workers stay off in the Lambda profile
   into `server/application-lambda.json`.
 - Every worker of a Lambda app runs its work through
   `scheduling.WorkerSwitch` (kit), which reads that setting from
-  `YON_APPLICATION_JSON` and then does nothing.
+  `KYCKR_APPLICATION_JSON` and then does nothing.
 - realtime runs as a container (`YON_PROFILE=container`), so its sweep keeps
   running and is not checked here.
 - A new worker file fails `TestEveryWorkerIsListed` until it gets its own

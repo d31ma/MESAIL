@@ -305,7 +305,7 @@ func TestScheduledSweepFetchesAnInstallWideTokenAndCallsTheRoute(t *testing.T) {
 	}))
 	t.Cleanup(identity.Close)
 	relay, seen := serve(t, http.StatusOK, `{}`)
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"oidc":{"serviceTokens":"`+identity.URL+`/api/v1/identity/service-token"},"service":{"client":{"secret":"s"}},"messaging":{"relayurl":"`+relay+`/relay"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"oidc":{"serviceTokens":"`+identity.URL+`/api/v1/identity/service-token"},"service":{"client":{"secret":"s"}},"messaging":{"relayurl":"`+relay+`/relay"}}}`)
 	if err := (ScheduledSweep{}).Run(); err != nil {
 		t.Fatal(err)
 	}

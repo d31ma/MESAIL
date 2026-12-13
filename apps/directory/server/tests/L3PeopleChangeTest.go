@@ -233,11 +233,11 @@ func (test *L3PeopleChangeTest) domainAdmin(admin PersonDocument, domainId strin
 
 func (test *L3PeopleChangeTest) configure(base string) {
 	settings := `{"yon":{"directory":{"keycloakurl":%q,"admin":{"client":"mesail-directory","secret":"example-secret"}}}}`
-	os.Setenv("YON_APPLICATION_JSON", fmt.Sprintf(settings, base+"/idp"))
+	os.Setenv("KYCKR_APPLICATION_JSON", fmt.Sprintf(settings, base+"/idp"))
 }
 
 func (test *L3PeopleChangeTest) configureWithoutKeycloak() {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 }
 
 func (test *L3PeopleChangeTest) keycloak(operator bool, passwordStatus int) (string, func() string, func()) {

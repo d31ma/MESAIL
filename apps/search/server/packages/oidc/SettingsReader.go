@@ -25,5 +25,5 @@ func (SettingsReader) complete(settings Settings, err error) error {
 }
 
 func (SettingsReader) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

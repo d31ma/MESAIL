@@ -205,7 +205,7 @@ func (test *L3PeopleRoutesTest) bearer(realm oidc.SigningRealm, subject string, 
 }
 
 func (test *L3PeopleRoutesTest) configure(realm oidc.SigningRealm, base string) {
-	os.Setenv("YON_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, base))
+	os.Setenv("KYCKR_APPLICATION_JSON", DirectoryTestSetup{}.ApplicationJson(realm, base))
 }
 
 func (test *L3PeopleRoutesTest) keycloak(operator bool, passwordStatus int) (string, func() string, func()) {

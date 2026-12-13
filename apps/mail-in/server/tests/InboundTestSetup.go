@@ -60,7 +60,7 @@ func (InboundTestSetup) World() *InboundTestSetup {
 
 func (InboundTestSetup) RequireFyloRoot() {
 	snapshot := mailin.ApplicationSnapshot{}
-	json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &snapshot)
+	json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &snapshot)
 	settings := map[string]json.RawMessage{}
 	json.Unmarshal(snapshot.Yon, &settings)
 	if _, found := settings["datasource"]; !found {
@@ -151,7 +151,7 @@ func (world *InboundTestSetup) UseServices() {
 	world.Sender = "m1s-" + world.RandomText() + ".test"
 	world.Retired = "m1r-" + world.RandomText() + ".test"
 	world.Other = "m1o-" + world.RandomText() + ".test"
-	world.savedJson, world.savedTemp = os.Getenv("YON_APPLICATION_JSON"), os.Getenv("TMPDIR")
+	world.savedJson, world.savedTemp = os.Getenv("KYCKR_APPLICATION_JSON"), os.Getenv("TMPDIR")
 	world.tokenFolder, _ = os.MkdirTemp("", "mail-in-realms-")
 	os.Setenv("TMPDIR", world.tokenFolder)
 	world.realm, _ = oidc.SigningRealm{}.StartedMesail()
@@ -177,7 +177,7 @@ func (world *InboundTestSetup) writeSettings() {
 	application["yon"]["service"] = map[string]any{"client": map[string]string{"secret": "fixture-client-value"}}
 	application["yon"]["mailin"] = settings
 	text, _ := json.Marshal(application)
-	os.Setenv("YON_APPLICATION_JSON", string(text))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(text))
 }
 
 func (world *InboundTestSetup) stopServices() {
@@ -185,7 +185,7 @@ func (world *InboundTestSetup) stopServices() {
 		return
 	}
 	world.server.Close()
-	os.Setenv("YON_APPLICATION_JSON", world.savedJson)
+	os.Setenv("KYCKR_APPLICATION_JSON", world.savedJson)
 	os.Setenv("TMPDIR", world.savedTemp)
 	for _, domainId := range []string{world.Domain, world.Sender, world.Retired} {
 		os.RemoveAll(filepath.Join(world.blobFolder, domainId))

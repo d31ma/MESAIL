@@ -21,5 +21,5 @@ func (ScheduledSweep) RelayUrl(applicationJson string) string {
 }
 
 func (ScheduledSweep) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

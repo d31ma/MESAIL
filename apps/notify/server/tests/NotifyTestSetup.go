@@ -84,7 +84,7 @@ func (NotifyTestSetup) Use(settings oidc.Settings) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (setup NotifyTestSetup) IdentityServer(member oidc.SigningRealm, installWide oidc.SigningRealm) {
@@ -246,7 +246,7 @@ func (setup NotifyTestSetup) StagedSummary(domainId string) SummaryRecord {
 
 func (NotifyTestSetup) ChangePush(change func(push map[string]any)) {
 	document := map[string]any{}
-	if err := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &document); err != nil {
+	if err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &document); err != nil {
 		panic(err)
 	}
 	change(document["yon"].(map[string]any)["notify"].(map[string]any)["push"].(map[string]any))
@@ -254,7 +254,7 @@ func (NotifyTestSetup) ChangePush(change func(push map[string]any)) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (NotifyTestSetup) DocumentBytes(document any) int {

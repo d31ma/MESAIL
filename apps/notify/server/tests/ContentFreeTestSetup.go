@@ -85,12 +85,12 @@ func (ContentFreeTestSetup) Use(settings oidc.Settings) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (ContentFreeTestSetup) ChangeNotify(change func(notify map[string]any)) {
 	document := map[string]any{}
-	if err := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &document); err != nil {
+	if err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &document); err != nil {
 		panic(err)
 	}
 	change(document["yon"].(map[string]any)["notify"].(map[string]any))
@@ -98,7 +98,7 @@ func (ContentFreeTestSetup) ChangeNotify(change func(notify map[string]any)) {
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("YON_APPLICATION_JSON", string(raw))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(raw))
 }
 
 func (setup ContentFreeTestSetup) WithPushTurnedOff() {

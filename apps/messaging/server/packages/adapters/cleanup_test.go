@@ -33,7 +33,7 @@ func TestScheduledCleanupFetchesAnInstallWideTokenAndCallsTheJob(t *testing.T) {
 		_, _ = writer.Write([]byte(`{"dropped":0,"more":false}`))
 	}))
 	t.Cleanup(job.Close)
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"oidc":{"serviceTokens":"`+identity.URL+`/api/v1/identity/service-token"},"service":{"client":{"secret":"s"}},"messaging":{"relayurl":"`+job.URL+`/api/v1/messaging/outbox/relay"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"oidc":{"serviceTokens":"`+identity.URL+`/api/v1/identity/service-token"},"service":{"client":{"secret":"s"}},"messaging":{"relayurl":"`+job.URL+`/api/v1/messaging/outbox/relay"}}}`)
 	if err := (ScheduledCleanup{}).Run(); err != nil {
 		t.Fatal(err)
 	}

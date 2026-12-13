@@ -10,7 +10,7 @@ type SettingsReader struct {
 	Environment func(string) string
 }
 
-func (SettingsReader) variable() string { return "YON_APPLICATION_JSON" }
+func (SettingsReader) variable() string { return "KYCKR_APPLICATION_JSON" }
 
 func (reader SettingsReader) Read() (Settings, error) {
 	var snapshot struct {

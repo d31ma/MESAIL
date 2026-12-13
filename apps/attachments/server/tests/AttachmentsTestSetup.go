@@ -43,7 +43,7 @@ func (setup AttachmentsTestSetup) started(domainId string, secret string) oidc.S
 	snapshot.Yon.Attachments = attachments.Settings{Adapter: "local", Folder: folder, Messaging: "http://127.0.0.1:9", Link: attachments.LinkSettings{Base: "http://127.0.0.1:8100/blobs", Secret: secret}, Limit: attachments.LimitSettings{Bytes: 100}}
 	snapshot.Yon.Oidc = realm.Settings
 	text, _ := json.Marshal(snapshot)
-	os.Setenv("YON_APPLICATION_JSON", string(text))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(text))
 	realm.Publish(time.Now())
 	return realm
 }

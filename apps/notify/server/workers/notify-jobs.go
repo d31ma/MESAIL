@@ -13,7 +13,7 @@ import (
 type Handler struct{}
 
 func (handler Handler) POST() {
-	scheduling.WorkerSwitch{ApplicationJson: os.Getenv("YON_APPLICATION_JSON")}.Run(handler.call)
+	scheduling.WorkerSwitch{ApplicationJson: os.Getenv("KYCKR_APPLICATION_JSON")}.Run(handler.call)
 }
 
 func (handler Handler) call() {

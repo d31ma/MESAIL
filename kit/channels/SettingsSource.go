@@ -21,5 +21,5 @@ func (SettingsSource) FromSnapshot(snapshot string) Settings {
 }
 
 func (SettingsSource) variable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

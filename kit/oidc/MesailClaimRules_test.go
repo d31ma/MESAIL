@@ -132,7 +132,7 @@ func TestExactIssuerVerifierWithoutAnIssuerRefusesEverything(t *testing.T) {
 
 func TestConfiguredGateUsesTheMesailVerifier(t *testing.T) {
 	t.Setenv("TMPDIR", t.TempDir())
-	t.Setenv("YON_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://mail.example.net/api/v1/identity","jwks":"https://mail.example.net/api/v1/identity/jwks","audience":"mesail-api"}}}`)
+	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"oidc":{"issuer":"https://mail.example.net/api/v1/identity","jwks":"https://mail.example.net/api/v1/identity/jwks","audience":"mesail-api"}}}`)
 	verifier, isMesail := VerifierFactory{}.FromEnvironment().(ExactIssuerVerifier)
 	if !isMesail || verifier.Issuer != "https://mail.example.net/api/v1/identity" || verifier.Jwks != "https://mail.example.net/api/v1/identity/jwks" {
 		t.Fatalf("got %#v", verifier)

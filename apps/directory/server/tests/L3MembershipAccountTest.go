@@ -55,7 +55,7 @@ func (test *L3MembershipAccountTest) TestCreateWhenKeycloakFailsIsUnavailable() 
 }
 
 func (test *L3MembershipAccountTest) TestCreateWithoutKeycloakSettingsIsUnavailable() {
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	_, err := test.accounts().Create("ana", "first-password", "")
 	var unavailable *Unavailable
 	Assert.IsTrue(errors.As(err, &unavailable), "want Unavailable")
@@ -268,7 +268,7 @@ func (test *L3MembershipAccountTest) configure(keycloakUrl string) {
 		"keycloakurl": keycloakUrl, "admin": map[string]any{"client": "mesail-directory", "secret": "example-secret"},
 	}}}
 	encoded, _ := json.Marshal(settings)
-	os.Setenv("YON_APPLICATION_JSON", string(encoded))
+	os.Setenv("KYCKR_APPLICATION_JSON", string(encoded))
 }
 
 func (test *L3MembershipAccountTest) answer(overrides map[string]int, record func(string), writer http.ResponseWriter, request *http.Request) {

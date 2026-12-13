@@ -59,5 +59,5 @@ func (SettingsReader) unavailable(failure error) error {
 }
 
 func (SettingsReader) applicationVariable() string {
-	return "YON_APPLICATION_JSON"
+	return "KYCKR_APPLICATION_JSON"
 }

@@ -82,7 +82,7 @@ func (test *OutboxTest) TestUnknownCollectionsLettersAndDocumentsAreNotFound() {
 
 func (test *OutboxTest) TestMissingOutboxSettingsAreUnavailable() {
 	world := StorageTestSetup{}.World()
-	os.Setenv("YON_APPLICATION_JSON", `{"yon":{}}`)
+	os.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{}}`)
 	_, settingsError := world.Settings.Outbox()
 	_, runError := world.Relay.RunOnce()
 	world.Storage.Storage().Outbox().Drain(outbox.Ref{Collection: world.Names.Messages(world.Domain, "202611"), Id: "00000000000000"})

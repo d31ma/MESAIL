@@ -26,7 +26,7 @@ func TestCollectionNamesUseTheDomainKey(t *testing.T) {
 
 func TestSettingsReaderReadsTheSearchNamespace(t *testing.T) {
 	environment := func(name string) string {
-		if name != "YON_APPLICATION_JSON" {
+		if name != "KYCKR_APPLICATION_JSON" {
 			return ""
 		}
 		return `{"yon":{"search":{"messagingurl":"http://messaging:8080","channelsurl":"http://channels:8080"}}}`
@@ -45,7 +45,7 @@ func TestSettingsReaderGivesEmptySettingsForBadJson(t *testing.T) {
 }
 
 func TestServiceFactoryBuildsAServiceThatRefusesAMissingToken(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", "")
+	t.Setenv("KYCKR_APPLICATION_JSON", "")
 	environment := func(string) string {
 		return `{"yon":{"search":{"messagingurl":"http://127.0.0.1:1","channelsurl":"http://127.0.0.1:1"}}}`
 	}

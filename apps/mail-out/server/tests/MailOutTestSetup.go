@@ -10,7 +10,7 @@ import (
 // @TestSetup
 type MailOutTestSetup struct{}
 
-func (MailOutTestSetup) variable() string { return "YON_APPLICATION_JSON" }
+func (MailOutTestSetup) variable() string { return "KYCKR_APPLICATION_JSON" }
 
 func (MailOutTestSetup) Configure(execution *BehaviorExecution) (*BehaviorConfiguration, error) {
 	return NewBehaviorConfiguration(), nil

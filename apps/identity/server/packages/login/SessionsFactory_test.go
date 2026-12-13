@@ -49,7 +49,7 @@ func TestSessionsFactoryReadsTheDirectoryUrl(t *testing.T) {
 
 func TestSessionsFactoryReadsTheEnvironment(t *testing.T) {
 	t.Setenv("TMPDIR", t.TempDir())
-	t.Setenv("YON_APPLICATION_JSON", testDocument(t, "https://identity.test"))
+	t.Setenv("KYCKR_APPLICATION_JSON", testDocument(t, "https://identity.test"))
 	sessions := realmSessionsFrom(t, SessionsFactory{}.Configured())
 	same(t, "directory", directoryUrl(t, sessions), "https://directory.test")
 }
@@ -61,7 +61,7 @@ func TestSessionsFactoryReadsTheServiceSecret(t *testing.T) {
 }
 
 func TestSessionsFactoryReadsTheServiceSecretFromTheEnvironment(t *testing.T) {
-	t.Setenv("YON_APPLICATION_JSON", testDocument(t, "https://identity.test"))
+	t.Setenv("KYCKR_APPLICATION_JSON", testDocument(t, "https://identity.test"))
 	issuer := SessionsFactory{}.ConfiguredServiceTokens()
 	same(t, "secret", issuer.Check.Client.Secret, "service-secret")
 }
