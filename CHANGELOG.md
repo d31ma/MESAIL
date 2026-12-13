@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fix: Lambda images start again** (MSL-FLOCI1). The image builds left a root-owned `/tmp/.yckr`, so the run user
+  could not write its machine settings. Every cleanup now empties `/tmp` with `find /tmp -mindepth 1 -delete`,
+  and `deploy/lambda/image-tmp-check.sh` fails an image that leaves an entry in `/tmp` the run user does not own.
 - **Breaking: handlers read `KYCKR_APPLICATION_JSON`** (MSL-KY1). Every app, worker, test, doc and the
   Dockerfile moves from `YON_APPLICATION_JSON` to `KYCKR_APPLICATION_JSON`, the name that kyckr from KYCKR develop
   `6a4ecb79` (KY-SET4) sets. The old name is not read and has no alias. The `kyckr` pin in `scripts/ci/tools.lock`
