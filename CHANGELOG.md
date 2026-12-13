@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips** (MSL-REPIN1). `kwyckr` to KWYCKR `618031da`, `kyckr` to KYCKR `31885fc0` (both 26.46.02) and `byckr` to BYCKR `9f8c4469` (26.45.07; built from a git archive, so it prints no `-develop` suffix), macOS and Linux arm64, in `scripts/ci/tools.lock`, the Dockerfile and the lock test. The builds are local; the Floci step has not yet run on them.
 - **Fix: Lambda images start again** (MSL-FLOCI1). The image builds left a root-owned `/tmp/.yckr`, so the run user
   could not write its machine settings. Every cleanup now empties `/tmp` with `find /tmp -mindepth 1 -delete`,
   and `deploy/lambda/image-tmp-check.sh` fails an image that leaves an entry in `/tmp` the run user does not own.

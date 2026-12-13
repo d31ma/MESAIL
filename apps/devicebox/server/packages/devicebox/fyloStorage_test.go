@@ -24,7 +24,7 @@ func fyloBinary(t *testing.T) string {
 	binary := os.Getenv("MESAIL_BYCKR")
 	if binary == "" {
 		home, _ := os.UserHomeDir()
-		binary = filepath.Join(home, "Developer", "Tools", "byckr-26.45.07-develop.4ac0b0f", "byckr")
+		binary = filepath.Join(home, "Developer", "Tools", "byckr-26.45.07", "byckr")
 	}
 	if _, err := os.Stat(binary); err != nil {
 		missingBinary(t, binary)

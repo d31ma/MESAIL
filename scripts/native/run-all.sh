@@ -72,7 +72,7 @@ engine_path() {
 }
 
 byckr_folder() {
-  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07-develop.4ac0b0f}"
+  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07}"
 }
 
 atlas_image() {
