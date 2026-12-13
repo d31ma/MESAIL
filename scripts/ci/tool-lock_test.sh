@@ -5,7 +5,7 @@ set -uo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
 
 tool_lock_test_byckr_commit() {
-  echo ad4787ec71b849afdd98789586a72c08b6968351
+  echo 4ac0b0fcd25176c8769f75a5bf5510bfa6b4a665
 }
 
 tool_lock_test_kwyckr_commit() {
@@ -98,9 +98,9 @@ tool_lock_test_has_entry() {
 }
 
 tool_lock_test_byckr_version_and_checksums() {
-  tool_lock_test_expect_equal "byckr version" "26.45.07-develop.ad4787e" "$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "7ef196684cdcef6d87a34fd1cf68cc29da071cfa660ba8ce970e9efb40c1d3a3" "$(tool_lock_field byckr macos-arm64 5)"
-  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "1b3a0787936d7da501fede7aee2bb752cf53a278dab59dff8ef8079efe777e2d" "$(tool_lock_field byckr linux-arm64 5)"
+  tool_lock_test_expect_equal "byckr version" "26.45.07-develop.4ac0b0f" "$(tool_lock_version byckr)"
+  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "819a9e5aeff42afa938d4653a61b2cdeb5ced82200ecf66545c24e57b1514ce3" "$(tool_lock_field byckr macos-arm64 5)"
+  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "5d2841dab73b2e5bd2d79d8151420e8bf980df822bcf5c174f663ed8c5478ac3" "$(tool_lock_field byckr linux-arm64 5)"
   tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
 }
 

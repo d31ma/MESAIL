@@ -13,7 +13,7 @@ server. It is the rewrite of CADUCEUS.
 
 The frontend (Tac) and the backend (Yon) are Go, built with
 `kwyckr` (Tac) and `kyckr` (Yon), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) develop 78871f3 (they print 26.46.02). Data lives in
-[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build ad4787e, the storage program once called FYLO), one database per service.
+[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build 4ac0b0f, the storage program once called FYLO), one database per service.
 
 ## Status
 
@@ -57,7 +57,7 @@ An app is chosen for its own files and for any `kit/<package>` its
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
 `scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 78871f3) and `kyckr` (KYCKR develop 1d0faca), both version 26.46.02;
-set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07-develop.ad4787e (set `MESAIL_BYCKR` to its
+set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07-develop.4ac0b0f (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
 release WebAssembly. BYCKR, KWYCKR and KYCKR have no release for these builds, so `scripts/ci/install-tools.sh`
 installs the `byckr` pin from the folder that `MESAIL_BYCKR_BUILDS` names (the folder that holds the

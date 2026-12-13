@@ -2,8 +2,8 @@ kwyckr 26.46.02 macos-arm64 file://${MESAIL_KWYCKR_BUILDS}/78871f3779d1511dd23a2
 kwyckr 26.46.02 linux-arm64 file://${MESAIL_KWYCKR_BUILDS}/78871f3779d1511dd23a27a12c500642b3f0ee1a/linux-arm64/kwyckr 29393ce1598b456dd1e69ebdb4eb029dbc143b426c38bbedf88530df11ab625a -
 kyckr 26.46.02 macos-arm64 file://${MESAIL_KYCKR_BUILDS}/1d0faca28f90fb6b14ca7858f7f61ffc8c9235ad/macos-arm64/kyckr e0a5bffdd16c42547f198bbc8b4c795af684d132eb270720fa0197e7e11a328e -
 kyckr 26.46.02 linux-arm64 file://${MESAIL_KYCKR_BUILDS}/1d0faca28f90fb6b14ca7858f7f61ffc8c9235ad/linux-arm64/kyckr 9cb0ea51af0ba14512a70f20ad77908fb1687925b3df4a94171faf86c6fcd188 -
-byckr 26.45.07-develop.ad4787e linux-arm64 file://${MESAIL_BYCKR_BUILDS}/ad4787ec71b849afdd98789586a72c08b6968351/linux-arm64/byckr 1b3a0787936d7da501fede7aee2bb752cf53a278dab59dff8ef8079efe777e2d -
-byckr 26.45.07-develop.ad4787e macos-arm64 file://${MESAIL_BYCKR_BUILDS}/ad4787ec71b849afdd98789586a72c08b6968351/macos-arm64/byckr 7ef196684cdcef6d87a34fd1cf68cc29da071cfa660ba8ce970e9efb40c1d3a3 -
+byckr 26.45.07-develop.4ac0b0f linux-arm64 file://${MESAIL_BYCKR_BUILDS}/4ac0b0fcd25176c8769f75a5bf5510bfa6b4a665/linux-arm64/byckr 5d2841dab73b2e5bd2d79d8151420e8bf980df822bcf5c174f663ed8c5478ac3 -
+byckr 26.45.07-develop.4ac0b0f macos-arm64 file://${MESAIL_BYCKR_BUILDS}/4ac0b0fcd25176c8769f75a5bf5510bfa6b4a665/macos-arm64/byckr 819a9e5aeff42afa938d4653a61b2cdeb5ced82200ecf66545c24e57b1514ce3 -
 go 1.27.3 linux-x64 https://go.dev/dl/go1.27.3.linux-amd64.tar.gz 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 go/bin
 go 1.27.3 linux-arm64 https://go.dev/dl/go1.27.3.linux-arm64.tar.gz a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49 go/bin
 tinygo 0.43.0 linux-x64 https://github.com/tinygo-org/tinygo/releases/download/v0.43.0/tinygo0.43.0.linux-amd64.tar.gz ca9fc6d055e3889462dea4450a2e42a92242d88b5c362a7ec39bdb563413d78a tinygo/bin
