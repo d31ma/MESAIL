@@ -56,7 +56,7 @@ An app is chosen for its own files and for any `kit/<package>` its
 `tools/`, `.github/`, a `go.mod` or `go.sum` changed, or when the changed
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
-`scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 48e34d3) and `kyckr` (KYCKR develop 0d8131b), both version 26.46.02;
+`scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 48e34d3) and `kyckr` (KYCKR develop 1d0faca), both version 26.46.02;
 set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07-develop.ad4787e (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
 release WebAssembly. BYCKR, KWYCKR and KYCKR have no release for these builds, so `scripts/ci/install-tools.sh`

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The `kyckr` pin in `scripts/ci/tools.lock` moves to KYCKR develop `1d0faca2` (built against YCKR d7a301a1; version
+  26.46.02; macOS arm64 sha256 `e0a5bffd...`, linux arm64 sha256 `9cb0ea51...`). The YCKR machine settings file
+  `~/.yckr/config.json` is now written with `"format": 1` first (the CI workflow and
+  `deploy/lambda/write-machine-settings.sh`), because YCKR refuses a file without it (YC1504).
 - `scripts/gates.sh` now exports the `byckr` it checked as `MESAIL_BYCKR` and sets
   `MESAIL_REQUIRE_TOOLCHAINS=1` for every step. Before, the `devicebox` package tests looked for the
   binary in `MESAIL_BYCKR` or in `~/Developer/Tools/byckr-<version>/byckr`, found none on a machine that
