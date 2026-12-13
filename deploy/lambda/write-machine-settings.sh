@@ -3,7 +3,7 @@ set -eu
 
 main() {
   mkdir -p "$HOME/.yckr"
-  printf '{ "cache": { "dir": "%s" } }\n' "$1" > "$HOME/.yckr/config.json"
+  printf '{ "format": 1, "cache": { "dir": "%s" } }\n' "$1" > "$HOME/.yckr/config.json"
 }
 
 main "$@"

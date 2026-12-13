@@ -89,7 +89,7 @@ jobs:
       - name: Allow slow handler builds
         run: |
           mkdir -p "$HOME/.yckr"
-          printf '{ "handlers": { "compileSeconds": 300 } }\n' > "$HOME/.yckr/config.json"
+          printf '{ "format": 1, "handlers": { "compileSeconds": 300 } }\n' > "$HOME/.yckr/config.json"
       - name: Run app gates
         env:
           APP: ${{ matrix.app }}

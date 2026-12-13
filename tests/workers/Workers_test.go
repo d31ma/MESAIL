@@ -153,12 +153,16 @@ func TestMachineSettingsNameTheCacheFolder(t *testing.T) {
 		t.Fatalf("read config.json: %v", err)
 	}
 	settings := struct {
-		Cache struct {
+		Format int `json:"format"`
+		Cache  struct {
 			Dir string `json:"dir"`
 		} `json:"cache"`
 	}{}
 	if err := json.Unmarshal(text, &settings); err != nil {
 		t.Fatalf("config.json is not JSON: %v\n%s", err, text)
+	}
+	if settings.Format != 1 {
+		t.Fatalf("format is %d, want 1", settings.Format)
 	}
 	if settings.Cache.Dir != "/tmp/tac-cache" {
 		t.Fatalf("cache.dir is %q, want /tmp/tac-cache", settings.Cache.Dir)
