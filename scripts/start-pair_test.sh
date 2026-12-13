@@ -57,7 +57,7 @@ start_pair_test_write_frontend() {
 echo "$@" > "$FAKE_STATE/kwyckr.args"
 echo $$ > "$FAKE_STATE/kwyckr.pid"
 trap 'exit 0' TERM
-echo "Tachyon production server ready at http://127.0.0.1:41002/"
+echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41002/, linked to kyckr 26.46.02 at 127.0.0.1:41001"
 if [ "${FAKE_FRONTEND:-normal}" = die ]; then sleep 1; exit 5; fi
 while :; do sleep 0.1; done
 EOF
@@ -133,11 +133,11 @@ start_pair_test_arguments() {
   folder="$(start_pair_test_make_case)"
   start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --port 8080
   pid="$started_pid"
-  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_wait_for_text "$folder/out" "kwyckr 26.46.02 ready at" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
   key="$(awk '{ print $5 }' "$folder/state/kyckr.args")"
   start_pair_test_expect_equal "kyckr serves the app in production on a free port" "serve $folder/app --production --key-file $key --port 0" "$(cat "$folder/state/kyckr.args")"
   start_pair_test_expect_equal "kwyckr starts the app against the backend address with the same key" "start $folder/app --backend http://127.0.0.1:41001 --key-file $key --port 8080" "$(cat "$folder/state/kwyckr.args")"
-  start_pair_test_expect_contains "the frontend's ready line reaches the caller" "Tachyon production server ready at http://127.0.0.1:41002/" "$(cat "$folder/out")"
+  start_pair_test_expect_contains "the frontend's ready line reaches the caller" "kwyckr 26.46.02 ready at http://127.0.0.1:41002/" "$(cat "$folder/out")"
   start_pair_test_expect_contains "the backend's ready line reaches the caller" "kyckr 26.46.02 ready at 127.0.0.1:41001" "$(cat "$folder/out")"
   start_pair_test_expect_equal "the key file is private" "-rw-------" "$(cat "$folder/state/key.mode")"
   start_pair_test_expect_equal "the key is 43 base64url characters" 1 "$(grep -c -E '^[A-Za-z0-9_-]{43}$' "$folder/state/key.seen")"
@@ -154,7 +154,7 @@ start_pair_test_host_options() {
   folder="$(start_pair_test_make_case)"
   start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --host 0.0.0.0 --port 8106 --allow-non-loopback
   pid="$started_pid"
-  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_wait_for_text "$folder/out" "kwyckr 26.46.02 ready at" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
   start_pair_test_expect_contains "the frontend gets the host and the non-loopback flag" "--port 8106 --host 0.0.0.0 --allow-non-loopback" "$(cat "$folder/state/kwyckr.args")"
   start_pair_test_expect_missing "the backend stays on loopback" "--host" "$(cat "$folder/state/kyckr.args")"
   start_pair_test_stop "$pid"
@@ -166,7 +166,7 @@ start_pair_test_profiles() {
   folder="$(start_pair_test_make_case)"
   start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app" --profile lambda,secrets
   pid="$started_pid"
-  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_wait_for_text "$folder/out" "kwyckr 26.46.02 ready at" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
   start_pair_test_expect_contains "kyckr gets the profiles in one list" "--port 0 --profile lambda,secrets" "$(cat "$folder/state/kyckr.args")"
   start_pair_test_expect_missing "kwyckr gets no profile" "--profile" "$(cat "$folder/state/kwyckr.args")"
   start_pair_test_stop "$pid"
@@ -178,7 +178,7 @@ start_pair_test_no_host_means_loopback() {
   folder="$(start_pair_test_make_case)"
   start_pair_test_start FAKE_NONE=1 "$shell" "$folder" "$folder/app"
   pid="$started_pid"
-  start_pair_test_wait_for_text "$folder/out" "production server ready" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_wait_for_text "$folder/out" "kwyckr 26.46.02 ready at" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
   start_pair_test_expect_missing "no host is passed by default" "--host" "$(cat "$folder/state/kwyckr.args")"
   start_pair_test_expect_contains "the default port is a free one" "--port 0" "$(cat "$folder/state/kwyckr.args")"
   start_pair_test_stop "$pid"

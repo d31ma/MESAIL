@@ -435,7 +435,7 @@ start_wait_seconds() {
 }
 
 ready_address() {
-  sed -n 's|^Tachyon production server ready at \(http://[^/ ]*\)/.*|\1|p' "$1" | head -1
+  sed -n 's|^yckr: kwyckr [^ ]* ready at \(http://[^/ ]*\)/.*|\1|p' "$1" | head -1
 }
 
 backend_reported() {
