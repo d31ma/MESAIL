@@ -43,8 +43,7 @@ func missingBinary(t *testing.T, binary string) {
 
 func newFyloStorage(t *testing.T) *fyloStorage {
 	t.Helper()
-	command := exec.Command(fyloBinary(t), "exec", "--loop", "--root", t.TempDir())
-	command.Env = append(os.Environ(), "YCKR_ALLOW_SYSTEM_DISK=1")
+	command := exec.Command(fyloBinary(t), "exec", "--loop", "--allow-system-disk", "--root", t.TempDir())
 	input, err := command.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

@@ -56,7 +56,7 @@ real_byckr_running() {
 check_kill_leaves_nothing() {
   local pid
   mkdir -p /tmp/trace-test-root
-  sleep 30 | byckr exec --loop --root /tmp/trace-test-root > /dev/null &
+  sleep 30 | byckr exec --loop --allow-system-disk --root /tmp/trace-test-root > /dev/null &
   pid=$!
   sleep 1
   kill -KILL "$pid"

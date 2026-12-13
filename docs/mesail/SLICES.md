@@ -3169,7 +3169,7 @@ pass on a FYLO `develop` build.
   CHANGELOG.md) stay as written.
 - **System-disk roots (FYLO develop, and so FYLO's next release):** FYLO
   refuses a root in a temp folder on the system disk unless
-  `FYLO_ALLOW_SYSTEM_DISK=1` is set. Checked on develop bac0ef8e:
+  `FYLO_ALLOW_SYSTEM_DISK=1` is set (BYCKR removed that variable; its flag is now `--allow-system-disk`). Checked on develop bac0ef8e:
   - the only Mesail test that starts `fylo` on a temp folder is
     `fyloStorage_test.go` (devicebox): root `t.TempDir()`, with the flag
     already set (K17a). K30 moves that root into the HANGAR test image
@@ -3594,7 +3594,7 @@ deadline` at Mac load 37, with no store failure, and passed alone at load
 ### K40. FYLO roots directly below a mount, test slices as namespaces (backlog, blocked until a FYLO build with L1-5; FYLO calls it Mesail's L1-13 work)
 FYLO's batch B adds a rule (2026-11-21): a root must be a folder DIRECTLY
 below a mount point (`<mount>/<app>`); any other root gets
-`ENOTVOLUMEROOT` unless `FYLO_ALLOW_SYSTEM_DISK=1`. The rule ships OFF
+`ENOTVOLUMEROOT` unless `FYLO_ALLOW_SYSTEM_DISK=1` (now the flag `--allow-system-disk`). The rule ships OFF
 until FYLO's L1-5 (namespaces), so K30 on DB-2 works with today's layout;
 this slice moves Mesail to the new layout with DB-1.
 - **Test slices become FYLO namespaces** (the user's earlier decision:
@@ -3619,12 +3619,12 @@ this slice moves Mesail to the new layout with DB-1.
   the function's mount; no change.
 - **Production:** `/Volumes/MESAIL/<app>` (ADR 0004 section 4, OPERATIONS.md
   section 7.1), never `/Volumes/ATLAS/Mesail/<app>`, which FYLO refuses.
-- **`FYLO_ALLOW_SYSTEM_DISK`** is not needed with this layout: remove it
+- **The system-disk opt-out (once `FYLO_ALLOW_SYSTEM_DISK`, now the flag `--allow-system-disk`)** is not needed with this layout: remove it
   wherever it is still set.
 - **Done when:** with the rule ON (a FYLO build with L1-5), `gates.sh
   --all`, the native run, the nightly and the Floci stack pass; parallel
   slices write only their own namespace; and `git grep` finds no
-  `slice-<id>/<app>` path and no `FYLO_ALLOW_SYSTEM_DISK`.
+  `slice-<id>/<app>` path and no system-disk opt-out.
 
 ### K47. Mail between hosted domains arrives within one fast tick (about 1 hour, no dependency)
 Found by MSL-INT's dev host check (2026-11-22, run int-20261121-235631;
