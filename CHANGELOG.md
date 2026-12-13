@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The devicebox package test starts `byckr exec --loop` with the flag `--allow-system-disk` instead of the variable
+  `YCKR_ALLOW_SYSTEM_DISK`, which byckr 26.45.07-develop.4ac0b0f no longer reads (BYCKR 8cfe8f2e); without it every
+  storing test failed with "The mailbox store is not available" (byckr answered ESYSTEMDISK). The same flag is added
+  to `deploy/lambda/fylo-trace_test.sh`. The MSL-INT summary no longer prints the removed variable.
 - The `byckr` pin in `scripts/ci/tools.lock` moves to BYCKR develop `4ac0b0fc` (version `26.45.07-develop.4ac0b0f`; macOS arm64
   sha256 `819a9e5a...`, linux arm64 sha256 `5d2841da...`).
 - The `kwyckr` pin in `scripts/ci/tools.lock` moves to KWYCKR develop `78871f37` (built against YCKR 548a99bc; version
