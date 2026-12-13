@@ -5,15 +5,15 @@ set -uo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
 
 tool_lock_test_byckr_commit() {
-  echo 9f8c4469105b87a68d2a1357d8b3bd138c247c67
+  echo 507aca85bc8c0fd1005db1fa0e12e55d8541f34d
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo 618031daec89272db4eb9dc20c6817300073e080
+  echo 27a85334d4a1bbfab18b0c63dcfa3ae353a9159c
 }
 
 tool_lock_test_kyckr_commit() {
-  echo 31885fc0d986386914af3edf114d8ee70878f11b
+  echo c0b659d22378a00d1645db2d1817f27d099b3319
 }
 
 tool_lock_test_kyckr_message() {
@@ -99,8 +99,8 @@ tool_lock_test_has_entry() {
 
 tool_lock_test_byckr_version_and_checksums() {
   tool_lock_test_expect_equal "byckr version" "26.45.07" "$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "6185acdbeb720b730ab7055a18b2d35303d89eb12cb83be77a6cfb2e957cf0e6" "$(tool_lock_field byckr macos-arm64 5)"
-  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "c3f93d64763e25a12865dc14f37af0de34256261c96a454e308144ab5d8b7d47" "$(tool_lock_field byckr linux-arm64 5)"
+  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "70bcdc22dae5a444ee5844fab933ef3ca0683d1aaa98386e1047cc55043869e0" "$(tool_lock_field byckr macos-arm64 5)"
+  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "1bfc7cb770d635ef9c2e928f5aa0edc8f1e507215bbbbb85981c68edd5381f6f" "$(tool_lock_field byckr linux-arm64 5)"
   tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
 }
 
@@ -189,10 +189,10 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
-    "kwyckr macos-arm64") echo b9c198503cfc8f05698755e4cfb34eaf9219b7c0436377232d46ef34e368f38a ;;
-    "kyckr macos-arm64") echo 57912f3c2ffc3b860244d4855d25d0cee312ca3a5158669773ffa544624b5a1c ;;
-    "kwyckr linux-arm64") echo 7c9b42849688d272964977b3f9def3c847f2244e0e2506070b688f6fad5d1dd0 ;;
-    "kyckr linux-arm64") echo b38d2ac59cc9fc3890ca17ea7c3b32481a907803225195618a9f8a6c43d81333 ;;
+    "kwyckr macos-arm64") echo 6b367d83916e4fbcc88ed76ed40f5bf77b434559df7f3109cf61cc5a55261291 ;;
+    "kyckr macos-arm64") echo b708fb1f633cf1420d5d239e3a3d78aa531798bf2cac29434e82f8af6ee44d43 ;;
+    "kwyckr linux-arm64") echo 766fb810f996fccc43979c2c6d7ceae396d6e33e1f874d4d55184f5928101438 ;;
+    "kyckr linux-arm64") echo 32910b7cdc3706942e1931280d389ccbbfa6f87239248b8f344f1dcd08e91ea0 ;;
   esac
 }
 

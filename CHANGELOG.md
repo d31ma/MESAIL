@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move again** (MSL-REPIN2). `kwyckr` to KWYCKR `27a85334`, `kyckr` to KYCKR `c0b659d2` (both 26.46.02) and `byckr` to BYCKR `507aca85` (26.45.07). Builds are local, from git archives. MESAIL had no BYCKR client imports and read no renamed setting, so only the pins and their checksums change.
 - **Tool pins move to the develop tips** (MSL-REPIN1). `kwyckr` to KWYCKR `618031da`, `kyckr` to KYCKR `31885fc0` (both 26.46.02) and `byckr` to BYCKR `9f8c4469` (26.45.07; built from a git archive, so it prints no `-develop` suffix), macOS and Linux arm64, in `scripts/ci/tools.lock`, the Dockerfile and the lock test. The builds are local; the Floci step has not yet run on them.
 - The start gate reads the ready line of the current `kwyckr` (`yckr: kwyckr <version> ready at <url>, linked to kyckr ...`); the old `Tachyon production server ready at ...` line is gone from `kwyckr` 618031da with no alias (`scripts/gates.sh`, `scripts/start-pair_test.sh`).
 - **Fix: Lambda images start again** (MSL-FLOCI1). The image builds left a root-owned `/tmp/.yckr`, so the run user
