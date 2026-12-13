@@ -71,7 +71,8 @@ RUN set -eu \
  && /usr/local/lib/mesail/install-tools.sh \
  && apt-get purge -y -q curl \
  && apt-get autoremove -y -q \
- && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log /tmp/*
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log \
+ && find /tmp -mindepth 1 -delete
 ARG MESAIL_BYCKR_TRACE=0
 COPY --chmod=755 deploy/lambda/fylo-trace.sh /usr/local/lib/mesail/fylo-trace.sh
 COPY --chmod=755 deploy/lambda/fylo-start-snapshot.sh /usr/local/lib/mesail/fylo-start-snapshot.sh
@@ -114,7 +115,7 @@ RUN set -eu \
  && /usr/local/lib/mesail/warm-up.sh /tmp/mesail-app /opt/mesail/data-root \
  && mv /tmp/mesail-app /opt/mesail/app \
  && mv /tmp/tac-cache /opt/mesail/cache \
- && rm -rf /tmp/* /tmp/.cache \
+ && find /tmp -mindepth 1 -delete \
  && chmod -R a+rX /opt/mesail
 ENV MESAIL_FORWARDS=${FORWARDS} \
     YON_EGRESS_ENFORCEMENT=proxy \
@@ -204,7 +205,7 @@ RUN set -eu \
  && printf '{ "server": { "hosts": ["realtime"] } }\n' > /opt/mesail/realtime/server/application.container.json \
  && /usr/local/lib/mesail/rewrite-config.sh /opt/mesail/realtime/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" \
  && kwyckr bundle /opt/mesail/realtime \
- && rm -rf /tmp/* /tmp/.cache
+ && find /tmp -mindepth 1 -delete
 ENV MESAIL_FORWARDS=${FORWARDS} \
     YON_EGRESS_ENFORCEMENT=proxy \
     MESAIL_REALTIME_LISTEN=0.0.0.0:8116

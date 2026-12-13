@@ -41,12 +41,17 @@ build_container() {
   build_image "$service" "$(mesail_service_field "$service" image):$MESAIL_IMAGE_TAG" --build-arg "$(trace_argument)"
 }
 
+check_image_tmp() {
+  "$(mesail_root)/deploy/lambda/image-tmp-check.sh" "$1"
+}
+
 build_service() {
   local service="$1"
-  if mesail_is_container "$service"; then build_container "$service"; return; fi
+  if mesail_is_container "$service"; then build_container "$service" && check_image_tmp "$(mesail_service_field "$service" image):$MESAIL_IMAGE_TAG"; return; fi
   build_image lambda "$(mesail_stack .imagePrefix)$service:$MESAIL_IMAGE_TAG" \
     --build-arg "APP=$service" --build-arg "BYCKR=$(mesail_service_field "$service" byckr)" --build-arg "SETTINGS=$(mesail_image_settings "$service")" \
-    --build-arg "DEV_DNS_RESOLVER=http://router.localhost:18080/_dev/dns-query" --build-arg "$(trace_argument)"
+    --build-arg "DEV_DNS_RESOLVER=http://router.localhost:18080/_dev/dns-query" --build-arg "$(trace_argument)" \
+    && check_image_tmp "$(mesail_stack .imagePrefix)$service:$MESAIL_IMAGE_TAG"
 }
 
 check_trace_wrapper() {
