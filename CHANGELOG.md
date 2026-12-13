@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The `kwyckr` pin in `scripts/ci/tools.lock` moves to KWYCKR develop `78871f37` (built against YCKR 548a99bc; version
+  26.46.02; macOS arm64 sha256 `326a0dc1...`, linux arm64 sha256 `29393ce1...`).
 - The `kyckr` pin in `scripts/ci/tools.lock` moves to KYCKR develop `1d0faca2` (built against YCKR d7a301a1; version
   26.46.02; macOS arm64 sha256 `e0a5bffd...`, linux arm64 sha256 `9cb0ea51...`). The YCKR machine settings file
   `~/.yckr/config.json` is now written with `"format": 1` first (the CI workflow and
