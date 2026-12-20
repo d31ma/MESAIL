@@ -7,6 +7,7 @@ readonly IMAGE=${MESAIL_TEST_IMAGE:-mesail-keycloak:test}
 readonly CONTAINER=mesail-keycloak-test
 readonly VOLUME=mesail-keycloak-test-data
 readonly PORT=${MESAIL_TEST_PORT:-18180}
+readonly RUNTIME_USER=10001
 readonly HEALTH_TIMEOUT=300
 readonly STOP_TIMEOUT=30
 readonly PURGE_PERIOD=60
@@ -119,6 +120,13 @@ check_session_purge() {
   step "session purge finished; ${grants} token grants, none slower than ${SLOW_GRANT_SECONDS}s"
 }
 
+check_providers_readable() {
+  step "providers are readable by uid ${RUNTIME_USER}"
+  docker run --rm --user "${RUNTIME_USER}:${RUNTIME_USER}" --entrypoint /bin/sh "$IMAGE" -c \
+    'status=0; for jar in /opt/keycloak/providers/*.jar; do if head -c 1 "$jar" > /dev/null; then echo "readable $jar"; else echo "NOT readable $jar"; status=1; fi; done; exit $status'
+  docker run --rm --user "${RUNTIME_USER}:${RUNTIME_USER}" -e KC_DB=dev-file --entrypoint /opt/keycloak/bin/kc.sh "$IMAGE" show-config > /dev/null
+}
+
 check_supervisor_stops_container() {
   step "supervisor: end the app process, expect the container to stop"
   docker exec "$CONTAINER" bash -c 'for process in /proc/[0-9]*; do [[ $(tr "\0" " " < "$process/cmdline" 2>/dev/null) == *"sleep infinity " ]] && kill "${process#/proc/}"; done; true'
@@ -130,6 +138,8 @@ main() {
   trap remove_test_state EXIT
   remove_test_state
   build_image
+  check_providers_readable
+  if [[ ${1:-} == providers ]]; then return 0; fi
   start_first_container
   wait_healthy
   wait_for_app

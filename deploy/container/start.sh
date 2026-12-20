@@ -14,7 +14,7 @@ copy_stored() {
 }
 
 write_container_profile() {
-  /usr/local/lib/mesail/write-container-profile.sh "$MESAIL_APP_ROOT" "$MESAIL_SERVICE" "$MESAIL_DATA_ROOT"
+  /usr/local/lib/mesail/write-container-profile.sh "$MESAIL_APP_ROOT" "$MESAIL_SERVICE" "$MESAIL_DATA_ROOT" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
 }
 
 profiles() {

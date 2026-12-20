@@ -13,7 +13,7 @@ ARG LAMBDA_ADAPTER_IMAGE=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1@sha256:
 FROM eclipse-temurin:21-jdk-noble@sha256:114cabb73033ca4ce7ceec3deb62396bc1b716282bae051ed3c1d82e38fcab2d AS keycloak-providers
 COPY --from=quay.io/keycloak/keycloak:26.8.2@sha256:723b1d6e254c0fc96d5cffec860c7e0744d6a3277822b865bb538cf891575e41 /opt/keycloak/lib/lib /keycloak-lib
 COPY deploy/keycloak/providers /src
-ADD --checksum=sha256:f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639 \
+ADD --chmod=644 --checksum=sha256:f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639 \
   https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.54.1.0/sqlite-jdbc-3.54.1.0.jar /providers/sqlite-jdbc.jar
 RUN set -e; for provider in sqlite mesail; do \
       javac --release 21 -Xlint:all -Werror -cp '/keycloak-lib/main/*:/keycloak-lib/boot/*' -d "/classes/$provider" \
