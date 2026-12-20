@@ -248,9 +248,7 @@ RUN set -eu \
 USER ${USER_ID}:${USER_ID}
 ENV MESAIL_SERVICE=${APP} \
     MESAIL_PORT=8080 \
-    MESAIL_DATA_ROOT= \
-    YON_PROFILE=container \
-    YON_EGRESS_ENFORCEMENT=proxy
+    MESAIL_DATA_ROOT=
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/mesail-container-start"]
 
