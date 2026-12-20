@@ -211,3 +211,66 @@ ENV MESAIL_FORWARDS=${FORWARDS} \
     MESAIL_REALTIME_LISTEN=0.0.0.0:8116
 EXPOSE 8106 8116
 ENTRYPOINT ["/usr/local/bin/mesail-realtime-start"]
+
+FROM lambda-tools AS container
+ARG APP
+ARG BYCKR=false
+ARG SETTINGS=
+ARG USER_ID=10001
+ENV MESAIL_APP_ROOT=/tmp/mesail-app \
+    MESAIL_STORED_APP=/opt/mesail/app \
+    MESAIL_STORED_CACHE=/opt/mesail/cache \
+    MESAIL_USER_ID=${USER_ID} \
+    HOME=/tmp TMPDIR=/tmp \
+    MESAIL_CACHE_DIR=/tmp/tac-cache \
+    GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-buildvcs=false GOCACHE=/tmp/go-build GOPATH=/tmp/go
+RUN test -n "${APP}" \
+ && useradd --system --no-create-home --home-dir /tmp --uid "${USER_ID}" --user-group mesail
+COPY --chmod=755 deploy/container/start.sh /usr/local/bin/mesail-container-start
+COPY --chmod=755 deploy/container/write-container-profile.sh /usr/local/lib/mesail/write-container-profile.sh
+COPY --chmod=755 deploy/lambda/write-profile.sh /usr/local/lib/mesail/write-profile.sh
+COPY --chmod=755 deploy/lambda/write-machine-settings.sh /usr/local/lib/mesail/write-machine-settings.sh
+COPY --chmod=755 deploy/lambda/warm-up.sh /usr/local/lib/mesail/warm-up.sh
+COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
+COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
+COPY apps/${APP} /tmp/mesail-app
+RUN set -eu \
+ && mkdir -p /opt/mesail /tmp/tac-cache \
+ && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
+ && kwyckr bundle /tmp/mesail-app \
+ && /usr/local/lib/mesail/write-profile.sh /tmp/mesail-app "${APP}" "${BYCKR}" "${SETTINGS}" > /opt/mesail/data-root \
+ && /usr/local/lib/mesail/warm-up.sh /tmp/mesail-app /opt/mesail/data-root \
+ && rm -f /tmp/mesail-app/server/application.lambda.json /opt/mesail/data-root \
+ && mv /tmp/mesail-app /opt/mesail/app \
+ && mv /tmp/tac-cache /opt/mesail/cache \
+ && find /tmp -mindepth 1 -delete \
+ && chmod -R a+rX /opt/mesail
+USER ${USER_ID}:${USER_ID}
+ENV MESAIL_SERVICE=${APP} \
+    MESAIL_PORT=8080 \
+    MESAIL_DATA_ROOT= \
+    YON_PROFILE=container \
+    YON_EGRESS_ENFORCEMENT=proxy
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/mesail-container-start"]
+
+FROM lambda-tools AS web-bundles
+ARG USER_ID=10001
+ENV HOME=/tmp TMPDIR=/tmp MESAIL_CACHE_DIR=/tmp/tac-cache \
+    GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-buildvcs=false GOCACHE=/tmp/go-build GOPATH=/tmp/go
+COPY --chmod=755 deploy/lambda/write-machine-settings.sh /usr/local/lib/mesail/write-machine-settings.sh
+COPY apps/web /tmp/web
+COPY apps/web-admin /tmp/web-admin
+RUN set -eu \
+ && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
+ && kwyckr bundle /tmp/web \
+ && kwyckr bundle /tmp/web-admin \
+ && mkdir -p /out/web /out/admin \
+ && cp -R /tmp/web/dist/web/. /out/web/ \
+ && cp -R /tmp/web-admin/dist/web/. /out/admin/ \
+ && chmod -R a+rX /out
+
+FROM router AS router-web
+COPY --from=web-bundles --chown=10001:10001 /out/web /srv/static/web
+COPY --from=web-bundles --chown=10001:10001 /out/admin /srv/static/admin
+ENV MESAIL_ROUTER_STATIC_FOLDERS=web=/srv/static/web,admin=/srv/static/admin

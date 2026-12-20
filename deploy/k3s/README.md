@@ -150,3 +150,15 @@ Passwords are made once inside the cluster and never printed, logged or committe
 password from its Secret and give it to skopeo through a pipe (`--dest-authfile <(...)`); never keep
 `paas-pusher`'s password in a file on the Mac. `install-node.sh install_paas_pusher`
 adds `paas-pusher`; `scripts/k3s/zot-scope-check.sh` proves each user's scope (it pushes the probe image).
+
+## Images (K42)
+
+| Piece | What it does |
+| --- | --- |
+| `Dockerfile` target `container` | one Yon app per image (`--build-arg APP=<app>`), user 10001, port 8080, no Lambda adapter. At run time `deploy/container/start.sh` needs `MESAIL_KEYCLOAK_URL` and `MESAIL_SERVICE_BASE`, rewrites the app's `application.json`, writes the `container` profile (`MESAIL_DATA_ROOT`, for example `/mnt/data/<app>`) and starts the pair on `0.0.0.0` |
+| `Dockerfile` target `router-web` | the router image plus the `web` and `admin` bundles in `/srv/static`, with `MESAIL_ROUTER_STATIC_FOLDERS` set |
+| other targets | `scheduler`, `mesail-keycloak`, `smtp`, `calls`, `realtime` are built as they are (they already run as containers) |
+| `scripts/k3s/build-push.sh [--list] [--no-push] [name ...]` | builds in the dev host's Docker (`mesail-docker` root job), saves, `skopeo copy` to `127.0.0.1:15000/mesail/<name>:<sha12>-<name>` with the 0600 auth file `~/.config/mesail/k3s/zot-auth.json` (made by `install-node.sh`), reads the digest back from Zot, refuses a mismatch and a tag that was pushed before with another digest, and writes `digests.yaml` (`MESAIL_DIGESTS_FILE`) with `registry.mesail.local/mesail/<name>@sha256:...` lines for PaaS `env/develop/pins.yaml` |
+| `scripts/k3s/check-digests.sh <file or folder>...` | exits 1 on any `image:` that is not `name@sha256:<64 hex>` and on any kustomize `newTag` |
+
+Manifests (K43, in PaaS `develop`) name `registry.mesail.local/mesail/<name>@sha256:<digest>`, never a tag.

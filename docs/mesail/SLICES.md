@@ -3721,6 +3721,8 @@ Zot at 127.0.0.1:15000, tagging `<sha12>-<app>`, recording each manifest digest 
 mismatch; `digests.yaml` sent to PaaS for its `env/develop/pins.yaml`. Done when every Mesail
 image is in Zot by digest.
 
+K42 status (MSL-K42): the targets, `build-push.sh`, `check-digests.sh` and their tests are on the feature branch. Not yet run live: the full image build and the push to Zot (see the package notes). K43 must set `MESAIL_KEYCLOAK_URL`, `MESAIL_SERVICE_BASE`, `MESAIL_DATA_ROOT`, `MESAIL_ROUTER_STATIC_FOLDERS` (the router) and a writable `/tmp` (an emptyDir).
+
 ### K43. Mesail on the PaaS develop cluster (4-6 hours, after K42, with the PAAS Build Coordinator)
 The agreed split (2026-11-21): Mesail's app manifests live in PaaS
 `develop` under `clusters/mesail-dev/develop/mesail/`, written with the
