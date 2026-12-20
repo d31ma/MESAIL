@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Floci integration run repoints stale functions before the router starts** (MSL-REPIN6). Floci keeps its function definitions, and a run removes its own images at the end, so the next run's router failed at start ("pull access denied" for the identity function) before `deploy.sh` could repoint it. `scripts/floci/repoint.sh` now points every function whose image is gone at the run's image (a function whose image exists, or with no image, is left alone), and `scripts/int/floci.sh` runs it before `up.sh`. Test: `scripts/floci/repoint_test.sh`, part of `gates.sh --shared-only`.
 - **Tool pin moves to the newest KWYCKR develop tip** (MSL-REPIN6). `kwyckr` to KWYCKR `3ebc5c95` (26.46.02, with YCKR `852b423d`); `kyckr` stays at KYCKR `adde2512` (26.46.02) and `byckr` at BYCKR `8acdfe59` (26.45.07). Builds are local. Only the pin and its checksums change; see the package notes for the gate results.
 - **Tool pins move to the newest develop tips** (MSL-REPIN5). `kwyckr` to KWYCKR `81a728e3` and `kyckr` to KYCKR `adde2512` (both 26.46.02); `byckr` stays at BYCKR `8acdfe59` (26.45.07). Builds are local, from git archives. Only the pins and their checksums change; see the package notes for the gate results.
 - **Tool pins move to the final develop tips** (MSL-REPIN4). `kwyckr` to KWYCKR `c612c8c2` and `kyckr` to KYCKR `c5961665` (both 26.46.02); `byckr` stays at BYCKR `8acdfe59` (26.45.07). Builds are local, from git archives. Only the pins and their checksums change; see the package notes for the gate results.
