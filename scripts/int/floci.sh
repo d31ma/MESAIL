@@ -8,8 +8,7 @@ usage() {
 Usage: scripts/int/floci.sh
 
 The Floci part of an integration run (scripts/int/run.sh) on the running Mesail dev host:
-build the images (MESAIL_IMAGE_TAG, MESAIL_INT_TOOLS), repoint.sh (a function whose image is gone,
-left by an earlier run, is pointed at this run's image so the router can start), up.sh, deploy.sh, blobs.sh, the seed
+build the images (MESAIL_IMAGE_TAG, MESAIL_INT_TOOLS), up.sh, deploy.sh, blobs.sh, the seed
 and the blackbox tests (test.sh; MESAIL_TEST_RUN limits them), then save the container logs
 and `docker compose stop` this stack (MESAIL_INT_KEEP_STACK=1 leaves a passing stack running for the next tester).
 It never runs down.sh, removes no container, network or volume, and never starts, stops or recreates the dev host or its Floci (the dev host rules).
@@ -117,7 +116,6 @@ main() {
   export MESAIL_SECRETS_FILE
   trap finish EXIT
   "$(floci_folder)/build.sh"
-  mesail_step repoint-functions "$(floci_folder)/repoint.sh"
   "$(floci_folder)/up.sh"
   "$(floci_folder)/deploy.sh"
   "$(floci_folder)/blobs.sh"
