@@ -1,6 +1,6 @@
 # MSL-K42 package: images to Zot
 
-Built and pushed live on 2026-12-20 from commit 69176a322769 (branch `feat/msl-k42`; the head moves by this package commit). Backup: origin/feat/msl-k42. Not pushed to develop. Host is down (HANGAR 76%).
+Images built and pushed live on 2026-12-20 from commit 69176a32 (old pin). Branch `feat/msl-k42` now also has the merge of develop 15b5aa87. Backup: origin/feat/msl-k42. Not pushed to develop. Host is down (HANGAR 76%).
 
 ## Live result
 - Node was already installed (K3s active, disabled at boot; Zot up, `zot-auth.json` mode 0600). All 16 images built and pushed with `scripts/k3s/build-push.sh` (log `/Volumes/ANVIL/Logs/MESAIL/msl-k42/all.log`), digests read back from Zot, `check-digests.sh` rc=0 on the result.
@@ -27,16 +27,20 @@ Built and pushed live on 2026-12-20 from commit 69176a322769 (branch `feat/msl-k
 - calls `registry.mesail.local/mesail/calls@sha256:3e29b8fa2b374117fa0912dc6c0b876e84a8f8bdf6b5a8ad005c0a3a74722c44`
 - realtime `registry.mesail.local/mesail/realtime@sha256:c527ae665f7b4120073d07ed8d2d2a65cc238a84ebea0c44bedd911c53a1628a`
 
-## Floci still works? NOT proven green
-Quick Floci run (`scripts/int/run.sh --steps floci --quick`, int-20261220-120247, RED): the sign-in, People, Domains, messaging, mail-in, mail-out flows passed. Failed: attachments (TestOp7: 10 s client timeouts on `/api/v1/directory/members`), devicebox (TestG4A*), cross-domain (TestAcDm6, 60 s). Retry of only those (int-20261220-122140) died earlier: router did not answer within 60 s after compose-up. Both look like host load/timeouts (K3s node with 11 pods runs beside Floci in 8 GiB; REPIN6 gates ran at the same time), not a K42 change (K42 only appended Dockerfile stages). Not proven either way: needs a quiet rerun, and a comparison without the K3s node running, by the hub or REPIN6. Logs: ~/Library/Logs/local/MESAIL/int/int-20261220-120247 and -122140; run logs `floci-quick2.log`, `floci-retry.log` in the K42 log folder.
-Note: the K3s node lists pods `develop`, `flux-system`, `registry` (10 h old): it looks like it holds PaaS pilot state; not checked.
+## Merge of develop (15b5aa87, pin kwyckr 3ebc5c95) and the Floci check
+- Merged `origin/develop` into the branch (no rebase). One conflict, CHANGELOG.md only: both bullets kept.
+- The images listed above were built from 69176a32 with the OLD pin: linux kwyckr 2d7db5d5 (KWYCKR 81a728e3). The merge changes the pinned linux kwyckr (now 5cfe9acf, KWYCKR 3ebc5c95). That is an input of every image that bundles with kwyckr (the 10 apps, router, realtime and the web bundles). The digests above would change on a rebuild with the new pin. Keycloak, smtp, calls and scheduler may not bundle with kwyckr (not checked). NO rebuild was run: waiting for the hub's word.
+- Quick Floci run on the merged head with the new pin and the K3s node running beside Floci: GREEN (int-20261220-142521, 14:25 to 14:44 EST, floci rc=0, summary.md in ~/Library/Logs/local/MESAIL/int/). The earlier red runs (before the merge) came from other causes outside this branch (see the hub's note: port 18080 held by another program, stuck FYLO test image); port 18080 was free before this run.
+- Host is down. HANGAR 80%.
 
 ## Gates
 | Gate | Command | rc | Log |
 | --- | --- | --- | --- |
 | shared | `PATH=~/Developer/Tools/bin:$PATH mac-heavy --owner msl-k42 -- scripts/gates.sh --shared-only` | 0 | /Volumes/ANVIL/Logs/MESAIL/msl-k42/gates-shared-final.log |
 | build-push live | `run-push.sh` through mac-heavy | 0 | all.log |
-| floci quick | `scripts/int/run.sh --steps floci --quick` with all six pinned builds | 1 (timeouts) | floci-quick2.log |
+| shared after merge | `mac-heavy --owner msl-k42 -- bash run-gates-merge.sh` (REPIN6 builds by env) | 0 | gates-shared-merge.log |
+| floci quick (before merge) | `scripts/int/run.sh --steps floci --quick` | 1 (timeouts, other causes) | floci-quick2.log |
+| floci quick (merged head) | same, new pin | 0 GREEN | floci-quick3.log |
 App gates: none run, no app source changed.
 
 ## Not checked
