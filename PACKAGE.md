@@ -1,9 +1,49 @@
 # MSL-K42 package: images to Zot
 
-Head: cb922672 on `feat/msl-k42` (from develop 30d4f395). Backup pushed to origin/feat/msl-k42. Not pushed to develop.
+Built and pushed live on 2026-12-20 from commit 69176a322769 (branch `feat/msl-k42`; the head moves by this package commit). Backup: origin/feat/msl-k42. Not pushed to develop. Host is down (HANGAR 76%).
 
-## Handover (K42 is NOT finished: no live image build and no push to Zot was run)
-Done: code, tests, docs. Left: build and push every image live, then check `digests.yaml`. Needs `mesail-devhost up`, the K3s node installed with Zot up, and `~/.config/mesail/k3s/zot-auth.json` (that folder was empty on 2026-12-20, so run `install-node.sh` first). Then: `MAC_HEAVY_COORDINATOR=mesail-docker mac-heavy --owner msl-k42 --vm=colima... -- scripts/k3s/build-push.sh` (choose the root the CLAUDE.md names for dev host jobs).
+## Live result
+- Node was already installed (K3s active, disabled at boot; Zot up, `zot-auth.json` mode 0600). All 16 images built and pushed with `scripts/k3s/build-push.sh` (log `/Volumes/ANVIL/Logs/MESAIL/msl-k42/all.log`), digests read back from Zot, `check-digests.sh` rc=0 on the result.
+- Pull by digest from inside the K3s node: `crictl pull registry.mesail.local/mesail/<name>@sha256:...` for identity and realtime: ok, repo digest matches.
+- Fix found by the first real build: the container image set `YON_*` names the pinned kyckr does not read; it now passes `--profile` (commit 69176a32).
+- Setting form used: no new `YON_*` names; `kyckr serve --profile container,deploy`.
+- Not run: a K3s pod that starts an image (K43).
+
+## Images (registry.mesail.local/mesail/<name>)
+- identity `registry.mesail.local/mesail/identity@sha256:a2ef60dae9e82502907502e2ad09dfb4f16e882bd1b1e1807043454980d750a0`
+- directory `registry.mesail.local/mesail/directory@sha256:16c4e4be1e14b6c9dc227916a5ffa1dd3b07f58116e385837c4cf93807997ce9`
+- channels `registry.mesail.local/mesail/channels@sha256:2ee22e1942d1c172df5d3aed2e085434fa48261cce62a907cdfb2a767942b479`
+- messaging `registry.mesail.local/mesail/messaging@sha256:0d77f10a545832a414b56ba93d21acca5924065d8a2d0a500e9a8e52abddb83f`
+- attachments `registry.mesail.local/mesail/attachments@sha256:d53ac9c5245bf8c6e621e192092d78b1d19851a32f762c84e7489af9b0598b3d`
+- notify `registry.mesail.local/mesail/notify@sha256:4282c6f071f8a1c7bb4c559fe782f6f95e5e58041f1173a8f84a3d1bf6753926`
+- search `registry.mesail.local/mesail/search@sha256:9794ab6a29ead4feb14e221f7981aeecb1a1feb70d9ad0c7cacf11d7fcb776b0`
+- mail-in `registry.mesail.local/mesail/mail-in@sha256:c53b1c02ba9da6e9245d65f4d7a9ddb0c70348b7ab025045d8c545165562a5af`
+- mail-out `registry.mesail.local/mesail/mail-out@sha256:685dfd65f87f062fe400449b47fdcb96d58712982df0e72cf0485786719314df`
+- devicebox `registry.mesail.local/mesail/devicebox@sha256:6717cbb9e659e8be6a919bf607ce69d5752a10e45a952e8005b344c22378975d`
+- router `registry.mesail.local/mesail/router@sha256:a814171b92949af4a1ab3acef5c72a909d8f28b3f55b4e921fa171f8150f13a0`
+- scheduler `registry.mesail.local/mesail/scheduler@sha256:3ad1045872446f09cf338517bb64904c762929e88f898728996725b561adf4d3`
+- keycloak `registry.mesail.local/mesail/keycloak@sha256:19794434d801a086c729d33be40559d5853fbc93f425b266c317a17fa9274747`
+- smtp `registry.mesail.local/mesail/smtp@sha256:c83a1ddbdce42779d7ea4f58614d7305ccf55cac0c145cb403fe5b536473e0c0`
+- calls `registry.mesail.local/mesail/calls@sha256:3e29b8fa2b374117fa0912dc6c0b876e84a8f8bdf6b5a8ad005c0a3a74722c44`
+- realtime `registry.mesail.local/mesail/realtime@sha256:c527ae665f7b4120073d07ed8d2d2a65cc238a84ebea0c44bedd911c53a1628a`
+
+## Floci still works? NOT proven green
+Quick Floci run (`scripts/int/run.sh --steps floci --quick`, int-20261220-120247, RED): the sign-in, People, Domains, messaging, mail-in, mail-out flows passed. Failed: attachments (TestOp7: 10 s client timeouts on `/api/v1/directory/members`), devicebox (TestG4A*), cross-domain (TestAcDm6, 60 s). Retry of only those (int-20261220-122140) died earlier: router did not answer within 60 s after compose-up. Both look like host load/timeouts (K3s node with 11 pods runs beside Floci in 8 GiB; REPIN6 gates ran at the same time), not a K42 change (K42 only appended Dockerfile stages). Not proven either way: needs a quiet rerun, and a comparison without the K3s node running, by the hub or REPIN6. Logs: ~/Library/Logs/local/MESAIL/int/int-20261220-120247 and -122140; run logs `floci-quick2.log`, `floci-retry.log` in the K42 log folder.
+Note: the K3s node lists pods `develop`, `flux-system`, `registry` (10 h old): it looks like it holds PaaS pilot state; not checked.
+
+## Gates
+| Gate | Command | rc | Log |
+| --- | --- | --- | --- |
+| shared | `PATH=~/Developer/Tools/bin:$PATH mac-heavy --owner msl-k42 -- scripts/gates.sh --shared-only` | 0 | /Volumes/ANVIL/Logs/MESAIL/msl-k42/gates-shared-final.log |
+| build-push live | `run-push.sh` through mac-heavy | 0 | all.log |
+| floci quick | `scripts/int/run.sh --steps floci --quick` with all six pinned builds | 1 (timeouts) | floci-quick2.log |
+App gates: none run, no app source changed.
+
+## Not checked
+- A pod starting from these images; Floci green with the node running; the unused `web-bundles` and `server.hosts` questions (images start under `start.sh` in a one-off probe only).
+
+## What K43 needs
+Env per app: `MESAIL_KEYCLOAK_URL`, `MESAIL_SERVICE_BASE`, `MESAIL_DATA_ROOT=/mnt/data/<app>` (FYLO apps), a writable `/tmp` (emptyDir), 8080 as the Service port. Router: `MESAIL_ROUTER_STATIC_FOLDERS` already set in `router-web`. Take images from the list above; run `scripts/k3s/check-digests.sh` over manifests.
 
 ## What K42 delivers here
 - `Dockerfile`: new targets `container` (one Yon app, no Lambda adapter, user 10001, port 8080, env from `MESAIL_KEYCLOAK_URL`, `MESAIL_SERVICE_BASE`, `MESAIL_DATA_ROOT`) and `router-web` (router + `web`/`admin` bundles, `MESAIL_ROUTER_STATIC_FOLDERS`). Lambda, Floci and other targets are unchanged.
