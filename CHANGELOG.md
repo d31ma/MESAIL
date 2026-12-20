@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Tool pin moves to the newest KWYCKR develop tip** (MSL-REPIN6). `kwyckr` to KWYCKR `2e0051bb` (26.46.02, with YCKR `aaadd790`); `kyckr` stays at KYCKR `adde2512` (26.46.02) and `byckr` at BYCKR `8acdfe59` (26.45.07). Builds are local. Only the pin and its checksums change; see the package notes for the gate results.
+- **Tool pin moves to the newest KWYCKR develop tip** (MSL-REPIN6). `kwyckr` to KWYCKR `3ebc5c95` (26.46.02, with YCKR `852b423d`); `kyckr` stays at KYCKR `adde2512` (26.46.02) and `byckr` at BYCKR `8acdfe59` (26.45.07). Builds are local. Only the pin and its checksums change; see the package notes for the gate results.
 - **Tool pins move to the newest develop tips** (MSL-REPIN5). `kwyckr` to KWYCKR `81a728e3` and `kyckr` to KYCKR `adde2512` (both 26.46.02); `byckr` stays at BYCKR `8acdfe59` (26.45.07). Builds are local, from git archives. Only the pins and their checksums change; see the package notes for the gate results.
 - **Tool pins move to the final develop tips** (MSL-REPIN4). `kwyckr` to KWYCKR `c612c8c2` and `kyckr` to KYCKR `c5961665` (both 26.46.02); `byckr` stays at BYCKR `8acdfe59` (26.45.07). Builds are local, from git archives. Only the pins and their checksums change; see the package notes for the gate results.
 - **Tool pins move again** (MSL-REPIN3). `kwyckr` to KWYCKR `9125d059`, `kyckr` to KYCKR `b3600657` (both 26.46.02) and `byckr` to BYCKR `8acdfe59` (26.45.07). Builds are local, from git archives. Only the pins and their checksums change; see the package notes for the gate results.
