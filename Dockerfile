@@ -106,6 +106,7 @@ COPY --chmod=755 deploy/lambda/warm-up.sh /usr/local/lib/mesail/warm-up.sh
 COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
 COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
 COPY apps/${APP} /tmp/mesail-app
+ENV MESAIL_START_TIMEOUT=600
 RUN set -eu \
  && mkdir -p /opt/mesail /tmp/tac-cache \
  && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
@@ -234,6 +235,7 @@ COPY --chmod=755 deploy/lambda/warm-up.sh /usr/local/lib/mesail/warm-up.sh
 COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
 COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
 COPY apps/${APP} /tmp/mesail-app
+ENV MESAIL_START_TIMEOUT=600
 RUN set -eu \
  && mkdir -p /opt/mesail /tmp/tac-cache \
  && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
