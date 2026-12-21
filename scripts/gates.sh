@@ -539,6 +539,7 @@ shared_gates() {
   run_step "k3s digest check" "$folder/k3s-check-digests.log" "$root/scripts/k3s/check-digests_test.sh" || status=1
   run_step "k3s build and push" "$folder/k3s-build-push.log" "$root/scripts/k3s/build-push_test.sh" || status=1
   run_step "container profile" "$folder/container-profile.log" "$root/deploy/container/write-container-profile_test.sh" || status=1
+  run_step "container start" "$folder/container-start.log" "$root/deploy/container/start_test.sh" || status=1
   module_gates "$root" "$folder" || status=1
   return "$status"
 }

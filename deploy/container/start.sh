@@ -33,7 +33,7 @@ start_server() {
   copy_stored "$MESAIL_STORED_CACHE" "$MESAIL_CACHE_DIR"
   /usr/local/lib/mesail/write-machine-settings.sh "$MESAIL_CACHE_DIR"
   copy_stored "$MESAIL_STORED_APP" "$MESAIL_APP_ROOT"
-  /usr/local/lib/mesail/rewrite-config.sh "$MESAIL_APP_ROOT/server/application.json" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
+  /usr/local/lib/mesail/rewrite-config.sh "$MESAIL_APP_ROOT/server/application.json" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE" "${MESAIL_DNS_RESOLVER:-}"
   write_container_profile
   prepare_data_root
   /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
