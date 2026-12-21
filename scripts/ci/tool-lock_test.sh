@@ -303,6 +303,26 @@ tool_lock_test_installs_from_a_temp_folder() {
   tool_lock_test_expect_equal "the installed $tool prints the locked version" "$(tool_lock_version "$tool")" "$("$work/install-$tool/bin/$tool" --version)"
 }
 
+tool_lock_test_pin_check() {
+  local work="$1" text="$2"
+  printf '#!/bin/sh\necho %s\n' "$text" > "$work/kwyckr"
+  chmod 755 "$work/kwyckr"
+  printf 'kwyckr %s %s file:///unused %s -\n' "$text" "$(tool_lock_platform)" "$(tool_lock_sha256 "$work/kwyckr")" > "$work/tools.lock"
+  (
+    eval "$(sed -n -e '/^override_sha256()/,/^}/p' -e '/^override_matches()/,/^}/p' -e '/^pinned_tool_matches()/,/^}/p' "$(tool_lock_test_repository_file scripts/gates.sh)")"
+    unset MESAIL_KWYCKR_SHA256
+    tool_lock_file() { echo "$work/tools.lock"; }
+    pinned_tool_matches kwyckr "$work/kwyckr"
+  )
+}
+
+tool_lock_test_accepts_every_version_form() {
+  local work="$1" text
+  for text in 26.46.02 26.12.03.07 26.12.03.07-1 26.45.07-develop.8acdfe5 26.12.03.07-develop.8acdfe5; do
+    tool_lock_test_expect_equal "the pin check accepts a tool that prints $text" "kwyckr $text $work/kwyckr checksum ok" "$(tool_lock_test_pin_check "$work" "$text" 2>&1)"
+  done
+}
+
 tool_lock_test_main() {
   local work byckr_builds="${MESAIL_BYCKR_BUILDS:-}" kwyckr_builds="${MESAIL_KWYCKR_BUILDS:-}" kyckr_builds="${MESAIL_KYCKR_BUILDS:-}"
   work="$(mktemp -d)"
@@ -318,6 +338,7 @@ tool_lock_test_main() {
   tool_lock_test_kyckr_is_not_the_kwyckr_build
   tool_lock_test_no_invented_engine_platforms
   tool_lock_test_no_release_url_or_local_path
+  tool_lock_test_accepts_every_version_form "$work"
   tool_lock_test_resolves_the_builds_folders "$work"
   tool_lock_test_asks_for_the_right_folder
   tool_lock_test_install_needs_the_builds_folders "$work"

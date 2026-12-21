@@ -31,7 +31,7 @@ jobs:
           fetch-depth: 0
       - id: calver
         run: |
-          version="$(date -u +%y.%V.%u)"
+          version="$(node scripts/release/release-version.mjs from-date "$(date -u +%F)")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "CalVer: $version"
       - id: check

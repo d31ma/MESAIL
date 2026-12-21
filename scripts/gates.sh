@@ -529,6 +529,7 @@ shared_gates() {
   run_step "gofmt role files" "$folder/gofmt.log" role_files_formatted "$root" || status=1
   run_step "kit sync" "$folder/kit-sync.log" "$root/scripts/kit-sync.sh" --check || status=1
   run_step "shared tools" "$folder/shared-tools.log" "$root/scripts/ci/shared-tools_test.sh" || status=1
+  run_step "release version" "$folder/release-version.log" "$root/scripts/release/release-version_test.sh" || status=1
   run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1
   run_step "fylo image attach" "$folder/fylo-image.log" "$root/scripts/fylo-image_test.sh" || status=1
@@ -663,7 +664,7 @@ usage() {
   echo "  --app <name>   exactly that app" >&2
   echo "  --plan         print the apps the run would choose, and stop" >&2
   echo "  --list-apps    print every app's name (the CI matrix)" >&2
-  echo "  --shared-only  needs jq and python3 on the PATH (checked first); versions, doctor, gofmt of role files, kit sync, and in every Go module" >&2
+  echo "  --shared-only  needs jq, python3 and node on the PATH (checked first); versions, doctor, gofmt of role files, kit sync, and in every Go module" >&2
   echo "                 outside apps/ (found by its go.mod): gofmt, go vet (with the module's" >&2
   echo "                 build tags), go test; modules outside tests/ and tools/ also pass CRAP <= 15" >&2
   echo "  --apps-only    versions and the per-app steps; --app <name> limits them to one app" >&2

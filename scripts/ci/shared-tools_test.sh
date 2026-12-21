@@ -36,10 +36,11 @@ shared_tools_test_case() {
 }
 
 shared_tools_test_main() {
-  shared_tools_test_case "jq and python3 present" 0 "" jq python3
-  shared_tools_test_case "jq missing" 1 "gates: the shared checks need jq on the PATH; install it first" python3
-  shared_tools_test_case "python3 missing" 1 "gates: the shared checks need python3 on the PATH; install it first" jq
-  shared_tools_test_case "both missing" 1 "gates: the shared checks need jq python3 on the PATH; install it first"
+  shared_tools_test_case "jq, python3 and node present" 0 "" jq python3 node
+  shared_tools_test_case "jq missing" 1 "gates: the shared checks need jq on the PATH; install it first" python3 node
+  shared_tools_test_case "python3 missing" 1 "gates: the shared checks need python3 on the PATH; install it first" jq node
+  shared_tools_test_case "node missing" 1 "gates: the shared checks need node on the PATH; install it first" jq python3
+  shared_tools_test_case "all missing" 1 "gates: the shared checks need jq python3 node on the PATH; install it first"
   echo "shared-tools: all checks passed"
 }
 

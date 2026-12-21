@@ -796,17 +796,22 @@ to full commit SHAs.
 
 ### Versioning
 
-Continue CADUCEUS CalVer:
+Releases are named by their UTC date (`scripts/release/release-version.mjs`,
+an unchanged copy of the YCKR rule):
 
 ```text
-YY.WW.DD
-YY.WW.DD-1
-YY.WW.DD-2
+YY.MM.WW.DD
+YY.MM.WW.DD-1
+YY.MM.WW.DD-2
 ```
 
-All components derive the release date, ISO week, weekday, and same-day
-sequence from UTC. `VERSION`, image label, manifest, git tag, and GitHub Release
-must agree.
+`MM` is the month, `WW` is the week of the month (`01` to `06`; weeks start on
+Monday and week `01` holds the 1st) and `DD` is the ISO weekday (Monday is
+`01`). 2026-12-20 is `26.12.03.07`. Package files that take only three numbers
+use `YY.MM.WWDD` without leading zeros (`26.12.307`). Tags made before this
+form (`YY.WW.DD`, ISO week) stay. Versions are ordered by date, never as
+numbers. All components derive the date and the same-day sequence from UTC.
+`VERSION`, image label, manifest, git tag, and GitHub Release must agree.
 
 ### Primary Artifact
 

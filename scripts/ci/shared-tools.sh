@@ -2,7 +2,7 @@
 
 shared_tools_missing() {
   local tool
-  for tool in jq python3; do
+  for tool in jq python3 node; do
     command -v "$tool" > /dev/null 2>&1 || echo "$tool"
   done
 }
