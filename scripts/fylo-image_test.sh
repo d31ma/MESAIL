@@ -200,6 +200,10 @@ fylo_image_test_reads_the_byckr_names() {
 fylo_image_test_main() {
   local work
   fylo_image_test_reads_the_byckr_names || exit 1
+  if [ "$(uname -s)" != Darwin ]; then
+    echo "skip fylo-image: the disk image checks need hdiutil (macOS only)"
+    return 0
+  fi
   work="$(mktemp -d)"
   # shellcheck disable=SC2064
   trap "fylo_image_test_cleanup '$work'" EXIT

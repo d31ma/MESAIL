@@ -97,11 +97,20 @@ func (s suite) close() {
 
 func requireSuite(t *testing.T) {
 	t.Helper()
-	if shared.skipReason != "" {
-		t.Skip(shared.skipReason)
-	}
+	requireBrowser(t, shared.skipReason, os.Getenv("MESAIL_REQUIRE_TOOLCHAINS"))
 	if shared.setupError != nil {
 		t.Fatal(shared.setupError)
+	}
+}
+
+func requireBrowser(t testing.TB, missing string, toolchains string) {
+	t.Helper()
+	switch {
+	case missing == "":
+	case toolchains == "1":
+		t.Fatal(missing)
+	default:
+		t.Skip(missing)
 	}
 }
 

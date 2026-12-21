@@ -56,6 +56,15 @@ An app is chosen for its own files and for any `kit/<package>` its
 `tools/`, `.github/`, a `go.mod` or `go.sum` changed, or when the changed
 files cannot be found. `scripts/gates.sh --help` lists the rules.
 
+The shared checks also need `jq` and `python3` on the `PATH`; `scripts/gates.sh` stops at the start and
+names a missing one. The web app's browser layout tests need a Playwright Chromium (or
+`chromium-headless-shell`); the gates fail without one (`tests/responsive/README.md`).
+
+On Linux, byckr refuses a root on the system disk, on a memory filesystem and on a disk image whose file
+is on the system disk, so set `MESAIL_BYCKR_ROOT` to the mount point of another disk or volume. CI uses the
+runner's second disk at `/mnt` (`scripts/ci/byckr-root.sh`) and stops when there is none. The check is
+never turned off there.
+
 `scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 725b63f) and `kyckr` (KYCKR develop 5696d56), both version 26.46.02;
 set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07 (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small

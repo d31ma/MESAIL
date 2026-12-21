@@ -44,8 +44,8 @@ Settings (environment variables):
 The test copies `MESAIL_DIST` to a temporary folder when it starts and
 serves the copy, so a rebuild during the run does not change what it tests.
 
-The test skips (with the reason) when no Chromium is found, and fails when
-`dist/web/index.html` is missing.
+When no Chromium is found, the test fails if `MESAIL_REQUIRE_TOOLCHAINS=1` (the gates set it) and
+otherwise skips with the reason. It also fails when `dist/web/index.html` is missing.
 
 ## Apps
 

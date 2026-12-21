@@ -96,6 +96,7 @@ func chromeInsideInstall(install string) string {
 	patterns := []string{
 		filepath.Join(install, "chrome-mac*", "*.app", "Contents", "MacOS", "*"),
 		filepath.Join(install, "chrome-linux*", "chrome"),
+		filepath.Join(install, "chrome-linux*", "headless_shell"),
 		filepath.Join(install, "chrome-win*", "chrome.exe"),
 		filepath.Join(install, "chrome-headless-shell-*", "chrome-headless-shell"),
 		filepath.Join(install, "chrome-headless-shell-*", "chrome-headless-shell.exe"),

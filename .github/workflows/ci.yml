@@ -90,10 +90,12 @@ jobs:
         run: |
           mkdir -p "$HOME/.yckr"
           printf '{ "format": 1, "handlers": { "compileSeconds": 300 } }\n' > "$HOME/.yckr/config.json"
+      - name: Give byckr a root on a disk that is not the system disk
+        if: ${{ !env.ACT }}
+        run: scripts/ci/byckr-root.sh /mnt >> "$GITHUB_ENV"
       - name: Run app gates
         env:
           APP: ${{ matrix.app }}
-          MESAIL_BYCKR_ROOT: ${{ runner.temp }}/fylo
         run: LOG_ROOT="$RUNNER_TEMP/logs" scripts/gates.sh --app "$APP" --apps-only
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure() && !env.ACT

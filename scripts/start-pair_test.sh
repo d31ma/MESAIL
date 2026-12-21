@@ -40,7 +40,7 @@ echo "$@" > "$FAKE_STATE/kyckr.args"
 echo $$ > "$FAKE_STATE/kyckr.pid"
 cp "$5" "$FAKE_STATE/key.seen"
 ls -l "$5" | cut -c1-10 > "$FAKE_STATE/key.mode"
-trap 'exit 0' TERM
+trap 'if [ "${FAKE_BACKEND:-normal}" = last-words ]; then echo "backend last words"; fi; exit 0' TERM
 case "${FAKE_BACKEND:-normal}" in
   die-early) exit 3 ;;
   no-ready) while :; do sleep 0.1; done ;;
@@ -219,6 +219,30 @@ start_pair_test_frontend_stops() {
   rm -rf "$folder"
 }
 
+start_pair_test_write_sleeping_follower() {
+  cat > "$1/bin/tail" <<'EOF'
+#!/bin/sh
+case " $* " in
+  *" -f "*) exec sleep 30 ;;
+esac
+exec /usr/bin/tail "$@"
+EOF
+  chmod 755 "$1/bin/tail"
+}
+
+start_pair_test_backend_lines_without_a_follower() {
+  local shell="$1" folder pid
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_write_sleeping_follower "$folder"
+  start_pair_test_start FAKE_BACKEND=last-words "$shell" "$folder" "$folder/app"
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "kwyckr 26.46.02 ready at" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_stop "$pid"
+  start_pair_test_expect_contains "the backend's ready line needs no follower" "kyckr 26.46.02 ready at 127.0.0.1:41001" "$(cat "$folder/out")"
+  start_pair_test_expect_contains "the backend's last line reaches the caller" "backend last words" "$(cat "$folder/out")"
+  rm -rf "$folder"
+}
+
 start_pair_test_backend_stops_later() {
   local shell="$1" folder
   folder="$(start_pair_test_make_case)"
@@ -276,6 +300,7 @@ start_pair_test_with_shell() {
   start_pair_test_backend_stops_first "$shell"
   start_pair_test_backend_never_ready "$shell"
   start_pair_test_frontend_stops "$shell"
+  start_pair_test_backend_lines_without_a_follower "$shell"
   start_pair_test_backend_stops_later "$shell"
   start_pair_test_warm_up "$shell"
   start_pair_test_warm_up_backend_stops "$shell"

@@ -6,6 +6,8 @@ source "$(cd "$(dirname "$0")" && pwd)/ci/tool-lock.sh"
 source "$(cd "$(dirname "$0")" && pwd)/go-cache.sh"
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/fylo-image.sh"
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/ci/shared-tools.sh"
 
 repository_root() {
   cd "$(dirname "$0")/.." && pwd
@@ -526,6 +528,8 @@ shared_gates() {
   run_step "doctor" "$folder/doctor.log" kwyckr doctor "$root/apps/web" || status=1
   run_step "gofmt role files" "$folder/gofmt.log" role_files_formatted "$root" || status=1
   run_step "kit sync" "$folder/kit-sync.log" "$root/scripts/kit-sync.sh" --check || status=1
+  run_step "shared tools" "$folder/shared-tools.log" "$root/scripts/ci/shared-tools_test.sh" || status=1
+  run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1
   run_step "fylo image attach" "$folder/fylo-image.log" "$root/scripts/fylo-image_test.sh" || status=1
   run_step "start pair" "$folder/start-pair.log" "$root/scripts/start-pair_test.sh" || status=1
@@ -659,7 +663,7 @@ usage() {
   echo "  --app <name>   exactly that app" >&2
   echo "  --plan         print the apps the run would choose, and stop" >&2
   echo "  --list-apps    print every app's name (the CI matrix)" >&2
-  echo "  --shared-only  versions, doctor, gofmt of role files, kit sync, and in every Go module" >&2
+  echo "  --shared-only  needs jq and python3 on the PATH (checked first); versions, doctor, gofmt of role files, kit sync, and in every Go module" >&2
   echo "                 outside apps/ (found by its go.mod): gofmt, go vet (with the module's" >&2
   echo "                 build tags), go test; modules outside tests/ and tools/ also pass CRAP <= 15" >&2
   echo "  --apps-only    versions and the per-app steps; --app <name> limits them to one app" >&2
@@ -712,6 +716,7 @@ run_gates() {
   local root="$1" folder="$2" selection="$3"
   shift 3
   local kwyckr kyckr byckr status=0
+  if wanted --apps-only "$@"; then shared_tools_ready || return 1; fi
   kwyckr="$(kwyckr_binary)"
   kyckr="$(kyckr_binary)"
   byckr="$(byckr_binary)"

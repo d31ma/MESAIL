@@ -8,7 +8,7 @@ warm=0
 profiles=
 backend_pid=
 frontend_pid=
-forward_pid=
+forwarded=0
 backend_log=
 key_file=
 address=
@@ -66,8 +66,13 @@ start_backend() {
   # shellcheck disable=SC2046
   kyckr serve "$app" --production --key-file "$key_file" --port 0 $(profile_arguments) > "$backend_log" 2>&1 &
   backend_pid=$!
-  tail -n +1 -f "$backend_log" &
-  forward_pid=$!
+}
+
+forward_backend_output() {
+  size=$(( $(wc -c < "$backend_log") ))
+  [ "$size" -gt "$forwarded" ] || return 0
+  tail -c "+$((forwarded + 1))" "$backend_log" | head -c "$((size - forwarded))" || true
+  forwarded=$size
 }
 
 backend_ready() {
@@ -78,11 +83,13 @@ backend_ready() {
 wait_for_backend() {
   tenths=0
   while [ "$stopping" = 0 ] && ! backend_ready; do
+    forward_backend_output
     kill -0 "$backend_pid" 2> /dev/null || return 1
     [ "$tenths" -lt "$(wait_tenths)" ] || return 1
     sleep 0.1
     tenths=$((tenths + 1))
   done
+  forward_backend_output
 }
 
 start_frontend() {
@@ -99,7 +106,10 @@ keep_watching() {
 }
 
 watch_children() {
-  while keep_watching; do sleep 0.2; done
+  while keep_watching; do
+    forward_backend_output
+    sleep 0.2
+  done
 }
 
 stop_process() {
@@ -111,7 +121,7 @@ stop_process() {
 stop_children() {
   stop_process "$frontend_pid"
   stop_process "$backend_pid"
-  [ -z "$forward_pid" ] || kill "$forward_pid" 2> /dev/null || true
+  forward_backend_output
   rm -f "$key_file" "$backend_log"
 }
 
