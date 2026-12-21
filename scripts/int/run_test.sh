@@ -43,13 +43,14 @@ int_test_rejects() {
 
 int_test_arguments() {
   local work="$1"
-  int_test_rejects "$work" "an unknown step" "--steps takes native, a11y, menus, floci" --steps native,deploy
+  int_test_rejects "$work" "an unknown step" "--steps takes native, a11y, menus, floci, k3s" --steps native,deploy
   int_test_rejects "$work" "a kwyckr file without its hash" "--kwyckr and --kwyckr-sha256 go together" --kwyckr "$work/kwyckr"
   int_test_rejects "$work" "a kyckr file without its hash" "--kyckr-linux and --kyckr-linux-sha256 go together" --kyckr-linux "$work/kwyckr"
   int_test_rejects "$work" "the old ty option" "unknown option --ty" --ty "$work/kwyckr" --ty-sha256 abc
   int_test_rejects "$work" "a short hash" "--byckr-sha256 must be 64 lowercase hex characters" --byckr "$work/kwyckr" --byckr-sha256 abc
   int_test_rejects "$work" "a short DuVay commit" "--duvay must be a full 40-character commit SHA" --duvay e08ae67
   int_test_rejects "$work" "a bad app list" "--native-apps takes a comma list of app names" --native-apps 'directory;rm'
+  int_test_rejects "$work" "a k3s step still checks the other arguments" "--kwyckr and --kwyckr-sha256 go together" --steps k3s --kwyckr "$work/kwyckr"
   int_test_rejects "$work" "an unknown option" "unknown option --fast" --fast
 }
 

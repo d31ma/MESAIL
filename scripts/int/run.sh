@@ -24,7 +24,7 @@ Builds (each binary is checked by its SHA-256 before use; give a file and its ha
   --duvay <sha>            DuVay commit (40 characters) to vendor instead of the pin
 Run:
   --mesail <ref>           Mesail commit or branch (default origin/develop, after a fetch)
-  --steps <list>           comma list of native, a11y, menus, floci (default: all four)
+  --steps <list>           comma list of native, a11y, menus, floci, k3s (default: the first four; k3s only when named)
   --native-apps <list>     native step runs only these apps (gates.sh --apps-only --app <app> each),
                            for a short smoke run, e.g. the apps that use FYLO
   --floci-tests <regex>    floci step runs only the blackbox tests matching it (MESAIL_TEST_RUN)
@@ -46,6 +46,9 @@ Steps:
           build images tagged :int-<run>, up, deploy, seed, blackbox tests, then only
           `docker compose stop` (never down.sh: no container, network or volume is removed);
           the :int-<run> images are removed after
+
+  k3s     scripts/k3s/test.sh: the blackbox flows against the router on the K3s dev node (ADR 0014), through a
+          localhost-only forward; never part of the default steps
 
 Logs and summary: ~/Library/Logs/local/MESAIL/int/<run>/ (summary.md, steps.tsv, one log per step)
 Worktree: ~/Developer/AnvilTargets/work/MESAIL/<run> from ~/Developer/AnvilTargets/git/MESAIL
@@ -146,7 +149,7 @@ check_arguments() {
   paired byckr-linux "${BYCKR_LINUX:-}" "${BYCKR_LINUX_SHA256:-}"
   [ -z "${DUVAY_COMMIT:-}" ] || [[ "$DUVAY_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "--duvay must be a full 40-character commit SHA"
   [ -z "${NATIVE_APPS:-}" ] || [[ "$NATIVE_APPS" =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]] || fail "--native-apps takes a comma list of app names"
-  [[ "$RUN_STEPS" =~ ^(native|a11y|menus|floci)(,(native|a11y|menus|floci))*$ ]] || fail "--steps takes native, a11y, menus, floci"
+  [[ "$RUN_STEPS" =~ ^(native|a11y|menus|floci|k3s)(,(native|a11y|menus|floci|k3s))*$ ]] || fail "--steps takes native, a11y, menus, floci, k3s"
 }
 
 wanted_step() {
@@ -411,11 +414,21 @@ floci_steps() {
   return "$code"
 }
 
+k3s_stack() {
+  cd "$WORKTREE" && heavy --weight 1 -- "$WORKTREE/scripts/k3s/test.sh"
+}
+
+k3s_steps() {
+  wanted_step k3s || return 0
+  run_step k3s "scripts/k3s/test.sh (the router on the K3s dev node)" k3s_stack
+}
+
 run_steps() {
   local status=0
   if wanted_step native; then native_steps || status=1; fi
   if wanted_step a11y || wanted_step menus; then browser_steps || status=1; fi
   floci_steps || status=1
+  k3s_steps || status=1
   return "$status"
 }
 
