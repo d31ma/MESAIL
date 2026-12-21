@@ -9,11 +9,11 @@ tool_lock_test_byckr_commit() {
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo 3ebc5c951c18a6688bd4257ed7bf2672637f4960
+  echo 725b63fd84a5c26f7025bfae41f7ca84073dec2e
 }
 
 tool_lock_test_kyckr_commit() {
-  echo adde2512d1dddea4de6157a9d2a8b53b3ca26ad0
+  echo 2718fa9f8636634bb72cea0d09b44186559661bd
 }
 
 tool_lock_test_kyckr_message() {
@@ -151,7 +151,7 @@ tool_lock_test_start_pair_is_in_the_image() {
   tool_lock_test_expect_equal "the Dockerfile copies scripts/start-pair.sh" 1 "$(tool_lock_test_names_in 'COPY --chmod=755 scripts/start-pair.sh /usr/local/lib/mesail/start-pair.sh' Dockerfile)"
   tool_lock_test_expect_equal "start.sh runs the pair start" 1 "$(tool_lock_test_names_in 'exec /usr/local/lib/mesail/start-pair.sh' deploy/lambda/start.sh)"
   tool_lock_test_expect_equal "realtime-start.sh runs the pair start" 1 "$(tool_lock_test_names_in '/usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT"' deploy/lambda/realtime-start.sh)"
-  tool_lock_test_expect_equal "the Dockerfile bundles with kwyckr" 2 "$(grep -c 'kwyckr bundle /' "$(tool_lock_test_repository_file Dockerfile)")"
+  tool_lock_test_expect_equal "the Dockerfile bundles with kwyckr" 5 "$(grep -c 'kwyckr bundle /' "$(tool_lock_test_repository_file Dockerfile)")"
   tool_lock_test_expect_equal "no Dockerfile line still runs ty" 0 "$(grep -c -E '(^| )ty (bundle|start)' "$(tool_lock_test_repository_file Dockerfile)")"
 }
 
@@ -189,8 +189,8 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
-    "kwyckr macos-arm64") echo 66935935b5225b70f1aaf91d70b12f62572b2bc067f55ad4cbfe00d331d9e727 ;;
-    "kyckr macos-arm64") echo f9d7b29cab17115772b6a49db50c6221893a2989f1374936075f6febad8f633a ;;
+    "kwyckr macos-arm64") echo dc7d4b7f8dc529e550ba6cf551d62921eb4d922bac69b62d8692cc9f3e220b40 ;;
+    "kyckr macos-arm64") echo dd3ec2978e83faa9741f29d6494eabfba0f9f043696e2ede605f7a2ffb36cec9 ;;
     "kwyckr linux-arm64") echo 5cfe9acfe12afb08babf85aba31498deb40af14ce1b1baba60743ca128aa1fba ;;
     "kyckr linux-arm64") echo a72d0bbaacfc10c9eed5e47102e0b3355bc6cd4cd285823e28864d3aae6cf808 ;;
   esac
