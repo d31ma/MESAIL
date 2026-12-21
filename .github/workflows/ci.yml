@@ -93,6 +93,9 @@ jobs:
       - name: Give byckr a root on a disk that is not the system disk
         if: ${{ !env.ACT }}
         run: scripts/ci/byckr-root.sh /mnt >> "$GITHUB_ENV"
+      - name: Under act, which has no second disk, keep the byckr roots in the temp folder
+        if: ${{ env.ACT }}
+        run: echo "MESAIL_BYCKR_ROOT=$RUNNER_TEMP/fylo" >> "$GITHUB_ENV"
       - name: Run app gates
         env:
           APP: ${{ matrix.app }}
