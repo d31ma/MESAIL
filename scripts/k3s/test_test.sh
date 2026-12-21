@@ -80,6 +80,14 @@ k3s_test_main() {
   k3s_test_expect "no-tunnel refuses when nothing listens" 1 "$status"
   k3s_test_expect_contains "it says the forward is missing" "nothing listens on port 28080" "$work/out"
 
+  status="$(HOLDER='Python 4242 peregrine' k3s_test_run "$work" --base-url http://127.0.0.1:39999)"
+  k3s_test_expect "a given base URL ignores the port check and runs" 0 "$status"
+  k3s_test_expect_contains "the tests get the given base URL" "go base=http://127.0.0.1:39999 test" "$work/log"
+  k3s_test_expect "a given base URL starts no ssh" 0 "$(grep -c '^ssh' "$work/log")"
+  status="$(k3s_test_run "$work" --base-url http://example.com:80)"
+  k3s_test_expect "a base URL outside localhost is refused" 1 "$status"
+  k3s_test_expect_contains "it says localhost only" "base URL must be http://127.0.0.1:<port>" "$work/out"
+
   status="$(k3s_test_run "$work" --bogus)"
   k3s_test_expect "an unknown option is refused" 1 "$status"
 }

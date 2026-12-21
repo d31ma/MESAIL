@@ -3,7 +3,7 @@ set -uo pipefail
 
 usage() {
   cat << 'TEXT'
-Usage: scripts/k3s/test.sh [--no-tunnel]
+Usage: scripts/k3s/test.sh [--no-tunnel | --base-url http://127.0.0.1:<port>]
 
 Runs Mesail's blackbox flows against the router on the K3s dev node (ADR 0014, slice MSL-K43), from the Mac,
 on 127.0.0.1 only. The Mesail dev host must be running (ask mesail-devhost for the slot first).
@@ -13,6 +13,7 @@ on 127.0.0.1 only. The Mesail dev host must be running (ask mesail-devhost for t
   4. runs the blackbox tests named by MESAIL_K3S_TESTS (default ^TestK3s) with MESAIL_BASE_URL set to the forward.
 --no-tunnel: the dev host's own forward of that port is used (no ssh tunnel, no guest port-forward is started);
 the port must then be held by the dev host (limactl or ssh).
+--base-url: use any forward you made yourself (no port check, no tunnel); 127.0.0.1 only.
 Settings: MESAIL_K3S_PORT (28080), MESAIL_K3S_READY_SECONDS (120), MESAIL_K3S_LIFETIME_SECONDS (900),
 MESAIL_K3S_NAMESPACE (develop), MESAIL_K3S_TESTS, MESAIL_K3S_LOGS.
 It changes nothing on the node. The Floci runner (scripts/int/floci.sh) is not used or changed.
@@ -71,7 +72,7 @@ router_answers() {
 }
 
 base_url() {
-  echo "http://127.0.0.1:$(port)"
+  echo "${BASE_URL:-http://127.0.0.1:$(port)}"
 }
 
 wait_for_router() {
@@ -103,9 +104,11 @@ stop_children() {
 
 parse_arguments() {
   TUNNEL=1
+  BASE_URL=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --no-tunnel) TUNNEL=0 ;;
+      --base-url) BASE_URL="${2:-}"; shift ;;
       -h | --help) usage ;;
       *) fail "unknown option $1 (see --help)" ;;
     esac
@@ -113,7 +116,12 @@ parse_arguments() {
   done
 }
 
+check_base_url() {
+  [[ "$BASE_URL" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || fail "base URL must be http://127.0.0.1:<port>"
+}
+
 open_forward() {
+  if [ -n "$BASE_URL" ]; then check_base_url; return; fi
   if [ "$TUNNEL" = 0 ]; then check_forward_present; return; fi
   check_port_free || return 1
   start_tunnel
