@@ -2,14 +2,14 @@
   <header class="page-head d-flex w-min-h-13 align-center ga-2">
     <w-icon-btn icon="arrow-left" aria-label="Back to menu" class="ml-n2 tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
     <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="globe" aria-hidden="true"></w-icon><span class="text-truncate">Domains</span></h1>
-    <p class="page-topic d-none w-min-w-0 w-flex-1 text-truncate ps-3 wide-main-block">Operator · all mail domains on this Mesail</p>
+    <p class="page-topic d-none w-min-w-0 w-flex-rest text-truncate ps-3 wide-main-block">Operator · all mail domains on this Mesail</p>
     <div class="ms-auto d-flex align-center ga-1">
       <w-btn variant="flat" prepend-icon="plus" aria-haspopup="dialog" class="d-none medium-main-inline-flex" on:click="domainAdd.show()">Add domain</w-btn>
       <w-icon-btn icon="plus" aria-label="Add domain" aria-haspopup="dialog" class="medium-main-hidden" on:click="domainAdd.show()"></w-icon-btn>
     </div>
   </header>
 
-  <div id="admin-content" class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto">
+  <div id="admin-content" class="page-scroll w-min-h-0 w-flex-rest overflow-y-auto">
     <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <div class="note note--info d-flex align-start ga-3 px-4 py-3">
         <w-icon name="info" class="mt-half" aria-hidden="true"></w-icon>
@@ -42,7 +42,7 @@
         </case>
         <case :when="'ready'">
           <section class="panel" aria-labelledby="domains-title">
-            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-title" class="section-title w-flex-1">{domainList.heading}</h2></div>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-title" class="section-title w-flex-rest">{domainList.heading}</h2></div>
             <table class="data-table w-100 narrow-page-block">
               <caption class="w-sr-only">Domains, their state and DNS checks</caption>
               <thead class="narrow-page-reader-only">
@@ -84,7 +84,7 @@
         </case>
         <case default>
           <section class="panel" aria-labelledby="domains-loading-title" aria-busy="true">
-            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-loading-title" class="section-title w-flex-1">Domains</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading domains…</span></div>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-loading-title" class="section-title w-flex-rest">Domains</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading domains…</span></div>
             <w-skeleton-loader type="list-item-two-line@3" class="d-block px-2 py-2"></w-skeleton-loader>
           </section>
         </case>

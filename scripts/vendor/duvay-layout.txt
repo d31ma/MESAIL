@@ -261,13 +261,13 @@ text-truncate
 w-100
 w-align-middle
 w-col-span-full
-w-flex-1
 w-flex-basis-10
 w-flex-basis-12
 w-flex-basis-14
 w-flex-basis-16
 w-flex-basis-18
 w-flex-none
+w-flex-rest
 w-grid-cols-1
 w-h-7
 w-justify-items-center

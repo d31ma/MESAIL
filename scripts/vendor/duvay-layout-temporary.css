@@ -10,6 +10,10 @@
   margin-top: calc(var(--w-space-1) / 2);
 }
 
+.w-flex-rest {
+  flex: 1 1 0%;
+}
+
 .flex-wrap-reverse {
   flex-wrap: wrap-reverse;
 }
