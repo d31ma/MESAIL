@@ -26,7 +26,7 @@ func (handler *MailOutErrorHandler) Unknown(failure *UnknownDomain) ApiError {
 // @HandlesError
 // @ResponseStatus(500)
 func (handler *MailOutErrorHandler) Unexpected(failure error) ApiError {
-	unexpected := &UnexpectedError{}
+	unexpected := &UnexpectedFailure{}
 	return ApiError{Code: "unavailable", Message: handler.message(unexpected, unexpected.Error())}
 }
 

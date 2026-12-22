@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **`mail-in` and `mail-out`: the internal error type is now `UnexpectedFailure`** (MSL-REPIN10). KYCKR keeps the name `UnexpectedError` for its own built-in type, and a newer KYCKR test build stops on it. Error numbers and messages do not change.
 - **`kwyckr` pin moves to the current develop tip** (MSL-REPIN10). `kwyckr` to KWYCKR `3d50a016` (26.46.02). `kyckr` stays at KYCKR `a3e50c90`, because KYCKR develop `834fc0b0` does not build its release program; `byckr` stays at BYCKR `f77f1ec0` (26.45.07). Only the pins and their checks change.
 - **Tool pins move to the current develop tips** (MSL-REPIN9). `kwyckr` to KWYCKR `89921b68` and `kyckr` to KYCKR `a3e50c90` (both 26.46.02); `byckr` stays at BYCKR `f77f1ec0` (26.45.07). Builds are local, from git archives, for macOS and Linux arm64. Only the pins and their checks change. One MESAIL fix: the notify model `JobProgress` is now `PhaseProgress`, because the new `kyckr` handler prelude declares its own `JobProgress` (job progress reports) and the same name failed with YC2004 "JobProgress redeclared".
 - **Tool pins move to the final develop tips** (MSL-REPIN8). `kwyckr` to KWYCKR `66e32dd0`, `kyckr` to KYCKR `f7fe8dc4` (both 26.46.02) and `byckr` to BYCKR `f77f1ec0` (26.45.07). Builds are local, from git archives, for macOS and Linux arm64. Only the pins and their checks change.

@@ -33,7 +33,7 @@ func (handler *InboundErrorHandler) Unavailable(failure *StorageUnavailable) Api
 // @HandlesError
 // @ResponseStatus(500)
 func (handler *InboundErrorHandler) Unexpected(failure error) ApiError {
-	unexpected := &UnexpectedError{}
+	unexpected := &UnexpectedFailure{}
 	return ApiError{Code: handler.unavailable(), Message: handler.message(unexpected, unexpected.Error())}
 }
 
