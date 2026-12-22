@@ -12,7 +12,7 @@ server. It is the rewrite of CADUCEUS.
 - Sign-in through Keycloak (OpenID Connect).
 
 The frontend (Tac) and the backend (Yon) are Go, built with
-`kwyckr` (Tac) and `kyckr` (Yon), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) develop 66e32dd and [KYCKR](https://github.com/d31ma/KYCKR) develop f7fe8dc (both print 26.46.02). Data lives in
+`kwyckr` (Tac) and `kyckr` (Yon), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) develop 89921b6 and [KYCKR](https://github.com/d31ma/KYCKR) develop a3e50c9 (both print 26.46.02). Data lives in
 [BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build f77f1ec, the storage program once called FYLO), one database per service.
 
 ## Status
@@ -65,7 +65,7 @@ is on the system disk, so set `MESAIL_BYCKR_ROOT` to the mount point of another 
 runner's second disk at `/mnt` (`scripts/ci/byckr-root.sh`) and stops when there is none. The check is
 never turned off there.
 
-`scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 66e32dd) and `kyckr` (KYCKR develop f7fe8dc), both version 26.46.02;
+`scripts/gates.sh` needs the pinned `kwyckr` (KWYCKR develop 89921b6) and `kyckr` (KYCKR develop a3e50c9), both version 26.46.02;
 set `MESAIL_KWYCKR` and `MESAIL_KYCKR` to their paths if they are not the pinned copies), `byckr` 26.45.07 (set `MESAIL_BYCKR` to its
 path if it is not the pinned copy), Go 1.27 or newer, and TinyGo with Binaryen for small
 release WebAssembly. BYCKR, KWYCKR and KYCKR have no release for these builds, so `scripts/ci/install-tools.sh`

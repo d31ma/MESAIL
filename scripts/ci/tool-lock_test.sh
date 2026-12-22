@@ -9,11 +9,11 @@ tool_lock_test_byckr_commit() {
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo 66e32dd069d135426dbadc58214b4088f89343f6
+  echo 89921b680d8f394afe74c7a006c969eaaabf1df2
 }
 
 tool_lock_test_kyckr_commit() {
-  echo f7fe8dc415d03a97e15c9168815df01715801144
+  echo a3e50c901af7e955b4de31f21ff315539c7d6800
 }
 
 tool_lock_test_kyckr_message() {
@@ -189,10 +189,10 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
-    "kwyckr macos-arm64") echo dd33ebec843e0ea8c79359cc5e45c4361121dc74c8194440fa9a0fcb6b6e76ab ;;
-    "kyckr macos-arm64") echo 4a4ef150dc118e92f76b04e439f776b7856e270b3b620aa2d6b8b29040e7c46b ;;
-    "kwyckr linux-arm64") echo cdbfbb1f3174a3bb00e3dbaa8785db82735ce148f3719e89570e3f30454a8d61 ;;
-    "kyckr linux-arm64") echo 43f2c28ce032ba6d34f22b8094fe42e42667fd52953167c65cad6c646be3ca4d ;;
+    "kwyckr macos-arm64") echo 8c032a2f0a6535948fdb472ed963ac9360aa239f447275a4ad87bc2652835650 ;;
+    "kyckr macos-arm64") echo 0bffa3a40bce73e98d0524c8f2e5b5b4aab38ade39fb1108185c5f1b5f1756b4 ;;
+    "kwyckr linux-arm64") echo df401bf7c5cb8511d2d1ad04d56c224ef6f138de484ef135699270e3cafa28e0 ;;
+    "kyckr linux-arm64") echo 22c80bfb408e79c2b99317399df530a5d3826c7496b130a4804c28b7c7335454 ;;
   esac
 }
 
