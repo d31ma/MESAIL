@@ -3,7 +3,7 @@ set -euo pipefail
 
 duvay_repository() { echo "https://github.com/d31ma/DUVAY"; }
 pinned_release() { echo "develop"; }
-pinned_commit() { echo "26a8fab19cabebae0364d04b47f78cdf9b6813db"; }
+pinned_commit() { echo "6bfd9a8815bf2c918e6a51a2486f36d484b3aecc"; }
 duvay_version() { echo "26.46.03"; }
 duvay_commit() { echo "${MESAIL_DUVAY_COMMIT:-$(pinned_commit)}"; }
 package_name() { echo "@d31ma/duvay"; }
@@ -11,7 +11,6 @@ package_license() { echo "MIT"; }
 script_name() { echo "duvay-mesail.js"; }
 style_name() { echo "duvay-mesail.css"; }
 layout_name() { echo "duvay-layout.css"; }
-temporary_layout_name() { echo "duvay-layout-temporary.css"; }
 layout_sources() { echo "spacing utilities typography"; }
 bundle_flags() { echo "--target=browser --format=esm --minify"; }
 
@@ -189,15 +188,6 @@ assemble_layout() {
   for name in $(layout_sources); do
     perl "$(vendor_folder)/duvay-utility-filter.pl" "$(vendor_folder)/duvay-layout.txt" < "$source/src/$name.css" || return 1
   done
-  append_temporary_layout
-}
-
-append_temporary_layout() {
-  local file
-  file="$(vendor_folder)/$(temporary_layout_name)"
-  if [ -f "$file" ]; then
-    cat "$file"
-  fi
 }
 
 bundle_layout() {
