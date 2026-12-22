@@ -2,10 +2,10 @@
   <header class="page-head d-flex align-center ga-2">
     <w-icon-btn class="ml-n2 tablet-hidden" icon="arrow-left" aria-label="Back to menu" on:click="adminShell.showMenu()"></w-icon-btn>
     <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="hash" class="icon-sm" aria-hidden="true"></w-icon><span class="text-truncate">Channels</span></h1>
-    <p class="page-topic d-none wide-main-block w-min-w-0 w-flex-1 text-truncate ps-3">{channelList.domain} &middot; visibility and email addresses</p>
+    <p class="page-topic d-none wide-main-block w-min-w-0 w-flex-rest text-truncate ps-3">{channelList.domain} &middot; visibility and email addresses</p>
   </header>
 
-  <div class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto" id="admin-content">
+  <div class="page-scroll w-min-h-0 w-flex-rest overflow-y-auto" id="admin-content">
     <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <div class="note note--email d-flex align-start ga-3 px-4 py-3">
         <w-icon name="mail" class="mt-half" aria-hidden="true"></w-icon>
@@ -34,7 +34,7 @@
         <case :when="'loading'">
           <section class="panel" aria-busy="true" aria-labelledby="channels-loading-title">
             <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-              <h2 id="channels-loading-title" class="section-title w-flex-1">Channels</h2>
+              <h2 id="channels-loading-title" class="section-title w-flex-rest">Channels</h2>
               <span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading channels&hellip;</span>
             </div>
             <w-skeleton-loader type="list-item-avatar-two-line@3" class="d-block px-2 py-2"></w-skeleton-loader>
@@ -43,7 +43,7 @@
         <case :when="'ready'">
           <section class="panel" aria-labelledby="channels-title">
             <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-              <h2 id="channels-title" class="section-title w-flex-1">{channelList.heading}</h2>
+              <h2 id="channels-title" class="section-title w-flex-rest">{channelList.heading}</h2>
               <span class="meta">{channelList.summary}</span>
             </div>
             <table class="data-table w-100 narrow-page-block">

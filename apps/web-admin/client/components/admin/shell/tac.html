@@ -15,9 +15,9 @@
       </nav>
       <aside class="admin-sidebar d-none list-pane-flex tablet-flex flex-column w-min-h-0" aria-label="Admin menu">
         <header class="sidebar-head d-flex align-center ga-2 px-4">
-          <p class="domain-name w-min-w-0 w-flex-1 text-truncate">Mesail admin</p>
+          <p class="domain-name w-min-w-0 w-flex-rest text-truncate">Mesail admin</p>
         </header>
-        <div class="w-flex-1 w-min-h-0 overflow-y-auto px-2 py-3">
+        <div class="w-flex-rest w-min-h-0 overflow-y-auto px-2 py-3">
           <logic :if="adminSession.switchProblem != ''">
             <p class="switch-problem mx-2 mb-3 px-3 py-2" role="alert">
               <switch :value="adminSession.switchProblem">
@@ -59,7 +59,7 @@
           </logic>
         </div>
         <footer class="sidebar-foot d-flex align-center ga-2 px-3 py-2">
-          <span class="w-min-w-0 w-flex-1"><span class="me-name d-block text-truncate">{adminSession.displayName}</span><span class="me-sub d-block text-truncate">{adminSession.username}</span></span>
+          <span class="w-min-w-0 w-flex-rest"><span class="me-name d-block text-truncate">{adminSession.displayName}</span><span class="me-sub d-block text-truncate">{adminSession.username}</span></span>
           <w-icon-btn icon="logout" aria-label="Sign out" title="Sign out" on:click="adminSession.signOut()"></w-icon-btn>
         </footer>
       </aside>

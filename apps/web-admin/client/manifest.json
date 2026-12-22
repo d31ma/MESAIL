@@ -16,7 +16,7 @@
         "package": "@d31ma/duvay",
         "version": "26.46.03",
         "license": "MIT",
-        "sha256": "8579e3ffaf2e7cbe6a145f1bec0954a774a08d8fff7211430f92012b0752b382"
+        "sha256": "ea68eb1ebb17b520f5173907aa555e73b103a3bdf1fa1750c5a974f7166eb830"
       },
       "/shared/vendor/duvay/duvay-mesail.css": {
         "kind": "vendor",

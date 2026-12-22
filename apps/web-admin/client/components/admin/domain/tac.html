@@ -5,10 +5,10 @@
     <logic :if="domainDns.step == 'ready'">
       <span class="d-inline-flex w-flex-none"><span class="tag" :data-color="domainDns.stateColor" :data-variant="domainDns.stateVariant" aria-hidden="true"><w-icon :name="domainDns.stateIcon"></w-icon>{domainDns.stateText}</span><span class="w-sr-only">{domainDns.stateText}</span></span>
     </logic>
-    <p class="page-topic d-none w-min-w-0 w-flex-1 text-truncate ps-3 wide-main-block">DNS setup</p>
+    <p class="page-topic d-none w-min-w-0 w-flex-rest text-truncate ps-3 wide-main-block">DNS setup</p>
   </header>
 
-  <div id="admin-content" class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto">
+  <div id="admin-content" class="page-scroll w-min-h-0 w-flex-rest overflow-y-auto">
     <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <logic :if="adminSession.operator">
         <nav aria-label="Breadcrumb"><p class="crumbs d-flex flex-wrap align-center ga-1"><button type="button" class="crumb-link d-inline-flex align-center" on:click="adminShell.open('domains', adminSession.domainId)">Domains</button><span aria-hidden="true">/</span><span class="w-min-w-0 text-truncate" aria-current="page">{domainDns.name}</span></p></nav>
@@ -93,7 +93,7 @@
                 <div class="d-grid ga-3 pa-4 pa-sm-6">
                   <p class="meta">Type {record.type}<logic :if="record.hasSelector"> · Selector <code class="mono">{record.selector}</code></logic></p>
                   <div class="d-flex align-start ga-2">
-                    <w-text-field label="Host" :value="record.host" readonly class="mono w-min-w-0 w-flex-1" spellcheck="false"></w-text-field>
+                    <w-text-field label="Host" :value="record.host" readonly class="mono w-min-w-0 w-flex-rest" spellcheck="false"></w-text-field>
                     <logic :if="domainCopy.copied == record.host">
                       <w-icon-btn icon="check" class="copied" :aria-label="record.copiedLabel" on:click="domainCopy.copy(record.host)"></w-icon-btn>
                     </logic>
@@ -122,7 +122,7 @@
         </case>
         <case default>
           <section class="panel" aria-labelledby="domain-loading-title" aria-busy="true">
-            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domain-loading-title" class="section-title w-flex-1">DNS records</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading the domain…</span></div>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domain-loading-title" class="section-title w-flex-rest">DNS records</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading the domain…</span></div>
             <w-skeleton-loader type="list-item-two-line@2" class="d-block px-2 py-2"></w-skeleton-loader>
           </section>
         </case>
