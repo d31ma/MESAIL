@@ -186,7 +186,7 @@ sha256_of() {
 assemble_layout() {
   local source="$1" name
   for name in $(layout_sources); do
-    perl "$(vendor_folder)/duvay-layout-filter.pl" "$(vendor_folder)/duvay-layout.txt" < "$source/src/$name.css" || return 1
+    perl "$(vendor_folder)/duvay-utility-filter.pl" "$(vendor_folder)/duvay-layout.txt" < "$source/src/$name.css" || return 1
   done
   cat "$(vendor_folder)/$(layout_name)"
 }

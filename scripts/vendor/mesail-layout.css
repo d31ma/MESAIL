@@ -132,7 +132,7 @@
   display: block;
 }
 
-@media (max-width: 599.98px) {
+@media (width < 600px) {
   .phone-fill-space {
     flex: 1;
   }
@@ -228,7 +228,7 @@
   }
 }
 
-@container page (max-width: 41.98rem) {
+@container page (width < 42rem) {
   .narrow-page-block {
     display: block;
   }

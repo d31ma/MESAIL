@@ -3,19 +3,27 @@ use strict;
 use warnings;
 
 sub main {
+  my %allowed = read_allowed(@ARGV);
   my $css = do { local $/; <STDIN> };
   $css =~ s{/\*.*?\*/}{}gs;
   $css =~ s{\@import[^;]*;}{}g;
-  print filter_rules($css);
+  print filter_rules($css, \%allowed);
+}
+
+sub read_allowed {
+  my ($path) = @_;
+  return () unless defined $path;
+  open my $list, '<', $path or die "duvay-utility-filter: cannot read $path\n";
+  return map { $_ => 1 } grep { length } map { s/\s+$//r } <$list>;
 }
 
 sub filter_rules {
-  my ($text) = @_;
+  my ($text, $allowed) = @_;
   my $result = '';
   while ($text =~ /\G\s*([^{}]+?)\s*\{/gc) {
     my $prelude = $1;
     my $body = read_body(\$text);
-    $result .= keep_rule($prelude, $body);
+    $result .= keep_rule($prelude, $body, $allowed);
   }
   return $result;
 }
@@ -37,15 +45,27 @@ sub read_body {
 }
 
 sub keep_rule {
-  my ($prelude, $body) = @_;
-  return keep_group($prelude, $body) if $prelude =~ /^\@(media|supports)\b/;
-  return "$prelude {$body}\n" if $prelude =~ /^\@/;
+  my ($prelude, $body, $allowed) = @_;
+  return keep_group($prelude, $body, $allowed) if $prelude =~ /^\@(media|supports)\b/;
+  return keep_at_rule($prelude, $body, $allowed) if $prelude =~ /^\@/;
+  return keep_allowed_rule($prelude, $body, $allowed) if %$allowed;
   return keep_style_rule($prelude, $body);
 }
 
+sub keep_at_rule {
+  my ($prelude, $body, $allowed) = @_;
+  return %$allowed ? '' : "$prelude {$body}\n";
+}
+
+sub keep_allowed_rule {
+  my ($prelude, $body, $allowed) = @_;
+  return '' unless $prelude =~ /^\.([\w-]+)$/ && $allowed->{$1};
+  return "$prelude {$body}\n";
+}
+
 sub keep_group {
-  my ($prelude, $body) = @_;
-  my $inner = filter_rules($body);
+  my ($prelude, $body, $allowed) = @_;
+  my $inner = filter_rules($body, $allowed);
   return '' if $inner eq '';
   return "$prelude {\n$inner}\n";
 }
