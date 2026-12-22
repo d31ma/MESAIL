@@ -10,7 +10,7 @@ package_name() { echo "@d31ma/duvay"; }
 package_license() { echo "MIT"; }
 script_name() { echo "duvay-mesail.js"; }
 style_name() { echo "duvay-mesail.css"; }
-layout_name() { echo "duvay-layout.css"; }
+layout_name() { echo "mesail-layout.css"; }
 layout_sources() { echo "spacing utilities typography"; }
 bundle_flags() { echo "--target=browser --format=esm --minify"; }
 
@@ -188,6 +188,7 @@ assemble_layout() {
   for name in $(layout_sources); do
     perl "$(vendor_folder)/duvay-layout-filter.pl" "$(vendor_folder)/duvay-layout.txt" < "$source/src/$name.css" || return 1
   done
+  cat "$(vendor_folder)/$(layout_name)"
 }
 
 bundle_layout() {

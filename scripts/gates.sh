@@ -432,7 +432,7 @@ style_check() {
 }
 
 uses_duvay_layout() {
-  [ -f "$1/client/shared/styles/layout.css" ]
+  grep -q mesail-layout.css "$1/client/shared/styles/app.css"
 }
 
 client_view_check() {
