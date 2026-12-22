@@ -371,3 +371,46 @@ code.mono {
     min-height: var(--ms-touch-min);
   }
 }
+
+@layer utilities {
+  .content-width {
+    max-width: var(--ms-content-max);
+  }
+
+  .main-container {
+    container-type: inline-size;
+    container-name: main;
+  }
+
+  .page-container {
+    container-type: inline-size;
+    container-name: page;
+  }
+
+  @media (min-width: 600px) {
+    .wide-column-2 {
+      grid-column-start: 2;
+    }
+    .wide-column-3 {
+      grid-column-start: 3;
+    }
+    .wide-row-2 {
+      grid-row-start: 2;
+    }
+    .wide-action-columns {
+      grid-template-columns: 1fr auto auto;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .tablet-hidden {
+      display: none;
+    }
+  }
+
+  @container main (min-width: 42rem) {
+    .wide-main-block {
+      display: block;
+    }
+  }
+}

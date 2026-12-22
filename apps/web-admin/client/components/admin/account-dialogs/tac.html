@@ -80,7 +80,7 @@
     <case :when="'done'">
       <w-dialog open :return-focus="accountAction.returnFocusId" class="sheet-dialog" max-width="32rem" :heading="accountAction.doneTitle" heading-level="2" aria-describedby="account-done-text" on:close="accountAction.close()">
         <div class="dialog-text d-grid ga-4">
-          <p class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status"><w-icon name="check" class="top-space-half" aria-hidden="true"></w-icon><span id="account-done-text">{accountAction.doneText}</span></p>
+          <p class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status"><w-icon name="check" class="mt-half" aria-hidden="true"></w-icon><span id="account-done-text">{accountAction.doneText}</span></p>
           <div class="dialog-actions d-flex flex-wrap justify-end ga-2"><w-btn variant="flat" on:click="accountAction.close()">Done</w-btn></div>
         </div>
       </w-dialog>

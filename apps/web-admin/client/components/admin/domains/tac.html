@@ -1,19 +1,19 @@
-<main class="d-flex h-100 shrink-down shrink-across flex-column main-container" aria-labelledby="page-title">
-  <header class="page-head d-flex row-height-tall align-center ga-2">
-    <w-icon-btn icon="arrow-left" aria-label="Back to menu" class="pull-start tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
-    <h1 id="page-title" class="page-title d-flex shrink-across align-center ga-1"><w-icon name="globe" aria-hidden="true"></w-icon><span class="text-truncate">Domains</span></h1>
-    <p class="page-topic d-none shrink-across fill-space text-truncate ps-3 wide-main-block">Operator · all mail domains on this Mesail</p>
+<main class="d-flex h-100 w-min-h-0 w-min-w-0 flex-column main-container" aria-labelledby="page-title">
+  <header class="page-head d-flex w-min-h-13 align-center ga-2">
+    <w-icon-btn icon="arrow-left" aria-label="Back to menu" class="ml-n2 tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
+    <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="globe" aria-hidden="true"></w-icon><span class="text-truncate">Domains</span></h1>
+    <p class="page-topic d-none w-min-w-0 w-flex-1 text-truncate ps-3 wide-main-block">Operator · all mail domains on this Mesail</p>
     <div class="ms-auto d-flex align-center ga-1">
       <w-btn variant="flat" prepend-icon="plus" aria-haspopup="dialog" class="d-none medium-main-inline-flex" on:click="domainAdd.show()">Add domain</w-btn>
       <w-icon-btn icon="plus" aria-label="Add domain" aria-haspopup="dialog" class="medium-main-hidden" on:click="domainAdd.show()"></w-icon-btn>
     </div>
   </header>
 
-  <div id="admin-content" class="page-scroll shrink-down fill-space overflow-y-auto">
-    <div class="page-container mx-auto d-grid w-100 content-width one-column ga-6 pb-10">
+  <div id="admin-content" class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto">
+    <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <div class="note note--info d-flex align-start ga-3 px-4 py-3">
-        <w-icon name="info" class="top-space-half" aria-hidden="true"></w-icon>
-        <div class="d-grid shrink-across ga-1">
+        <w-icon name="info" class="mt-half" aria-hidden="true"></w-icon>
+        <div class="d-grid w-min-w-0 ga-1">
           <p class="strong">Each domain is its own messaging space.</p>
           <p>People chat inside a domain and email across domains. A person in example.com can chat with Bo Lee, but gets email from finn@example.org.</p>
         </div>
@@ -42,7 +42,7 @@
         </case>
         <case :when="'ready'">
           <section class="panel" aria-labelledby="domains-title">
-            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-title" class="section-title fill-space">{domainList.heading}</h2></div>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-title" class="section-title w-flex-1">{domainList.heading}</h2></div>
             <table class="data-table w-100 narrow-page-block">
               <caption class="w-sr-only">Domains, their state and DNS checks</caption>
               <thead class="narrow-page-reader-only">
@@ -50,10 +50,10 @@
               </thead>
               <tbody class="narrow-page-block">
                 <loop :for="row of domainList.rows">
-                  <tr class="domain-row middle-line narrow-page-block narrow-page-sides-4 narrow-page-ends-3" :data-tone="row.tone">
+                  <tr class="domain-row w-align-middle narrow-page-block narrow-page-sides-4 narrow-page-ends-3" :data-tone="row.tone">
                     <td class="px-4 py-3 narrow-page-block narrow-page-sides-0 narrow-page-ends-1 narrow-page-bottom-2"><span class="strong">{row.name}</span></td>
                     <td data-label="State" class="px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
-                      <div class="shrink-across">
+                      <div class="w-min-w-0">
                         <span class="d-inline-flex"><span class="tag" :data-color="row.stateColor" :data-variant="row.stateVariant" aria-hidden="true"><w-icon :name="row.stateIcon"></w-icon>{row.stateText}</span><span class="w-sr-only">{row.stateText}</span></span>
                         <logic :if="row.hasNote"><span class="meta d-block">{row.stateNote}</span></logic>
                       </div>
@@ -65,7 +65,7 @@
                         </loop>
                       </ul>
                     </td>
-                    <td class="hairline-width px-4 py-3 text-right text-no-wrap narrow-page-block narrow-page-full narrow-page-sides-0 narrow-page-top-2 narrow-page-bottom-1 narrow-page-text-start">
+                    <td class="w-width-px px-4 py-3 text-right text-no-wrap narrow-page-block narrow-page-full narrow-page-sides-0 narrow-page-top-2 narrow-page-bottom-1 narrow-page-text-start">
                       <div class="d-flex flex-wrap align-center justify-end ga-2 narrow-page-justify-start">
                         <w-btn :variant="row.actionVariant" size="small" :aria-label="row.actionLabel" :disabled="row.actionOff" on:click="adminShell.open('domain', row.domainId)">{row.actionText}</w-btn>
                       </div>
@@ -76,7 +76,7 @@
             </table>
             <logic :if="domainList.removing">
               <div class="panel-foot d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-                <p class="meta shrink-across grow-from-16" role="status">Mesail removes a domain in the background. This can take a few minutes. Refresh to see when it is gone.</p>
+                <p class="meta w-min-w-0 w-flex-basis-16" role="status">Mesail removes a domain in the background. This can take a few minutes. Refresh to see when it is gone.</p>
                 <w-btn variant="outlined" size="small" prepend-icon="refresh" on:click="domainList.refresh()">Refresh</w-btn>
               </div>
             </logic>
@@ -84,7 +84,7 @@
         </case>
         <case default>
           <section class="panel" aria-labelledby="domains-loading-title" aria-busy="true">
-            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-loading-title" class="section-title fill-space">Domains</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading domains…</span></div>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domains-loading-title" class="section-title w-flex-1">Domains</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading domains…</span></div>
             <w-skeleton-loader type="list-item-two-line@3" class="d-block px-2 py-2"></w-skeleton-loader>
           </section>
         </case>
@@ -92,7 +92,7 @@
 
       <section class="d-grid ga-3" aria-labelledby="legend-title">
         <h2 class="section-title" id="legend-title">What the DNS marks mean</h2>
-        <dl class="legend d-grid one-column gc-4 gr-2 medium-page-label-columns">
+        <dl class="legend d-grid w-grid-cols-1 gc-4 gr-2 medium-page-label-columns">
           <dt><span class="d-inline-flex"><span class="tag" data-color="success" aria-hidden="true"><w-icon name="check"></w-icon>OK</span><span class="w-sr-only">OK</span></span></dt>
           <dd>The record is published and has the right value.</dd>
           <dt><span class="d-inline-flex"><span class="tag" data-color="error" aria-hidden="true"><w-icon name="close"></w-icon>Missing</span><span class="w-sr-only">Missing</span></span></dt>
@@ -113,8 +113,8 @@
         <w-dialog open class="sheet-dialog" max-width="32rem" heading="Domain added" heading-level="2" aria-describedby="domain-added-text" on:close="domainAdd.close()">
           <div class="dialog-text d-grid ga-4">
             <div class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status">
-              <w-icon name="check" class="top-space-half" aria-hidden="true"></w-icon>
-              <div class="d-grid shrink-across ga-1" id="domain-added-text">
+              <w-icon name="check" class="mt-half" aria-hidden="true"></w-icon>
+              <div class="d-grid w-min-w-0 ga-1" id="domain-added-text">
                 <p class="strong">{domainAdd.addedName} is added.</p>
                 <p>Its state is Pending. Mail is not accepted until MX and DKIM are OK.</p>
               </div>
@@ -130,7 +130,7 @@
               </ul>
               <p class="meta">Mesail made a DKIM key just for this domain. The private key stays in the secure key store and is never shown.</p>
             </div>
-            <div class="d-flex wrap-upward align-center justify-end ga-2 phone-column-reverse phone-stretch">
+            <div class="d-flex flex-wrap-reverse align-center justify-end ga-2 phone-column-reverse phone-stretch">
               <w-btn variant="text" on:click="domainAdd.close()">Close</w-btn>
               <w-btn variant="flat" append-icon="chevron-right" on:click="domainAdd.showDns()">Show DNS records</w-btn>
             </div>
@@ -139,8 +139,8 @@
       </case>
       <case :when="'busy'">
         <w-dialog open class="sheet-dialog" max-width="32rem" heading="Add a domain" heading-level="2" aria-describedby="domain-add-text" persistent hide-close>
-          <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
-            <div class="full-row d-grid ga-4">
+          <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+            <div class="w-col-span-full d-grid ga-4">
               <p id="domain-add-text">Add a mail domain. It becomes its own messaging space, with its own members and channels.</p>
               <w-text-field label="Domain name" name="domain" class="mono" readonly :value="domainAdd.name" hint="Use the domain only, without www or @. Letters from any language are fine: bücher.example is saved as xn--bcher-kva.example." persistent-hint autocomplete="off" autocapitalize="none" spellcheck="false"></w-text-field>
               <p class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>{domainAdd.busyText}</p>
@@ -152,9 +152,9 @@
       </case>
       <case default>
         <w-dialog open class="sheet-dialog" max-width="32rem" heading="Add a domain" heading-level="2" aria-describedby="domain-add-text" on:close="domainAdd.close()">
-          <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
+          <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
             <form method="dialog" class="d-contents" aria-label="Add a domain" on:submit="domainAdd.addWith($event.target.elements.domain.value)">
-              <div class="full-row d-grid ga-4">
+              <div class="w-col-span-full d-grid ga-4">
                 <p id="domain-add-text">Add a mail domain. It becomes its own messaging space, with its own members and channels.</p>
                 <logic :if="domainAdd.hasProblem">
                   <w-text-field label="Domain name" name="domain" class="mono" placeholder="example.net" :value="domainAdd.name" :error="domainAdd.problem" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus></w-text-field>

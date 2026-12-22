@@ -1,5 +1,6 @@
 align-baseline
 align-center
+align-content-center
 align-end
 align-self-center
 align-self-start
@@ -21,9 +22,11 @@ flex-column
 flex-column-reverse
 flex-row
 flex-wrap
+flex-wrap-reverse
 font-weight-semibold
 ga-0
 ga-1
+ga-1-half
 ga-10
 ga-2
 ga-3
@@ -31,6 +34,7 @@ ga-4
 ga-5
 ga-6
 ga-8
+ga-half
 ga-md-0
 ga-md-2
 ga-md-3
@@ -64,6 +68,7 @@ gr-5
 gr-6
 gr-8
 h-100
+h-screen
 justify-center
 justify-end
 justify-space-between
@@ -97,6 +102,7 @@ me-5
 me-6
 me-8
 me-auto
+ml-n2
 ms-0
 ms-1
 ms-10
@@ -116,6 +122,7 @@ mt-4
 mt-5
 mt-6
 mt-8
+mt-half
 mx-0
 mx-1
 mx-10
@@ -252,4 +259,24 @@ text-right
 text-start
 text-truncate
 w-100
+w-align-middle
+w-col-span-full
+w-flex-1
+w-flex-basis-10
+w-flex-basis-12
+w-flex-basis-14
+w-flex-basis-16
+w-flex-basis-18
+w-flex-none
+w-grid-cols-1
+w-h-7
+w-justify-items-center
+w-min-h-0
+w-min-h-13
+w-min-h-screen
+w-min-w-0
+w-min-w-13
+w-place-items-center
 w-sr-only
+w-text-break
+w-width-px

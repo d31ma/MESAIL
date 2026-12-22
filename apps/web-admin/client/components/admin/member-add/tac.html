@@ -93,8 +93,8 @@
       <w-dialog open class="sheet-dialog" max-width="32rem" :heading="memberAdd.addedHeading" heading-level="2" aria-describedby="member-added-text" on:close="memberAdd.close()">
         <div class="dialog-text d-grid ga-4">
           <div class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status">
-            <w-icon name="check" class="top-space-half" aria-hidden="true"></w-icon>
-            <div class="d-grid shrink-across ga-1" id="member-added-text">
+            <w-icon name="check" class="mt-half" aria-hidden="true"></w-icon>
+            <div class="d-grid w-min-w-0 ga-1" id="member-added-text">
               <logic :if="memberAdd.existingPerson">
                 <p class="strong">{memberAdd.username} already had a Mesail account</p>
                 <p>{memberAdd.addedFirstName} keeps their password and 2-step code, and sees {memberAdd.domainId} within a minute, with the address <span class="address">{memberAdd.addedAddress}</span>. Mesail did not ask them first.</p>

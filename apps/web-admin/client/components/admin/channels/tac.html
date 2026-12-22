@@ -1,21 +1,21 @@
-<main class="channels main-container d-flex h-100 shrink-down shrink-across flex-column" aria-labelledby="page-title">
+<main class="channels main-container d-flex h-100 w-min-h-0 w-min-w-0 flex-column" aria-labelledby="page-title">
   <header class="page-head d-flex align-center ga-2">
-    <w-icon-btn class="pull-start tablet-hidden" icon="arrow-left" aria-label="Back to menu" on:click="adminShell.showMenu()"></w-icon-btn>
-    <h1 id="page-title" class="page-title d-flex shrink-across align-center ga-1"><w-icon name="hash" class="icon-sm" aria-hidden="true"></w-icon><span class="text-truncate">Channels</span></h1>
-    <p class="page-topic d-none wide-main-block shrink-across fill-space text-truncate ps-3">{channelList.domain} &middot; visibility and email addresses</p>
+    <w-icon-btn class="ml-n2 tablet-hidden" icon="arrow-left" aria-label="Back to menu" on:click="adminShell.showMenu()"></w-icon-btn>
+    <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="hash" class="icon-sm" aria-hidden="true"></w-icon><span class="text-truncate">Channels</span></h1>
+    <p class="page-topic d-none wide-main-block w-min-w-0 w-flex-1 text-truncate ps-3">{channelList.domain} &middot; visibility and email addresses</p>
   </header>
 
-  <div class="page-scroll shrink-down fill-space overflow-y-auto" id="admin-content">
-    <div class="page-container mx-auto d-grid w-100 content-width one-column ga-6 pb-10">
+  <div class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto" id="admin-content">
+    <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <div class="note note--email d-flex align-start ga-3 px-4 py-3">
-        <w-icon name="mail" class="top-space-half" aria-hidden="true"></w-icon>
-        <div class="d-grid shrink-across ga-1">
+        <w-icon name="mail" class="mt-half" aria-hidden="true"></w-icon>
+        <div class="d-grid w-min-w-0 ga-1">
           <p class="strong">A channel can have an email address.</p>
           <p>People outside {channelList.domain} can then email the channel. The address ends with @{channelList.domain} and must not belong to a person or another channel.</p>
         </div>
       </div>
 
-      <form method="dialog" role="search" aria-label="Filter channels" class="d-grid one-column align-end ga-3 extra-page-side-columns" on:submit="channelList.searchWith($event.target.elements.search.value)">
+      <form method="dialog" role="search" aria-label="Filter channels" class="d-grid w-grid-cols-1 align-end ga-3 extra-page-side-columns" on:submit="channelList.searchWith($event.target.elements.search.value)">
         <w-text-field type="search" name="search" label="Search" placeholder="Channel name or address" prepend-inner-icon="search" hide-details autocomplete="off" spellcheck="false" :value="channelList.search"></w-text-field>
         <w-select name="show" label="Show" class="show-select" :value="channelList.show" on:change="channelList.showOnly($event.target.value)">
           <w-option value="all">All channels</w-option>
@@ -34,7 +34,7 @@
         <case :when="'loading'">
           <section class="panel" aria-busy="true" aria-labelledby="channels-loading-title">
             <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-              <h2 id="channels-loading-title" class="section-title fill-space">Channels</h2>
+              <h2 id="channels-loading-title" class="section-title w-flex-1">Channels</h2>
               <span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading channels&hellip;</span>
             </div>
             <w-skeleton-loader type="list-item-avatar-two-line@3" class="d-block px-2 py-2"></w-skeleton-loader>
@@ -43,7 +43,7 @@
         <case :when="'ready'">
           <section class="panel" aria-labelledby="channels-title">
             <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-              <h2 id="channels-title" class="section-title fill-space">{channelList.heading}</h2>
+              <h2 id="channels-title" class="section-title w-flex-1">{channelList.heading}</h2>
               <span class="meta">{channelList.summary}</span>
             </div>
             <table class="data-table w-100 narrow-page-block">
@@ -66,11 +66,11 @@
                 </td>
                 <td data-label="Email address" class="address-cell px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
                   <logic :if="row.hasAddress">
-                    <div class="d-flex shrink-across flex-wrap align-center ga-1"><span class="tag" data-color="email"><w-icon name="mail" aria-hidden="true"></w-icon>Email</span><span class="address shrink-across">{row.emailAddress}</span></div>
+                    <div class="d-flex w-min-w-0 flex-wrap align-center ga-1"><span class="tag" data-color="email"><w-icon name="mail" aria-hidden="true"></w-icon>Email</span><span class="address w-min-w-0">{row.emailAddress}</span></div>
                   </logic>
                   <logic else><span class="subtle">None</span></logic>
                 </td>
-                <td class="hairline-width px-4 py-3 text-right text-no-wrap narrow-page-block narrow-page-full narrow-page-sides-0 narrow-page-top-2 narrow-page-bottom-1 narrow-page-text-start">
+                <td class="w-width-px px-4 py-3 text-right text-no-wrap narrow-page-block narrow-page-full narrow-page-sides-0 narrow-page-top-2 narrow-page-bottom-1 narrow-page-text-start">
                   <div class="d-flex flex-wrap align-center justify-end ga-2 narrow-page-justify-start">
                     <logic :if="row.archived">
                       <w-btn variant="outlined" size="small" :aria-label="row.restoreLabel" :disabled="channelArchive.busy" on:click="channelArchive.restore(row.channelId)">Unarchive</w-btn>
@@ -126,9 +126,9 @@
 
   <logic :if="channelAddress.open">
     <w-dialog open class="sheet-dialog" max-width="32rem" :heading="channelAddress.title" heading-level="2" aria-describedby="channel-address-text" on:close="channelAddress.cancel()">
-      <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
+      <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
         <form method="dialog" class="d-contents" :aria-label="channelAddress.title" on:submit="channelAddress.saveWith($event.target.elements.local.value)">
-          <div class="full-row d-grid ga-4">
+          <div class="w-col-span-full d-grid ga-4">
             <logic :if="channelAddress.problem != ''">
               <w-text-field class="address-field" label="Email address" name="local" autofocus autocomplete="off" autocapitalize="none" spellcheck="false" persistent-hint :suffix="channelAddress.suffix" :hint="channelAddress.help" :error="channelAddress.problem" :value="channelAddress.localPart"></w-text-field>
               <p class="w-sr-only" role="alert">{channelAddress.problem}</p>
@@ -142,7 +142,7 @@
               </logic>
             </logic>
             <div class="note note--email d-flex align-start ga-2 px-3 py-2">
-              <w-icon name="mail" class="icon-sm top-space-half" aria-hidden="true"></w-icon>
+              <w-icon name="mail" class="icon-sm mt-half" aria-hidden="true"></w-icon>
               <p id="channel-address-text">{channelAddress.mailText}</p>
             </div>
           </div>
@@ -158,8 +158,8 @@
 
   <logic :if="channelArchive.open">
     <w-dialog open class="sheet-dialog" max-width="32rem" :heading="channelArchive.title" heading-level="2" aria-describedby="channel-archive-text" on:close="channelArchive.cancel()">
-      <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
-        <div class="full-row d-grid ga-4">
+      <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="w-col-span-full d-grid ga-4">
           <p id="channel-archive-text">Archived channels are read-only and still searchable. Members can read old messages and files, but nobody can post. You can unarchive it later.</p>
           <p class="meta">{channelArchive.addressNote}</p>
           <logic :if="channelArchive.problem != ''">

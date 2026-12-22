@@ -252,3 +252,40 @@ h1 w-icon,
 .icon-xl {
   --ms-icon-size: 2.5rem;
 }
+
+@layer utilities {
+  .pane-frame[data-pane="list"] .list-pane-flex {
+    display: flex;
+  }
+
+  .pane-frame[data-pane="main"] .main-pane-block {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .tablet-block {
+      display: block;
+    }
+    .tablet-flex {
+      display: flex;
+    }
+    .tablet-hidden {
+      display: none;
+    }
+    .tablet-shell-columns {
+      grid-template-columns: 4.25rem 17rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .huge-shell-columns {
+      grid-template-columns: 4.5rem 19rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 2560px) {
+    .widest-shell-columns {
+      grid-template-columns: 4.5rem 21rem minmax(0, 1fr);
+    }
+  }
+}

@@ -1,24 +1,24 @@
-<main class="d-flex h-100 shrink-down shrink-across flex-column main-container" aria-labelledby="page-title">
-  <header class="page-head d-flex row-height-tall align-center ga-2">
-    <w-icon-btn icon="arrow-left" aria-label="Back to menu" class="pull-start tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
-    <h1 id="page-title" class="page-title d-flex shrink-across align-center ga-1"><w-icon name="globe" aria-hidden="true"></w-icon><span class="text-truncate">{domainDns.name}</span></h1>
+<main class="d-flex h-100 w-min-h-0 w-min-w-0 flex-column main-container" aria-labelledby="page-title">
+  <header class="page-head d-flex w-min-h-13 align-center ga-2">
+    <w-icon-btn icon="arrow-left" aria-label="Back to menu" class="ml-n2 tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
+    <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="globe" aria-hidden="true"></w-icon><span class="text-truncate">{domainDns.name}</span></h1>
     <logic :if="domainDns.step == 'ready'">
-      <span class="d-inline-flex keep-size"><span class="tag" :data-color="domainDns.stateColor" :data-variant="domainDns.stateVariant" aria-hidden="true"><w-icon :name="domainDns.stateIcon"></w-icon>{domainDns.stateText}</span><span class="w-sr-only">{domainDns.stateText}</span></span>
+      <span class="d-inline-flex w-flex-none"><span class="tag" :data-color="domainDns.stateColor" :data-variant="domainDns.stateVariant" aria-hidden="true"><w-icon :name="domainDns.stateIcon"></w-icon>{domainDns.stateText}</span><span class="w-sr-only">{domainDns.stateText}</span></span>
     </logic>
-    <p class="page-topic d-none shrink-across fill-space text-truncate ps-3 wide-main-block">DNS setup</p>
+    <p class="page-topic d-none w-min-w-0 w-flex-1 text-truncate ps-3 wide-main-block">DNS setup</p>
   </header>
 
-  <div id="admin-content" class="page-scroll shrink-down fill-space overflow-y-auto">
-    <div class="page-container mx-auto d-grid w-100 content-width one-column ga-6 pb-10">
+  <div id="admin-content" class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto">
+    <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <logic :if="adminSession.operator">
-        <nav aria-label="Breadcrumb"><p class="crumbs d-flex flex-wrap align-center ga-1"><button type="button" class="crumb-link d-inline-flex align-center" on:click="adminShell.open('domains', adminSession.domainId)">Domains</button><span aria-hidden="true">/</span><span class="shrink-across text-truncate" aria-current="page">{domainDns.name}</span></p></nav>
+        <nav aria-label="Breadcrumb"><p class="crumbs d-flex flex-wrap align-center ga-1"><button type="button" class="crumb-link d-inline-flex align-center" on:click="adminShell.open('domains', adminSession.domainId)">Domains</button><span aria-hidden="true">/</span><span class="w-min-w-0 text-truncate" aria-current="page">{domainDns.name}</span></p></nav>
       </logic>
 
       <switch :value="domainDns.step">
         <case :when="'operatorsOnly'">
           <div class="note note--info d-flex align-start ga-3 px-4 py-3" role="status">
-            <w-icon name="info" class="top-space-half" aria-hidden="true"></w-icon>
-            <div class="d-grid shrink-across ga-1">
+            <w-icon name="info" class="mt-half" aria-hidden="true"></w-icon>
+            <div class="d-grid w-min-w-0 ga-1">
               <p class="strong">DNS checks are for operators.</p>
               <p>{domainDns.problemText}</p>
             </div>
@@ -46,8 +46,8 @@
         <case :when="'ready'">
           <logic :if="domainDns.pending">
             <div class="note note--warn d-flex align-start ga-3 px-4 py-3">
-              <w-icon name="alert" class="top-space-half" aria-hidden="true"></w-icon>
-              <div class="d-grid shrink-across ga-1">
+              <w-icon name="alert" class="mt-half" aria-hidden="true"></w-icon>
+              <div class="d-grid w-min-w-0 ga-1">
                 <p class="strong">Mail for {domainDns.name} is not accepted yet.</p>
                 <p>{domainDns.waiting}</p>
               </div>
@@ -60,10 +60,10 @@
             <div class="panel d-grid ga-2 pa-4 pa-sm-6">
               <div class="d-flex flex-wrap align-center gc-4 gr-2">
                 <logic :if="domainDns.checking">
-                  <p class="subtle d-flex grow-from-14 align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Checking 4 records…</p>
+                  <p class="subtle d-flex w-flex-basis-14 align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Checking 4 records…</p>
                 </logic>
                 <logic else>
-                  <p class="subtle d-flex grow-from-14 align-center ga-2" role="status"><w-icon name="clock" class="icon-sm" aria-hidden="true"></w-icon>{domainDns.status}</p>
+                  <p class="subtle d-flex w-flex-basis-14 align-center ga-2" role="status"><w-icon name="clock" class="icon-sm" aria-hidden="true"></w-icon>{domainDns.status}</p>
                 </logic>
                 <logic :if="adminSession.operator">
                   <logic :if="domainDns.checking">
@@ -86,14 +86,14 @@
             <loop :for="record of domainDns.records">
               <section :class="record.cardClass" :aria-labelledby="record.titleId">
                 <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-                  <span class="record-type d-grid row-height-short cell-width-wide center-items px-2" aria-hidden="true">{record.type}</span>
-                  <div class="d-grid shrink-across grow-from-12 gap-half"><h3 :id="record.titleId" class="record-title">{record.title} <span class="w-sr-only">(type {record.type})</span></h3><span class="meta">{record.need}</span></div>
+                  <span class="record-type d-grid w-h-7 w-min-w-13 w-place-items-center px-2" aria-hidden="true">{record.type}</span>
+                  <div class="d-grid w-min-w-0 w-flex-basis-12 ga-half"><h3 :id="record.titleId" class="record-title">{record.title} <span class="w-sr-only">(type {record.type})</span></h3><span class="meta">{record.need}</span></div>
                   <span class="d-inline-flex"><span class="tag" :data-color="record.tagColor" :data-variant="record.tagVariant" aria-hidden="true"><w-icon :name="record.tagIcon"></w-icon>{record.tagText}</span><span class="w-sr-only">{record.tagText}</span></span>
                 </div>
                 <div class="d-grid ga-3 pa-4 pa-sm-6">
                   <p class="meta">Type {record.type}<logic :if="record.hasSelector"> · Selector <code class="mono">{record.selector}</code></logic></p>
                   <div class="d-flex align-start ga-2">
-                    <w-text-field label="Host" :value="record.host" readonly class="mono shrink-across fill-space" spellcheck="false"></w-text-field>
+                    <w-text-field label="Host" :value="record.host" readonly class="mono w-min-w-0 w-flex-1" spellcheck="false"></w-text-field>
                     <logic :if="domainCopy.copied == record.host">
                       <w-icon-btn icon="check" class="copied" :aria-label="record.copiedLabel" on:click="domainCopy.copy(record.host)"></w-icon-btn>
                     </logic>
@@ -114,7 +114,7 @@
             <section class="panel panel--danger" aria-labelledby="danger-title">
               <div class="panel-head px-4 py-3 px-sm-6"><h2 id="danger-title" class="section-title danger-title">Danger zone</h2></div>
               <div class="d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-                <div class="d-grid shrink-across grow-from-16 gap-half"><span class="strong">Remove domain</span><span class="meta">Deletes the domain, its channels, messages and DKIM keys. This cannot be undone.</span></div>
+                <div class="d-grid w-min-w-0 w-flex-basis-16 ga-half"><span class="strong">Remove domain</span><span class="meta">Deletes the domain, its channels, messages and DKIM keys. This cannot be undone.</span></div>
                 <w-btn variant="flat" color="danger" prepend-icon="trash" aria-haspopup="dialog" on:click="domainRemove.start(domainDns.domainId, domainDns.name)">Remove</w-btn>
               </div>
             </section>
@@ -122,7 +122,7 @@
         </case>
         <case default>
           <section class="panel" aria-labelledby="domain-loading-title" aria-busy="true">
-            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domain-loading-title" class="section-title fill-space">DNS records</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading the domain…</span></div>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="domain-loading-title" class="section-title w-flex-1">DNS records</h2><span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading the domain…</span></div>
             <w-skeleton-loader type="list-item-two-line@2" class="d-block px-2 py-2"></w-skeleton-loader>
           </section>
         </case>
@@ -133,8 +133,8 @@
   <logic :if="domainRemove.confirming">
     <logic :if="domainRemove.removing">
       <w-dialog open class="sheet-dialog" max-width="32rem" :heading="domainRemove.heading" heading-level="2" aria-describedby="domain-remove-text" persistent hide-close>
-        <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
-          <div class="full-row d-grid ga-4">
+        <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <div class="w-col-span-full d-grid ga-4">
             <p id="domain-remove-text">This deletes the domain, its channels, its messages and its DKIM keys. Mail to {domainRemove.name} will be refused. This cannot be undone.</p>
             <w-text-field :label="domainRemove.confirmLabel" name="typed" class="mono" readonly :value="domainRemove.typed" autocomplete="off" autocapitalize="none" spellcheck="false"></w-text-field>
             <p class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Removing {domainRemove.name}…</p>
@@ -146,9 +146,9 @@
     </logic>
     <logic else>
       <w-dialog open class="sheet-dialog" max-width="32rem" :heading="domainRemove.heading" heading-level="2" aria-describedby="domain-remove-text" on:close="domainRemove.cancel()">
-        <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
+        <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
           <form method="dialog" class="d-contents" aria-label="Remove domain" on:submit="domainRemove.confirmWith($event.target.elements.typed.value)">
-            <div class="full-row d-grid ga-4">
+            <div class="w-col-span-full d-grid ga-4">
               <p id="domain-remove-text">This deletes the domain, its channels, its messages and its DKIM keys. Mail to {domainRemove.name} will be refused. This cannot be undone.</p>
               <logic :if="domainRemove.problem != ''">
                 <w-alert type="error">{domainRemove.problem}</w-alert>
