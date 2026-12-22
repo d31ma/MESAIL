@@ -160,3 +160,11 @@ w-icon {
     min-height: var(--ms-touch-min);
   }
 }
+
+@layer utilities {
+  @container page (min-width: 32rem) {
+    .large-page-action-columns {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+}

@@ -11,12 +11,12 @@
       "/shared/styles/app.css": {
         "kind": "foundation"
       },
-      "/shared/vendor/duvay/mesail-layout.css": {
+      "/shared/vendor/duvay/duvay-layout.css": {
         "kind": "vendor",
         "package": "@d31ma/duvay",
         "version": "26.46.03",
         "license": "MIT",
-        "sha256": "5deb8d63893c1493e92a1366f5992faba5e941873443f4bb308a3a4e196ea1c3"
+        "sha256": "8579e3ffaf2e7cbe6a145f1bec0954a774a08d8fff7211430f92012b0752b382"
       },
       "/shared/vendor/duvay/duvay-mesail.css": {
         "kind": "vendor",

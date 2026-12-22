@@ -2,22 +2,22 @@
   <a class="skip-link" href="#admin-content">Skip to admin content</a>
   <p class="w-sr-only" role="status" aria-live="polite">{adminShell.announcement}</p>
   <logic :if="adminSession.step == 'ready'">
-    <div class="admin-app pane-frame d-grid screen-height overflow-hidden one-column tablet-shell-columns huge-shell-columns widest-shell-columns" :data-pane="adminShell.pane">
+    <div class="admin-app pane-frame d-grid h-screen overflow-hidden w-grid-cols-1 tablet-shell-columns huge-shell-columns widest-shell-columns" :data-pane="adminShell.pane">
       <nav class="admin-rail d-none tablet-flex flex-column align-center ga-2 py-3" aria-label="Domains">
         <ul class="d-flex flex-column ga-2">
           <logic :if="adminSession.operator">
-            <li><button type="button" class="domain-tile domain-tile--install d-grid center-items" :aria-current="adminShell.flag(adminShell.installView())" title="Whole install" on:click="adminShell.openInstall()"><w-icon name="globe" aria-hidden="true"></w-icon><span class="w-sr-only">Whole install</span></button></li>
+            <li><button type="button" class="domain-tile domain-tile--install d-grid w-place-items-center" :aria-current="adminShell.flag(adminShell.installView())" title="Whole install" on:click="adminShell.openInstall()"><w-icon name="globe" aria-hidden="true"></w-icon><span class="w-sr-only">Whole install</span></button></li>
           </logic>
           <loop :for="tile of adminSession.tiles">
-            <li><button type="button" class="domain-tile d-grid center-items" :aria-current="adminShell.flag(tile.current && !adminShell.installView())" :title="tile.domainId" :aria-label="adminShell.tileLabel(tile.domainId, tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span aria-hidden="true">{tile.initials}</span></button></li>
+            <li><button type="button" class="domain-tile d-grid w-place-items-center" :aria-current="adminShell.flag(tile.current && !adminShell.installView())" :title="tile.domainId" :aria-label="adminShell.tileLabel(tile.domainId, tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span aria-hidden="true">{tile.initials}</span></button></li>
           </loop>
         </ul>
       </nav>
-      <aside class="admin-sidebar d-none list-pane-flex tablet-flex flex-column shrink-down" aria-label="Admin menu">
+      <aside class="admin-sidebar d-none list-pane-flex tablet-flex flex-column w-min-h-0" aria-label="Admin menu">
         <header class="sidebar-head d-flex align-center ga-2 px-4">
-          <p class="domain-name shrink-across fill-space text-truncate">Mesail admin</p>
+          <p class="domain-name w-min-w-0 w-flex-1 text-truncate">Mesail admin</p>
         </header>
-        <div class="fill-space shrink-down overflow-y-auto px-2 py-3">
+        <div class="w-flex-1 w-min-h-0 overflow-y-auto px-2 py-3">
           <logic :if="adminSession.switchProblem != ''">
             <p class="switch-problem mx-2 mb-3 px-3 py-2" role="alert">
               <switch :value="adminSession.switchProblem">
@@ -52,18 +52,18 @@
               <h2 class="section-title px-2" id="admin-switch-title">Your domains</h2>
               <ul class="mt-1 d-flex flex-column ga-1" aria-labelledby="admin-switch-title">
                 <loop :for="tile of adminSession.tiles">
-                  <li><button type="button" class="nav-item d-flex w-100 align-center ga-2 px-2" :aria-current="adminShell.flag(tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span class="domain-mark d-grid center-items" aria-hidden="true">{tile.initials}</span><span class="text-truncate">{tile.domainId}</span></button></li>
+                  <li><button type="button" class="nav-item d-flex w-100 align-center ga-2 px-2" :aria-current="adminShell.flag(tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span class="domain-mark d-grid w-place-items-center" aria-hidden="true">{tile.initials}</span><span class="text-truncate">{tile.domainId}</span></button></li>
                 </loop>
               </ul>
             </div>
           </logic>
         </div>
         <footer class="sidebar-foot d-flex align-center ga-2 px-3 py-2">
-          <span class="shrink-across fill-space"><span class="me-name d-block text-truncate">{adminSession.displayName}</span><span class="me-sub d-block text-truncate">{adminSession.username}</span></span>
+          <span class="w-min-w-0 w-flex-1"><span class="me-name d-block text-truncate">{adminSession.displayName}</span><span class="me-sub d-block text-truncate">{adminSession.username}</span></span>
           <w-icon-btn icon="logout" aria-label="Sign out" title="Sign out" on:click="adminSession.signOut()"></w-icon-btn>
         </footer>
       </aside>
-      <div class="admin-pane d-none main-pane-block tablet-block shrink-across shrink-down overflow-y-auto">
+      <div class="admin-pane d-none main-pane-block tablet-block w-min-w-0 w-min-h-0 overflow-y-auto">
         <switch :value="adminShell.view">
           <case :when="'domains'"><admin-domains hydrate="load" /></case>
           <case :when="'people'"><admin-people hydrate="load" /></case>

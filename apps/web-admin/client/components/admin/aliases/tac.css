@@ -255,3 +255,48 @@ h1 w-icon,
 .data-table {
   border-top: 1px solid var(--w-divider);
 }
+
+@layer utilities {
+  .page-container {
+    container-type: inline-size;
+    container-name: page;
+  }
+
+  @container page (width < 42rem) {
+    .narrow-page-block {
+      display: block;
+    }
+    .narrow-page-flex {
+      display: flex;
+    }
+    .narrow-page-gap {
+      gap: var(--w-space-3);
+    }
+    .narrow-page-align-start {
+      align-items: flex-start;
+    }
+    .narrow-page-ends-1 {
+      padding-block: var(--w-space-1);
+    }
+    .narrow-page-ends-3 {
+      padding-block: var(--w-space-3);
+    }
+    .narrow-page-sides-0 {
+      padding-inline: 0;
+    }
+    .narrow-page-sides-4 {
+      padding-inline: var(--w-space-4);
+    }
+    .narrow-page-reader-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
+}

@@ -363,3 +363,126 @@ h1 w-icon,
     }
   }
 }
+
+@layer utilities {
+  .content-width {
+    max-width: var(--ms-content-max);
+  }
+
+  .main-container {
+    container-type: inline-size;
+    container-name: main;
+  }
+
+  .page-container {
+    container-type: inline-size;
+    container-name: page;
+  }
+
+  @media (width < 600px) {
+    .phone-column-reverse {
+      flex-direction: column-reverse;
+    }
+    .phone-stretch {
+      align-items: stretch;
+    }
+  }
+
+  @media (min-width: 600px) {
+    .wide-column-2 {
+      grid-column-start: 2;
+    }
+    .wide-column-3 {
+      grid-column-start: 3;
+    }
+    .wide-row-2 {
+      grid-row-start: 2;
+    }
+    .wide-action-columns {
+      grid-template-columns: 1fr auto auto;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .tablet-hidden {
+      display: none;
+    }
+  }
+
+  @container main (min-width: 28rem) {
+    .medium-main-hidden {
+      display: none;
+    }
+    .medium-main-inline-flex {
+      display: inline-flex;
+    }
+  }
+
+  @container page (min-width: 28rem) {
+    .medium-page-label-columns {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+  }
+
+  @container main (min-width: 42rem) {
+    .wide-main-block {
+      display: block;
+    }
+  }
+
+  @container page (width < 42rem) {
+    .narrow-page-block {
+      display: block;
+    }
+    .narrow-page-flex {
+      display: flex;
+    }
+    .narrow-page-gap {
+      gap: var(--w-space-3);
+    }
+    .narrow-page-align-start {
+      align-items: flex-start;
+    }
+    .narrow-page-justify-start {
+      justify-content: flex-start;
+    }
+    .narrow-page-ends-1 {
+      padding-block: var(--w-space-1);
+    }
+    .narrow-page-ends-3 {
+      padding-block: var(--w-space-3);
+    }
+    .narrow-page-bottom-1 {
+      padding-bottom: var(--w-space-1);
+    }
+    .narrow-page-bottom-2 {
+      padding-bottom: var(--w-space-2);
+    }
+    .narrow-page-top-2 {
+      padding-top: var(--w-space-2);
+    }
+    .narrow-page-sides-0 {
+      padding-inline: 0;
+    }
+    .narrow-page-sides-4 {
+      padding-inline: var(--w-space-4);
+    }
+    .narrow-page-reader-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+    .narrow-page-text-start {
+      text-align: left;
+    }
+    .narrow-page-full {
+      width: 100%;
+    }
+  }
+}

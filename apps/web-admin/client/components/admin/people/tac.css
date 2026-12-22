@@ -456,3 +456,69 @@ w-menu.member-menu .w-menu.w-menu--anchored > .w-menu-content {
     }
   }
 }
+
+@layer utilities {
+  .content-width {
+    max-width: var(--ms-content-max);
+  }
+
+  .main-container {
+    container-type: inline-size;
+    container-name: main;
+  }
+
+  .page-container {
+    container-type: inline-size;
+    container-name: page;
+  }
+
+  @media (min-width: 768px) {
+    .tablet-hidden {
+      display: none;
+    }
+  }
+
+  @container page (min-width: 40rem) {
+    .extra-page-side-width {
+      flex: 0 0 11rem;
+    }
+  }
+
+  @container main (min-width: 42rem) {
+    .wide-main-block {
+      display: block;
+    }
+  }
+
+  @container page (width < 42rem) {
+    .narrow-page-block {
+      display: block;
+    }
+    .narrow-page-flex {
+      display: flex;
+    }
+    .narrow-page-gap {
+      gap: var(--w-space-3);
+    }
+    .narrow-page-align-center {
+      align-items: center;
+    }
+    .narrow-page-ends-1 {
+      padding-block: var(--w-space-1);
+    }
+    .narrow-page-sides-0 {
+      padding-inline: 0;
+    }
+    .narrow-page-reader-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
+}

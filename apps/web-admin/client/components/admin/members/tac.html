@@ -1,12 +1,12 @@
-<main class="main-container d-flex h-100 shrink-down shrink-across flex-column" aria-labelledby="page-title">
+<main class="main-container d-flex h-100 w-min-h-0 w-min-w-0 flex-column" aria-labelledby="page-title">
   <header class="page-head d-flex align-center ga-2">
-    <w-icon-btn icon="arrow-left" aria-label="Back to the admin menu" class="pull-start tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
-    <h1 id="page-title" class="page-title d-flex shrink-across align-center ga-1"><w-icon name="users" aria-hidden="true"></w-icon><span class="text-truncate">Members</span></h1>
-    <p class="page-topic d-none shrink-across fill-space text-truncate ps-3 wide-main-block">{memberList.domainId} &middot; people who can sign in to this domain</p>
+    <w-icon-btn icon="arrow-left" aria-label="Back to the admin menu" class="ml-n2 tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
+    <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="users" aria-hidden="true"></w-icon><span class="text-truncate">Members</span></h1>
+    <p class="page-topic d-none w-min-w-0 w-flex-1 text-truncate ps-3 wide-main-block">{memberList.domainId} &middot; people who can sign in to this domain</p>
   </header>
 
-  <div class="page-scroll shrink-down fill-space overflow-y-auto" id="admin-content">
-    <div class="page-container mx-auto d-grid w-100 content-width one-column ga-6 pb-10">
+  <div class="page-scroll w-min-h-0 w-flex-1 overflow-y-auto" id="admin-content">
+    <div class="page-container mx-auto d-grid w-100 content-width w-grid-cols-1 ga-6 pb-10">
       <logic :if="memberList.state == 'forbidden'">
         <div class="panel px-4 py-8 px-sm-6">
           <w-empty-state>
@@ -18,8 +18,8 @@
       </logic>
       <logic else>
         <div class="d-flex flex-wrap align-end ga-3">
-          <form method="dialog" role="search" aria-label="Find members" class="d-flex shrink-across grow-from-18 align-end ga-3" on:submit="memberList.searchWith($event.target.elements.query.value)">
-            <w-text-field type="search" name="query" label="Search" placeholder="Name or username" prepend-inner-icon="search" autocomplete="off" hide-details class="shrink-across fill-space" :value="memberList.query"></w-text-field>
+          <form method="dialog" role="search" aria-label="Find members" class="d-flex w-min-w-0 w-flex-basis-18 align-end ga-3" on:submit="memberList.searchWith($event.target.elements.query.value)">
+            <w-text-field type="search" name="query" label="Search" placeholder="Name or username" prepend-inner-icon="search" autocomplete="off" hide-details class="w-min-w-0 w-flex-1" :value="memberList.query"></w-text-field>
             <w-btn variant="outlined" type="submit" :disabled="memberList.state == 'loading'">Search</w-btn>
           </form>
           <w-btn variant="flat" prepend-icon="plus" aria-haspopup="dialog" class="phone-fill-space" on:click="memberAdd.open()">Add member</w-btn>
@@ -35,16 +35,16 @@
               </thead>
               <tbody class="narrow-page-block"><loop :for="row of memberList.rows"><tr class="narrow-page-block">
                 <td class="member-cell px-4 py-2 narrow-page-block narrow-page-sides-0 narrow-page-ends-1">
-                  <div class="d-flex shrink-across align-center ga-3">
+                  <div class="d-flex w-min-w-0 align-center ga-3">
                     <w-avatar size="32" alt="" aria-hidden="true" :text="row.initials"></w-avatar>
-                    <span class="d-grid shrink-across">
-                      <span class="strong wrap-words">{row.name}</span>
+                    <span class="d-grid w-min-w-0">
+                      <span class="strong w-text-break">{row.name}</span>
                       <logic :if="row.you"><span class="meta">You</span></logic>
                       <logic else><span class="meta username">{row.username}</span></logic>
                     </span>
                   </div>
                 </td>
-                <td data-label="Address" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1"><span class="address shrink-across">{row.address}</span></td>
+                <td data-label="Address" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1"><span class="address w-min-w-0">{row.address}</span></td>
                 <td data-label="Role" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
                   <logic :if="row.admin"><span class="tag" data-color="primary">Admin</span></logic>
                   <logic else><span class="meta">Member</span></logic>
@@ -55,28 +55,28 @@
                     <div class="d-grid" role="group" :aria-label="memberList.roleLabel">
                       <p class="w-menu-label">Role in {memberList.domainId}</p>
                       <button type="button" class="w-menu-item member-menu-item" role="menuitemradio" :aria-checked="adminShell.flag(!row.admin)" on:click="memberRole.setRole(row.memberId, row.name, false)">
-                        <span class="d-grid shrink-across fill-space gap-half"><span>Member</span><span class="member-menu-text">Chats and sends email in {memberList.domainId}</span></span>
+                        <span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Member</span><span class="member-menu-text">Chats and sends email in {memberList.domainId}</span></span>
                         <w-icon name="check" class="member-menu-check" aria-hidden="true"></w-icon>
                       </button>
                       <button type="button" class="w-menu-item member-menu-item" role="menuitemradio" :aria-checked="adminShell.flag(row.admin)" on:click="memberRole.setRole(row.memberId, row.name, true)">
-                        <span class="d-grid shrink-across fill-space gap-half"><span>Domain admin</span><span class="member-menu-text">Also manages members and channels of {memberList.domainId}</span></span>
+                        <span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Domain admin</span><span class="member-menu-text">Also manages members and channels of {memberList.domainId}</span></span>
                         <w-icon name="check" class="member-menu-check" aria-hidden="true"></w-icon>
                       </button>
                     </div>
                     <div class="member-menu-group d-grid" role="group" :aria-label="row.accountLabel">
                       <p class="w-menu-label">Account (all domains)</p>
                       <logic :if="row.accountManaged">
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('reset', row.account)"><w-icon name="key" aria-hidden="true"></w-icon><span class="d-grid shrink-across fill-space gap-half"><span>Reset password&hellip;</span><span class="member-menu-text">A new one is chosen at the next sign-in</span></span></button>
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('totp', row.account)"><w-icon name="shield" aria-hidden="true"></w-icon><span class="d-grid shrink-across fill-space gap-half"><span>Remove 2-step code&hellip;</span><span class="member-menu-text">For a lost phone</span></span></button>
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('rename', row.account)"><w-icon name="edit" aria-hidden="true"></w-icon><span class="d-grid shrink-across fill-space gap-half"><span>Change name&hellip;</span><span class="member-menu-text">The same name in every domain</span></span></button>
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('disable', row.account)"><w-icon name="lock" aria-hidden="true"></w-icon><span class="d-grid shrink-across fill-space gap-half"><span>Turn off account&hellip;</span><span class="member-menu-text">Signs out within a minute, in every domain</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('reset', row.account)"><w-icon name="key" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Reset password&hellip;</span><span class="member-menu-text">A new one is chosen at the next sign-in</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('totp', row.account)"><w-icon name="shield" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Remove 2-step code&hellip;</span><span class="member-menu-text">For a lost phone</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('rename', row.account)"><w-icon name="edit" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Change name&hellip;</span><span class="member-menu-text">The same name in every domain</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('disable', row.account)"><w-icon name="lock" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Turn off account&hellip;</span><span class="member-menu-text">Signs out within a minute, in every domain</span></span></button>
                       </logic>
                       <logic else>
-                        <p class="member-menu-note d-flex align-start ga-2 px-3 py-2"><w-icon name="lock" class="top-space-half" aria-hidden="true"></w-icon><span>{row.name} is also a member of a domain you do not manage. Only an Operator, or an admin of all of their domains, can change this account.</span></p>
+                        <p class="member-menu-note d-flex align-start ga-2 px-3 py-2"><w-icon name="lock" class="mt-half" aria-hidden="true"></w-icon><span>{row.name} is also a member of a domain you do not manage. Only an Operator, or an admin of all of their domains, can change this account.</span></p>
                       </logic>
                     </div>
                     <div class="member-menu-group d-grid">
-                      <button type="button" class="w-menu-item member-menu-item member-menu-danger" aria-haspopup="dialog" on:click="memberRole.askRemove(row.memberId, row.name, row.address)"><w-icon name="trash" aria-hidden="true"></w-icon><span class="d-grid shrink-across fill-space gap-half"><span>Remove from {memberList.domainId}&hellip;</span><span class="member-menu-text">The account and other domains stay</span></span></button>
+                      <button type="button" class="w-menu-item member-menu-item member-menu-danger" aria-haspopup="dialog" on:click="memberRole.askRemove(row.memberId, row.name, row.address)"><w-icon name="trash" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-1 ga-half"><span>Remove from {memberList.domainId}&hellip;</span><span class="member-menu-text">The account and other domains stay</span></span></button>
                     </div>
                   </w-menu>
                 </td>
@@ -92,8 +92,8 @@
           <case :when="'ready'"></case>
           <case :when="'onlyYou'">
             <div class="note note--info d-flex flex-wrap align-start ga-3 px-4 py-3">
-              <w-icon name="users" class="top-space-half" aria-hidden="true"></w-icon>
-              <div class="d-grid shrink-across grow-from-16 ga-1">
+              <w-icon name="users" class="mt-half" aria-hidden="true"></w-icon>
+              <div class="d-grid w-min-w-0 w-flex-basis-16 ga-1">
                 <p class="strong">You are the only member</p>
                 <p>Add people by their username. People who already use Mesail in another domain keep their password.</p>
               </div>
@@ -135,14 +135,14 @@
           </case>
           <case default>
             <section class="panel" aria-busy="true" aria-labelledby="members-loading-title">
-              <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="members-loading-title" class="section-title fill-space">Members</h2><p class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading members&hellip;</p></div>
+              <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6"><h2 id="members-loading-title" class="section-title w-flex-1">Members</h2><p class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading members&hellip;</p></div>
               <w-skeleton-loader type="list-item-avatar-two-line@3" class="d-block px-2 py-2"></w-skeleton-loader>
             </section>
           </case>
         </switch>
 
         <logic :if="accountAction.notice != ''">
-          <p class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status"><w-icon name="check" class="top-space-half" aria-hidden="true"></w-icon><span>{accountAction.notice}</span></p>
+          <p class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status"><w-icon name="check" class="mt-half" aria-hidden="true"></w-icon><span>{accountAction.notice}</span></p>
         </logic>
         <p class="meta">Changes reach a person within a minute. An account action (password, 2-step code, name, turn off) changes the person&rsquo;s sign-in in every domain, so only an admin of all their domains, or an Operator, may do it.</p>
 

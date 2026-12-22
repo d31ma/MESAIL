@@ -4,8 +4,8 @@
     <p class="subtle">An alias is another address for a member, such as sales@{aliasForm.domainId}. Mail to it reaches the member.</p>
     <logic :if="aliasForm.listProblem != ''">
       <div class="note note--info d-flex align-start ga-3 px-4 py-3" role="status">
-        <w-icon name="info" class="top-space-half" aria-hidden="true"></w-icon>
-        <div class="d-grid shrink-across ga-1">
+        <w-icon name="info" class="mt-half" aria-hidden="true"></w-icon>
+        <div class="d-grid w-min-w-0 ga-1">
           <p class="strong">The member list could not load.</p>
           <p>You can add an alias when the list loads. Reload the page to try again.</p>
         </div>
@@ -15,7 +15,7 @@
       <form method="dialog" class="d-grid ga-4" aria-labelledby="aliases-title" on:submit="aliasForm.addWith($event.target.elements.address.value, $event.target.elements.member.value)">
         <w-text-field label="Alias address" name="address" placeholder="sales" autocomplete="off" persistent-hint :suffix="aliasForm.suffix()" :hint="aliasForm.addressHint()" :error="aliasForm.addressError(aliasForm.problem)" :value="aliasForm.address"></w-text-field>
         <p class="w-sr-only" role="alert">{aliasForm.addressError(aliasForm.problem)}</p>
-        <div class="d-grid gap-snug">
+        <div class="d-grid ga-1-half">
           <label class="aliases-label" for="alias-member">Member</label>
           <span class="select-box position-relative d-block">
             <select class="aliases-select w-100" id="alias-member" name="member" aria-describedby="alias-member-error" :aria-invalid="adminShell.flag(aliasForm.problem == 'noMember')">
@@ -56,7 +56,7 @@
     </logic>
     <div role="status">
       <logic :if="aliasForm.status != ''">
-        <p class="note note--ok d-flex align-start ga-2 px-3 py-2"><w-icon name="check" class="top-space-half" aria-hidden="true"></w-icon><span class="shrink-across wrap-words">{aliasForm.status}</span></p>
+        <p class="note note--ok d-flex align-start ga-2 px-3 py-2"><w-icon name="check" class="mt-half" aria-hidden="true"></w-icon><span class="w-min-w-0 w-text-break">{aliasForm.status}</span></p>
       </logic>
     </div>
   </div>
@@ -68,7 +68,7 @@
       </thead>
       <tbody class="narrow-page-block"><loop :for="alias of aliasForm.added"><tr class="narrow-page-block narrow-page-sides-4 narrow-page-ends-3">
         <td class="px-4 py-3 narrow-page-block narrow-page-sides-0 narrow-page-ends-1"><span class="address">{alias.address}</span></td>
-        <td data-label="Reaches" class="px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1"><span class="shrink-across">{alias.memberName}</span></td>
+        <td data-label="Reaches" class="px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1"><span class="w-min-w-0">{alias.memberName}</span></td>
       </tr></loop></tbody>
     </table>
   </logic>

@@ -163,3 +163,9 @@
 .gate-main .w-btn {
   min-height: var(--ms-control-lg);
 }
+
+@layer utilities {
+  .auth-width {
+    max-width: var(--ms-auth-card-max);
+  }
+}

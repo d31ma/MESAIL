@@ -10,7 +10,7 @@
         </switch>
       </w-alert>
     </logic>
-    <form method="dialog" class="d-grid one-column align-start ga-3 large-page-action-columns" aria-label="Name an admin" on:submit="memberAdd.nameFirstAdmin(domainDns.domainId, $event.target.elements.username.value)">
+    <form method="dialog" class="d-grid w-grid-cols-1 align-start ga-3 large-page-action-columns" aria-label="Name an admin" on:submit="memberAdd.nameFirstAdmin(domainDns.domainId, $event.target.elements.username.value)">
       <logic :if="memberAdd.firstAdmin && memberAdd.usernameProblem != ''">
         <w-text-field label="Username" name="username" placeholder="dan" :suffix="domainDns.addressSuffix" autocomplete="off" autocapitalize="none" spellcheck="false" required :value="memberAdd.username" :error="memberAdd.usernameProblem"></w-text-field>
       </logic>
