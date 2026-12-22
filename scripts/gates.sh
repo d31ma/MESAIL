@@ -424,15 +424,15 @@ client_checks() {
 
 style_check() {
   local root="$1" app="$2"
-  if uses_duvay_layout "$app"; then
-    "$root/scripts/ci/no-tailwind.sh" "$app/client"
+  if has_tailwind_blocks "$app"; then
+    (cd "$root/tools/styles" && go run . --check --app "$(basename "$app")")
     return
   fi
-  (cd "$root/tools/styles" && go run . --check --app "$(basename "$app")")
+  "$root/scripts/ci/no-tailwind.sh" "$app/client"
 }
 
-uses_duvay_layout() {
-  grep -q duvay-layout.css "$1/client/shared/styles/app.css"
+has_tailwind_blocks() {
+  grep -rq --include='*.css' --exclude-dir=vendor tachyon-generated-tailwind "$1/client"
 }
 
 client_view_check() {

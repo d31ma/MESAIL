@@ -11,6 +11,13 @@
       "/shared/styles/app.css": {
         "kind": "foundation"
       },
+      "/shared/vendor/duvay/duvay-layout.css": {
+        "kind": "vendor",
+        "package": "@d31ma/duvay",
+        "version": "26.46.03",
+        "license": "MIT",
+        "sha256": "930a0297d9c98f7e6b9c9aab58e9d25f2755e5a7f383d7dfa18d59a27198efd4"
+      },
       "/shared/vendor/duvay/duvay-mesail.css": {
         "kind": "vendor",
         "package": "@d31ma/duvay",

@@ -57,6 +57,10 @@ func run(settings options, log io.Writer) error {
 	if err != nil {
 		return err
 	}
+	folders, err = stillTailwind(noTailwindCheck(client), folders)
+	if err != nil {
+		return err
+	}
 	components, err := buildComponents(tool, folders)
 	if err != nil {
 		return err

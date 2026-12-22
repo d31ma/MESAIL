@@ -6,6 +6,7 @@ align-self-center
 align-self-start
 align-start
 align-stretch
+bottom-0
 d-block
 d-contents
 d-flex
@@ -21,6 +22,7 @@ d-sm-none
 flex-column
 flex-column-reverse
 flex-row
+flex-shrink-0
 flex-wrap
 flex-wrap-reverse
 font-weight-semibold
@@ -69,6 +71,7 @@ gr-6
 gr-8
 h-100
 h-screen
+inset-0
 justify-center
 justify-end
 justify-space-between
@@ -123,6 +126,8 @@ mt-5
 mt-6
 mt-8
 mt-half
+mt-n1
+mw-100
 mx-0
 mx-1
 mx-10
@@ -133,6 +138,7 @@ mx-5
 mx-6
 mx-8
 mx-auto
+mx-n2
 my-0
 my-1
 my-10
@@ -253,11 +259,13 @@ py-sm-4
 py-sm-5
 py-sm-6
 py-sm-8
+rounded-md
 text-center
 text-no-wrap
 text-right
 text-start
 text-truncate
+top-0
 w-100
 w-align-middle
 w-col-span-full
@@ -271,6 +279,8 @@ w-flex-rest
 w-grid-cols-1
 w-h-7
 w-justify-items-center
+w-line-clamp-2
+w-line-clamp-3
 w-min-h-0
 w-min-h-13
 w-min-h-screen
