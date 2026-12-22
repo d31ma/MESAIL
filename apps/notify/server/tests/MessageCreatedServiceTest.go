@@ -145,7 +145,7 @@ func (test *MessageCreatedServiceTest) TestApplySpillsRecipientsBeyondTheBudgetA
 	Assert.Equals(19, written)
 	Assert.Equals(1, len(waiting))
 	Assert.Equals(5, len(waiting[0].Recipients))
-	Assert.Equals(JobProgress{Written: 6, Done: 1, More: false}, progress)
+	Assert.Equals(PhaseProgress{Written: 6, Done: 1, More: false}, progress)
 	Assert.Equals(24, len(test.kinds(domainId, "msg_1")))
 }
 

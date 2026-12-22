@@ -41,7 +41,7 @@ func (test *FanoutServiceTest) TestProcessFinishesASpilledFanout() {
 	progress, err := test.service().Process(domainId, 25)
 	waiting, _ := test.queue().Waiting(domainId, 10)
 	Assert.IsTrue(err == nil, "process failed")
-	Assert.Equals(JobProgress{Written: 5, Done: 1, More: false}, progress)
+	Assert.Equals(PhaseProgress{Written: 5, Done: 1, More: false}, progress)
 	Assert.Equals(4, len(test.stored(domainId)))
 	Assert.Equals(0, len(waiting))
 }
@@ -52,8 +52,8 @@ func (test *FanoutServiceTest) TestProcessStopsAtTheWriteBudget() {
 	first, err := test.service().Process(domainId, 3)
 	second, again := test.service().Process(domainId, 25)
 	Assert.IsTrue(err == nil && again == nil, "process failed")
-	Assert.Equals(JobProgress{Written: 3, Done: 0, More: true}, first)
-	Assert.Equals(JobProgress{Written: 3, Done: 1, More: false}, second)
+	Assert.Equals(PhaseProgress{Written: 3, Done: 0, More: true}, first)
+	Assert.Equals(PhaseProgress{Written: 3, Done: 1, More: false}, second)
 	Assert.Equals(4, len(test.stored(domainId)))
 }
 
@@ -62,6 +62,6 @@ func (test *FanoutServiceTest) TestProcessKeepsToTheGivenDomain() {
 	test.spilled(domainId)
 	progress, err := test.service().Process(NotifyTestSetup{}.Domain(), 25)
 	Assert.IsTrue(err == nil, "process failed")
-	Assert.Equals(JobProgress{}, progress)
+	Assert.Equals(PhaseProgress{}, progress)
 	Assert.Equals(0, len(test.stored(domainId)))
 }

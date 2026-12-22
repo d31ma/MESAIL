@@ -21,18 +21,18 @@ type PushService struct {
 	states *NotificationStatesService
 }
 
-func (service *PushService) Deliver(domainId string, records []NotificationRecord, writeBudget int) (JobProgress, error) {
+func (service *PushService) Deliver(domainId string, records []NotificationRecord, writeBudget int) (PhaseProgress, error) {
 	budget := JobBudget{Writes: writeBudget, Deadline: time.Now().Add(service.deliverTime())}
 	return service.deliverWithin(domainId, records, budget)
 }
 
-func (service *PushService) RunPending(domainId string, budget JobBudget) (JobProgress, error) {
+func (service *PushService) RunPending(domainId string, budget JobBudget) (PhaseProgress, error) {
 	records, failure := service.store.FindPendingPushes(domainId, budget.Writes)
 	progress, problem := service.deliverWithin(domainId, records, budget)
 	return service.withMore(progress, service.full(len(records), budget.Writes)), cmp.Or(failure, problem)
 }
 
-func (service *PushService) deliverWithin(domainId string, records []NotificationRecord, budget JobBudget) (JobProgress, error) {
+func (service *PushService) deliverWithin(domainId string, records []NotificationRecord, budget JobBudget) (PhaseProgress, error) {
 	targets, keysMissing := service.targets.ForPlatforms()
 	presences, presenceFailure := service.presenceUnless(keysMissing, domainId, records)
 	return service.deliverAll(records, targets, presences, service.budgetAfter(presenceFailure, budget))
@@ -61,8 +61,8 @@ func (service *PushService) budgetAfter(presenceFailure error, budget JobBudget)
 	return budget
 }
 
-func (service *PushService) deliverAll(records []NotificationRecord, targets map[string]webpush.Target, presences map[string]Presence, budget JobBudget) (JobProgress, error) {
-	progress := JobProgress{}
+func (service *PushService) deliverAll(records []NotificationRecord, targets map[string]webpush.Target, presences map[string]Presence, budget JobBudget) (PhaseProgress, error) {
+	progress := PhaseProgress{}
 	failures := []error{}
 	for _, record := range records {
 		step, failure := service.handle(record, targets, presences, service.remaining(budget, progress))
@@ -71,14 +71,14 @@ func (service *PushService) deliverAll(records []NotificationRecord, targets map
 	return progress, cmp.Or(failures...)
 }
 
-func (service *PushService) handle(record NotificationRecord, targets map[string]webpush.Target, presences map[string]Presence, remaining JobBudget) (JobProgress, error) {
+func (service *PushService) handle(record NotificationRecord, targets map[string]webpush.Target, presences map[string]Presence, remaining JobBudget) (PhaseProgress, error) {
 	if remaining.Writes < 1 || time.Now().After(remaining.Deadline) {
-		return JobProgress{More: true}, nil
+		return PhaseProgress{More: true}, nil
 	}
 	return service.push(record, targets, presences[record.MemberId], remaining.Writes)
 }
 
-func (service *PushService) push(record NotificationRecord, targets map[string]webpush.Target, presence Presence, writeLimit int) (JobProgress, error) {
+func (service *PushService) push(record NotificationRecord, targets map[string]webpush.Target, presence Presence, writeLimit int) (PhaseProgress, error) {
 	decision := notify.PushRules{}.Decide(presence.State, presence.DoNotDisturbUntil, time.Now())
 	return service.byDecision(record, service.withTargets(decision, targets), targets, writeLimit)
 }
@@ -90,19 +90,19 @@ func (service *PushService) withTargets(decision string, targets map[string]webp
 	return decision
 }
 
-func (service *PushService) byDecision(record NotificationRecord, decision string, targets map[string]webpush.Target, writeLimit int) (JobProgress, error) {
+func (service *PushService) byDecision(record NotificationRecord, decision string, targets map[string]webpush.Target, writeLimit int) (PhaseProgress, error) {
 	if decision != (notify.PushDecisions{}).Send() {
 		return service.skip(record)
 	}
 	return service.send(record, targets, writeLimit)
 }
 
-func (service *PushService) skip(record NotificationRecord) (JobProgress, error) {
+func (service *PushService) skip(record NotificationRecord) (PhaseProgress, error) {
 	failure := service.store.PatchPush(record, service.states.PushSkipped(), record.PushAttempts)
-	return JobProgress{Written: 1, Skipped: 1, Done: 1}, failure
+	return PhaseProgress{Written: 1, Skipped: 1, Done: 1}, failure
 }
 
-func (service *PushService) send(record NotificationRecord, targets map[string]webpush.Target, writeLimit int) (JobProgress, error) {
+func (service *PushService) send(record NotificationRecord, targets map[string]webpush.Target, writeLimit int) (PhaseProgress, error) {
 	result, failure := service.sender.Send(record, targets, writeLimit-1)
 	outcome := service.strongest(result.Outcomes)
 	attempts := record.PushAttempts + service.extraAttempt(outcome)
@@ -168,8 +168,8 @@ func (service *PushService) patchUnless(failure error, record NotificationRecord
 	return service.store.PatchPush(record, state, attempts)
 }
 
-func (service *PushService) progressFor(state string, removed int) JobProgress {
-	byState := map[string]JobProgress{
+func (service *PushService) progressFor(state string, removed int) PhaseProgress {
+	byState := map[string]PhaseProgress{
 		service.states.PushSent():    {Pushed: 1},
 		service.states.PushPending(): {More: true},
 	}
@@ -178,20 +178,20 @@ func (service *PushService) progressFor(state string, removed int) JobProgress {
 	return progress
 }
 
-func (service *PushService) countedAs(byState map[string]JobProgress, state string) JobProgress {
+func (service *PushService) countedAs(byState map[string]PhaseProgress, state string) PhaseProgress {
 	progress, found := byState[state]
 	if !found {
-		return JobProgress{Skipped: 1}
+		return PhaseProgress{Skipped: 1}
 	}
 	return progress
 }
 
-func (service *PushService) remaining(budget JobBudget, progress JobProgress) JobBudget {
+func (service *PushService) remaining(budget JobBudget, progress PhaseProgress) JobBudget {
 	return JobBudget{Writes: budget.Writes - progress.Written, Deadline: budget.Deadline}
 }
 
-func (service *PushService) added(total JobProgress, step JobProgress) JobProgress {
-	return JobProgress{
+func (service *PushService) added(total PhaseProgress, step PhaseProgress) PhaseProgress {
+	return PhaseProgress{
 		Written: total.Written + step.Written,
 		Pushed:  total.Pushed + step.Pushed,
 		Skipped: total.Skipped + step.Skipped,
@@ -204,7 +204,7 @@ func (service *PushService) full(waiting int, limit int) bool {
 	return waiting > 0 && waiting >= limit
 }
 
-func (service *PushService) withMore(progress JobProgress, more bool) JobProgress {
+func (service *PushService) withMore(progress PhaseProgress, more bool) PhaseProgress {
 	progress.More = progress.More || more
 	return progress
 }

@@ -1,4 +1,4 @@
-type JobProgress struct {
+type PhaseProgress struct {
 	Written int  `json:"written"`
 	Pushed  int  `json:"pushed"`
 	Skipped int  `json:"skipped"`

@@ -15,21 +15,21 @@ type FanoutService struct {
 	writer *FanoutWriterService
 }
 
-func (service *FanoutService) Process(domainId string, writeBudget int) (JobProgress, error) {
+func (service *FanoutService) Process(domainId string, writeBudget int) (PhaseProgress, error) {
 	records, failure := service.queue.Waiting(domainId, service.waitingLimit())
 	progress, failure := service.processUnless(failure, domainId, records, writeBudget)
 	return service.withMore(progress, len(records)), failure
 }
 
-func (service *FanoutService) processUnless(failure error, domainId string, records []FanoutRecord, writeBudget int) (JobProgress, error) {
+func (service *FanoutService) processUnless(failure error, domainId string, records []FanoutRecord, writeBudget int) (PhaseProgress, error) {
 	if failure != nil {
-		return JobProgress{}, failure
+		return PhaseProgress{}, failure
 	}
 	return service.processAll(domainId, records, writeBudget)
 }
 
-func (service *FanoutService) processAll(domainId string, records []FanoutRecord, writeBudget int) (JobProgress, error) {
-	progress := JobProgress{}
+func (service *FanoutService) processAll(domainId string, records []FanoutRecord, writeBudget int) (PhaseProgress, error) {
+	progress := PhaseProgress{}
 	var failure error
 	for _, record := range records {
 		step, problem := service.processWithin(failure, domainId, record, writeBudget-progress.Written)
@@ -38,14 +38,14 @@ func (service *FanoutService) processAll(domainId string, records []FanoutRecord
 	return progress, failure
 }
 
-func (service *FanoutService) processWithin(failure error, domainId string, record FanoutRecord, room int) (JobProgress, error) {
+func (service *FanoutService) processWithin(failure error, domainId string, record FanoutRecord, room int) (PhaseProgress, error) {
 	if failure != nil || room < service.minimumRoom() {
-		return JobProgress{}, failure
+		return PhaseProgress{}, failure
 	}
 	return service.processOne(domainId, record, room)
 }
 
-func (service *FanoutService) processOne(domainId string, record FanoutRecord, room int) (JobProgress, error) {
+func (service *FanoutService) processOne(domainId string, record FanoutRecord, room int) (PhaseProgress, error) {
 	payload, recipients, failure := service.queue.Read(record)
 	batch, failure := service.resumeUnless(failure, domainId, payload, recipients)
 	result, failure := service.writeUnless(failure, batch, room-service.saveWrites())
@@ -74,8 +74,8 @@ func (service *FanoutService) saveUnless(failure error, record FanoutRecord, res
 	return service.queue.Save(record, result.Remaining)
 }
 
-func (service *FanoutService) progressOf(result FanoutResult) JobProgress {
-	return JobProgress{Written: result.Written + service.saveWrites(), Done: service.finished(result)}
+func (service *FanoutService) progressOf(result FanoutResult) PhaseProgress {
+	return PhaseProgress{Written: result.Written + service.saveWrites(), Done: service.finished(result)}
 }
 
 func (service *FanoutService) finished(result FanoutResult) int {
@@ -85,13 +85,13 @@ func (service *FanoutService) finished(result FanoutResult) int {
 	return 0
 }
 
-func (service *FanoutService) added(total JobProgress, step JobProgress) JobProgress {
+func (service *FanoutService) added(total PhaseProgress, step PhaseProgress) PhaseProgress {
 	total.Written += step.Written
 	total.Done += step.Done
 	return total
 }
 
-func (service *FanoutService) withMore(progress JobProgress, waiting int) JobProgress {
+func (service *FanoutService) withMore(progress PhaseProgress, waiting int) PhaseProgress {
 	progress.More = progress.Done < waiting || waiting == service.waitingLimit()
 	return progress
 }

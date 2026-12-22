@@ -49,7 +49,7 @@ func (service *JobRunService) visit(domainId string, remaining JobBudget) (JobRe
 		Pushed:     pushed.Pushed,
 		Skipped:    pushed.Skipped,
 		Summarized: summarized.Done,
-		More:       service.anyMore([]JobProgress{fannedOut, pushed, summarized}, left),
+		More:       service.anyMore([]PhaseProgress{fannedOut, pushed, summarized}, left),
 	}
 	return report, remaining.Writes - left.Writes, cmp.Or(fanoutFailure, pushFailure, summaryFailure)
 }
@@ -58,8 +58,8 @@ func (service *JobRunService) less(budget JobBudget, written int) JobBudget {
 	return JobBudget{Writes: budget.Writes - written, Deadline: budget.Deadline}
 }
 
-func (service *JobRunService) anyMore(phases []JobProgress, left JobBudget) bool {
-	return left.Writes < 1 || slices.ContainsFunc(phases, func(phase JobProgress) bool { return phase.More })
+func (service *JobRunService) anyMore(phases []PhaseProgress, left JobBudget) bool {
+	return left.Writes < 1 || slices.ContainsFunc(phases, func(phase PhaseProgress) bool { return phase.More })
 }
 
 func (service *JobRunService) added(total JobReport, step JobReport) JobReport {

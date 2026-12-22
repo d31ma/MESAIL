@@ -18,7 +18,7 @@ type SummaryService struct {
 	timestamps *TimestampService
 }
 
-func (service *SummaryService) Run(domainId string, budget JobBudget) (JobProgress, error) {
+func (service *SummaryService) Run(domainId string, budget JobBudget) (PhaseProgress, error) {
 	due, failure := service.store.FindDueSummaries(domainId, time.Now().Unix(), service.readLimit())
 	batches := service.batches(due)
 	members, problem := service.members.ForMembers(domainId, service.memberIds(batches))
@@ -57,15 +57,15 @@ func (service *SummaryService) memberIds(batches []SummaryBatch) []string {
 	return memberIds
 }
 
-func (service *SummaryService) runUnless(failure error, batches []SummaryBatch, members map[string]MemberSettingsRecord, budget JobBudget) (JobProgress, error) {
+func (service *SummaryService) runUnless(failure error, batches []SummaryBatch, members map[string]MemberSettingsRecord, budget JobBudget) (PhaseProgress, error) {
 	if failure != nil {
-		return JobProgress{}, failure
+		return PhaseProgress{}, failure
 	}
 	return service.runAll(batches, members, budget)
 }
 
-func (service *SummaryService) runAll(batches []SummaryBatch, members map[string]MemberSettingsRecord, budget JobBudget) (JobProgress, error) {
-	progress := JobProgress{}
+func (service *SummaryService) runAll(batches []SummaryBatch, members map[string]MemberSettingsRecord, budget JobBudget) (PhaseProgress, error) {
+	progress := PhaseProgress{}
 	failures := []error{}
 	for _, batch := range batches {
 		step, failure := service.handle(batch, members[batch.MemberId], service.remaining(budget, progress))
@@ -74,34 +74,34 @@ func (service *SummaryService) runAll(batches []SummaryBatch, members map[string
 	return progress, cmp.Or(failures...)
 }
 
-func (service *SummaryService) handle(batch SummaryBatch, member MemberSettingsRecord, remaining JobBudget) (JobProgress, error) {
+func (service *SummaryService) handle(batch SummaryBatch, member MemberSettingsRecord, remaining JobBudget) (PhaseProgress, error) {
 	if remaining.Writes < len(batch.Records)+service.emails.Writes() || time.Now().After(remaining.Deadline) {
-		return JobProgress{More: true}, nil
+		return PhaseProgress{More: true}, nil
 	}
 	return service.summarize(batch, member)
 }
 
-func (service *SummaryService) summarize(batch SummaryBatch, member MemberSettingsRecord) (JobProgress, error) {
+func (service *SummaryService) summarize(batch SummaryBatch, member MemberSettingsRecord) (PhaseProgress, error) {
 	summarizedAt := service.timestamps.Now()
 	return service.byPreference(batch, member, summarizedAt)
 }
 
-func (service *SummaryService) byPreference(batch SummaryBatch, member MemberSettingsRecord, summarizedAt string) (JobProgress, error) {
+func (service *SummaryService) byPreference(batch SummaryBatch, member MemberSettingsRecord, summarizedAt string) (PhaseProgress, error) {
 	if member.EmailSummaryAfterMinutes > 0 && member.PrimaryAddress != "" && len(member.PrimaryAddress) <= service.emails.MostAddressBytes() {
 		return service.send(batch, member, summarizedAt)
 	}
 	return service.cancel(batch)
 }
 
-func (service *SummaryService) send(batch SummaryBatch, member MemberSettingsRecord, summarizedAt string) (JobProgress, error) {
+func (service *SummaryService) send(batch SummaryBatch, member MemberSettingsRecord, summarizedAt string) (PhaseProgress, error) {
 	_, failure := service.emails.Send(member, batch.Records)
 	failure = service.markUnless(failure, batch.Records, summarizedAt)
-	return JobProgress{Written: service.emails.Writes() + len(batch.Records), Done: 1}, failure
+	return PhaseProgress{Written: service.emails.Writes() + len(batch.Records), Done: 1}, failure
 }
 
-func (service *SummaryService) cancel(batch SummaryBatch) (JobProgress, error) {
+func (service *SummaryService) cancel(batch SummaryBatch) (PhaseProgress, error) {
 	failure := service.markAll(batch.Records, "")
-	return JobProgress{Written: len(batch.Records)}, failure
+	return PhaseProgress{Written: len(batch.Records)}, failure
 }
 
 func (service *SummaryService) markUnless(failure error, records []NotificationRecord, summarizedAt string) error {
@@ -119,12 +119,12 @@ func (service *SummaryService) markAll(records []NotificationRecord, summarizedA
 	return cmp.Or(failures...)
 }
 
-func (service *SummaryService) remaining(budget JobBudget, progress JobProgress) JobBudget {
+func (service *SummaryService) remaining(budget JobBudget, progress PhaseProgress) JobBudget {
 	return JobBudget{Writes: budget.Writes - progress.Written, Deadline: budget.Deadline}
 }
 
-func (service *SummaryService) added(total JobProgress, step JobProgress) JobProgress {
-	return JobProgress{Written: total.Written + step.Written, Done: total.Done + step.Done, More: total.More || step.More}
+func (service *SummaryService) added(total PhaseProgress, step PhaseProgress) PhaseProgress {
+	return PhaseProgress{Written: total.Written + step.Written, Done: total.Done + step.Done, More: total.More || step.More}
 }
 
 func (service *SummaryService) readLimit() int {
