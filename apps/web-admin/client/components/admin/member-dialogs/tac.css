@@ -139,30 +139,3 @@ w-icon {
     min-height: var(--ms-touch-min);
   }
 }
-
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
-@layer utilities {
-  .contents {
-    display: contents;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .justify-end {
-    justify-content: flex-end;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .gap-4 {
-    gap: calc(var(--spacing, 0.25rem) * 4);
-  }
-}
-/* @tachyon-generated-tailwind:end */

@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-06T05:31:55Z"
+    "builtAt": "2026-12-22T22:08:07Z"
   },
   "inputs": {
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",
@@ -293,6 +293,7 @@
     "src/icons.js": "8363441825a8215b9294daac8c76f5b1e45f3a9b6aafaeeb79d863727e6f398e",
     "src/motion.css": "f8a310223f88d04779a2b8a011608f00151a19c9b5c29a93d7765bde29c76c21",
     "src/reset.css": "d2438578d676bdc4094d1ef26354eae56ea363f2d357ba0f0d5db89e20c1578d",
+    "src/spacing.css": "2489479cd26671f48aff3774abac9a6cf1aa5ee99cf9b4b5b898c11288a8a49b",
     "src/themes.css": "2bb456cd9af9e3c1223bc68566ade772dbaaba0c8ec576858365a05a5ceee7e6",
     "src/tokens.css": "80c9094884f088bbe1cb98d508c665354105caa2f838b2163bfb130a7e2c8574",
     "src/typography.css": "c32ca77882bf8531891720200b555f34a5e2e67a120f07f16f25191182708ba6",
@@ -301,6 +302,7 @@
   "outputs": {
     "duvay-mesail.js": "b97f59f79fc8ad568005277f5082159acbf9f0a7658c07051ac3a0c99ea6cef6",
     "duvay-mesail.css": "79e6e0db9bede688fb0896529cac3f7cb94a1e5f2be263273e05564a1301dfc8",
+    "duvay-layout.css": "d52a9cb78a8d5496c1aa1c660bd632341c0b930971be19cfda7ff93c0c79bb9e",
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7"
   }
 }

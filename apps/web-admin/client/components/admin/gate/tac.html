@@ -1,13 +1,13 @@
-<div class="gate grid min-h-dvh content-center justify-items-center gap-6 px-4 py-8">
-  <p class="gate-brand inline-flex items-center gap-2"><span class="gate-mark" aria-hidden="true"></span><span class="gate-name">Mesail</span><span class="gate-tag">Admin</span></p>
-  <main class="gate-card grid w-full max-w-(--ms-auth-card-max) gap-6 p-4 sm:p-6" id="admin-content" aria-labelledby="gate-title">
+<div class="gate d-grid screen-height-least center-rows center-across ga-6 px-4 py-8">
+  <p class="gate-brand d-inline-flex align-center ga-2"><span class="gate-mark" aria-hidden="true"></span><span class="gate-name">Mesail</span><span class="gate-tag">Admin</span></p>
+  <main class="gate-card d-grid w-100 auth-width ga-6 pa-4 pa-sm-6" id="admin-content" aria-labelledby="gate-title">
     <switch :value="adminSession.step">
       <case :when="'noRights'">
-        <div class="grid gap-2">
+        <div class="d-grid ga-2">
           <h1 class="gate-title" id="gate-title">You need admin rights</h1>
           <p class="gate-lead">{adminSession.displayName} is not an admin of any domain and is not an Operator. Ask an admin of your domain, or the Operator of this Mesail install.</p>
         </div>
-        <div class="grid gap-3">
+        <div class="d-grid ga-3">
           <w-btn variant="flat" block size="large" class="gate-main" href="/">Open Mesail</w-btn>
           <w-btn variant="outlined" block on:click="adminSession.signOut()">Sign out</w-btn>
         </div>
@@ -15,14 +15,14 @@
       <case default>
         <switch :value="adminSession.problem">
           <case :when="'noDomain'">
-            <div class="grid gap-2">
+            <div class="d-grid ga-2">
               <h1 class="gate-title" id="gate-title">No domain yet</h1>
               <p class="gate-lead">Your password is right, but your account is not in any domain yet. An admin adds you to a domain. Then sign in again.</p>
             </div>
             <w-btn variant="flat" block size="large" class="gate-main" on:click="adminSession.changeAddress()">Back to sign-in</w-btn>
           </case>
           <case default>
-            <div class="grid gap-2">
+            <div class="d-grid ga-2">
               <h1 class="gate-title" id="gate-title">Sign in to Mesail admin</h1>
               <p class="gate-lead">Domain admins and Operators use the same username and password as in Mesail.</p>
             </div>
@@ -43,16 +43,16 @@
                 <w-alert type="error">The username, password or 2-step code is not right. Check them and try again.</w-alert>
               </case>
               <case :when="'notMember'">
-                <div class="gate-note gate-note--warn grid gap-3" role="alert">
+                <div class="gate-note gate-note--warn d-grid ga-3" role="alert">
                   <p><span class="gate-strong">You are not a member of {adminSession.loginDomain}</span><br>Your password is right. Sign in with your username only to open your default domain.</p>
-                  <div class="flex flex-wrap gap-2">
+                  <div class="d-flex flex-wrap ga-2">
                     <w-btn variant="flat" on:click="adminSession.useUsernameOnly()">Sign in as {adminSession.loginUsername}</w-btn>
                     <w-btn variant="text" on:click="adminSession.changeAddress()">Change the address</w-btn>
                   </div>
                 </div>
               </case>
             </switch>
-            <form method="dialog" class="grid gap-4" aria-label="Sign in" on:submit="adminSession.signInWith($event.target.elements.login.value, $event.target.elements.password.value, $event.target.elements.code.value)">
+            <form method="dialog" class="d-grid ga-4" aria-label="Sign in" on:submit="adminSession.signInWith($event.target.elements.login.value, $event.target.elements.password.value, $event.target.elements.code.value)">
               <logic :if="adminSession.problem == 'loginMissing'">
                 <w-text-field label="Username or email address" name="login" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ana or ana@example.com" :value="adminSession.login" error="Type your username, like ana, or your full address, like ana@example.com."></w-text-field>
               </logic>

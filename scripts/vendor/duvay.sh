@@ -10,6 +10,8 @@ package_name() { echo "@d31ma/duvay"; }
 package_license() { echo "MIT"; }
 script_name() { echo "duvay-mesail.js"; }
 style_name() { echo "duvay-mesail.css"; }
+layout_name() { echo "duvay-layout.css"; }
+layout_sources() { echo "spacing utilities typography"; }
 bundle_flags() { echo "--target=browser --format=esm --minify"; }
 
 fail() {
@@ -181,6 +183,19 @@ sha256_of() {
   shasum -a 256 "$1" | cut -d' ' -f1
 }
 
+assemble_layout() {
+  local source="$1" name
+  for name in $(layout_sources); do
+    perl "$(vendor_folder)/duvay-layout-filter.pl" "$(vendor_folder)/duvay-layout.txt" < "$source/src/$name.css" || return 1
+  done
+}
+
+bundle_layout() {
+  local source="$1" work="$2"
+  assemble_layout "$source" > "$work/layout.css" || return 1
+  (cd "$work" && bun build layout.css --minify --outfile="out/$(layout_name)")
+}
+
 style_inputs() {
   local source="$1" styles_file="$2" name
   for name in $(core_styles "$source"); do
@@ -188,6 +203,9 @@ style_inputs() {
   done
   for name in $(ordered_styles "$source" "$styles_file"); do
     echo "src/components/$name.css"
+  done
+  for name in $(layout_sources); do
+    echo "src/$name.css"
   done
 }
 
@@ -204,7 +222,7 @@ input_hashes() {
 
 output_hashes() {
   local work="$1" file
-  for file in "$(script_name)" "$(style_name)" LICENSE; do
+  for file in "$(script_name)" "$(style_name)" "$(layout_name)" LICENSE; do
     echo "$file $(sha256_of "$work/out/$file")"
   done
 }
@@ -260,6 +278,7 @@ build_into() {
   ordered_styles "$source" "$styles_file" > /dev/null
   run_step bundle-script bundle_script "$source" "$work" "$components_file"
   run_step bundle-styles bundle_styles "$source" "$work" "$styles_file"
+  run_step bundle-layout bundle_layout "$source" "$work"
   run_step license copy_license "$source" "$work"
   run_step provenance write_provenance "$source" "$work" "$components_file" "$styles_file" "$built_at"
 }
@@ -288,12 +307,15 @@ report_difference() {
 }
 
 manifest_entries() {
-  local output="$1" script_path style_path
+  local output="$1" script_path style_path layout_path
   script_path="/shared/vendor/duvay/$(script_name)"
   style_path="/shared/vendor/duvay/$(style_name)"
+  layout_path="/shared/vendor/duvay/$(layout_name)"
   jq -n \
     --arg script "$script_path" \
     --arg style "$style_path" \
+    --arg layout "$layout_path" \
+    --arg layout_sha "$(sha256_of "$output/$(layout_name)")" \
     --arg package "$(package_name)" \
     --arg version "$(duvay_version)" \
     --arg license "$(package_license)" \
@@ -301,7 +323,8 @@ manifest_entries() {
     --arg style_sha "$(sha256_of "$output/$(style_name)")" \
     '{scripts: [$script],
       scriptSources: {($script): {package: $package, version: $version, license: $license, sha256: $script_sha}},
-      styleSources: {($style): {kind: "vendor", package: $package, version: $version, license: $license, sha256: $style_sha}}}'
+      styleSources: {($style): {kind: "vendor", package: $package, version: $version, license: $license, sha256: $style_sha},
+        ($layout): {kind: "vendor", package: $package, version: $version, license: $license, sha256: $layout_sha}}}'
 }
 
 parse_arguments() {

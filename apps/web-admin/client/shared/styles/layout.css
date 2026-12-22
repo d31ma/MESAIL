@@ -1,0 +1,288 @@
+.pull-start {
+  margin-left: calc(var(--w-space-2) * -1);
+}
+
+.gap-half {
+  gap: calc(var(--w-space-1) / 2);
+}
+
+.gap-snug {
+  gap: calc(var(--w-space-1) * 1.5);
+}
+
+.top-space-half {
+  margin-top: calc(var(--w-space-1) / 2);
+}
+
+.shrink-across {
+  min-width: 0;
+}
+
+.shrink-down {
+  min-height: 0;
+}
+
+.fill-space {
+  flex: 1;
+}
+
+.keep-size {
+  flex: none;
+}
+
+.wrap-upward {
+  flex-wrap: wrap-reverse;
+}
+
+.grow-from-10 {
+  flex: 1 1 10rem;
+}
+
+.grow-from-12 {
+  flex: 1 1 12rem;
+}
+
+.grow-from-14 {
+  flex: 1 1 14rem;
+}
+
+.grow-from-16 {
+  flex: 1 1 16rem;
+}
+
+.grow-from-18 {
+  flex: 1 1 18rem;
+}
+
+.one-column {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.full-row {
+  grid-column: 1 / -1;
+}
+
+.center-rows {
+  align-content: center;
+}
+
+.center-across {
+  justify-items: center;
+}
+
+.center-items {
+  place-items: center;
+}
+
+.middle-line {
+  vertical-align: middle;
+}
+
+.wrap-words {
+  overflow-wrap: break-word;
+}
+
+.row-height-short {
+  height: calc(var(--w-space-1) * 7);
+}
+
+.screen-height {
+  height: 100dvh;
+}
+
+.screen-height-least {
+  min-height: 100dvh;
+}
+
+.row-height-tall {
+  min-height: calc(var(--w-space-1) * 13);
+}
+
+.cell-width-wide {
+  min-width: calc(var(--w-space-1) * 13);
+}
+
+.auth-width {
+  max-width: var(--ms-auth-card-max);
+}
+
+.content-width {
+  max-width: var(--ms-content-max);
+}
+
+.hairline-width {
+  width: 1px;
+}
+
+.main-container {
+  container-type: inline-size;
+  container-name: main;
+}
+
+.page-container {
+  container-type: inline-size;
+  container-name: page;
+}
+
+.pane-frame[data-pane="list"] .list-pane-flex {
+  display: flex;
+}
+
+.pane-frame[data-pane="main"] .main-pane-block {
+  display: block;
+}
+
+@media (max-width: 599.98px) {
+  .phone-fill-space {
+    flex: 1;
+  }
+  .phone-column-reverse {
+    flex-direction: column-reverse;
+  }
+  .phone-stretch {
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 600px) {
+  .wide-column-1 {
+    grid-column-start: 1;
+  }
+  .wide-column-2 {
+    grid-column-start: 2;
+  }
+  .wide-column-3 {
+    grid-column-start: 3;
+  }
+  .wide-row-2 {
+    grid-row-start: 2;
+  }
+  .wide-action-columns {
+    grid-template-columns: 1fr auto auto;
+  }
+  .wide-justify-start {
+    justify-self: flex-start;
+  }
+}
+
+@media (min-width: 768px) {
+  .tablet-block {
+    display: block;
+  }
+  .tablet-flex {
+    display: flex;
+  }
+  .tablet-hidden {
+    display: none;
+  }
+  .tablet-shell-columns {
+    grid-template-columns: 4.25rem 17rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1920px) {
+  .huge-shell-columns {
+    grid-template-columns: 4.5rem 19rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 2560px) {
+  .widest-shell-columns {
+    grid-template-columns: 4.5rem 21rem minmax(0, 1fr);
+  }
+}
+
+@container main (min-width: 28rem) {
+  .medium-main-hidden {
+    display: none;
+  }
+  .medium-main-inline-flex {
+    display: inline-flex;
+  }
+}
+
+@container page (min-width: 28rem) {
+  .medium-page-label-columns {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
+
+@container page (min-width: 32rem) {
+  .large-page-action-columns {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@container page (min-width: 40rem) {
+  .extra-page-side-width {
+    flex: 0 0 11rem;
+  }
+  .extra-page-side-columns {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+  }
+}
+
+@container main (min-width: 42rem) {
+  .wide-main-block {
+    display: block;
+  }
+}
+
+@container page (max-width: 41.98rem) {
+  .narrow-page-block {
+    display: block;
+  }
+  .narrow-page-flex {
+    display: flex;
+  }
+  .narrow-page-gap {
+    gap: var(--w-space-3);
+  }
+  .narrow-page-align-center {
+    align-items: center;
+  }
+  .narrow-page-align-start {
+    align-items: flex-start;
+  }
+  .narrow-page-justify-start {
+    justify-content: flex-start;
+  }
+  .narrow-page-ends-1 {
+    padding-block: var(--w-space-1);
+  }
+  .narrow-page-ends-3 {
+    padding-block: var(--w-space-3);
+  }
+  .narrow-page-bottom-1 {
+    padding-bottom: var(--w-space-1);
+  }
+  .narrow-page-bottom-2 {
+    padding-bottom: var(--w-space-2);
+  }
+  .narrow-page-top-2 {
+    padding-top: var(--w-space-2);
+  }
+  .narrow-page-sides-0 {
+    padding-inline: 0;
+  }
+  .narrow-page-sides-4 {
+    padding-inline: var(--w-space-4);
+  }
+  .narrow-page-reader-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  .narrow-page-text-start {
+    text-align: left;
+  }
+  .narrow-page-full {
+    width: 100%;
+  }
+}
