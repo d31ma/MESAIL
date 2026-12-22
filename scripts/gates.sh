@@ -417,9 +417,22 @@ client_checks() {
   root="$(repository_root)"
   name="$(basename "$app")"
   run_step "$name duvay" "$log" "$root/scripts/vendor/duvay.sh" --check --app "$name" || status=1
-  run_step "$name styles" "$log" sh -c "cd '$root/tools/styles' && go run . --check --app '$name'" || status=1
+  run_step "$name styles" "$log" style_check "$root" "$app" || status=1
   run_step "$name views" "$log" client_view_check "$app" || status=1
   return "$status"
+}
+
+style_check() {
+  local root="$1" app="$2"
+  if uses_duvay_layout "$app"; then
+    "$root/scripts/ci/no-tailwind.sh" "$app/client"
+    return
+  fi
+  (cd "$root/tools/styles" && go run . --check --app "$(basename "$app")")
+}
+
+uses_duvay_layout() {
+  [ -f "$1/client/shared/styles/layout.css" ]
 }
 
 client_view_check() {
@@ -529,6 +542,7 @@ shared_gates() {
   run_step "gofmt role files" "$folder/gofmt.log" role_files_formatted "$root" || status=1
   run_step "kit sync" "$folder/kit-sync.log" "$root/scripts/kit-sync.sh" --check || status=1
   run_step "shared tools" "$folder/shared-tools.log" "$root/scripts/ci/shared-tools_test.sh" || status=1
+  run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind_test.sh" || status=1
   run_step "release version" "$folder/release-version.log" "$root/scripts/release/release-version_test.sh" || status=1
   run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1

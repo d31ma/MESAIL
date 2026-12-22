@@ -1,5 +1,7 @@
 @layer duvay, theme, base, components, utilities;
 @import "../vendor/duvay/duvay-mesail.css" layer(duvay);
+@import "../vendor/duvay/duvay-layout.css" layer(utilities);
+@import "./layout.css" layer(utilities);
 
 :root {
   color-scheme: light;

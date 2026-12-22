@@ -1,21 +1,21 @@
-<main class="channels @container/main flex h-full min-h-0 min-w-0 flex-col" aria-labelledby="page-title">
-  <header class="page-head flex items-center gap-2">
-    <w-icon-btn class="-ml-2 min-[768px]:hidden" icon="arrow-left" aria-label="Back to menu" on:click="adminShell.showMenu()"></w-icon-btn>
-    <h1 id="page-title" class="page-title flex min-w-0 items-center gap-1"><w-icon name="hash" class="icon-sm" aria-hidden="true"></w-icon><span class="truncate">Channels</span></h1>
-    <p class="page-topic hidden @2xl/main:block min-w-0 flex-1 truncate pl-3">{channelList.domain} &middot; visibility and email addresses</p>
+<main class="channels main-container d-flex h-100 shrink-down shrink-across flex-column" aria-labelledby="page-title">
+  <header class="page-head d-flex align-center ga-2">
+    <w-icon-btn class="pull-start tablet-hidden" icon="arrow-left" aria-label="Back to menu" on:click="adminShell.showMenu()"></w-icon-btn>
+    <h1 id="page-title" class="page-title d-flex shrink-across align-center ga-1"><w-icon name="hash" class="icon-sm" aria-hidden="true"></w-icon><span class="text-truncate">Channels</span></h1>
+    <p class="page-topic d-none wide-main-block shrink-across fill-space text-truncate ps-3">{channelList.domain} &middot; visibility and email addresses</p>
   </header>
 
-  <div class="page-scroll min-h-0 flex-1 overflow-y-auto" id="admin-content">
-    <div class="@container/page mx-auto grid w-full max-w-(--ms-content-max) grid-cols-[minmax(0,1fr)] gap-6 pb-10">
-      <div class="note note--email flex items-start gap-3 px-4 py-3">
-        <w-icon name="mail" class="mt-0.5" aria-hidden="true"></w-icon>
-        <div class="grid min-w-0 gap-1">
+  <div class="page-scroll shrink-down fill-space overflow-y-auto" id="admin-content">
+    <div class="page-container mx-auto d-grid w-100 content-width one-column ga-6 pb-10">
+      <div class="note note--email d-flex align-start ga-3 px-4 py-3">
+        <w-icon name="mail" class="top-space-half" aria-hidden="true"></w-icon>
+        <div class="d-grid shrink-across ga-1">
           <p class="strong">A channel can have an email address.</p>
           <p>People outside {channelList.domain} can then email the channel. The address ends with @{channelList.domain} and must not belong to a person or another channel.</p>
         </div>
       </div>
 
-      <form method="dialog" role="search" aria-label="Filter channels" class="grid grid-cols-1 items-end gap-3 @xl/page:grid-cols-[minmax(0,1fr)_14rem]" on:submit="channelList.searchWith($event.target.elements.search.value)">
+      <form method="dialog" role="search" aria-label="Filter channels" class="d-grid one-column align-end ga-3 extra-page-side-columns" on:submit="channelList.searchWith($event.target.elements.search.value)">
         <w-text-field type="search" name="search" label="Search" placeholder="Channel name or address" prepend-inner-icon="search" hide-details autocomplete="off" spellcheck="false" :value="channelList.search"></w-text-field>
         <w-select name="show" label="Show" class="show-select" :value="channelList.show" on:change="channelList.showOnly($event.target.value)">
           <w-option value="all">All channels</w-option>
@@ -33,45 +33,45 @@
       <switch :value="channelList.state">
         <case :when="'loading'">
           <section class="panel" aria-busy="true" aria-labelledby="channels-loading-title">
-            <div class="panel-head flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-              <h2 id="channels-loading-title" class="section-title flex-1">Channels</h2>
-              <span class="meta flex items-center gap-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading channels&hellip;</span>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
+              <h2 id="channels-loading-title" class="section-title fill-space">Channels</h2>
+              <span class="meta d-flex align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Loading channels&hellip;</span>
             </div>
-            <w-skeleton-loader type="list-item-avatar-two-line@3" class="block px-2 py-2"></w-skeleton-loader>
+            <w-skeleton-loader type="list-item-avatar-two-line@3" class="d-block px-2 py-2"></w-skeleton-loader>
           </section>
         </case>
         <case :when="'ready'">
           <section class="panel" aria-labelledby="channels-title">
-            <div class="panel-head flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-              <h2 id="channels-title" class="section-title flex-1">{channelList.heading}</h2>
+            <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
+              <h2 id="channels-title" class="section-title fill-space">{channelList.heading}</h2>
               <span class="meta">{channelList.summary}</span>
             </div>
-            <table class="data-table w-full @max-2xl/page:block">
-              <caption class="sr-only">Channels of {channelList.domain}</caption>
-              <thead class="@max-2xl/page:sr-only">
-                <tr><th scope="col" class="px-4 py-2">Channel</th><th scope="col" class="px-4 py-2">Visibility</th><th scope="col" class="px-4 py-2">Email address</th><th scope="col" class="px-4 py-2"><span class="sr-only">Actions</span></th></tr>
+            <table class="data-table w-100 narrow-page-block">
+              <caption class="w-sr-only">Channels of {channelList.domain}</caption>
+              <thead class="narrow-page-reader-only">
+                <tr><th scope="col" class="px-4 py-2">Channel</th><th scope="col" class="px-4 py-2">Visibility</th><th scope="col" class="px-4 py-2">Email address</th><th scope="col" class="px-4 py-2"><span class="w-sr-only">Actions</span></th></tr>
               </thead>
-              <tbody class="@max-2xl/page:block"><loop :for="row of channelList.rows"><tr :class="row.rowClass">
-                <td class="channel-lead px-4 py-3 @max-2xl/page:block @max-2xl/page:px-0 @max-2xl/page:py-1 @max-2xl/page:pb-2">
-                  <span class="strong flex items-center gap-1"><w-icon :name="row.nameIcon" class="icon-sm" aria-hidden="true"></w-icon>{row.name}</span>
-                  <span class="meta block">{row.topic}</span>
+              <tbody class="narrow-page-block"><loop :for="row of channelList.rows"><tr :class="row.rowClass">
+                <td class="channel-lead px-4 py-3 narrow-page-block narrow-page-sides-0 narrow-page-ends-1 narrow-page-bottom-2">
+                  <span class="strong d-flex align-center ga-1"><w-icon :name="row.nameIcon" class="icon-sm" aria-hidden="true"></w-icon>{row.name}</span>
+                  <span class="meta d-block">{row.topic}</span>
                 </td>
-                <td data-label="Visibility" class="px-4 py-3 @max-2xl/page:flex @max-2xl/page:items-start @max-2xl/page:gap-3 @max-2xl/page:px-0 @max-2xl/page:py-1">
-                  <div class="flex flex-wrap gap-1">
-                    <span class="inline-flex"><span class="tag" :data-variant="row.chipVariant" aria-hidden="true"><w-icon :name="row.visibilityIcon"></w-icon>{row.visibilityText}</span><span class="sr-only">{row.visibilityText}</span></span>
+                <td data-label="Visibility" class="px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
+                  <div class="d-flex flex-wrap ga-1">
+                    <span class="d-inline-flex"><span class="tag" :data-variant="row.chipVariant" aria-hidden="true"><w-icon :name="row.visibilityIcon"></w-icon>{row.visibilityText}</span><span class="w-sr-only">{row.visibilityText}</span></span>
                     <logic :if="row.archived">
-                      <span class="inline-flex"><span class="tag" data-color="warning" aria-hidden="true"><w-icon name="eye-off"></w-icon>Archived, read-only</span><span class="sr-only">Archived, read-only</span></span>
+                      <span class="d-inline-flex"><span class="tag" data-color="warning" aria-hidden="true"><w-icon name="eye-off"></w-icon>Archived, read-only</span><span class="w-sr-only">Archived, read-only</span></span>
                     </logic>
                   </div>
                 </td>
-                <td data-label="Email address" class="address-cell px-4 py-3 @max-2xl/page:flex @max-2xl/page:items-start @max-2xl/page:gap-3 @max-2xl/page:px-0 @max-2xl/page:py-1">
+                <td data-label="Email address" class="address-cell px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
                   <logic :if="row.hasAddress">
-                    <div class="flex min-w-0 flex-wrap items-center gap-1"><span class="tag" data-color="email"><w-icon name="mail" aria-hidden="true"></w-icon>Email</span><span class="address min-w-0">{row.emailAddress}</span></div>
+                    <div class="d-flex shrink-across flex-wrap align-center ga-1"><span class="tag" data-color="email"><w-icon name="mail" aria-hidden="true"></w-icon>Email</span><span class="address shrink-across">{row.emailAddress}</span></div>
                   </logic>
                   <logic else><span class="subtle">None</span></logic>
                 </td>
-                <td class="w-px px-4 py-3 text-right whitespace-nowrap @max-2xl/page:block @max-2xl/page:w-full @max-2xl/page:px-0 @max-2xl/page:pt-2 @max-2xl/page:pb-1 @max-2xl/page:text-left">
-                  <div class="flex flex-wrap items-center justify-end gap-2 @max-2xl/page:justify-start">
+                <td class="hairline-width px-4 py-3 text-right text-no-wrap narrow-page-block narrow-page-full narrow-page-sides-0 narrow-page-top-2 narrow-page-bottom-1 narrow-page-text-start">
+                  <div class="d-flex flex-wrap align-center justify-end ga-2 narrow-page-justify-start">
                     <logic :if="row.archived">
                       <w-btn variant="outlined" size="small" :aria-label="row.restoreLabel" :disabled="channelArchive.busy" on:click="channelArchive.restore(row.channelId)">Unarchive</w-btn>
                     </logic>
@@ -83,12 +83,12 @@
                 </td>
               </tr></loop></tbody>
             </table>
-            <div class="meta panel-foot flex flex-wrap items-center gap-2 px-4 py-3 sm:px-6"><span>{channelList.showing}</span></div>
+            <div class="meta panel-foot d-flex flex-wrap align-center ga-2 px-4 py-3 px-sm-6"><span>{channelList.showing}</span></div>
           </section>
           <p class="meta">This list shows public channels and the private channels you are in.</p>
         </case>
         <case :when="'empty'">
-          <section class="panel px-4 py-8 sm:px-6" aria-labelledby="channels-empty-title">
+          <section class="panel px-4 py-8 px-sm-6" aria-labelledby="channels-empty-title">
             <w-empty-state>
               <w-icon slot="media" name="hash" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
               <h2 slot="title" id="channels-empty-title" class="empty-title">No channels yet</h2>
@@ -97,25 +97,25 @@
           </section>
         </case>
         <case :when="'noResults'">
-          <section class="panel px-4 py-8 sm:px-6" aria-labelledby="channels-no-results-title">
+          <section class="panel px-4 py-8 px-sm-6" aria-labelledby="channels-no-results-title">
             <div role="status">
               <w-empty-state>
                 <w-icon slot="media" name="search" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
                 <h2 slot="title" id="channels-no-results-title" class="empty-title">{channelList.noResultsTitle}</h2>
                 <p slot="text">Check the spelling, or clear the search and the filters.</p>
-                <div slot="actions" class="flex flex-wrap justify-center gap-2"><w-btn variant="outlined" on:click="channelList.clearFilters()">Clear search and filters</w-btn></div>
+                <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="outlined" on:click="channelList.clearFilters()">Clear search and filters</w-btn></div>
               </w-empty-state>
             </div>
           </section>
         </case>
         <case default>
-          <section class="panel px-4 py-8 sm:px-6" aria-labelledby="channels-error-title">
+          <section class="panel px-4 py-8 px-sm-6" aria-labelledby="channels-error-title">
             <div role="alert">
               <w-empty-state>
                 <w-icon slot="media" name="alert" class="empty-icon icon-xl empty-icon-error" aria-hidden="true"></w-icon>
                 <h2 slot="title" id="channels-error-title" class="empty-title">Channels could not load</h2>
                 <p slot="text">{channelList.loadProblem}</p>
-                <div slot="actions" class="flex flex-wrap justify-center gap-2"><w-btn variant="flat" prepend-icon="refresh" on:click="channelList.refresh()">Try again</w-btn></div>
+                <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="flat" prepend-icon="refresh" on:click="channelList.refresh()">Try again</w-btn></div>
               </w-empty-state>
             </div>
           </section>
@@ -126,31 +126,31 @@
 
   <logic :if="channelAddress.open">
     <w-dialog open class="sheet-dialog" max-width="32rem" :heading="channelAddress.title" heading-level="2" aria-describedby="channel-address-text" on:close="channelAddress.cancel()">
-      <div class="dialog-text grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-        <form method="dialog" class="contents" :aria-label="channelAddress.title" on:submit="channelAddress.saveWith($event.target.elements.local.value)">
-          <div class="col-span-full grid gap-4">
+      <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
+        <form method="dialog" class="d-contents" :aria-label="channelAddress.title" on:submit="channelAddress.saveWith($event.target.elements.local.value)">
+          <div class="full-row d-grid ga-4">
             <logic :if="channelAddress.problem != ''">
               <w-text-field class="address-field" label="Email address" name="local" autofocus autocomplete="off" autocapitalize="none" spellcheck="false" persistent-hint :suffix="channelAddress.suffix" :hint="channelAddress.help" :error="channelAddress.problem" :value="channelAddress.localPart"></w-text-field>
-              <p class="sr-only" role="alert">{channelAddress.problem}</p>
+              <p class="w-sr-only" role="alert">{channelAddress.problem}</p>
             </logic>
             <logic else>
               <w-text-field class="address-field" label="Email address" name="local" autofocus autocomplete="off" autocapitalize="none" spellcheck="false" persistent-hint :suffix="channelAddress.suffix" :hint="channelAddress.help" :value="channelAddress.localPart"></w-text-field>
               <logic :if="channelAddress.editing">
                 <logic :if="channelAddress.localPart == channelAddress.currentLocalPart">
-                  <p class="ok-text flex items-center gap-1"><w-icon name="check" class="icon-sm" aria-hidden="true"></w-icon>{channelAddress.currentText}</p>
+                  <p class="ok-text d-flex align-center ga-1"><w-icon name="check" class="icon-sm" aria-hidden="true"></w-icon>{channelAddress.currentText}</p>
                 </logic>
               </logic>
             </logic>
-            <div class="note note--email flex items-start gap-2 px-3 py-2">
-              <w-icon name="mail" class="icon-sm mt-0.5" aria-hidden="true"></w-icon>
+            <div class="note note--email d-flex align-start ga-2 px-3 py-2">
+              <w-icon name="mail" class="icon-sm top-space-half" aria-hidden="true"></w-icon>
               <p id="channel-address-text">{channelAddress.mailText}</p>
             </div>
           </div>
-          <w-btn variant="flat" type="submit" class="sm:col-start-3 sm:row-start-2" :loading="channelAddress.busy">Save</w-btn>
+          <w-btn variant="flat" type="submit" class="wide-column-3 wide-row-2" :loading="channelAddress.busy">Save</w-btn>
         </form>
-        <w-btn variant="text" class="sm:col-start-2 sm:row-start-2" on:click="channelAddress.cancel()">Cancel</w-btn>
+        <w-btn variant="text" class="wide-column-2 wide-row-2" on:click="channelAddress.cancel()">Cancel</w-btn>
         <logic :if="channelAddress.editing">
-          <w-btn variant="text" prepend-icon="trash" class="sm:col-start-1 sm:row-start-2 sm:justify-self-start" :disabled="channelAddress.busy" on:click="channelAddress.remove()">Remove address</w-btn>
+          <w-btn variant="text" prepend-icon="trash" class="wide-column-1 wide-row-2 wide-justify-start" :disabled="channelAddress.busy" on:click="channelAddress.remove()">Remove address</w-btn>
         </logic>
       </div>
     </w-dialog>
@@ -158,16 +158,16 @@
 
   <logic :if="channelArchive.open">
     <w-dialog open class="sheet-dialog" max-width="32rem" :heading="channelArchive.title" heading-level="2" aria-describedby="channel-archive-text" on:close="channelArchive.cancel()">
-      <div class="dialog-text grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-        <div class="col-span-full grid gap-4">
+      <div class="dialog-text d-grid one-column ga-4 wide-action-columns">
+        <div class="full-row d-grid ga-4">
           <p id="channel-archive-text">Archived channels are read-only and still searchable. Members can read old messages and files, but nobody can post. You can unarchive it later.</p>
           <p class="meta">{channelArchive.addressNote}</p>
           <logic :if="channelArchive.problem != ''">
             <w-alert type="error">{channelArchive.problem}</w-alert>
           </logic>
         </div>
-        <w-btn variant="text" class="sm:col-start-2 sm:row-start-2" on:click="channelArchive.cancel()">Cancel</w-btn>
-        <w-btn variant="flat" class="sm:col-start-3 sm:row-start-2" :loading="channelArchive.busy" on:click="channelArchive.confirm()">Archive channel</w-btn>
+        <w-btn variant="text" class="wide-column-2 wide-row-2" on:click="channelArchive.cancel()">Cancel</w-btn>
+        <w-btn variant="flat" class="wide-column-3 wide-row-2" :loading="channelArchive.busy" on:click="channelArchive.confirm()">Archive channel</w-btn>
       </div>
     </w-dialog>
   </logic>
