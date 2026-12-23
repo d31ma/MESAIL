@@ -13,7 +13,7 @@ tool_lock_test_kwyckr_commit() {
 }
 
 tool_lock_test_kyckr_commit() {
-  echo af251d458864af35a5be7a3d57a1760a05c8b60d
+  echo af8e0fff1286bc52684b0ddeef82e41278b24434
 }
 
 tool_lock_test_kyckr_message() {
