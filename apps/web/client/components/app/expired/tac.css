@@ -61,44 +61,14 @@
   }
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .size-11 {
+  .square-touch {
     width: calc(var(--spacing, 0.25rem) * 11);
     height: calc(var(--spacing, 0.25rem) * 11);
   }
-  .w-full {
-    width: 100%;
-  }
-  .flex-none {
-    flex: none;
-  }
-  .place-items-center {
-    place-items: center;
-  }
-  .items-start {
-    align-items: flex-start;
-  }
-  .justify-end {
-    justify-content: flex-end;
-  }
-  .gap-3 {
-    gap: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .gap-4 {
-    gap: calc(var(--spacing, 0.25rem) * 4);
-  }
   @media (width < 768px) {
-    .max-\[768px\]\:w-full {
+    .phone-full-width {
       width: 100%;
     }
   }
 }
-/* @tachyon-generated-tailwind:end */

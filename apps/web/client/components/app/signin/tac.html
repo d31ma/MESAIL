@@ -16,7 +16,7 @@
               <p class="auth-lead">Use your username or your work email address.</p>
             </logic>
           </div>
-          <div class="flex flex-col gap-4">
+          <div class="d-flex flex-column ga-4">
             <switch :value="session.problem">
               <case :when="'rateLimited'">
                 <w-alert type="error">Too many tries. Wait a minute, then try again.</w-alert>
@@ -28,19 +28,19 @@
                 <w-alert type="error">The username, password or 2-step code is not right. Check them and try again.</w-alert>
               </case>
               <case :when="'notAMember'">
-                <div class="auth-warning grid gap-3 p-3" role="alert">
-                  <div class="grid gap-1">
+                <div class="auth-warning d-grid ga-3 pa-3" role="alert">
+                  <div class="d-grid ga-1">
                     <h2 class="auth-warning-title">You are not a member of {session.problemDomain}</h2>
                     <p class="auth-warning-text">Your password is right, but no admin has added you to {session.problemDomain}. Sign in to your own domains with your username only, or ask an admin of {session.problemDomain} to add you.</p>
                   </div>
-                  <div class="flex flex-wrap gap-2">
+                  <div class="d-flex flex-wrap ga-2">
                     <w-btn variant="flat" on:click="session.signInAsUsername()">Sign in as {session.usernameOf(session.login)}</w-btn>
                     <w-btn variant="text" on:click="session.changeAddress()">Change the address</w-btn>
                   </div>
                 </div>
               </case>
             </switch>
-            <form method="dialog" class="flex flex-col gap-4" aria-label="Sign in" on:submit="session.signInWith($event.target.elements.login.value, $event.target.elements.password.value, $event.target.elements.code.value, $event.target.elements.remember.checked)">
+            <form method="dialog" class="d-flex flex-column ga-4" aria-label="Sign in" on:submit="session.signInWith($event.target.elements.login.value, $event.target.elements.password.value, $event.target.elements.code.value, $event.target.elements.remember.checked)">
               <logic :if="session.problem == 'invalidLogin'">
                 <w-text-field label="Username or email address" name="login" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ana or ana@example.com" error="Type your username, like ana, or your full address, like ana@example.com." persistent-hint :value="session.login"></w-text-field>
               </logic>
@@ -69,7 +69,7 @@
               </logic>
             </form>
             <logic :if="session.rememberedUsername != ''">
-              <p class="auth-meta flex flex-wrap items-center gap-1">Not {session.rememberedUsername}? <w-btn variant="text" size="small" on:click="session.useAnotherUsername()">Use another username</w-btn></p>
+              <p class="auth-meta d-flex flex-wrap align-center ga-1">Not {session.rememberedUsername}? <w-btn variant="text" size="small" on:click="session.useAnotherUsername()">Use another username</w-btn></p>
             </logic>
           </div>
           <p class="auth-meta">Forgot your password? Ask your admin to reset it.</p>
@@ -78,16 +78,16 @@
       </case>
       <case :when="'noDomain'">
         <div class="auth-card auth-card-center">
-          <span class="auth-art grid size-14 place-items-center"><w-icon name="building"></w-icon></span>
-          <div class="grid gap-2" role="alert">
+          <span class="auth-art d-grid square-large w-place-items-center"><w-icon name="building"></w-icon></span>
+          <div class="d-grid ga-2" role="alert">
             <h1 class="auth-title">No domain yet</h1>
             <p class="auth-lead">Your password is right, but your account is not in any domain yet. An admin adds you to a domain. Then sign in again.</p>
           </div>
-          <dl class="auth-notice m-0 flex w-full items-center justify-between gap-2 p-3">
+          <dl class="auth-notice ma-0 d-flex w-100 align-center justify-space-between ga-2 pa-3">
             <dt class="auth-meta">Username</dt>
-            <dd class="m-0 font-semibold">{session.usernameOf(session.login)}</dd>
+            <dd class="ma-0 font-weight-semibold">{session.usernameOf(session.login)}</dd>
           </dl>
-          <w-btn class="w-full" variant="flat" size="large" block on:click="session.backToSignIn()">Back to sign-in</w-btn>
+          <w-btn class="w-100" variant="flat" size="large" block on:click="session.backToSignIn()">Back to sign-in</w-btn>
           <p class="auth-meta">You are not signed in. Mesail kept nothing on this device.</p>
         </div>
       </case>
@@ -97,14 +97,14 @@
             <h1 class="auth-title">Choose your own password</h1>
             <p class="auth-lead">An admin gave you a first password. Choose your own before you open Mesail.</p>
           </div>
-          <div class="auth-notice flex items-center gap-3 p-3">
-            <span class="password-avatar grid size-10 flex-none place-items-center" aria-hidden="true"><w-icon name="user"></w-icon></span>
-            <span class="grid min-w-0 gap-0.5">
-              <span class="font-semibold">{sessionAccount.displayName}</span>
+          <div class="auth-notice d-flex align-center ga-3 pa-3">
+            <span class="password-avatar d-grid square-medium w-flex-none w-place-items-center" aria-hidden="true"><w-icon name="user"></w-icon></span>
+            <span class="d-grid w-min-w-0 ga-half">
+              <span class="font-weight-semibold">{sessionAccount.displayName}</span>
               <span class="auth-meta">{sessionAccount.username} · opens {sessionAccount.currentDomain}</span>
             </span>
           </div>
-          <div class="flex flex-col gap-4">
+          <div class="d-flex flex-column ga-4">
             <switch :value="sessionSettings.problem">
               <case :when="'wrongPassword'">
                 <w-alert type="error">The password from your admin is not right. Check it and try again.</w-alert>
@@ -116,7 +116,7 @@
                 <w-alert type="error">We cannot reach sign-in right now. Try again in a minute.</w-alert>
               </case>
             </switch>
-            <form method="dialog" class="flex flex-col gap-4" aria-label="Choose your own password" on:submit="sessionSettings.chooseFirstPasswordWith($event.target.elements.current.value, $event.target.elements.next.value, $event.target.elements.code.value)">
+            <form method="dialog" class="d-flex flex-column ga-4" aria-label="Choose your own password" on:submit="sessionSettings.chooseFirstPasswordWith($event.target.elements.current.value, $event.target.elements.next.value, $event.target.elements.code.value)">
               <w-text-field autofocus label="Password from your admin" name="current" autocomplete="current-password" :type="shell.fieldType(sessionSettings.showPasswords)" :value="sessionSettings.shownCurrent"></w-text-field>
               <logic :if="sessionSettings.problem == 'passwordPolicy'">
                 <w-text-field label="New password" name="next" autocomplete="new-password" error="Choose another password. Use at least 12 characters." :type="shell.fieldType(sessionSettings.showPasswords)" :value="sessionSettings.shownNew"></w-text-field>
@@ -141,13 +141,13 @@
       </case>
       <case :when="'noDomainOperator'">
         <div class="auth-card auth-card-center">
-          <span class="auth-art grid size-14 place-items-center"><w-icon name="shield-check"></w-icon></span>
-          <div class="grid gap-2">
+          <span class="auth-art d-grid square-large w-place-items-center"><w-icon name="shield-check"></w-icon></span>
+          <div class="d-grid ga-2">
             <h1 class="auth-title">Your account has no domain</h1>
             <p class="auth-lead">You are an Operator of this Mesail install, but not a member of any domain. Chat and email open only inside a domain.</p>
           </div>
-          <w-btn class="w-full" variant="flat" size="large" block href="/admin/">Open Mesail admin</w-btn>
-          <w-btn class="w-full" variant="text" size="large" block on:click="session.signOut()">Sign out</w-btn>
+          <w-btn class="w-100" variant="flat" size="large" block href="/admin/">Open Mesail admin</w-btn>
+          <w-btn class="w-100" variant="text" size="large" block on:click="session.signOut()">Sign out</w-btn>
         </div>
   
       </case>

@@ -72,15 +72,3 @@
   background: var(--w-selected);
   color: var(--w-selected-text);
 }
-
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
-@layer utilities {
-  .block {
-    display: block;
-  }
-  .contents {
-    display: contents;
-  }
-}
-/* @tachyon-generated-tailwind:end */
