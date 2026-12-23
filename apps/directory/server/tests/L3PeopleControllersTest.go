@@ -128,9 +128,10 @@ func (test *L3PeopleControllersTest) TestDeletePersonDeletesForAnOperator() {
 	domainId := test.hosted("active")
 	person := test.member(domainId)
 	defer test.forget([]string{domainId}, person)
-	err := test.peopleController().DeletePerson(test.bearer(realm, "operator-"+test.unique(), "*", "mesail-operator"), person.PersonId)
+	response, err := test.peopleController().DeletePerson(test.bearer(realm, "operator-"+test.unique(), "*", "mesail-operator"), person.PersonId)
 	stored, _, _ := test.people().ByPersonId(person.PersonId)
 	Assert.Equals("<nil>", fmt.Sprint(err))
+	Assert.Equals(http.StatusAccepted, response.StatusCode)
 	Assert.Equals("deleted", stored.State)
 }
 
@@ -142,7 +143,7 @@ func (test *L3PeopleControllersTest) TestDeletePersonRefusesADomainAdmin() {
 	domainId := test.hosted("active")
 	person := test.member(domainId)
 	defer test.forget([]string{domainId}, person)
-	err := test.peopleController().DeletePerson(test.bearer(realm, "admin-"+test.unique(), domainId, "mesail-admin"), person.PersonId)
+	_, err := test.peopleController().DeletePerson(test.bearer(realm, "admin-"+test.unique(), domainId, "mesail-admin"), person.PersonId)
 	stored, _, _ := test.people().ByPersonId(person.PersonId)
 	var forbidden *Forbidden
 	Assert.IsTrue(errors.As(err, &forbidden), "want Forbidden")
@@ -189,7 +190,7 @@ func (test *L3PeopleControllersTest) TestPeopleRoutesRefuseARequestWithoutAValid
 	_, changeErr := controller.PatchPerson("Bearer forged", "anyone", PersonChange{DisplayName: "Evil"})
 	passwordErr := controller.PostPassword("Bearer forged", "anyone", PasswordReset{NewPassword: "a-long-new-password"})
 	totpErr := controller.DeleteTotp("Bearer forged", "anyone")
-	deleteErr := controller.DeletePerson("Bearer forged", "anyone")
+	_, deleteErr := controller.DeletePerson("Bearer forged", "anyone")
 	Assert.IsTrue(test.unauthenticated(listErr), "list: want Unauthenticated")
 	Assert.IsTrue(test.unauthenticated(readErr), "read: want Unauthenticated")
 	Assert.IsTrue(test.unauthenticated(changeErr), "change: want Unauthenticated")

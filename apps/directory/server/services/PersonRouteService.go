@@ -59,7 +59,18 @@ func (service *PersonRouteService) EndSessions(authorization string, personId st
 	return service.endSessionsUnless(cmp.Or(refused, service.callers.InstallWide(caller)), personId)
 }
 
-func (service *PersonRouteService) Delete(authorization string, personId string) error {
+func (service *PersonRouteService) Delete(authorization string, personId string) (*http.Response, error) {
+	return service.accepted(service.remove(authorization, personId))
+}
+
+func (service *PersonRouteService) accepted(failure error) (*http.Response, error) {
+	if failure != nil {
+		return nil, failure
+	}
+	return &http.Response{StatusCode: http.StatusAccepted}, nil
+}
+
+func (service *PersonRouteService) remove(authorization string, personId string) error {
 	caller, refused := service.callers.Caller(authorization)
 	failure := service.deleteUnless(cmp.Or(refused, service.callers.Operator(caller)), personId)
 	return Steps{}.Unless(failure, func() error { return service.devices.Forget(personId) })

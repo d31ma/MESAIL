@@ -93,7 +93,7 @@ func (controller *PeopleController) DeletePerson(
 	authorization string,
 	// @FromPath("person_id")
 	personId string,
-) error {
+) (*http.Response, error) {
 	return controller.people.Delete(authorization, personId)
 }
 
