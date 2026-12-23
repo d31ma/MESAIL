@@ -14,7 +14,7 @@
       <div class="note note--info d-flex align-start ga-3 px-4 py-3">
         <w-icon name="info" class="mt-half" aria-hidden="true"></w-icon>
         <div class="d-grid w-min-w-0 ga-1">
-          <p class="strong">Each domain is its own messaging space.</p>
+          <p class="strong font-weight-semibold">Each domain is its own messaging space.</p>
           <p>People chat inside a domain and email across domains. A person in example.com can chat with Bo Lee, but gets email from finn@example.org.</p>
         </div>
       </div>
@@ -51,17 +51,17 @@
               <tbody class="narrow-page-block">
                 <loop :for="row of domainList.rows">
                   <tr class="domain-row w-align-middle narrow-page-block narrow-page-sides-4 narrow-page-ends-3" :data-tone="row.tone">
-                    <td class="px-4 py-3 narrow-page-block narrow-page-sides-0 narrow-page-ends-1 narrow-page-bottom-2"><span class="strong">{row.name}</span></td>
+                    <td class="px-4 py-3 narrow-page-block narrow-page-sides-0 narrow-page-ends-1 narrow-page-bottom-2"><span class="strong font-weight-semibold">{row.name}</span></td>
                     <td data-label="State" class="px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
                       <div class="w-min-w-0">
-                        <span class="d-inline-flex"><span class="tag" :data-color="row.stateColor" :data-variant="row.stateVariant" aria-hidden="true"><w-icon :name="row.stateIcon"></w-icon>{row.stateText}</span><span class="w-sr-only">{row.stateText}</span></span>
+                        <span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" :data-color="row.stateColor" :data-variant="row.stateVariant" aria-hidden="true"><w-icon :name="row.stateIcon"></w-icon>{row.stateText}</span><span class="w-sr-only">{row.stateText}</span></span>
                         <logic :if="row.hasNote"><span class="meta d-block">{row.stateNote}</span></logic>
                       </div>
                     </td>
                     <td data-label="DNS records" class="px-4 py-3 narrow-page-flex narrow-page-align-start narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
                       <ul class="d-flex flex-wrap ga-1" :aria-label="row.marksLabel">
                         <loop :for="mark of row.marks">
-                          <li><span class="d-inline-flex"><span class="tag" :data-color="mark.color" :data-variant="mark.variant" aria-hidden="true"><w-icon :name="mark.icon"></w-icon>{mark.name}</span><span class="w-sr-only">{mark.name} {mark.words}</span></span></li>
+                          <li><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" :data-color="mark.color" :data-variant="mark.variant" aria-hidden="true"><w-icon :name="mark.icon"></w-icon>{mark.name}</span><span class="w-sr-only">{mark.name} {mark.words}</span></span></li>
                         </loop>
                       </ul>
                     </td>
@@ -93,13 +93,13 @@
       <section class="d-grid ga-3" aria-labelledby="legend-title">
         <h2 class="section-title" id="legend-title">What the DNS marks mean</h2>
         <dl class="legend d-grid w-grid-cols-1 gc-4 gr-2 medium-page-label-columns">
-          <dt><span class="d-inline-flex"><span class="tag" data-color="success" aria-hidden="true"><w-icon name="check"></w-icon>OK</span><span class="w-sr-only">OK</span></span></dt>
+          <dt><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-color="success" aria-hidden="true"><w-icon name="check"></w-icon>OK</span><span class="w-sr-only">OK</span></span></dt>
           <dd>The record is published and has the right value.</dd>
-          <dt><span class="d-inline-flex"><span class="tag" data-color="error" aria-hidden="true"><w-icon name="close"></w-icon>Missing</span><span class="w-sr-only">Missing</span></span></dt>
+          <dt><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-color="error" aria-hidden="true"><w-icon name="close"></w-icon>Missing</span><span class="w-sr-only">Missing</span></span></dt>
           <dd>Mesail could not find the record. Create it at your DNS provider.</dd>
-          <dt><span class="d-inline-flex"><span class="tag" data-color="warning" aria-hidden="true"><w-icon name="alert"></w-icon>Wrong</span><span class="w-sr-only">Wrong</span></span></dt>
+          <dt><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-color="warning" aria-hidden="true"><w-icon name="alert"></w-icon>Wrong</span><span class="w-sr-only">Wrong</span></span></dt>
           <dd>A record exists, but its value is different. Open the domain to compare.</dd>
-          <dt><span class="d-inline-flex"><span class="tag" data-variant="outlined" aria-hidden="true"><w-icon name="minus-circle"></w-icon>Not checked</span><span class="w-sr-only">Not checked</span></span></dt>
+          <dt><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-variant="outlined" aria-hidden="true"><w-icon name="minus-circle"></w-icon>Not checked</span><span class="w-sr-only">Not checked</span></span></dt>
           <dd>Mesail has not checked the record yet. Open the domain and select Check again.</dd>
         </dl>
         <p class="meta">Mail for a domain is accepted only when MX and DKIM are OK. SPF and DMARC help your mail reach inboxes.</p>
@@ -115,7 +115,7 @@
             <div class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status">
               <w-icon name="check" class="mt-half" aria-hidden="true"></w-icon>
               <div class="d-grid w-min-w-0 ga-1" id="domain-added-text">
-                <p class="strong">{domainAdd.addedName} is added.</p>
+                <p class="strong font-weight-semibold">{domainAdd.addedName} is added.</p>
                 <p>Its state is Pending. Mail is not accepted until MX and DKIM are OK.</p>
               </div>
             </div>
@@ -123,10 +123,10 @@
               <h3 class="subsection-title">Next step: create these DNS records</h3>
               <p>Add them at the company that hosts DNS for {domainAdd.addedName}. The next page shows the host of each record with a Copy button.</p>
               <ul class="d-flex flex-wrap ga-1" aria-label="Records to create">
-                <li><span class="d-inline-flex"><span class="tag" aria-hidden="true"><w-icon name="mail"></w-icon>MX</span><span class="w-sr-only">MX</span></span></li>
-                <li><span class="d-inline-flex"><span class="tag" aria-hidden="true"><w-icon name="shield"></w-icon>SPF (TXT)</span><span class="w-sr-only">SPF, a TXT record</span></span></li>
-                <li><span class="d-inline-flex"><span class="tag" aria-hidden="true"><w-icon name="key"></w-icon>DKIM (TXT)</span><span class="w-sr-only">DKIM, a TXT record</span></span></li>
-                <li><span class="d-inline-flex"><span class="tag" aria-hidden="true"><w-icon name="shield-check"></w-icon>DMARC (TXT)</span><span class="w-sr-only">DMARC, a TXT record</span></span></li>
+                <li><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" aria-hidden="true"><w-icon name="mail"></w-icon>MX</span><span class="w-sr-only">MX</span></span></li>
+                <li><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" aria-hidden="true"><w-icon name="shield"></w-icon>SPF (TXT)</span><span class="w-sr-only">SPF, a TXT record</span></span></li>
+                <li><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" aria-hidden="true"><w-icon name="key"></w-icon>DKIM (TXT)</span><span class="w-sr-only">DKIM, a TXT record</span></span></li>
+                <li><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" aria-hidden="true"><w-icon name="shield-check"></w-icon>DMARC (TXT)</span><span class="w-sr-only">DMARC, a TXT record</span></span></li>
               </ul>
               <p class="meta">Mesail made a DKIM key just for this domain. The private key stays in the secure key store and is never shown.</p>
             </div>

@@ -30,7 +30,6 @@
 
 .search-result {
   border: 0;
-  border-radius: var(--w-radius-md);
   background: transparent;
   color: var(--w-text);
   font: inherit;
@@ -76,7 +75,6 @@
 
 .search-clear {
   border: 0;
-  border-radius: var(--w-radius-md);
   background: transparent;
   color: var(--w-text-subtle);
   cursor: pointer;

@@ -78,7 +78,6 @@
 
 .notify-problem {
   margin: 0;
-  border-radius: var(--w-radius-md);
   background: var(--w-error-container);
   color: var(--w-on-error-container);
   font-size: var(--w-font-sm);

@@ -1,5 +1,5 @@
-<a class="skip-link" href="#timeline">Skip to messages</a>
-<a class="skip-link" href="#composer-input">Skip to composer</a>
+<a class="skip-link position-absolute rounded-md font-weight-semibold" href="#timeline">Skip to messages</a>
+<a class="skip-link position-absolute rounded-md font-weight-semibold" href="#composer-input">Skip to composer</a>
 
 <div class="pane-frame d-grid h-screen w-grid-cols-1 fill-and-footer-rows overflow-hidden tablet-shell-columns tablet-one-fill-row large-thread-columns" :data-pane="shell.pane" :data-page="shell.page" :data-thread="shell.flag(shell.threadOpen)">
   <div class="d-none w-min-h-0 one-fill-row tablet-column-one tablet-row-one tablet-grid">
@@ -13,7 +13,7 @@
     </div>
     <div class="px-3" role="status" aria-live="polite">
       <logic :if="session.notice != ''">
-        <p class="session-notice ma-0 mt-2 d-flex align-start ga-2 py-2 ps-3 pe-1">
+        <p class="session-notice ma-0 mt-2 d-flex align-start ga-2 py-2 ps-3 pe-1 rounded-md">
           <span class="w-min-w-0 w-flex-rest">{session.notice}</span>
           <w-icon-btn icon="close" size="small" aria-label="Dismiss" on:click="session.dismissNotice()"></w-icon-btn>
         </p>

@@ -1,5 +1,5 @@
 <div class="position-relative d-flex w-min-w-0">
-  <button type="button" class="presence-me d-flex w-min-w-0 w-flex-rest align-center ga-2 px-2 py-1" id="presence-button" aria-haspopup="dialog" aria-controls="presence-panel" :aria-expanded="shell.flag(notificationPresence.menuOpen)" :aria-label="notificationPresence.buttonLabel()" on:click="notificationPresence.toggleMenu()">
+  <button type="button" class="presence-me d-flex w-min-w-0 w-flex-rest align-center ga-2 px-2 py-1 rounded-md text-start" id="presence-button" aria-haspopup="dialog" aria-controls="presence-panel" :aria-expanded="shell.flag(notificationPresence.menuOpen)" :aria-label="notificationPresence.buttonLabel()" on:click="notificationPresence.toggleMenu()">
     <span class="position-relative d-inline-flex w-flex-none" aria-hidden="true">
       <w-avatar class="presence-avatar" :text="notificationPresence.initials()" alt=""></w-avatar>
       <span class="presence-mark" :data-state="notificationPresence.myState"></span>
@@ -28,21 +28,21 @@
 
       <ul class="presence-list ma-0 pa-0" role="menu" aria-label="Your status">
         <li role="none">
-          <button type="button" class="presence-item d-flex w-100 align-start ga-2 px-3 py-2" role="menuitemradio" :aria-checked="shell.flag(notificationPresence.myState != 'dnd')" on:click="notificationPresence.setActive()">
-            <span class="presence-mark presence-mark-inline mt-1" data-state="active" aria-hidden="true"></span>
+          <button type="button" class="presence-item d-flex w-100 align-start ga-2 px-3 py-2 rounded-md text-start" role="menuitemradio" :aria-checked="shell.flag(notificationPresence.myState != 'dnd')" on:click="notificationPresence.setActive()">
+            <span class="presence-mark presence-mark-inline mt-1 w-flex-none" data-state="active" aria-hidden="true"></span>
             <span class="w-min-w-0 w-flex-rest">Active<span class="presence-description d-block">Automatic. Shows Idle while Mesail is in the background.</span></span>
             <w-icon name="check" class="presence-check ms-auto presence-check-hidden"></w-icon>
           </button>
         </li>
         <li role="none">
           <div class="presence-group-label d-flex align-start ga-2 px-3 pb-1 pt-2" id="presence-dnd-label">
-            <span class="presence-mark presence-mark-inline mt-1" data-state="dnd" aria-hidden="true"></span>
+            <span class="presence-mark presence-mark-inline mt-1 w-flex-none" data-state="dnd" aria-hidden="true"></span>
             <span>Do not disturb<span class="presence-description d-block">No notifications. Mentions wait in Activity.</span></span>
           </div>
           <ul class="presence-list ma-0 pa-0" role="group" aria-labelledby="presence-dnd-label">
             <loop :for="choice of notificationPresence.choices">
               <li role="none">
-                <button type="button" class="presence-item d-flex w-100 align-start ga-2 py-2 ps-8 pe-3" role="menuitemradio" :aria-checked="shell.flag(choice.selected)" on:click="notificationPresence.doNotDisturb(choice.name)">
+                <button type="button" class="presence-item d-flex w-100 align-start ga-2 py-2 ps-8 pe-3 rounded-md text-start" role="menuitemradio" :aria-checked="shell.flag(choice.selected)" on:click="notificationPresence.doNotDisturb(choice.name)">
                   <span class="w-min-w-0 w-flex-rest">{choice.label}<span class="presence-description d-block">{choice.endText}</span></span>
                   <w-icon name="check" class="presence-check ms-auto presence-check-hidden"></w-icon>
                 </button>
@@ -53,7 +53,7 @@
         <logic :if="notificationPresence.myState == 'dnd'">
           <li class="presence-separator my-1" role="separator"></li>
           <li role="none">
-            <button type="button" class="presence-item d-flex w-100 align-start ga-2 px-3 py-2" role="menuitem" on:click="notificationPresence.setActive()">
+            <button type="button" class="presence-item d-flex w-100 align-start ga-2 px-3 py-2 rounded-md text-start" role="menuitem" on:click="notificationPresence.setActive()">
               <w-icon name="bell" class="presence-icon-small mt-half"></w-icon>
               <span class="w-min-w-0 w-flex-rest">Clear do not disturb<span class="presence-description d-block">{notificationPresence.statusText()}</span></span>
             </button>
@@ -62,10 +62,10 @@
       </ul>
 
       <logic :if="notificationPresence.problem == 'error'">
-        <p class="presence-problem mx-2 my-1 px-3 py-2" role="alert">Your status did not change. Check your connection and try again.</p>
+        <p class="presence-problem mx-2 my-1 px-3 py-2 rounded-md" role="alert">Your status did not change. Check your connection and try again.</p>
       </logic>
       <logic :if="notificationPresence.problem == 'session'">
-        <p class="presence-problem mx-2 my-1 px-3 py-2" role="alert">Your session ended. Sign in again to change your status.</p>
+        <p class="presence-problem mx-2 my-1 px-3 py-2 rounded-md" role="alert">Your session ended. Sign in again to change your status.</p>
       </logic>
     </div>
   </logic>

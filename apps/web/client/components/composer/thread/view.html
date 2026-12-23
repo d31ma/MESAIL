@@ -1,13 +1,13 @@
-<section class="composer-thread d-flex w-min-w-0 flex-column" aria-label="Reply in thread" :data-email="composerThread.sendToExternal">
+<section class="composer-thread d-flex w-min-w-0 flex-column w-100" aria-label="Reply in thread" :data-email="composerThread.sendToExternal">
   <div class="px-3 pt-2" :hidden="!composerThread.target.externalAddress">
     <w-checkbox class="composer-thread-check" name="sendToExternal" :label="composerThread.sendToLabel" :checked="composerThread.sendToExternal" on:change="composerThread.chooseExternal($event.target.checked)"></w-checkbox>
-    <p class="composer-thread-note composer-thread-note-email ma-0 mt-1 d-flex align-start ga-2 px-3 py-2" :hidden="!composerThread.sendToExternal">
-      <svg class="composer-thread-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+    <p class="composer-thread-note composer-thread-note-email ma-0 mt-1 d-flex align-start ga-2 px-3 py-2 rounded-md" :hidden="!composerThread.sendToExternal">
+      <svg class="composer-thread-icon mt-half w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
       <span class="w-min-w-0">This reply also goes to {composerThread.target.externalAddress} as an email.</span>
     </p>
     <p class="composer-thread-note ma-0 mt-1 d-flex flex-wrap align-center ga-2 py-1" :hidden="composerThread.sendToExternal">
-      <span class="composer-thread-tag d-inline-flex flex-shrink-0 align-center ga-1 px-2">
-        <svg class="composer-thread-icon composer-thread-icon-small" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      <span class="composer-thread-tag d-inline-flex flex-shrink-0 align-center ga-1 px-2 text-no-wrap">
+        <svg class="composer-thread-icon composer-thread-icon-small w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
         <span>Internal</span>
       </span>
       <span class="w-min-w-0">Only people in {composerThread.domainId} see this reply.</span>
@@ -20,15 +20,15 @@
       <textarea id="composer-thread-input" class="composer-thread-textarea d-block w-100" name="body" rows="2" placeholder="Reply…" :value="composerThread.body" on:input="composerThread.body = $event.target.value"></textarea>
     </div>
 
-    <div class="composer-thread-toolbar d-flex flex-wrap align-center gc-3 gr-2 px-3 pt-2">
+    <div class="composer-thread-toolbar d-flex flex-wrap align-center gc-3 gr-2 px-3 pt-2 position-sticky bottom-0">
       <logic :if="composerThread.problemText">
-        <p class="composer-thread-problem ma-0 d-flex own-line align-start ga-2 px-3 py-2" role="alert">
-          <svg class="composer-thread-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
+        <p class="composer-thread-problem ma-0 d-flex own-line align-start ga-2 px-3 py-2 rounded-md" role="alert">
+          <svg class="composer-thread-icon mt-half w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
           <span class="w-min-w-0">{composerThread.problemText}</span>
         </p>
       </logic>
       <w-btn class="composer-thread-send ms-auto" variant="flat">
-        <svg class="composer-thread-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 10 14" /><path d="M21 3l-6.5 18-4.5-7-7-4.5z" /></svg>
+        <svg class="composer-thread-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 10 14" /><path d="M21 3l-6.5 18-4.5-7-7-4.5z" /></svg>
         <span>{composerThread.sendLabel}</span>
       </w-btn>
     </div>

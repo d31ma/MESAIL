@@ -24,7 +24,7 @@
         </div>
       </logic>
       <logic :if="notificationPush.problem == 'notAllowed'">
-        <p class="notify-problem mx-3 mt-2 px-3 py-2 notify-inset" role="status">Mesail could not ask for permission. Try again, or allow notifications in your browser settings.</p>
+        <p class="notify-problem mx-3 mt-2 px-3 py-2 notify-inset rounded-md" role="status">Mesail could not ask for permission. Try again, or allow notifications in your browser settings.</p>
       </logic>
       <switch :value="notification.status">
         <case :when="'ready'">
@@ -42,7 +42,7 @@
             <div class="d-grid px-1 px-sm-3" role="list" :aria-label="day.label">
               <loop :for="row of day.rows">
                 <div role="listitem" class="notify-row d-flex align-start" :data-unread="shell.flag(row.unread)">
-                  <button type="button" class="notify-row-open d-flex w-min-w-0 w-flex-rest align-start ga-3 px-2 py-2" on:click="notification.open(row)">
+                  <button type="button" class="notify-row-open d-flex w-min-w-0 w-flex-rest align-start ga-3 px-2 py-2 text-start" on:click="notification.open(row)">
                     <span class="d-grid notify-dot-column w-flex-none w-place-items-center" aria-hidden="true"><span class="notify-unread-dot"></span></span>
                     <span class="notify-avatar position-relative d-grid w-flex-none w-place-items-center" aria-hidden="true">
                       <logic :if="notificationPlace.initials(row.conversationId) != ''">{notificationPlace.initials(row.conversationId)}</logic>
@@ -58,7 +58,7 @@
                         <time class="notify-meta w-flex-none" :datetime="row.stamp">{row.time}</time>
                       </span>
                       <logic :if="notificationPlace.name(row.conversationId) != ''">
-                        <span class="notify-place w-min-w-0">{notificationPlace.word(row.kind)} <span class="notify-place-name">{notificationPlace.name(row.conversationId)}</span></span>
+                        <span class="notify-place w-min-w-0">{notificationPlace.word(row.kind)} <span class="notify-place-name font-weight-semibold">{notificationPlace.name(row.conversationId)}</span></span>
                       </logic>
                     </span>
                   </button>
@@ -78,10 +78,10 @@
             </div>
           </logic>
           <logic :if="notification.actionProblem == 'error'">
-            <p class="notify-problem mx-3 mt-2 px-3 py-2 notify-inset" role="status">That did not work. Check your connection and try again.</p>
+            <p class="notify-problem mx-3 mt-2 px-3 py-2 notify-inset rounded-md" role="status">That did not work. Check your connection and try again.</p>
           </logic>
           <logic :if="notification.actionProblem == 'session'">
-            <p class="notify-problem mx-3 mt-2 px-3 py-2 notify-inset" role="status">Your session ended. Sign in again, then try again.</p>
+            <p class="notify-problem mx-3 mt-2 px-3 py-2 notify-inset rounded-md" role="status">Your session ended. Sign in again, then try again.</p>
           </logic>
         </case>
         <case :when="'error'">

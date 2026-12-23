@@ -75,7 +75,6 @@
 }
 
 .domain-tag {
-  flex: none;
   padding: 0 var(--w-space-1);
   border: 1px solid var(--w-border);
   border-radius: var(--w-radius-sm);

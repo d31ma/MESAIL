@@ -1,8 +1,8 @@
 <div class="d-contents">
-  <a class="skip-link" href="#admin-content">Skip to admin content</a>
+  <a class="skip-link position-absolute d-inline-flex align-center rounded-md" href="#admin-content">Skip to admin content</a>
   <p class="w-sr-only" role="status" aria-live="polite">{adminShell.announcement}</p>
   <logic :if="adminSession.step == 'ready'">
-    <div class="admin-app pane-frame d-grid h-screen overflow-hidden w-grid-cols-1 tablet-shell-columns huge-shell-columns widest-shell-columns" :data-pane="adminShell.pane">
+    <div class="admin-app pane-frame d-grid h-screen overflow-hidden w-grid-cols-1 tablet-shell-columns huge-shell-columns widest-shell-columns position-relative" :data-pane="adminShell.pane">
       <nav class="admin-rail d-none tablet-flex flex-column align-center ga-2 py-3" aria-label="Domains">
         <ul class="d-flex flex-column ga-2">
           <logic :if="adminSession.operator">
@@ -52,7 +52,7 @@
               <h2 class="section-title px-2" id="admin-switch-title">Your domains</h2>
               <ul class="mt-1 d-flex flex-column ga-1" aria-labelledby="admin-switch-title">
                 <loop :for="tile of adminSession.tiles">
-                  <li><button type="button" class="nav-item d-flex w-100 align-center ga-2 px-2" :aria-current="adminShell.flag(tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span class="domain-mark d-grid w-place-items-center" aria-hidden="true">{tile.initials}</span><span class="text-truncate">{tile.domainId}</span></button></li>
+                  <li><button type="button" class="nav-item d-flex w-100 align-center ga-2 px-2" :aria-current="adminShell.flag(tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span class="domain-mark d-grid w-place-items-center rounded-md" aria-hidden="true">{tile.initials}</span><span class="text-truncate">{tile.domainId}</span></button></li>
                 </loop>
               </ul>
             </div>
@@ -63,7 +63,7 @@
           <w-icon-btn icon="logout" aria-label="Sign out" title="Sign out" on:click="adminSession.signOut()"></w-icon-btn>
         </footer>
       </aside>
-      <div class="admin-pane d-none main-pane-block tablet-block w-min-w-0 w-min-h-0 overflow-y-auto">
+      <div class="d-none main-pane-block tablet-block w-min-w-0 w-min-h-0 overflow-y-auto position-relative">
         <switch :value="adminShell.view">
           <case :when="'domains'"><admin-domains hydrate="load" /></case>
           <case :when="'people'"><admin-people hydrate="load" /></case>

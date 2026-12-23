@@ -144,7 +144,6 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: start;
   cursor: pointer;
 }
 
@@ -177,7 +176,6 @@
 
 .notify-place-name {
   color: var(--w-text);
-  font-weight: var(--w-font-weight-semibold);
 }
 
 .notify-row[data-unread="true"] .notify-row-title {
@@ -187,7 +185,6 @@
 
 .notify-problem {
   margin-block-end: 0;
-  border-radius: var(--w-radius-md);
   background: var(--w-error-container);
   color: var(--w-on-error-container);
   font-size: var(--w-font-sm);

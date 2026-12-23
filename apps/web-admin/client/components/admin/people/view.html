@@ -41,17 +41,17 @@
                   <td class="px-4 py-2 narrow-page-block narrow-page-sides-0 narrow-page-ends-1">
                     <div class="d-flex w-min-w-0 align-center ga-3">
                       <w-avatar size="32" alt="" aria-hidden="true" :text="row.initials"></w-avatar>
-                      <span class="d-grid w-min-w-0"><span class="strong w-text-break">{row.name}</span><span class="meta username">{row.username}</span></span>
+                      <span class="d-grid w-min-w-0"><span class="strong w-text-break font-weight-semibold">{row.name}</span><span class="meta username">{row.username}</span></span>
                     </div>
                   </td>
                   <td data-label="Domains" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
                     <ul class="d-flex flex-wrap ga-1" :aria-label="row.domainsLabel">
-                      <loop :for="domainId of row.domainIds"><li><span class="tag" data-variant="outlined">{domainId}</span></li></loop>
+                      <loop :for="domainId of row.domainIds"><li><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-variant="outlined">{domainId}</span></li></loop>
                     </ul>
                     <logic :if="row.noDomains"><span class="meta">None</span></logic>
                   </td>
                   <td data-label="State" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
-                    <span class="tag" :data-color="row.stateColor">{row.stateText}</span>
+                    <span class="tag d-inline-flex align-center ga-1 text-no-wrap" :data-color="row.stateColor">{row.stateText}</span>
                   </td>
                   <td class="member-actions px-2 py-1">
                     <logic :if="row.deleted">
@@ -62,18 +62,18 @@
                       <w-menu class="member-menu" location="bottom-end" :activator="row.menuId">
                         <div class="d-grid" role="group" :aria-label="row.accountLabel">
                           <p class="w-menu-label">Account (all domains)</p>
-                          <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('reset', row.account)"><w-icon name="key" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Reset password&hellip;</span><span class="member-menu-text">A new one is chosen at the next sign-in</span></span></button>
-                          <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('totp', row.account)"><w-icon name="shield" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Remove 2-step code&hellip;</span><span class="member-menu-text">For a lost phone</span></span></button>
-                          <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('rename', row.account)"><w-icon name="edit" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Change name&hellip;</span><span class="member-menu-text">The same name in every domain</span></span></button>
+                          <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('reset', row.account)"><w-icon name="key" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Reset password&hellip;</span><span class="member-menu-text">A new one is chosen at the next sign-in</span></span></button>
+                          <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('totp', row.account)"><w-icon name="shield" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Remove 2-step code&hellip;</span><span class="member-menu-text">For a lost phone</span></span></button>
+                          <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('rename', row.account)"><w-icon name="edit" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Change name&hellip;</span><span class="member-menu-text">The same name in every domain</span></span></button>
                           <logic :if="row.disabled">
-                            <button type="button" class="w-menu-item member-menu-item" on:click="accountAction.turnOn(row.personId, row.name)"><w-icon name="check" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Turn on account</span><span class="member-menu-text">{row.name} can sign in again</span></span></button>
+                            <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" on:click="accountAction.turnOn(row.personId, row.name)"><w-icon name="check" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Turn on account</span><span class="member-menu-text">{row.name} can sign in again</span></span></button>
                           </logic>
                           <logic else>
-                            <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('disable', row.account)"><w-icon name="lock" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Turn off account&hellip;</span><span class="member-menu-text">Signs out within a minute, in every domain</span></span></button>
+                            <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('disable', row.account)"><w-icon name="lock" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Turn off account&hellip;</span><span class="member-menu-text">Signs out within a minute, in every domain</span></span></button>
                           </logic>
                         </div>
-                        <div class="member-menu-group d-grid">
-                          <button type="button" class="w-menu-item member-menu-item member-menu-danger" aria-haspopup="dialog" on:click="accountAction.ask('delete', row.account)"><w-icon name="trash" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Delete person&hellip;</span><span class="member-menu-text">The username {row.username} stays reserved for ever</span></span></button>
+                        <div class="member-menu-group d-grid mt-1 pt-1">
+                          <button type="button" class="w-menu-item member-menu-item member-menu-danger d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('delete', row.account)"><w-icon name="trash" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Delete person&hellip;</span><span class="member-menu-text">The username {row.username} stays reserved for ever</span></span></button>
                         </div>
                       </w-menu>
                     </logic>

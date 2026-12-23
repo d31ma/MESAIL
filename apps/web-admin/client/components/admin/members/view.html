@@ -38,7 +38,7 @@
                   <div class="d-flex w-min-w-0 align-center ga-3">
                     <w-avatar size="32" alt="" aria-hidden="true" :text="row.initials"></w-avatar>
                     <span class="d-grid w-min-w-0">
-                      <span class="strong w-text-break">{row.name}</span>
+                      <span class="strong w-text-break font-weight-semibold">{row.name}</span>
                       <logic :if="row.you"><span class="meta">You</span></logic>
                       <logic else><span class="meta username">{row.username}</span></logic>
                     </span>
@@ -46,7 +46,7 @@
                 </td>
                 <td data-label="Address" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1"><span class="address w-min-w-0">{row.address}</span></td>
                 <td data-label="Role" class="px-4 py-2 narrow-page-flex narrow-page-align-center narrow-page-gap narrow-page-sides-0 narrow-page-ends-1">
-                  <logic :if="row.admin"><span class="tag" data-color="primary">Admin</span></logic>
+                  <logic :if="row.admin"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-color="primary">Admin</span></logic>
                   <logic else><span class="meta">Member</span></logic>
                 </td>
                 <td class="member-actions px-2 py-1">
@@ -54,29 +54,29 @@
                   <w-menu class="member-menu" location="bottom-end" :activator="row.menuId">
                     <div class="d-grid" role="group" :aria-label="memberList.roleLabel">
                       <p class="w-menu-label">Role in {memberList.domainId}</p>
-                      <button type="button" class="w-menu-item member-menu-item" role="menuitemradio" :aria-checked="adminShell.flag(!row.admin)" on:click="memberRole.setRole(row.memberId, row.name, false)">
+                      <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" role="menuitemradio" :aria-checked="adminShell.flag(!row.admin)" on:click="memberRole.setRole(row.memberId, row.name, false)">
                         <span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Member</span><span class="member-menu-text">Chats and sends email in {memberList.domainId}</span></span>
                         <w-icon name="check" class="member-menu-check" aria-hidden="true"></w-icon>
                       </button>
-                      <button type="button" class="w-menu-item member-menu-item" role="menuitemradio" :aria-checked="adminShell.flag(row.admin)" on:click="memberRole.setRole(row.memberId, row.name, true)">
+                      <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" role="menuitemradio" :aria-checked="adminShell.flag(row.admin)" on:click="memberRole.setRole(row.memberId, row.name, true)">
                         <span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Domain admin</span><span class="member-menu-text">Also manages members and channels of {memberList.domainId}</span></span>
                         <w-icon name="check" class="member-menu-check" aria-hidden="true"></w-icon>
                       </button>
                     </div>
-                    <div class="member-menu-group d-grid" role="group" :aria-label="row.accountLabel">
+                    <div class="member-menu-group d-grid mt-1 pt-1" role="group" :aria-label="row.accountLabel">
                       <p class="w-menu-label">Account (all domains)</p>
                       <logic :if="row.accountManaged">
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('reset', row.account)"><w-icon name="key" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Reset password&hellip;</span><span class="member-menu-text">A new one is chosen at the next sign-in</span></span></button>
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('totp', row.account)"><w-icon name="shield" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Remove 2-step code&hellip;</span><span class="member-menu-text">For a lost phone</span></span></button>
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('rename', row.account)"><w-icon name="edit" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Change name&hellip;</span><span class="member-menu-text">The same name in every domain</span></span></button>
-                        <button type="button" class="w-menu-item member-menu-item" aria-haspopup="dialog" on:click="accountAction.ask('disable', row.account)"><w-icon name="lock" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Turn off account&hellip;</span><span class="member-menu-text">Signs out within a minute, in every domain</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('reset', row.account)"><w-icon name="key" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Reset password&hellip;</span><span class="member-menu-text">A new one is chosen at the next sign-in</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('totp', row.account)"><w-icon name="shield" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Remove 2-step code&hellip;</span><span class="member-menu-text">For a lost phone</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('rename', row.account)"><w-icon name="edit" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Change name&hellip;</span><span class="member-menu-text">The same name in every domain</span></span></button>
+                        <button type="button" class="w-menu-item member-menu-item d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="accountAction.ask('disable', row.account)"><w-icon name="lock" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Turn off account&hellip;</span><span class="member-menu-text">Signs out within a minute, in every domain</span></span></button>
                       </logic>
                       <logic else>
                         <p class="member-menu-note d-flex align-start ga-2 px-3 py-2"><w-icon name="lock" class="mt-half" aria-hidden="true"></w-icon><span>{row.name} is also a member of a domain you do not manage. Only an Operator, or an admin of all of their domains, can change this account.</span></p>
                       </logic>
                     </div>
-                    <div class="member-menu-group d-grid">
-                      <button type="button" class="w-menu-item member-menu-item member-menu-danger" aria-haspopup="dialog" on:click="memberRole.askRemove(row.memberId, row.name, row.address)"><w-icon name="trash" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Remove from {memberList.domainId}&hellip;</span><span class="member-menu-text">The account and other domains stay</span></span></button>
+                    <div class="member-menu-group d-grid mt-1 pt-1">
+                      <button type="button" class="w-menu-item member-menu-item member-menu-danger d-flex align-start ga-3 w-100 text-start" aria-haspopup="dialog" on:click="memberRole.askRemove(row.memberId, row.name, row.address)"><w-icon name="trash" aria-hidden="true"></w-icon><span class="d-grid w-min-w-0 w-flex-rest ga-half"><span>Remove from {memberList.domainId}&hellip;</span><span class="member-menu-text">The account and other domains stay</span></span></button>
                     </div>
                   </w-menu>
                 </td>
@@ -94,7 +94,7 @@
             <div class="note note--info d-flex flex-wrap align-start ga-3 px-4 py-3">
               <w-icon name="users" class="mt-half" aria-hidden="true"></w-icon>
               <div class="d-grid w-min-w-0 w-flex-basis-16 ga-1">
-                <p class="strong">You are the only member</p>
+                <p class="strong font-weight-semibold">You are the only member</p>
                 <p>Add people by their username. People who already use Mesail in another domain keep their password.</p>
               </div>
               <w-btn variant="outlined" prepend-icon="plus" class="phone-fill-space" on:click="memberAdd.open()">Add member</w-btn>

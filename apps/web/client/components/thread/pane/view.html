@@ -48,11 +48,11 @@
     <case :when="'ready'">
       <div class="thread-log w-flex-rest w-min-w-0 py-4" role="log" aria-label="Thread replies">
         <loop :for="row of thread.timeline">
-          <article class="ms-msg" :aria-label="row.label">
+          <article class="ms-msg position-relative d-grid gc-3" :aria-label="row.label">
             <w-avatar :text="row.initials" size="36" alt=""></w-avatar>
             <div class="w-min-w-0">
-              <div class="ms-msg__meta">
-                <span class="ms-msg__author">{row.authorName}</span>
+              <div class="ms-msg__meta d-flex flex-wrap align-baseline">
+                <span class="ms-msg__author w-min-w-0">{row.authorName}</span>
                 <time class="ms-msg__time" :datetime="row.dateTime">{row.time}</time>
                 <logic :if="row.edited"><span class="ms-msg__edited">(edited)</span></logic>
               </div>
@@ -63,23 +63,23 @@
                 <div class="ms-msg__body d-flex w-min-w-0 flex-column ga-2">
                 <loop :for="block of row.blocks">
                   <switch :value="block.kind">
-                    <case :when="'paragraph'"><p class="block-paragraph"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
+                    <case :when="'paragraph'"><p class="block-paragraph"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
                     <case :when="'heading'">
                       <switch :value="block.level">
-                        <case :when="1"><h3 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h3></case>
-                        <case :when="2"><h4 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h4></case>
-                        <case :when="3"><h5 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h5></case>
-                        <case default><h6 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h6></case>
+                        <case :when="1"><h3 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h3></case>
+                        <case :when="2"><h4 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h4></case>
+                        <case :when="3"><h5 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h5></case>
+                        <case default><h6 class="block-heading"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></h6></case>
                       </switch>
                     </case>
-                    <case :when="'quote'"><blockquote class="block-quote"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></blockquote></case>
-                    <case :when="'listItem'"><p class="block-list-item" :data-level="block.level" :data-ordered="block.ordered"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
-                    <case :when="'code'"><pre class="block-code"><code><loop :for="span of block.spans">{span.text}</loop></code></pre></case>
-                    <case :when="'divider'"><hr class="block-divider" /></case>
+                    <case :when="'quote'"><blockquote class="block-quote ps-3"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></blockquote></case>
+                    <case :when="'listItem'"><p class="block-list-item" :data-level="block.level" :data-ordered="block.ordered"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
+                    <case :when="'code'"><pre class="block-code rounded-md"><code><loop :for="span of block.spans">{span.text}</loop></code></pre></case>
+                    <case :when="'divider'"><hr class="block-divider w-100" /></case>
                     <case :when="'row'">
-                      <div class="block-row d-grid ga-2"><loop :for="cell of block.cells"><span class="block-cell w-min-w-0">{cell}</span></loop></div>
+                      <div class="block-row d-grid ga-2 py-1"><loop :for="cell of block.cells"><span class="block-cell w-min-w-0">{cell}</span></loop></div>
                     </case>
-                    <case :when="'image'"><logic :if="block.image"><p class="image-card d-flex align-center ga-2"><w-icon name="image" size="small" aria-hidden="true"></w-icon><span>Image: {block.image.alt}</span></p></logic></case>
+                    <case :when="'image'"><logic :if="block.image"><p class="image-card d-flex align-center ga-2 rounded-md"><w-icon name="image" size="small" aria-hidden="true"></w-icon><span>Image: {block.image.alt}</span></p></logic></case>
                   </switch>
                 </loop>
                 </div>
@@ -88,9 +88,9 @@
                 </logic>
               </logic>
               <logic :if="row.reactions && row.reactions.length > 0">
-                <ul class="reactions mt-1" aria-label="Reactions">
+                <ul class="reactions mt-1 d-flex flex-wrap align-center ga-1" aria-label="Reactions">
                   <loop :for="reaction of row.reactions">
-                    <li class="reaction-chip" :aria-label="reaction.label"><span aria-hidden="true">{reaction.glyph} {reaction.count}</span></li>
+                    <li class="reaction-chip d-inline-flex align-center px-2" :aria-label="reaction.label"><span aria-hidden="true">{reaction.glyph} {reaction.count}</span></li>
                   </loop>
                 </ul>
               </logic>
@@ -116,20 +116,20 @@
         </loop>
 
         <logic :if="thread.sendStatus == 'sending'">
-          <article class="ms-msg ms-msg--pending" :aria-label="thread.pending.sendingLabel">
+          <article class="ms-msg ms-msg--pending position-relative d-grid gc-3" :aria-label="thread.pending.sendingLabel">
             <w-avatar :text="thread.pending.initials" size="36" alt=""></w-avatar>
             <div class="w-min-w-0">
-              <div class="ms-msg__meta"><span class="ms-msg__author">{thread.pending.authorName}</span><span class="ms-msg__time">Sending…</span></div>
+              <div class="ms-msg__meta d-flex flex-wrap align-baseline"><span class="ms-msg__author w-min-w-0">{thread.pending.authorName}</span><span class="ms-msg__time">Sending…</span></div>
               <p class="ms-msg__text">{thread.pending.body}</p>
             </div>
           </article>
         </logic>
 
         <logic :if="thread.sendStatus == 'failed'">
-          <article class="ms-msg ms-msg--failed" :aria-label="thread.pending.notSentLabel">
+          <article class="ms-msg ms-msg--failed position-relative d-grid gc-3" :aria-label="thread.pending.notSentLabel">
             <w-avatar :text="thread.pending.initials" size="36" alt=""></w-avatar>
             <div class="w-min-w-0">
-              <div class="ms-msg__meta"><span class="ms-msg__author">{thread.pending.authorName}</span><span class="ms-msg__failed"><w-icon name="alert"></w-icon>Not sent</span></div>
+              <div class="ms-msg__meta d-flex flex-wrap align-baseline"><span class="ms-msg__author w-min-w-0">{thread.pending.authorName}</span><span class="ms-msg__failed d-inline-flex align-center ga-1"><w-icon name="alert"></w-icon>Not sent</span></div>
               <p class="ms-msg__text">{thread.pending.body}</p>
               <w-btn variant="text" size="small" prepend-icon="refresh" class="ml-n2 thread-touch" on:click="thread.retry()">Try again</w-btn>
             </div>
@@ -138,7 +138,7 @@
       </div>
 
       <div class="position-sticky bottom-0 ms-reply-dock">
-        <form method="dialog" class="ms-composer" aria-label="Reply in thread" on:submit="thread.replyWith($event.target.elements.reply.value, $event.target.elements.also.checked)">
+        <form method="dialog" class="ms-composer d-grid ga-2" aria-label="Reply in thread" on:submit="thread.replyWith($event.target.elements.reply.value, $event.target.elements.also.checked)">
           <logic :if="thread.sendStatus == 'session'">
             <w-alert type="error" class="d-block">Your session ended, so the reply was not sent. Sign in again, then send it.</w-alert>
           </logic>

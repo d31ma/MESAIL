@@ -1,7 +1,7 @@
 <logic :if="conversation.pickerForId != ''">
   <w-dialog open heading-level="2" max-width="24rem" aria-describedby="" on:close="conversation.closePicker()">
     <span slot="title" class="dialog-title">Add a reaction</span>
-    <div class="picker-body d-flex flex-column ga-4">
+    <div class="picker-body d-flex flex-column ga-4 w-min-w-0">
       <ul class="picker-grid d-grid four-columns ga-2 wide-six-columns" aria-label="Reactions">
         <loop :for="choice of conversation.reactionChoices">
           <li class="picker-cell d-flex w-min-w-0">

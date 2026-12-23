@@ -57,10 +57,6 @@
   color: var(--w-text-subtle);
 }
 
-.strong {
-  font-weight: var(--w-font-weight-semibold);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;
@@ -259,9 +255,6 @@ w-avatar,
 }
 
 .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--w-space-1);
   min-height: 1.5rem;
   padding: 0 var(--w-space-2);
   border: 1px solid transparent;
@@ -271,7 +264,6 @@ w-avatar,
   font-size: var(--w-font-xs);
   font-weight: var(--w-font-weight-medium);
   line-height: 1.33;
-  white-space: nowrap;
 }
 
 .tag[data-color="success"] {
@@ -349,16 +341,10 @@ w-menu.member-menu .w-menu.w-menu--anchored > .w-menu-content {
 }
 
 .member-menu-group {
-  margin-top: var(--w-space-1);
-  padding-top: var(--w-space-1);
   border-top: 1px solid var(--w-divider);
 }
 
 .member-menu-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--w-space-3);
-  width: 100%;
   min-height: var(--ms-control-md);
   border: 0;
   background: transparent;
@@ -366,7 +352,6 @@ w-menu.member-menu .w-menu.w-menu--anchored > .w-menu-content {
   font: inherit;
   font-size: var(--w-font-base);
   line-height: 1.43;
-  text-align: start;
   white-space: normal;
   cursor: pointer;
 }

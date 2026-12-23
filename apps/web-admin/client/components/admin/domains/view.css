@@ -57,10 +57,6 @@
   color: var(--w-text-subtle);
 }
 
-.strong {
-  font-weight: var(--w-font-weight-semibold);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;
@@ -192,9 +188,6 @@ ul {
 }
 
 .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--w-space-1);
   min-height: 1.5rem;
   padding: 0 var(--w-space-2);
   border: 1px solid transparent;
@@ -204,7 +197,6 @@ ul {
   font-size: var(--w-font-xs);
   font-weight: var(--w-font-weight-medium);
   line-height: 1.33;
-  white-space: nowrap;
 }
 
 .tag[data-color="success"] {

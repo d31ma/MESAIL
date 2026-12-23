@@ -1,6 +1,6 @@
 <section class="composer d-flex w-min-w-0 flex-column" aria-label="Write a message" :data-email="composer.emailMode" :data-new="composer.newConversation">
     <p class="composer-mode ma-0 d-flex align-start ga-2 px-3 py-2" :hidden="!composer.emailMode">
-      <svg class="composer-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+      <svg class="composer-icon mt-half w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
       <span class="w-min-w-0">{composer.modeText || 'Reply as email.'}</span>
     </p>
 
@@ -20,17 +20,17 @@
 
     <composer-summary />
 
-    <div class="composer-toolbar d-flex flex-wrap align-center gc-3 gr-2 px-3 pt-2">
+    <div class="composer-toolbar d-flex flex-wrap align-center gc-3 gr-2 px-3 pt-2 position-sticky bottom-0">
       <logic :if="composer.problemText">
-        <p class="composer-problem ma-0 d-flex own-line align-start ga-2 px-3 py-2" role="alert">
-          <svg class="composer-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
+        <p class="composer-problem ma-0 d-flex own-line align-start ga-2 px-3 py-2 rounded-md" role="alert">
+          <svg class="composer-icon mt-half w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
           <span class="w-min-w-0">{composer.problemText}</span>
         </p>
       </logic>
       <p class="composer-keys ma-0 me-auto w-min-w-0" :hidden="!composer.newConversation">Enter in an address field adds it · Enter in the message adds a line</p>
       <p class="composer-keys ma-0 me-auto w-min-w-0" :hidden="composer.newConversation">Enter adds a line · press Send to send</p>
       <w-btn class="composer-send ms-auto" variant="flat">
-        <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 10 14" /><path d="M21 3l-6.5 18-4.5-7-7-4.5z" /></svg>
+        <svg class="composer-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 10 14" /><path d="M21 3l-6.5 18-4.5-7-7-4.5z" /></svg>
         <span>{composer.sendLabel}</span>
       </w-btn>
     </div>

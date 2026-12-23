@@ -1,6 +1,5 @@
 .search-trigger {
   border: 1px solid var(--w-border);
-  border-radius: var(--w-radius-md);
   background: var(--w-surface);
   color: var(--w-text-subtle);
   font: inherit;

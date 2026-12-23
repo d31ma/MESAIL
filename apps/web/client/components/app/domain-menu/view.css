@@ -56,7 +56,6 @@
 }
 
 .menu-head {
-  margin-bottom: var(--w-space-1);
   border-bottom: 1px solid var(--w-divider);
 }
 

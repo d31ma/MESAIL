@@ -72,10 +72,10 @@
         </case>
       </switch>
       <logic :if="notificationPush.problem == 'notAllowed'">
-        <p class="notify-problem px-3 py-2" role="status">Mesail could not ask for permission. Try again, or allow notifications in your browser settings.</p>
+        <p class="notify-problem px-3 py-2 rounded-md" role="status">Mesail could not ask for permission. Try again, or allow notifications in your browser settings.</p>
       </logic>
       <logic :if="notificationPush.problem == 'notShown'">
-        <p class="notify-problem px-3 py-2" role="status">A notification could not be shown. Check the notification settings of your browser and your device.</p>
+        <p class="notify-problem px-3 py-2 rounded-md" role="status">A notification could not be shown. Check the notification settings of your browser and your device.</p>
       </logic>
     </div>
   </section>
@@ -100,13 +100,13 @@
           </p>
         </case>
         <case :when="'error'">
-          <div class="notify-problem d-grid notify-start ga-2 px-3 py-2">
+          <div class="notify-problem d-grid notify-start ga-2 px-3 py-2 rounded-md">
             <p role="alert">Your email summary setting could not load. Check your connection, then try again.</p>
             <w-btn variant="outlined" prepend-icon="refresh" class="notify-touch-button" on:click="notificationPush.loadSettings()">Retry</w-btn>
           </div>
         </case>
         <case :when="'session'">
-          <p class="notify-problem px-3 py-2" role="alert">Your session ended. Sign in again to change this setting.</p>
+          <p class="notify-problem px-3 py-2 rounded-md" role="alert">Your session ended. Sign in again to change this setting.</p>
         </case>
         <case default>
           <p class="w-sr-only" role="status">Loading your email summary setting</p>

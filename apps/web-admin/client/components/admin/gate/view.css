@@ -140,10 +140,6 @@
   color: var(--w-text-subtle);
 }
 
-.gate-strong {
-  font-weight: var(--w-font-weight-semibold);
-}
-
 .gate-note {
   padding: var(--w-space-3) var(--w-space-4);
   border-radius: var(--ms-radius-card);

@@ -4,11 +4,11 @@
     <ul class="ma-0 d-grid ga-2 pa-0" aria-label="Changed recipients">
       <loop :for="change of composer.changes">
         <li class="composer-change d-grid ga-1 py-2">
-          <span class="composer-change-name">{change.displayName}</span>
+          <span class="font-weight-semibold">{change.displayName}</span>
           <span class="composer-change-sentence">{change.sentence}</span>
           <span class="d-flex flex-wrap align-center ga-2">
             <span class="composer-tag composer-tag-before px-2"><span class="w-sr-only">Was </span>{change.before}</span>
-            <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg class="composer-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             <span class="composer-tag composer-tag-after px-2"><span class="w-sr-only">Now </span>{change.after}</span>
           </span>
         </li>

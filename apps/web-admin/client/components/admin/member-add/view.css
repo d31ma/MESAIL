@@ -26,10 +26,6 @@
   list-style: disc;
 }
 
-.strong {
-  font-weight: var(--w-font-weight-semibold);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;

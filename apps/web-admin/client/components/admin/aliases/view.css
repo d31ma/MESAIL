@@ -18,10 +18,6 @@
   color: var(--w-text-subtle);
 }
 
-.strong {
-  font-weight: var(--w-font-weight-semibold);
-}
-
 .address {
   font-family: var(--w-font-family-mono);
   font-size: var(--ms-text-meta);

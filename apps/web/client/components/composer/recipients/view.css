@@ -33,7 +33,6 @@
 .composer-icon {
   width: 1rem;
   height: 1rem;
-  flex: none;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -103,8 +102,6 @@
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
   color: inherit;
   min-height: 1.75rem;
   padding: 0 var(--w-space-1);
@@ -208,12 +205,7 @@
 }
 
 .composer-menu-head {
-  margin-bottom: var(--w-space-1);
   border-bottom: 1px solid var(--w-divider);
-}
-
-.composer-menu-name {
-  font-weight: var(--w-font-weight-semibold);
 }
 
 .composer-menu-meta,
@@ -293,7 +285,6 @@
 
 .composer-note-error {
   margin-top: var(--w-space-1);
-  border-radius: var(--w-radius-md);
   background: var(--w-error-container);
   color: var(--w-on-error-container);
   font-size: var(--w-font-sm);

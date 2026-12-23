@@ -4,7 +4,7 @@
       <div class="d-flex align-center ga-2">
         <w-text-field class="w-min-w-0 w-flex-rest" type="search" name="query" hide-details autocomplete="off" label="Search messages" :value="search.query"><w-icon slot="prepend-inner" name="search" size="small"></w-icon></w-text-field>
         <logic :if="search.query != ''">
-          <button type="button" class="search-clear d-grid touch-square w-flex-none w-place-items-center" aria-label="Clear search text" on:click="search.clearQuery()"><w-icon name="close" size="small"></w-icon></button>
+          <button type="button" class="search-clear d-grid touch-square w-flex-none w-place-items-center rounded-md" aria-label="Clear search text" on:click="search.clearQuery()"><w-icon name="close" size="small"></w-icon></button>
         </logic>
         <w-btn variant="flat" class="w-flex-none">Search</w-btn>
       </div>
@@ -43,7 +43,7 @@
         <ol class="search-results mx-n2 ma-0 no-list-marks pa-0" aria-label="Search results, newest first">
           <loop :for="row of search.pageRows">
             <li>
-              <button type="button" class="search-result d-grid w-100 avatar-columns gc-3 px-2 py-3 text-start" on:click="search.open(row)">
+              <button type="button" class="search-result d-grid w-100 avatar-columns gc-3 px-2 py-3 text-start rounded-md" on:click="search.open(row)">
                 <span class="search-tile d-grid tile-size w-place-items-center" aria-hidden="true"><w-icon name="chat" size="small"></w-icon></span>
                 <span class="d-grid w-min-w-0 ga-1">
                   <span class="search-meta d-flex flex-wrap align-baseline gc-2 gr-1">

@@ -1,7 +1,7 @@
 <logic :if="conversation.deletingId != ''">
   <w-dialog open heading-level="2" max-width="28rem" aria-describedby="delete-warning delete-text" on:close="conversation.cancelDelete()">
     <span slot="title" class="dialog-title">Delete this message?</span>
-    <div class="delete-body d-flex flex-column ga-4">
+    <div class="delete-body d-flex flex-column ga-4 w-min-w-0">
       <logic :if="conversation.deleteWarning != ''">
         <p class="delete-warning d-flex align-start ga-2 rounded-md pa-3" id="delete-warning"><w-icon class="flex-shrink-0" name="alert" size="small" aria-hidden="true"></w-icon><span class="w-min-w-0">{conversation.deleteWarning}</span></p>
       </logic>

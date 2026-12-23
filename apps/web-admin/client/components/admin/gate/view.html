@@ -44,7 +44,7 @@
               </case>
               <case :when="'notMember'">
                 <div class="gate-note gate-note--warn d-grid ga-3" role="alert">
-                  <p><span class="gate-strong">You are not a member of {adminSession.loginDomain}</span><br>Your password is right. Sign in with your username only to open your default domain.</p>
+                  <p><span class="font-weight-semibold">You are not a member of {adminSession.loginDomain}</span><br>Your password is right. Sign in with your username only to open your default domain.</p>
                   <div class="d-flex flex-wrap ga-2">
                     <w-btn variant="flat" on:click="adminSession.useUsernameOnly()">Sign in as {adminSession.loginUsername}</w-btn>
                     <w-btn variant="text" on:click="adminSession.changeAddress()">Change the address</w-btn>

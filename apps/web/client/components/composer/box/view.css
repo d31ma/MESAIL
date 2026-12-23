@@ -46,7 +46,6 @@
 .composer-icon {
   width: 1rem;
   height: 1rem;
-  flex: none;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -66,8 +65,6 @@
 }
 
 .composer-toolbar {
-  position: sticky;
-  bottom: 0;
   border-top: 1px solid var(--w-divider);
   border-radius: 0 0 var(--ms-radius-card) var(--ms-radius-card);
   background: var(--w-surface);
@@ -82,7 +79,6 @@
 
 .composer-problem {
   margin: 0;
-  border-radius: var(--w-radius-md);
   background: var(--w-error-container);
   color: var(--w-on-error-container);
   font-size: var(--w-font-sm);

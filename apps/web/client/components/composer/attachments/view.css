@@ -15,7 +15,6 @@
   list-style: none;
   min-height: 2rem;
   border: 1px solid var(--w-border);
-  border-radius: var(--w-radius-md);
   background: var(--w-surface-container-low);
   color: var(--w-text);
 }
@@ -30,7 +29,6 @@
 .composer-icon {
   width: 1rem;
   height: 1rem;
-  flex: none;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

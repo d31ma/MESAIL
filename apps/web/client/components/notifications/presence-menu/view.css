@@ -39,17 +39,14 @@
 .presence-mark-inline {
   position: static;
   display: inline-block;
-  flex: none;
   border-width: 0;
 }
 
 .presence-me {
   border: 0;
-  border-radius: var(--w-radius-md);
   background: transparent;
   color: var(--w-text);
   font: inherit;
-  text-align: start;
   cursor: pointer;
 }
 
@@ -103,13 +100,11 @@
 
 .presence-item {
   border: 0;
-  border-radius: var(--w-radius-md);
   background: transparent;
   color: var(--w-text);
   font: inherit;
   font-size: var(--ms-text-nav);
   line-height: var(--ms-line-tight);
-  text-align: start;
   cursor: pointer;
 }
 
@@ -146,7 +141,6 @@
 }
 
 .presence-problem {
-  border-radius: var(--w-radius-md);
   background: var(--w-error-container);
   color: var(--w-on-error-container);
   font-size: var(--w-font-sm);

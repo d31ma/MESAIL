@@ -6,9 +6,9 @@
         <span class="d-grid w-min-w-0 w-flex-rest ga-half">
           <span class="d-flex w-min-w-0 flex-wrap align-center ga-1">
             <span class="w-min-w-0 text-truncate">{account.domainId}</span>
-            <logic :if="account.default"><span class="domain-tag">Default</span></logic>
-            <logic :if="account.admin"><span class="domain-tag">Admin</span></logic>
-            <logic :if="account.new"><span class="domain-tag domain-tag-new">New</span></logic>
+            <logic :if="account.default"><span class="domain-tag w-flex-none">Default</span></logic>
+            <logic :if="account.admin"><span class="domain-tag w-flex-none">Admin</span></logic>
+            <logic :if="account.new"><span class="domain-tag domain-tag-new w-flex-none">New</span></logic>
           </span>
           <span class="menu-description text-truncate">{account.address}</span>
         </span>
@@ -22,8 +22,8 @@
         <span class="d-grid w-min-w-0 w-flex-rest ga-half">
           <span class="d-flex w-min-w-0 flex-wrap align-center ga-1">
             <span class="w-min-w-0 text-truncate">{account.domainId}</span>
-            <logic :if="account.default"><span class="domain-tag">Default</span></logic>
-            <logic :if="account.admin"><span class="domain-tag">Admin</span></logic>
+            <logic :if="account.default"><span class="domain-tag w-flex-none">Default</span></logic>
+            <logic :if="account.admin"><span class="domain-tag w-flex-none">Admin</span></logic>
           </span>
           <span class="menu-description text-truncate">{account.address}</span>
         </span>

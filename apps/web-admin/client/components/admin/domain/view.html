@@ -3,7 +3,7 @@
     <w-icon-btn icon="arrow-left" aria-label="Back to menu" class="ml-n2 tablet-hidden" on:click="adminShell.showMenu()"></w-icon-btn>
     <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="globe" aria-hidden="true"></w-icon><span class="text-truncate">{domainDns.name}</span></h1>
     <logic :if="domainDns.step == 'ready'">
-      <span class="d-inline-flex w-flex-none"><span class="tag" :data-color="domainDns.stateColor" :data-variant="domainDns.stateVariant" aria-hidden="true"><w-icon :name="domainDns.stateIcon"></w-icon>{domainDns.stateText}</span><span class="w-sr-only">{domainDns.stateText}</span></span>
+      <span class="d-inline-flex w-flex-none"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" :data-color="domainDns.stateColor" :data-variant="domainDns.stateVariant" aria-hidden="true"><w-icon :name="domainDns.stateIcon"></w-icon>{domainDns.stateText}</span><span class="w-sr-only">{domainDns.stateText}</span></span>
     </logic>
     <p class="page-topic d-none w-min-w-0 w-flex-rest text-truncate ps-3 wide-main-block">DNS setup</p>
   </header>
@@ -19,7 +19,7 @@
           <div class="note note--info d-flex align-start ga-3 px-4 py-3" role="status">
             <w-icon name="info" class="mt-half" aria-hidden="true"></w-icon>
             <div class="d-grid w-min-w-0 ga-1">
-              <p class="strong">DNS checks are for operators.</p>
+              <p class="strong font-weight-semibold">DNS checks are for operators.</p>
               <p>{domainDns.problemText}</p>
             </div>
           </div>
@@ -48,7 +48,7 @@
             <div class="note note--warn d-flex align-start ga-3 px-4 py-3">
               <w-icon name="alert" class="mt-half" aria-hidden="true"></w-icon>
               <div class="d-grid w-min-w-0 ga-1">
-                <p class="strong">Mail for {domainDns.name} is not accepted yet.</p>
+                <p class="strong font-weight-semibold">Mail for {domainDns.name} is not accepted yet.</p>
                 <p>{domainDns.waiting}</p>
               </div>
             </div>
@@ -86,9 +86,9 @@
             <loop :for="record of domainDns.records">
               <section :class="record.cardClass" :aria-labelledby="record.titleId">
                 <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-                  <span class="record-type d-grid w-h-7 w-min-w-13 w-place-items-center px-2" aria-hidden="true">{record.type}</span>
+                  <span class="record-type d-grid w-h-7 w-min-w-13 w-place-items-center px-2 rounded-md" aria-hidden="true">{record.type}</span>
                   <div class="d-grid w-min-w-0 w-flex-basis-12 ga-half"><h3 :id="record.titleId" class="record-title">{record.title} <span class="w-sr-only">(type {record.type})</span></h3><span class="meta">{record.need}</span></div>
-                  <span class="d-inline-flex"><span class="tag" :data-color="record.tagColor" :data-variant="record.tagVariant" aria-hidden="true"><w-icon :name="record.tagIcon"></w-icon>{record.tagText}</span><span class="w-sr-only">{record.tagText}</span></span>
+                  <span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" :data-color="record.tagColor" :data-variant="record.tagVariant" aria-hidden="true"><w-icon :name="record.tagIcon"></w-icon>{record.tagText}</span><span class="w-sr-only">{record.tagText}</span></span>
                 </div>
                 <div class="d-grid ga-3 pa-4 pa-sm-6">
                   <p class="meta">Type {record.type}<logic :if="record.hasSelector"> · Selector <code class="mono">{record.selector}</code></logic></p>
@@ -114,7 +114,7 @@
             <section class="panel panel--danger" aria-labelledby="danger-title">
               <div class="panel-head px-4 py-3 px-sm-6"><h2 id="danger-title" class="section-title danger-title">Danger zone</h2></div>
               <div class="d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
-                <div class="d-grid w-min-w-0 w-flex-basis-16 ga-half"><span class="strong">Remove domain</span><span class="meta">Deletes the domain, its channels, messages and DKIM keys. This cannot be undone.</span></div>
+                <div class="d-grid w-min-w-0 w-flex-basis-16 ga-half"><span class="strong font-weight-semibold">Remove domain</span><span class="meta">Deletes the domain, its channels, messages and DKIM keys. This cannot be undone.</span></div>
                 <w-btn variant="flat" color="danger" prepend-icon="trash" aria-haspopup="dialog" on:click="domainRemove.start(domainDns.domainId, domainDns.name)">Remove</w-btn>
               </div>
             </section>

@@ -7,7 +7,7 @@
       <form class="d-flex w-min-w-0 w-flex-rest align-center ga-2" method="dialog" role="search" aria-labelledby="palette-title" on:submit="search.searchPaletteFor($event.target.elements.query.value)">
         <w-text-field class="w-min-w-0 w-flex-rest" type="search" name="query" single-line hide-details autocomplete="off" autofocus :label="sessionAccount.searchMessagesLabel" placeholder="Search messages" :value="search.paletteQuery"><w-icon slot="prepend-inner" name="search" size="small"></w-icon></w-text-field>
         <logic :if="search.paletteQuery != ''">
-          <button type="button" class="search-clear d-grid touch-square w-flex-none w-place-items-center" aria-label="Clear search text" on:click="search.clearPaletteQuery()"><w-icon name="close" size="small"></w-icon></button>
+          <button type="button" class="search-clear d-grid touch-square w-flex-none w-place-items-center rounded-md" aria-label="Clear search text" on:click="search.clearPaletteQuery()"><w-icon name="close" size="small"></w-icon></button>
         </logic>
         <w-btn variant="flat" class="w-flex-none">Search</w-btn>
       </form>
@@ -27,10 +27,10 @@
           <ul class="ma-0 d-grid no-list-marks ga-half pa-0" aria-labelledby="palette-messages">
             <loop :for="row of search.paletteRows">
               <li>
-                <button type="button" class="search-option d-flex w-100 align-center ga-3 px-2 py-2 text-start option-height" on:click="search.open(row)">
+                <button type="button" class="search-option d-flex w-100 align-center ga-3 px-2 py-2 text-start option-height rounded-md" on:click="search.open(row)">
                   <span class="search-tile d-grid tile-size w-flex-none w-place-items-center" aria-hidden="true"><w-icon name="chat" size="small"></w-icon></span>
                   <span class="d-grid w-min-w-0 w-flex-rest ga-half">
-                    <span class="search-option-title text-truncate">{search.placeOf(row.conversationId)}</span>
+                    <span class="text-truncate font-weight-semibold">{search.placeOf(row.conversationId)}</span>
                     <span class="search-snippet w-line-clamp-2"><loop :for="part of row.parts"><logic :if="part.match"><mark>{part.text}</mark></logic><logic else>{part.text}</logic></loop></span>
                   </span>
                   <time class="search-meta w-flex-none align-self-start" :datetime="row.createdAt">{row.timeLabel}</time>
@@ -38,7 +38,7 @@
               </li>
             </loop>
           </ul>
-          <button type="button" class="search-option search-option-all mt-1 d-flex w-100 align-center ga-3 px-2 py-2 text-start option-height" on:click="search.seeAll()">
+          <button type="button" class="search-option search-option-all mt-1 d-flex w-100 align-center ga-3 px-2 py-2 text-start option-height rounded-md" on:click="search.seeAll()">
             <span class="search-tile d-grid tile-size w-flex-none w-place-items-center" aria-hidden="true"><w-icon name="search" size="small"></w-icon></span>
             <span class="w-min-w-0 w-flex-rest text-truncate">See all results for “{search.paletteQuery}”</span>
             <w-icon name="chevron-right" size="small"></w-icon>
@@ -76,9 +76,9 @@
             <ul class="ma-0 d-grid no-list-marks ga-half pa-0" aria-labelledby="palette-recent">
               <loop :for="recent of search.recentSearches">
                 <li>
-                  <button type="button" class="search-option d-flex w-100 align-center ga-3 px-2 py-2 text-start option-height" on:click="search.searchPaletteFor(recent)">
+                  <button type="button" class="search-option d-flex w-100 align-center ga-3 px-2 py-2 text-start option-height rounded-md" on:click="search.searchPaletteFor(recent)">
                     <span class="search-tile d-grid tile-size w-flex-none w-place-items-center" aria-hidden="true"><w-icon name="clock" size="small"></w-icon></span>
-                    <span class="search-option-title w-min-w-0 w-flex-rest text-truncate">{recent}</span>
+                    <span class="w-min-w-0 w-flex-rest text-truncate font-weight-semibold">{recent}</span>
                   </button>
                 </li>
               </loop>

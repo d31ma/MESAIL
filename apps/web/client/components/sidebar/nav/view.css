@@ -4,10 +4,6 @@
 }
 
 .sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--w-space-2);
-  min-width: 0;
   padding-block-end: env(safe-area-inset-bottom);
   line-height: var(--ms-line-body);
 }
@@ -25,8 +21,6 @@
 }
 
 .notice-text {
-  display: block;
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -41,28 +35,21 @@
 }
 
 .skeleton-list {
-  display: flex;
-  flex-direction: column;
   align-self: stretch;
   gap: 1px;
 }
 
 .skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: var(--w-space-2);
   min-height: var(--ms-row-height);
 }
 
 .skeleton-avatar {
-  flex: none;
   width: var(--ms-avatar-xs);
   height: var(--ms-avatar-xs);
   border-radius: var(--w-radius-lg);
 }
 
 .skeleton-bar {
-  flex: 1;
   max-width: 60%;
   height: var(--w-space-3);
   border-radius: var(--w-radius-sm);
@@ -81,20 +68,12 @@
   line-height: var(--ms-line-tight);
   font-size: var(--w-font-md);
   font-weight: var(--w-font-weight-bold);
-  text-align: center;
 }
 
 .empty-text {
   margin: 0;
   color: var(--w-text-subtle);
   font-size: var(--ms-text-meta);
-  text-align: center;
-}
-
-.nav-section {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 
 .section-head {
@@ -122,12 +101,6 @@
   white-space: normal;
 }
 
-.section-label {
-  display: flex;
-  align-items: center;
-  gap: var(--w-space-1);
-}
-
 .section-chevron {
   transition: transform var(--ms-duration) var(--ms-ease);
 }
@@ -141,8 +114,6 @@
 }
 
 .nav-list {
-  display: flex;
-  flex-direction: column;
   gap: 1px;
   margin: 0;
   padding: 0;
@@ -171,20 +142,8 @@
   color: var(--w-selected-text);
 }
 
-.row-inner {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--w-space-2);
-  min-width: 0;
-}
-
 .row-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .row-icon,
@@ -212,14 +171,12 @@
 }
 
 .row-meta {
-  flex: none;
   font-size: var(--ms-text-meta);
   font-weight: var(--w-font-weight-normal);
   color: var(--w-text-subtle);
 }
 
 .email-chip {
-  flex: none;
   padding: 0 var(--w-space-2);
   border-radius: var(--ms-radius-chip);
   background: var(--ms-email-bg);

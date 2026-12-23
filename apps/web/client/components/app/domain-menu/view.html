@@ -4,7 +4,7 @@
     <w-icon name="chevron-down" class="domain-name-icon"></w-icon>
   </button>
   <w-menu class="domain-menu w-min-w-0 below-tablet-hidden" activator="domain-menu-trigger" location="bottom-start" offset="4" on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
-    <div class="menu-head d-grid ga-half px-3 py-2">
+    <div class="menu-head d-grid ga-half px-3 py-2 mb-1">
       <logic :if="sessionAccount.single()">
         <span class="menu-title">Your domain</span>
         <span class="menu-meta">When an admin adds you to another domain, it shows here.</span>

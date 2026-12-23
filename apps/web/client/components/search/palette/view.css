@@ -37,7 +37,6 @@
 
 .search-option {
   border: 0;
-  border-radius: var(--w-radius-md);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -59,10 +58,6 @@
 
 .search-option-all {
   color: var(--w-accent);
-  font-weight: var(--w-font-weight-semibold);
-}
-
-.search-option-title {
   font-weight: var(--w-font-weight-semibold);
 }
 
@@ -103,7 +98,6 @@
 
 .search-clear {
   border: 0;
-  border-radius: var(--w-radius-md);
   background: transparent;
   color: var(--w-text-subtle);
   cursor: pointer;

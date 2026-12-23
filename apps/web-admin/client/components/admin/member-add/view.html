@@ -96,11 +96,11 @@
             <w-icon name="check" class="mt-half" aria-hidden="true"></w-icon>
             <div class="d-grid w-min-w-0 ga-1" id="member-added-text">
               <logic :if="memberAdd.existingPerson">
-                <p class="strong">{memberAdd.username} already had a Mesail account</p>
+                <p class="strong font-weight-semibold">{memberAdd.username} already had a Mesail account</p>
                 <p>{memberAdd.addedFirstName} keeps their password and 2-step code, and sees {memberAdd.domainId} within a minute, with the address <span class="address">{memberAdd.addedAddress}</span>. Mesail did not ask them first.</p>
               </logic>
               <logic else>
-                <p class="strong">New account created</p>
+                <p class="strong font-weight-semibold">New account created</p>
                 <p>{memberAdd.addedFirstName} signs in with {memberAdd.username} and the first password, then chooses a new one. Address: <span class="address">{memberAdd.addedAddress}</span>.</p>
               </logic>
               <logic :if="memberAdd.firstAdmin">
