@@ -1,21 +1,21 @@
 <div class="composer-recipients" :hidden="!composer.newConversation">
   <loop :for="row of composer.rows">
     <div class="composer-row-block" :id="row.rowId" :hidden="!row.shown">
-      <div class="composer-row flex flex-wrap items-center gap-2 px-3 py-1" role="group" :aria-label="row.label">
-        <span class="composer-row-label w-14 shrink-0" aria-hidden="true">{row.label}</span>
+      <div class="composer-row d-flex flex-wrap align-center ga-2 px-3 py-1" role="group" :aria-label="row.label">
+        <span class="composer-row-label label-width flex-shrink-0" aria-hidden="true">{row.label}</span>
         <loop :for="item of row.recipients">
-          <span class="composer-chip inline-flex max-w-full items-center" :data-state="item.state" :data-delivery="item.delivery" :data-kind="item.kind">
-            <button type="button" class="composer-chip-main inline-flex min-w-0 items-center" :id="item.chipId">
-              <span class="sr-only">{item.ariaLabel}</span>
-              <span class="inline-flex min-w-0 items-center gap-1.5" aria-hidden="true">
+          <span class="composer-chip d-inline-flex mw-100 align-center" :data-state="item.state" :data-delivery="item.delivery" :data-kind="item.kind">
+            <button type="button" class="composer-chip-main d-inline-flex w-min-w-0 align-center" :id="item.chipId">
+              <span class="w-sr-only">{item.ariaLabel}</span>
+              <span class="d-inline-flex w-min-w-0 align-center ga-1-half" aria-hidden="true">
                 <logic :if="item.displayName == item.address">
                   <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
                 </logic>
                 <logic else>
                   <w-avatar class="composer-chip-avatar" size="x-small" :text="item.initials"></w-avatar>
                 </logic>
-                <span class="composer-chip-name truncate">{item.displayName}</span>
-                <span class="composer-chip-how inline-flex items-center gap-1">
+                <span class="composer-chip-name text-truncate">{item.displayName}</span>
+                <span class="composer-chip-how d-inline-flex align-center ga-1">
                   <switch :value="item.state">
                     <case :when="'checking'">
                       <span class="composer-spinner"></span>
@@ -29,9 +29,9 @@
               </span>
             </button>
             <w-menu class="composer-chip-menu" location="bottom-start" :activator="item.chipId">
-              <div class="composer-menu-head flex items-center gap-2 px-3 py-2" aria-hidden="true">
-                <span class="grid min-w-0 gap-0.5">
-                  <span class="composer-menu-name truncate">{item.displayName}</span>
+              <div class="composer-menu-head d-flex align-center ga-2 px-3 py-2" aria-hidden="true">
+                <span class="d-grid w-min-w-0 ga-half">
+                  <span class="composer-menu-name text-truncate">{item.displayName}</span>
                   <span class="composer-menu-meta">
                     <span>{item.address}</span>
                     <switch :value="item.kind">
@@ -45,34 +45,34 @@
               </div>
 
               <logic :if="item.state == 'ready'">
-                <div class="grid gap-0.5" role="group" :aria-label="item.deliveryLabel">
+                <div class="d-grid ga-half" role="group" :aria-label="item.deliveryLabel">
                   <p class="w-menu-label" aria-hidden="true">How {item.displayName} gets this</p>
 
-                  <button type="button" class="w-menu-item composer-menu-item items-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'chat')" :aria-disabled="shell.flag(!item.chatAllowed)" on:click="composer.choose(item.address, item.role, 'chat')">
-                    <svg class="composer-icon composer-icon-chat mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" /></svg>
-                    <span class="grid min-w-0 flex-1 gap-0.5">
+                  <button type="button" class="w-menu-item composer-menu-item align-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'chat')" :aria-disabled="shell.flag(!item.chatAllowed)" on:click="composer.choose(item.address, item.role, 'chat')">
+                    <svg class="composer-icon composer-icon-chat mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" /></svg>
+                    <span class="d-grid w-min-w-0 w-flex-rest ga-half">
                       <span>Chat</span>
                       <logic :if="item.chatAllowed">
                         <span class="composer-menu-description">{item.displayName} sees it in Mesail</span>
                       </logic>
                       <logic else>
-                        <span class="composer-menu-reason inline-flex items-start gap-1">
-                          <svg class="composer-icon composer-icon-small mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><path d="M5 11h14v10H5z" /></svg>
+                        <span class="composer-menu-reason d-inline-flex align-start ga-1">
+                          <svg class="composer-icon composer-icon-small mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><path d="M5 11h14v10H5z" /></svg>
                           <span>{item.chatReason}</span>
                         </span>
                       </logic>
                     </span>
-                    <svg class="composer-icon composer-menu-check mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
+                    <svg class="composer-icon composer-menu-check mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
                   </button>
 
-                  <button type="button" class="w-menu-item composer-menu-item items-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'email')" :aria-disabled="shell.flag(item.kind == 'channel')" on:click="composer.choose(item.address, item.role, 'email')">
-                    <svg class="composer-icon composer-icon-mail mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
-                    <span class="grid min-w-0 flex-1 gap-0.5">
+                  <button type="button" class="w-menu-item composer-menu-item align-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'email')" :aria-disabled="shell.flag(item.kind == 'channel')" on:click="composer.choose(item.address, item.role, 'email')">
+                    <svg class="composer-icon composer-icon-mail mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+                    <span class="d-grid w-min-w-0 w-flex-rest ga-half">
                       <span>Email</span>
                       <switch :value="item.kind">
                         <case :when="'channel'">
-                          <span class="composer-menu-reason inline-flex items-start gap-1">
-                            <svg class="composer-icon composer-icon-small mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><path d="M5 11h14v10H5z" /></svg>
+                          <span class="composer-menu-reason d-inline-flex align-start ga-1">
+                            <svg class="composer-icon composer-icon-small mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><path d="M5 11h14v10H5z" /></svg>
                             <span>A channel gets chat only</span>
                           </span>
                         </case>
@@ -84,22 +84,22 @@
                         </case>
                       </switch>
                     </span>
-                    <svg class="composer-icon composer-menu-check mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
+                    <svg class="composer-icon composer-menu-check mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
                   </button>
 
-                  <button type="button" class="w-menu-item composer-menu-item items-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'both')" :aria-disabled="shell.flag(item.kind != 'member')" on:click="composer.choose(item.address, item.role, 'both')">
-                    <span class="composer-icon-pair inline-flex mt-0.5" aria-hidden="true">
+                  <button type="button" class="w-menu-item composer-menu-item align-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'both')" :aria-disabled="shell.flag(item.kind != 'member')" on:click="composer.choose(item.address, item.role, 'both')">
+                    <span class="composer-icon-pair d-inline-flex mt-half" aria-hidden="true">
                       <svg class="composer-icon composer-icon-chat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" /></svg>
                       <svg class="composer-icon composer-icon-mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
                     </span>
-                    <span class="grid min-w-0 flex-1 gap-0.5">
+                    <span class="d-grid w-min-w-0 w-flex-rest ga-half">
                       <span>Chat and email</span>
                       <logic :if="item.kind == 'member'">
                         <span class="composer-menu-description">{item.displayName} sees it in Mesail and gets an email</span>
                       </logic>
                       <logic else>
-                        <span class="composer-menu-reason inline-flex items-start gap-1">
-                          <svg class="composer-icon composer-icon-small mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><path d="M5 11h14v10H5z" /></svg>
+                        <span class="composer-menu-reason d-inline-flex align-start ga-1">
+                          <svg class="composer-icon composer-icon-small mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><path d="M5 11h14v10H5z" /></svg>
                           <switch :value="item.kind">
                             <case :when="'channel'"><span>A channel gets chat only</span></case>
                             <case default><span>{item.bothReason}</span></case>
@@ -107,7 +107,7 @@
                         </span>
                       </logic>
                     </span>
-                    <svg class="composer-icon composer-menu-check mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
+                    <svg class="composer-icon composer-menu-check mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
                   </button>
                 </div>
                 <div class="w-menu-separator" role="separator"></div>
@@ -118,15 +118,15 @@
                 <span>Remove {item.displayName}</span>
               </button>
             </w-menu>
-            <button type="button" class="composer-chip-remove inline-flex items-center justify-center" :aria-label="item.removeLabel" on:click="composer.remove(item.address, item.role)">
+            <button type="button" class="composer-chip-remove d-inline-flex align-center justify-center" :aria-label="item.removeLabel" on:click="composer.remove(item.address, item.role)">
               <svg class="composer-icon composer-icon-small" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </span>
         </loop>
-        <label class="sr-only" :for="row.inputId">{row.label}</label>
-        <input class="composer-row-input min-w-32 flex-1" type="text" :id="row.inputId" :name="row.role" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" :placeholder="row.placeholder" :value="''" on:change="composer.addTyped(row.role, $event.target.value)">
+        <label class="w-sr-only" :for="row.inputId">{row.label}</label>
+        <input class="composer-row-input address-input-width w-flex-rest" type="text" :id="row.inputId" :name="row.role" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" :placeholder="row.placeholder" :value="''" on:change="composer.addTyped(row.role, $event.target.value)">
         <logic :if="row.role == 'to'">
-          <span class="ml-auto inline-flex items-center gap-1">
+          <span class="ms-auto d-inline-flex align-center ga-1">
             <button type="button" class="composer-row-toggle px-2" aria-controls="composer-row-cc" :aria-expanded="shell.flag(composer.showCc)" on:click="composer.toggleCc()">Cc</button>
             <button type="button" class="composer-row-toggle px-2" aria-controls="composer-row-bcc" :aria-expanded="shell.flag(composer.showBlindCopy)" on:click="composer.toggleBlindCopy()">Bcc</button>
           </span>
@@ -134,9 +134,9 @@
       </div>
       <loop :for="item of row.recipients">
         <logic :if="item.state == 'invalid'">
-          <p class="composer-note-error mx-3 my-1 flex items-start gap-2 px-3 py-2">
-            <svg class="composer-icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
-            <span class="min-w-0"><strong>{item.address}</strong> is not a full email address.</span>
+          <p class="composer-note-error mx-3 my-1 d-flex align-start ga-2 px-3 py-2">
+            <svg class="composer-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
+            <span class="w-min-w-0"><strong>{item.address}</strong> is not a full email address.</span>
           </p>
         </logic>
       </loop>

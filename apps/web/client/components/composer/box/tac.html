@@ -1,7 +1,7 @@
-<section class="composer flex min-w-0 flex-col" aria-label="Write a message" :data-email="composer.emailMode" :data-new="composer.newConversation">
-    <p class="composer-mode m-0 flex items-start gap-2 px-3 py-2" :hidden="!composer.emailMode">
-      <svg class="composer-icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
-      <span class="min-w-0">{composer.modeText || 'Reply as email.'}</span>
+<section class="composer d-flex w-min-w-0 flex-column" aria-label="Write a message" :data-email="composer.emailMode" :data-new="composer.newConversation">
+    <p class="composer-mode ma-0 d-flex align-start ga-2 px-3 py-2" :hidden="!composer.emailMode">
+      <svg class="composer-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+      <span class="w-min-w-0">{composer.modeText || 'Reply as email.'}</span>
     </p>
 
     <composer-recipients />
@@ -10,33 +10,33 @@
       <composer-email-fields />
     </div>
 
-    <form method="dialog" class="contents" aria-label="Message" on:submit="composer.sendWith($event.target.elements.body.value)">
+    <form method="dialog" class="d-contents" aria-label="Message" on:submit="composer.sendWith($event.target.elements.body.value)">
     <div class="composer-editor px-3 py-2">
-      <label class="sr-only" for="composer-input">{composer.bodyLabel}</label>
-      <textarea id="composer-input" class="composer-textarea block w-full" name="body" rows="1" :placeholder="composer.bodyPlaceholder" :value="composer.body" on:input="composer.body = $event.target.value"></textarea>
+      <label class="w-sr-only" for="composer-input">{composer.bodyLabel}</label>
+      <textarea id="composer-input" class="composer-textarea d-block w-100" name="body" rows="1" :placeholder="composer.bodyPlaceholder" :value="composer.body" on:input="composer.body = $event.target.value"></textarea>
     </div>
 
     <composer-attachments />
 
     <composer-summary />
 
-    <div class="composer-toolbar flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-2">
+    <div class="composer-toolbar d-flex flex-wrap align-center gc-3 gr-2 px-3 pt-2">
       <logic :if="composer.problemText">
-        <p class="composer-problem m-0 flex basis-full items-start gap-2 px-3 py-2" role="alert">
-          <svg class="composer-icon mt-0.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
-          <span class="min-w-0">{composer.problemText}</span>
+        <p class="composer-problem ma-0 d-flex own-line align-start ga-2 px-3 py-2" role="alert">
+          <svg class="composer-icon mt-half" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
+          <span class="w-min-w-0">{composer.problemText}</span>
         </p>
       </logic>
-      <p class="composer-keys m-0 mr-auto min-w-0" :hidden="!composer.newConversation">Enter in an address field adds it · Enter in the message adds a line</p>
-      <p class="composer-keys m-0 mr-auto min-w-0" :hidden="composer.newConversation">Enter adds a line · press Send to send</p>
-      <w-btn class="composer-send ml-auto" variant="flat">
+      <p class="composer-keys ma-0 me-auto w-min-w-0" :hidden="!composer.newConversation">Enter in an address field adds it · Enter in the message adds a line</p>
+      <p class="composer-keys ma-0 me-auto w-min-w-0" :hidden="composer.newConversation">Enter adds a line · press Send to send</p>
+      <w-btn class="composer-send ms-auto" variant="flat">
         <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 10 14" /><path d="M21 3l-6.5 18-4.5-7-7-4.5z" /></svg>
         <span>{composer.sendLabel}</span>
       </w-btn>
     </div>
     </form>
 
-  <div class="sr-only" aria-live="polite">{composer.announcement}</div>
+  <div class="w-sr-only" aria-live="polite">{composer.announcement}</div>
 
   <composer-changed />
 </section>
