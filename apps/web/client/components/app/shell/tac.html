@@ -1,20 +1,20 @@
 <a class="skip-link" href="#timeline">Skip to messages</a>
 <a class="skip-link" href="#composer-input">Skip to composer</a>
 
-<div class="group/app grid h-dvh grid-cols-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden min-[768px]:grid-cols-[var(--ms-rail-width)_var(--ms-sidebar-width)_minmax(0,1fr)] min-[768px]:grid-rows-[minmax(0,1fr)] lg:data-[thread=true]:grid-cols-[var(--ms-rail-width)_var(--ms-sidebar-width)_minmax(0,1fr)_var(--ms-thread-width)]" :data-pane="shell.pane" :data-page="shell.page" :data-thread="shell.flag(shell.threadOpen)">
-  <div class="hidden min-h-0 grid-rows-[minmax(0,1fr)] min-[768px]:col-start-1 min-[768px]:row-start-1 min-[768px]:grid">
+<div class="pane-frame d-grid h-screen w-grid-cols-1 fill-and-footer-rows overflow-hidden tablet-shell-columns tablet-one-fill-row large-thread-columns" :data-pane="shell.pane" :data-page="shell.page" :data-thread="shell.flag(shell.threadOpen)">
+  <div class="d-none w-min-h-0 one-fill-row tablet-column-one tablet-row-one tablet-grid">
     <app-rail />
   </div>
 
-  <aside class="sidebar hidden min-h-0 min-w-0 flex-col group-data-[pane=list]/app:flex min-[768px]:col-start-2 min-[768px]:row-start-1 min-[768px]:flex" aria-labelledby="sidebar-label">
+  <aside class="sidebar d-none w-min-h-0 w-min-w-0 flex-column list-pane-flex tablet-column-two tablet-row-one tablet-flex" aria-labelledby="sidebar-label">
     <span id="sidebar-label" hidden>Conversations in {sessionAccount.currentDomain}</span>
-    <div class="pane-header flex min-h-[var(--ms-header-height)] items-center gap-2 ps-4 pe-2 max-[768px]:min-h-[calc(var(--ms-header-height)+var(--tac-titlebar-height,env(safe-area-inset-top)))] max-[768px]:pt-[var(--tac-titlebar-height,env(safe-area-inset-top))]">
+    <div class="pane-header d-flex header-height-least align-center ga-2 ps-4 pe-2 phone-header-height phone-safe-top">
       <app-domain-menu />
     </div>
     <div class="px-3" role="status" aria-live="polite">
       <logic :if="session.notice != ''">
-        <p class="session-notice m-0 mt-2 flex items-start gap-2 py-2 ps-3 pe-1">
-          <span class="min-w-0 flex-1">{session.notice}</span>
+        <p class="session-notice ma-0 mt-2 d-flex align-start ga-2 py-2 ps-3 pe-1">
+          <span class="w-min-w-0 w-flex-rest">{session.notice}</span>
           <w-icon-btn icon="close" size="small" aria-label="Dismiss" on:click="session.dismissNotice()"></w-icon-btn>
         </p>
       </logic>
@@ -22,47 +22,47 @@
     <div class="px-3 py-2">
       <search-panel />
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto px-2 pt-1 pb-4">
+    <div class="w-min-h-0 w-flex-rest overflow-y-auto px-2 pt-1 pb-4">
       <sidebar-nav />
     </div>
-    <div class="sidebar-footer min-w-0 px-2 py-1 min-[768px]:pb-[max(var(--w-space-1),env(safe-area-inset-bottom))]">
+    <div class="sidebar-footer w-min-w-0 px-2 py-1 tablet-safe-bottom">
       <notifications-presence-menu />
     </div>
   </aside>
 
-  <main class="hidden min-h-0 min-w-0 flex-col group-data-[pane=main]/app:flex min-[768px]:col-start-3 min-[768px]:row-start-1 min-[768px]:flex" aria-labelledby="conversation-title">
-    <header class="pane-header flex min-h-[var(--ms-header-height)] items-center gap-2 ps-4 pe-3 max-[768px]:min-h-[calc(var(--ms-header-height)+var(--tac-titlebar-height,env(safe-area-inset-top)))] max-[768px]:ps-[max(var(--w-space-2),env(safe-area-inset-left))] max-[768px]:pe-[max(var(--w-space-2),env(safe-area-inset-right))] max-[768px]:pt-[var(--tac-titlebar-height,env(safe-area-inset-top))]">
-      <w-icon-btn class="back-button min-[768px]:hidden" icon="arrow-left" aria-label="Back to conversations" on:click="shell.showList()"></w-icon-btn>
-      <h1 class="pane-title min-w-0 truncate" id="conversation-title">{shell.title()}</h1>
+  <main class="d-none w-min-h-0 w-min-w-0 flex-column main-pane-flex tablet-column-three tablet-row-one tablet-flex" aria-labelledby="conversation-title">
+    <header class="pane-header d-flex header-height-least align-center ga-2 ps-4 pe-3 phone-header-height phone-safe-start phone-safe-end phone-safe-top">
+      <w-icon-btn class="back-button tablet-hidden" icon="arrow-left" aria-label="Back to conversations" on:click="shell.showList()"></w-icon-btn>
+      <h1 class="pane-title w-min-w-0 text-truncate" id="conversation-title">{shell.title()}</h1>
     </header>
     <switch :value="shell.page">
       <case :when="'settings'">
-        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div class="w-min-h-0 w-min-w-0 w-flex-rest overflow-y-auto">
           <app-settings />
         </div>
       </case>
       <case :when="'activity'">
-        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div class="w-min-h-0 w-min-w-0 w-flex-rest overflow-y-auto">
           <notifications-list />
         </div>
       </case>
       <case :when="'search'">
-        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div class="w-min-h-0 w-min-w-0 w-flex-rest overflow-y-auto">
           <search-results />
         </div>
       </case>
       <case default>
       <switch :value="shell.pane">
         <case :when="'list'">
-          <div class="grid min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <div class="d-grid w-min-h-0 w-min-w-0 w-flex-rest overflow-y-auto">
             <app-empty />
           </div>
         </case>
         <case default>
-          <div class="main-conversation min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <div class="main-conversation w-min-h-0 w-min-w-0 w-flex-rest overflow-y-auto">
             <conversation-view />
           </div>
-          <div class="main-composer min-w-0 px-5 pb-[max(var(--w-space-4),env(safe-area-inset-bottom))] max-[768px]:px-2">
+          <div class="main-composer w-min-w-0 px-5 safe-bottom-wide phone-side-space">
             <composer-box />
           </div>
         </case>
@@ -72,21 +72,21 @@
   </main>
 
   <logic :if="shell.threadOpen">
-    <aside class="thread-column hidden min-h-0 min-w-0 flex-col group-data-[pane=thread]/app:flex min-[768px]:z-5 min-[768px]:col-start-3 min-[768px]:row-start-1 min-[768px]:flex lg:col-start-4" id="thread" aria-labelledby="thread-title">
-      <header class="pane-header flex min-h-[var(--ms-header-height)] items-center gap-2 ps-4 pe-3 max-[768px]:min-h-[calc(var(--ms-header-height)+var(--tac-titlebar-height,env(safe-area-inset-top)))] max-[768px]:ps-[max(var(--w-space-2),env(safe-area-inset-left))] max-[768px]:pe-[max(var(--w-space-2),env(safe-area-inset-right))] max-[768px]:pt-[var(--tac-titlebar-height,env(safe-area-inset-top))]">
-        <w-icon-btn class="back-button min-[768px]:hidden" icon="arrow-left" aria-label="Back to the conversation" on:click="shell.closeThread()"></w-icon-btn>
-        <h2 class="pane-title thread-title min-w-0 truncate" id="thread-title">Thread</h2>
+    <aside class="thread-column d-none w-min-h-0 w-min-w-0 flex-column thread-pane-flex tablet-above tablet-column-three tablet-row-one tablet-flex large-column-four" id="thread" aria-labelledby="thread-title">
+      <header class="pane-header d-flex header-height-least align-center ga-2 ps-4 pe-3 phone-header-height phone-safe-start phone-safe-end phone-safe-top">
+        <w-icon-btn class="back-button tablet-hidden" icon="arrow-left" aria-label="Back to the conversation" on:click="shell.closeThread()"></w-icon-btn>
+        <h2 class="pane-title thread-title w-min-w-0 text-truncate" id="thread-title">Thread</h2>
         <w-icon-btn class="ms-auto" icon="close" aria-label="Close thread" aria-keyshortcuts="Escape" on:click="shell.closeThread()"></w-icon-btn>
       </header>
-      <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <div class="w-min-h-0 w-min-w-0 w-flex-rest overflow-y-auto">
         <thread-pane />
       </div>
     </aside>
   </logic>
 
-  <div class="hidden max-[768px]:group-data-[pane=list]/app:block max-[768px]:group-data-[page=activity]/app:block max-[768px]:group-data-[page=search]/app:block max-[768px]:group-data-[page=settings]/app:block">
+  <div class="d-none phone-list-pane-block phone-activity-page-block phone-search-page-block phone-settings-page-block">
     <app-bottom-nav />
   </div>
 </div>
 
-<div class="sr-only" id="announcer" aria-live="polite">{shellAnnounce.message}</div>
+<div class="w-sr-only" id="announcer" aria-live="polite">{shellAnnounce.message}</div>

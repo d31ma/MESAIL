@@ -106,74 +106,24 @@
   }
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .h-1 {
+  .grip-height {
     height: var(--spacing, 0.25rem);
   }
-  .w-10 {
+  .grip-width {
     width: calc(var(--spacing, 0.25rem) * 10);
   }
-  .min-w-0 {
-    min-width: 0px;
-  }
-  .flex-1 {
-    flex: 1;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .gap-0\.5 {
-    gap: calc(var(--spacing, 0.25rem) * 0.5);
-  }
-  .gap-1 {
-    gap: var(--spacing, 0.25rem);
-  }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .truncate {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .px-2 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .ps-2 {
-    padding-inline-start: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .pt-2 {
-    padding-top: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .pb-\[max\(var\(--w-space-4\)\,env\(safe-area-inset-bottom\)\)\] {
+  .safe-bottom-wide {
     padding-bottom: max(var(--w-space-4), env(safe-area-inset-bottom));
   }
   @media (width < 768px) {
-    .max-\[768px\]\:hidden {
+    .phone-hidden {
       display: none;
     }
   }
   @media (width >= 768px) {
-    .min-\[768px\]\:hidden {
+    .tablet-hidden {
       display: none;
     }
   }
 }
-/* @tachyon-generated-tailwind:end */

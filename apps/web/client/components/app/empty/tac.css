@@ -62,42 +62,12 @@
   font-size: var(--w-font-sm);
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .m-auto {
-    margin: auto;
-  }
-  .block {
-    display: block;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .size-16 {
+  .square-extra-large {
     width: calc(var(--spacing, 0.25rem) * 16);
     height: calc(var(--spacing, 0.25rem) * 16);
   }
-  .max-w-\[var\(--ms-auth-card-max\)\] {
+  .auth-width {
     max-width: var(--ms-auth-card-max);
   }
-  .place-items-center {
-    place-items: center;
-  }
-  .justify-center {
-    justify-content: center;
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .py-8 {
-    padding-block: calc(var(--spacing, 0.25rem) * 8);
-  }
-  .pt-2 {
-    padding-top: calc(var(--spacing, 0.25rem) * 2);
-  }
 }
-/* @tachyon-generated-tailwind:end */
