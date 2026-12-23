@@ -28,7 +28,8 @@ repository belong to the earlier program that MESAIL replaces.
 ## Run it
 
 You need macOS on Apple silicon or Linux on arm64, the three tools above, Go
-1.27 or newer, `jq` and `python3`. The pinned versions and checksums are in
+1.27 or newer, `jq` and `python3`. The native run also needs a JDK 21, because
+its first run downloads and builds a local Keycloak. The pinned versions and checksums are in
 [scripts/ci/tools.lock](scripts/ci/tools.lock).
 
 Point the scripts at your tool builds:
@@ -48,8 +49,14 @@ scripts/native/run-all.sh --up     # start every service, print MESAIL_BASE_URL
 scripts/native/run-all.sh --down   # stop them
 ```
 
-The native run keeps its data on a test disk image that must be attached
-first; the script stops and prints the command when it is not.
+The native run has two needs that this repository does not meet for you:
+
+- A separate volume (for example a disk image) mounted at
+  `MESAIL_BYCKR_IMAGE_MOUNT`, for its data. The script stops when nothing is
+  mounted there.
+- `~/.local/bin/mac-heavy`, the maintainers' job queue. `--up` and the test run
+  start through it and fail without it.
+
 `scripts/native/run-all.sh --help` lists every setting.
 
 ## Test it
