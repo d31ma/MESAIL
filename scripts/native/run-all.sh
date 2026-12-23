@@ -22,7 +22,7 @@ scripts/floci/test.sh renews them before each test file).
   --down    stop what --up started
 
 Settings (environment):
-  MESAIL_OWNER        your slice, for example slice-m3 (lock owner, FYLO roots, logs)
+  MESAIL_OWNER        your slice, for example slice-m3 (lock owner, data roots, logs)
   MESAIL_GOCACHE      the Go build cache (default on macOS: ~/Library/Caches/go-build-mesail,
                       a local disk (on this Mac a link to HANGAR), not the ANVIL NFS link of ~/Library/Caches/go-build)
   MESAIL_TEST_RUN     go test -run filter for tests/blackbox: one go test run with one set of
@@ -37,8 +37,8 @@ Settings (environment):
   MESAIL_TOKENS_FILE  where the tokens go (default ~/Developer/AtlasFylo/mesail/<owner>/tokens.env,
                       mode 600); with MESAIL_KEYCLOAK=none, a file you made to load instead
   MESAIL_SECRETS_FILE NAME=value secrets (as in .env.example); generated per run when unset.
-                      Each app gets the ones it uses in its process environment, never in a .env file
-                      (kwyckr refuses a project-root .env with non-YON_ names), unless its own .env sets them.
+                      Each app gets the ones it uses in its process environment, unless its own .env
+                      sets them.
   MESAIL_ROUTER_RATE_LIMIT  sign-ins per minute per address at the router (default 3000 here, as the Floci scripts: the blackbox suite sends over 1000 in a minute)
   MESAIL_KEYCLOAK_REBUILD  1 rebuilds the shared native Keycloak before the run (see below)
   MESAIL_KEYCLOAK_TOOLS    the native Keycloak folder (default ~/Developer/Tools/mesail-keycloak)
@@ -52,7 +52,8 @@ that folder is running. A run warns when the folder was built from other
 deploy/keycloak files. Realm changes (deploy/keycloak/realm) need no rebuild:
 each run imports the realm from the checkout.
 
-FYLO roots: ~/Developer/AtlasFylo/mesail/<owner>/native/<service> (emptied at each start).
+Data roots: <mount>/<owner>/native/<service> (emptied at each start), where <mount> is the
+test image mount point.
 MESAIL_BYCKR_IMAGE_MOUNT and MESAIL_BYCKR_IMAGE (as in scripts/fylo-image.sh) name another mount point
 and image file for the test image; the run needs that image attached and never attaches or detaches it.
 Logs: ~/Library/Logs/local/MESAIL/<owner>/native-<time>/
@@ -103,7 +104,7 @@ heavy_job() {
 
 check_atlas_image() {
   if mount | grep -q " on $(atlas_image) "; then return 0; fi
-  echo "The FYLO test image is not attached. Attach it (it is shared; never detach it):"
+  echo "The test disk image is not attached. Attach it (it is shared; never detach it):"
   echo "  diskutil image attach --mountOptions nobrowse --mountPoint $(atlas_image) $(atlas_image_file)"
   return 1
 }
