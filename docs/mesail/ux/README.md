@@ -9,8 +9,8 @@
 - Component inventory and Tac mapping: [COMPONENTS.md](COMPONENTS.md)
 - Mockups: [mockups/index.html](mockups/index.html) (open the file in a browser; add
   `?theme=dark|high-contrast`, `?os=macos|windows|linux|ios|android`, `?density=compact` or, on a
-  window under 600 px, `?pane=list|main|thread`). Built with DuVay v26.35.01-1 web components and
-  Tailwind CSS 4.3.5; rebuild the vendored files with `mockups/build/build.sh`.
+  window under 600 px, `?pane=list|main|thread`). The mockups are old design pictures, built with
+  DuVay v26.35.01-1; the apps use the DuVay commit pinned in `scripts/vendor/duvay.sh`.
 
 This document says how Mesail looks and behaves. The Go Tac frontend slices build against it.
 Where this document and SPEC.md disagree, SPEC.md decides behaviour and this document decides
@@ -63,7 +63,7 @@ Each hosted mail domain is its own messaging space (the user's rule). `example.c
 
 ## 3. Layout
 
-Breakpoints are DuVay's (`--w-bp-*`), set as the Tailwind breakpoints: `sm` 600 px, `md` 960 px,
+Breakpoints are DuVay's (`--w-bp-*`), named `sm` 600 px, `md` 960 px,
 `lg` 1280 px, `xl` 1920 px, `2xl` 2560 px. Panes respond to their own width with container queries, so
 the same component works in the conversation, the thread pane and a phone screen.
 
@@ -82,7 +82,7 @@ TOKENS.md, section Breakpoints, has the table for the apps.
 | 2560 px and wider (very wide and 4K at 1x) | Sidebar 336, right pane 544 px, and the whole rem-based UI scales to 112.5 % so text stays readable at desk distance. |
 
 - **Short windows** (height under 520 px, phones in landscape): headers shrink to 44 px and hint lines
-  hide (Tailwind variant `short:`).
+  hide (a `max-height` media query).
 - The sidebar sections, in order: Activity, Threads, **Channels**, **Direct messages**, **Email**.
   The Email section holds direct conversations that include anyone outside the domain. Channels
   with an email address show a small mail icon.
@@ -299,46 +299,39 @@ recovery code (AC-ID-5). Mockups: `signin.html`, `password-change-required.html`
 - Motion: 120-200 ms; everything respects `prefers-reduced-motion`.
 - Text never below 12 px; body 15 px at 1.5 line height.
 
-## 11. DuVay web components and Tailwind
+## 11. DuVay web components
 
-The user's rule (2026-11-10): "use DUVAY web components for rigidity and Tailwind for fluidity", and be
+The user's rule (2026-12-22, replaces the rule of 2026-11-10): the apps use DuVay only, and stay
 super responsive on every platform the frontend ships to.
 
-- **Pinned versions:** DuVay **v26.35.01-1** (github `d31ma/DUVAY`, tag `v26.35.01-1`, commit `bc8b56a`);
-  Tailwind CSS **4.3.5** (`tailwindcss` and `@tailwindcss/cli`). The TACHYON website already runs the same
-  stack (DuVay `<w-*>` elements, Tailwind 4, Tac) and is the model for the build.
+- **Pinned version:** DuVay `develop`, the commit in `scripts/vendor/duvay.sh`.
 - **DuVay owns the look and every generic control.** Buttons, icon buttons, chips, avatars, badges, lists,
   menus, dialogs, bottom sheets, popovers, tooltips, snackbars, banners, alerts, empty states, skeletons,
   progress, tabs, text fields, selects, comboboxes, checkboxes, switches, radios, the 2-step code input,
   the command palette, cards, tables and the bottom navigation are DuVay `<w-*>` light-DOM web
   components. DuVay's tokens and themes are the source of truth for colour, type, spacing, radii, focus,
   motion and breakpoints; Mesail's `--ms-*` tokens cover only what DuVay has no name for (TOKENS.md).
-- **Tailwind owns layout and fluid spacing:** the shell grid and how panes collapse, pane and card
-  container queries, the composer rows, lists, gaps, padding, sizes, safe areas and the `short:` and
-  `pointer-coarse:` variants. Tailwind's colours, fonts and radii are mapped onto DuVay tokens (`@theme
-  inline`), its default palette is removed, and its preflight is not used (DuVay's reset is).
+- **Layout** uses DuVay's layout classes (`duvay-layout.css`). What DuVay has no class for (fixed sizes,
+  container queries, safe areas, state rules) goes in the component's own `tac.css`, inside
+  `@layer utilities`. `scripts/ci/no-tailwind.sh` is the gate.
 - **Mesail components** fill the gaps no DuVay element covers: the chat timeline and message row, the
   email card, the composer frame, the recipient "how" label (Chat / Email), the domain tile, presence
   shapes, the delivery line. They are Tac components built from DuVay elements, styled with tokens.
-- **Cascade order:** reset, DuVay, Tailwind theme, Mesail components, Tailwind utilities. DuVay sits in a
-  lower `@layer`, so a Tailwind utility always wins over a DuVay default.
+- **Cascade order:** reset, DuVay, theme, Mesail components, component utilities. DuVay sits in a
+  lower `@layer`, so a component rule always wins over a DuVay default.
 - **Loading and building in Tac** (ADR 0004 section 8): F1's `scripts/vendor/duvay.sh` builds the app's
   only DuVay bundle from DuVay's `src/` (the elements listed in `scripts/vendor/duvay-components.txt`,
   which starts from these mockups' list; `base.js` first; Mesail's icon set registered as DuVay's `ms`
   set before any element renders), vendors it in `client/shared/vendor/duvay/` with SHA-256 pins in
-  `tac.scriptSources` / `tac.styleSources`, and loads it as a module. Tailwind 4.3.5 runs as the pinned
-  standalone CLI (no Node packages); F1's Go tool `tools/styles` writes each component's utilities into
-  its `tac.css` and `--check` gates staleness, so no layout lives in a global file. The files in
+  `tac.scriptSources` / `tac.styleSources`, and loads it as a module. The files in
   `mockups/build/` build the mockups only.
 - **Sizes (measured):** DuVay JS subset of 73 elements 341 KB minified, 77 KB gzip, 60 KiB Brotli (the Tac
-  per-route script budget is 200 KiB Brotli); DuVay CSS subset 262 KB, 37 KB gzip;
-  Tailwind output for all 47 mockups 53 KB, 9.3 KB gzip. Never load DuVay's full bundle next to the
+  per-route script budget is 200 KiB Brotli); DuVay CSS subset 262 KB, 37 KB gzip. Never load DuVay's full bundle next to the
   subset (some elements have no `customElements.get` guard).
 - **Rules for code:** never use `@event` or `on<name>` attributes on `<w-*>` elements (DuVay evaluates
   them with `new Function`, which the CSP forbids); bind with Tac's `on:` (`on:change`, `on:input`,
   `on:close`, `on:toggle`); DuVay's `update:modelValue` cannot be bound from Tac. Use `w-text-field`
-  for text input. Never use DuVay's own utility classes (`h-100`, `w-sm-50`, ...): their names clash
-  with Tailwind's. Mesail sets `w-theme` (default `auto`, following the system; the mockups open in
+  for text input. Mesail sets `w-theme` (default `auto`, following the system; the mockups open in
   `light`), `w-density` and `w-os` on `<html>` itself (DuVay's `duvay.js` is not loaded). For values
   that change often, set the element's property, not its attribute (a changed attribute re-renders it).
 - **DuVay gaps found** while building the mockups (worked around in Mesail; worth reporting to DuVay
@@ -347,24 +340,24 @@ super responsive on every platform the frontend ships to.
   | Element | Gap | Mesail workaround |
   | --- | --- | --- |
   | `w-chip` | Always a toggle `<button aria-pressed>`; Enter or Space toggles `selected`; host `aria-*` not passed on; the "×" is a `span role=button` that keyboard users cannot reach; `prepend-icon` prints text | Recipient chips are a Mesail component: a real `<button aria-haspopup="menu">` drawn with DuVay's chip classes plus a separate remove button; static labels use `.ms-tag`; icons are slotted `<w-icon>` |
-  | `w-card` | Plain children land in a hidden slot after a re-render, so the card shows empty | Use the `w-card-*` parts, or a Tailwind container |
+  | `w-card` | Plain children land in a hidden slot after a re-render, so the card shows empty | Use the `w-card-*` parts, or a plain container |
   | `w-text-field` | Does not pass `inputmode` or `aria-describedby` to the input; the clear button has `tabindex=-1`; long values cannot wrap | Patch upstream before F1 needs a number keypad; separate clear button; read-only `w-textarea auto-grow` for long values |
   | `w-btn` | No `type` and no `target` attributes; `aria-disabled` not passed on | Native `<a target>` for new tabs; `disabled` plus a visible reason; confirm form submit in F1 |
-  | `w-alert` | Always `role="alert"`, so static notices announce on load | Static notices use a Tailwind box; `w-alert` only for real errors |
+  | `w-alert` | Always `role="alert"`, so static notices announce on load | Static notices use a plain box; `w-alert` only for real errors |
   | `w-banner` | Always a region named "Banner"; `icon` prints text; no email colour | `slot="prepend"` with `<w-icon>`, a `role="status"` line, `--w-banner-bg` / `--w-banner-fg` |
   | `w-snackbar` | Always `role="status"`; `prepend-icon` prints text | Error toasts add a `role="alert"` line; icon in the default slot |
   | `w-list` / `w-list-item` | Items get no `listitem` role; without `href` an item is a toggle button; it cannot be a `menuitemradio` | `role="listitem"`; nav items always have `href`; menus use plain buttons with menu roles |
   | `w-tabs` / `w-tab` | No roving tabindex, no `aria-controls`, `aria-label` not passed on; link tabs get no `aria-current` | Panels use `role="tabpanel"` + `aria-labelledby` |
   | `w-menu` | Always renders its own trigger and ignores `target` | Static frames in mockups; the menu component wraps its own trigger |
   | `w-hover-card` | Content is `role="tooltip"`, so it cannot hold buttons | Profile cards are a popover with `role="dialog"` |
-  | `w-dialog` | Title is an `h3`; no `aria-describedby`; no phone sheet mode; `title` also shows a browser tooltip | `slot="title"`; Tailwind `max-sm:` rules make it a bottom sheet |
+  | `w-dialog` | Title is an `h3`; no `aria-describedby`; no phone sheet mode; `title` also shows a browser tooltip | `slot="title"`; `max-width` rules in `tac.css` make it a bottom sheet |
   | `w-select` | Its accessible name is the selected text, so the label is lost | Visible label plus `aria-labelledby` once patched |
   | `w-switch` | Announced as a checkbox | Accept, or patch `role="switch"` |
   | `w-btn-toggle`, `w-chip-group`, `w-avatar-group` | Group has no accessible name | Wrap in a labelled `role="group"` or use `w-radio-group` |
   | `w-otp-input` | Keeps one character per box when a password manager fills the code | Use `w-text-field` with `autocomplete="one-time-code"` |
   | `w-empty-state` | Title is a `<p>`; `icon` prints text | Slot a real heading and a `<w-icon>` |
   | `w-skeleton-loader` | Each loader is its own live region | Wrap in `aria-hidden`; one "Loading …" status line |
-  | `w-table` | Nests two table roles | Semantic `<table>` styled with Tailwind |
+  | `w-table` | Nests two table roles | Semantic `<table>` styled in the component's `tac.css` |
   | `w-bottom-nav-item`, `w-bottom-navigation` | `icon` prints text; `grow` sizes the inner buttons, not the items | Slotted `<w-icon>`; Mesail CSS for equal widths |
   | `w-avatar` | Status dot labelled "warning badge"; only online, away, busy | Presence in `alt`; Mesail shapes for idle, do not disturb, offline |
   | `w-command-palette` | Items are text only (no avatars, tags, snippets) | Mesail palette list inside the same pattern |

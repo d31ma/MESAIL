@@ -74,7 +74,7 @@ An audit of `develop` (2cda510) found:
 - **Build-time downloads** (all pinned by digest or SHA-256 except one):
   container images (Docker Hub, quay.io, public.ecr.aws), Maven Central
   (`sqlite-jdbc`), Ubuntu apt (not pinned), go.dev and GitHub (Go, `ty`,
-  `fylo`, Tailwind, DuVay when re-vendored), and the Go module proxy for
+  `fylo`, DuVay when re-vendored), and the Go module proxy for
   the realtime gateway's one dependency (not vendored).
 - **Docs** assume AWS later in ADR 0004 (SES, S3 plus CloudFront, API
   Gateway WebSocket, EventBridge), SPEC's hosting line, CONTRACTS,

@@ -410,4 +410,4 @@ DuVay:
 - **D1** Ready-made patterns for the offline states: an "Offline, updated
   at" status bar, a "Waiting to send" message state, a "Needs your
   attention" list, and a space-used meter. Mesail builds them with
-  Tailwind meanwhile (ADR 0004 section 8).
+  DuVay and component CSS meanwhile (ADR 0004 section 8).

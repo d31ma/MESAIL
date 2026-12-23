@@ -6,7 +6,7 @@
       <nav class="admin-rail d-none tablet-flex flex-column align-center ga-2 py-3" aria-label="Domains">
         <ul class="d-flex flex-column ga-2">
           <logic :if="adminSession.operator">
-            <li><button type="button" class="domain-tile domain-tile--install d-grid w-place-items-center" :aria-current="adminShell.flag(adminShell.installView())" title="Whole install" on:click="adminShell.openInstall()"><w-icon name="globe" aria-hidden="true"></w-icon><span class="w-sr-only">Whole install</span></button></li>
+            <li><button type="button" class="domain-tile d-grid w-place-items-center" :aria-current="adminShell.flag(adminShell.installView())" title="Whole install" on:click="adminShell.openInstall()"><w-icon name="globe" aria-hidden="true"></w-icon><span class="w-sr-only">Whole install</span></button></li>
           </logic>
           <loop :for="tile of adminSession.tiles">
             <li><button type="button" class="domain-tile d-grid w-place-items-center" :aria-current="adminShell.flag(tile.current && !adminShell.installView())" :title="tile.domainId" :aria-label="adminShell.tileLabel(tile.domainId, tile.current)" :disabled="adminSession.switching != ''" on:click="adminShell.openDomain(tile.domainId)"><span aria-hidden="true">{tile.initials}</span></button></li>

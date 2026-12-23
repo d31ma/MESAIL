@@ -417,22 +417,9 @@ client_checks() {
   root="$(repository_root)"
   name="$(basename "$app")"
   run_step "$name duvay" "$log" "$root/scripts/vendor/duvay.sh" --check --app "$name" || status=1
-  run_step "$name styles" "$log" style_check "$root" "$app" || status=1
+  run_step "$name styles" "$log" "$root/scripts/ci/no-tailwind.sh" "$app/client" || status=1
   run_step "$name views" "$log" client_view_check "$app" || status=1
   return "$status"
-}
-
-style_check() {
-  local root="$1" app="$2"
-  if has_tailwind_blocks "$app"; then
-    (cd "$root/tools/styles" && go run . --check --app "$(basename "$app")")
-    return
-  fi
-  "$root/scripts/ci/no-tailwind.sh" "$app/client"
-}
-
-has_tailwind_blocks() {
-  grep -rq --include='*.css' --exclude-dir=vendor tachyon-generated-tailwind "$1/client"
 }
 
 client_view_check() {
@@ -542,7 +529,8 @@ shared_gates() {
   run_step "gofmt role files" "$folder/gofmt.log" role_files_formatted "$root" || status=1
   run_step "kit sync" "$folder/kit-sync.log" "$root/scripts/kit-sync.sh" --check || status=1
   run_step "shared tools" "$folder/shared-tools.log" "$root/scripts/ci/shared-tools_test.sh" || status=1
-  run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind_test.sh" || status=1
+  run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind.sh" || status=1
+  run_step "no tailwind test" "$folder/no-tailwind-test.log" "$root/scripts/ci/no-tailwind_test.sh" || status=1
   run_step "release version" "$folder/release-version.log" "$root/scripts/release/release-version_test.sh" || status=1
   run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1

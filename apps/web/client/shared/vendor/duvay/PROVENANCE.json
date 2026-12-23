@@ -5,7 +5,7 @@
   "source": {
     "repository": "https://github.com/d31ma/DUVAY",
     "release": "develop",
-    "commit": "6bfd9a8815bf2c918e6a51a2486f36d484b3aecc"
+    "commit": "4e0017a099a01c7cab1937977ba9c4d8fa166c53"
   },
   "components": [
     "base",
@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-22T23:58:41Z"
+    "builtAt": "2026-12-23T01:36:39Z"
   },
   "inputs": {
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",
@@ -297,12 +297,12 @@
     "src/themes.css": "2bb456cd9af9e3c1223bc68566ade772dbaaba0c8ec576858365a05a5ceee7e6",
     "src/tokens.css": "80c9094884f088bbe1cb98d508c665354105caa2f838b2163bfb130a7e2c8574",
     "src/typography.css": "c32ca77882bf8531891720200b555f34a5e2e67a120f07f16f25191182708ba6",
-    "src/utilities.css": "f4077b061cfaba94dbe703db36bef3325c07d3c6c9544c0acd160d28fe9bbd0b"
+    "src/utilities.css": "879febe1b6d2e6c0acfbb1e89b58c17f417a2d418b55aa15af06dffe23fdebf2"
   },
   "outputs": {
     "duvay-mesail.js": "b97f59f79fc8ad568005277f5082159acbf9f0a7658c07051ac3a0c99ea6cef6",
-    "duvay-mesail.css": "0cd6524fc2b59810f2f0ff5cd51955d98e1322d5aa6e8e58598a7fad2a94499b",
-    "duvay-layout.css": "930a0297d9c98f7e6b9c9aab58e9d25f2755e5a7f383d7dfa18d59a27198efd4",
+    "duvay-mesail.css": "70ee0d9f93a5b91c9418e81ad5bb0759201c7507f221c9c07ddb64acfeec778a",
+    "duvay-layout.css": "b7d62db5c78b125ecba84276d9201bcfdd1d3d10d71995f6848d4220f8b8ecc2",
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7"
   }
 }

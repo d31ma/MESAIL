@@ -432,13 +432,12 @@ Decisions:
 - SMTP submission for third-party mail clients needs a password that is not
   the Keycloak password; it is a later slice.
 
-### 8. UI: DuVay for rigidity, Tailwind for fluidity, every screen size
+### 8. UI: DuVay, every screen size
 
-The owner's rule: DuVay web components for rigidity, Tailwind for
-fluidity, and the UI must work on every screen size, because the frontend
-ships on web, macOS, Windows, Linux, iOS and Android. TACHYON's own website
-already combines DuVay and Tailwind (`website/client/manifest.json`,
-`website/scripts/build-duvay.mjs`, `build-styles.mjs`); Mesail follows it.
+The owner's rule: the web apps use DuVay only, for components and for layout,
+and the UI must work on every screen size, because the frontend ships on web,
+macOS, Windows, Linux, iOS and Android. History: until 2026-12-22 layout used
+Tailwind; that rule and its tool `tools/styles` are removed.
 
 - **DuVay is the component layer.** Controls, menus, dialogs, sheets,
   fields, avatars, badges, banners and toasts are DuVay elements (`w-*`).
@@ -474,11 +473,7 @@ already combines DuVay and Tailwind (`website/client/manifest.json`,
   `type="module"`), because its bundle defines a top-level `fs` that
   clashes with Go's `wasm_exec.js` (TACHYON ADR 0045).
 - **DuVay rules.** DuVay renders in the light DOM (no shadow DOM), so
-  Tailwind and page CSS reach it. DuVay also ships unprefixed utility
-  classes whose names clash with Tailwind's and mean other things (DuVay
-  `h-100` is 100 percent, Tailwind `h-100` is 25 rem): Mesail markup never
-  uses DuVay's utility classes; Tailwind owns utilities, and DuVay's CSS
-  sits in a lower `@layer duvay`. The theme follows the system
+  page CSS reaches it. DuVay's CSS sits in a lower `@layer duvay`. The theme follows the system
   (`w-theme="auto"`, with `light`, `dark` and `high-contrast` available);
   `duvay.js` would force `light` on first load, so Mesail does not load it,
   or sets the stored theme before first paint (TACHYON request B7). Native
@@ -491,19 +486,14 @@ already combines DuVay and Tailwind (`website/client/manifest.json`,
   the responsive test. DuVay's RTL support is not tested upstream and it has
   no `forced-colors` support, so Mesail's responsive test covers RTL and
   Windows high-contrast itself.
-- **Tailwind is the layout layer.** Grid, flex, gap, spacing, sizing and
-  breakpoints are Tailwind classes in `tac.html`. Tailwind 4.3.5's
-  standalone CLI (pinned version and SHA-256; no Node packages) runs without
-  Preflight, and a small Go tool, `tools/styles`, writes the generated rules
-  for each component into a marked region of that component's `tac.css`
-  (TACHYON's website pattern), with the shared `@property` blocks in the
-  foundation stylesheet. `tools/styles --check` fails when a generated
-  region is stale; it is a gate. Tailwind is not used for colors or type;
-  those come from DuVay tokens. The breakpoints are DuVay's, set in
-  Tailwind's `@theme`: `sm` 600, `md` 960, `lg` 1280, `xl` 1920 and `2xl`
-  2560 px; panes also use container queries. The foundation stylesheet
-  declares `@layer duvay, theme, base, components, utilities` and imports
-  DuVay's CSS into `layer(duvay)`.
+- **Layout.** Templates use DuVay's layout classes (vendored as
+  `duvay-layout.css`, names listed in `scripts/vendor/duvay-layout.txt`).
+  What DuVay has no class for (fixed sizes, safe areas, screen-size and
+  state rules) goes in the component's own `tac.css`, inside `@layer
+  utilities`, under a plain-English name. New reusable pieces are made with
+  the DuVay SDK. `scripts/ci/no-tailwind.sh` is the gate. The foundation
+  stylesheet declares `@layer duvay, theme, base, components, utilities` and
+  imports DuVay's CSS into `layer(duvay)`.
 - **Safe areas.** Tac pages get no `viewport-fit=cover` today, so the shell
   uses TACHYON's `--tac-titlebar-height`, `--tac-titlebar-leading-inset`
   and `--tac-titlebar-trailing-inset` (with `env(safe-area-inset-*)` as the
@@ -601,10 +591,9 @@ Friction found while designing, to raise with the dependency owners:
 - TACHYON: `viewport-fit=cover` in the injected viewport meta (or a manifest
   option), and `--tac-safe-area-*` properties from the iOS and Android
   hosts, so a bottom bar never sits under the home indicator.
-- TACHYON, for DuVay and Tailwind in Go Tac apps: allow `-` in event names
+- TACHYON, for DuVay in Go Tac apps: allow `-` in event names
   (TY1306); a `prop:<name>=` binding to set properties on custom elements;
-  a `ty styles [--check]` command configured by a `tac.tailwind` manifest
-  member (today a website-only script); a `tac.budgets.style` budget; vendor
+  a `tac.budgets.style` budget; vendor
   scripts in `tac.blockingScripts` so a saved theme applies before the
   first paint; DuVay tag roles for the accessibility check (TY1336); the
   responsive-widths check as a `ty` command for apps; and a test that

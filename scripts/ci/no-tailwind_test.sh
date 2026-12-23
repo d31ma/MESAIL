@@ -17,6 +17,23 @@ expect() {
   echo "ok: $name"
 }
 
+repository_case() {
+  local wanted="$1" name="$2" work="$3" file="$4" text="$5"
+  rm -rf "$work" && mkdir -p "$work/apps/web/client/shared" "$(dirname "$work/$file")"
+  echo "$text" > "$work/$file"
+  expect "$wanted" "$name" "$work"
+}
+
+repository_cases() {
+  local work="$1"
+  repository_case pass "a clean repository" "$work" apps/web/client/shared/app.css '.x { gap: 0; }'
+  repository_case fail "a config file anywhere" "$work" tools/x/tailwind.config.js ''
+  repository_case fail "a postcss config file" "$work" apps/web/postcss.config.mjs ''
+  repository_case fail "the temporary layout file" "$work" scripts/vendor/duvay-layout-temporary.css ''
+  repository_case fail "a package line" "$work" apps/web/package.json '{ "tailwindcss": "4" }'
+  repository_case fail "a block in any app" "$work" apps/web/client/shared/app.css '.x { @apply flex; }'
+}
+
 main() {
   local work
   work="$(mktemp -d)"
@@ -32,6 +49,7 @@ main() {
   expect fail "a generated block" "$work"
   fixture "$work" '<div></div>' '.x { @apply flex; }'
   expect fail "an apply line" "$work"
+  repository_cases "$work"
   rm -rf "$work"
 }
 

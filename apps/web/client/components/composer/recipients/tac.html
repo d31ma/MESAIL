@@ -1,6 +1,6 @@
-<div class="composer-recipients" :hidden="!composer.newConversation">
+<div :hidden="!composer.newConversation">
   <loop :for="row of composer.rows">
-    <div class="composer-row-block" :id="row.rowId" :hidden="!row.shown">
+    <div :id="row.rowId" :hidden="!row.shown">
       <div class="composer-row d-flex flex-wrap align-center ga-2 px-3 py-1" role="group" :aria-label="row.label">
         <span class="composer-row-label label-width flex-shrink-0" aria-hidden="true">{row.label}</span>
         <loop :for="item of row.recipients">
@@ -12,7 +12,7 @@
                   <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
                 </logic>
                 <logic else>
-                  <w-avatar class="composer-chip-avatar" size="x-small" :text="item.initials"></w-avatar>
+                  <w-avatar size="x-small" :text="item.initials"></w-avatar>
                 </logic>
                 <span class="composer-chip-name text-truncate">{item.displayName}</span>
                 <span class="composer-chip-how d-inline-flex align-center ga-1">
@@ -88,7 +88,7 @@
                   </button>
 
                   <button type="button" class="w-menu-item composer-menu-item align-start" role="menuitemradio" :aria-checked="shell.flag(item.delivery == 'both')" :aria-disabled="shell.flag(item.kind != 'member')" on:click="composer.choose(item.address, item.role, 'both')">
-                    <span class="composer-icon-pair d-inline-flex mt-half" aria-hidden="true">
+                    <span class="d-inline-flex mt-half" aria-hidden="true">
                       <svg class="composer-icon composer-icon-chat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" /></svg>
                       <svg class="composer-icon composer-icon-mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
                     </span>

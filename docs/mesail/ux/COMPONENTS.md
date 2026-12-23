@@ -13,7 +13,7 @@ Groups that already exist in the skeleton: `app`, `sidebar`, `conversation`, `co
 see "Gaps" at the end.
 
 Building rule for every Tac component (README section 11): DuVay v26.35.01-1 `<w-*>` web components for
-every generic control, Tailwind CSS 4.3.5 utilities in the component's `tac.css` for layout and spacing,
+every generic control, DuVay layout classes and the component's own `tac.css` for layout and spacing,
 and Mesail classes (`mockups/assets/mesail-components.css`) only where no DuVay element fits. The
 "DuVay element(s)" column says what each component is built from; "none fits" marks a Mesail component.
 The mockup is the reference for look and states.
@@ -46,31 +46,31 @@ The mockup is the reference for look and states.
 
 | Component | Mesail class | Mockups | Tac target | Slice | DuVay element(s) |
 | --- | --- | --- | --- | --- | --- |
-| App shell (rail, sidebar, main, thread, bottom nav; one pane under 600 px) | none (DuVay and Tailwind) | `messenger.html` | `components/app/shell/tac.html` `<app-shell>` + `ShellService.go` (current pane, current domain) | F1 | Tailwind grid; `w-bottom-navigation` |
-| Skip links and live announcer | `.ms-skip-link` | `messenger.html` | inside `<app-shell>`; `AnnounceService.go` | F1 | none (plain links, Tailwind `sr-only`) |
+| App shell (rail, sidebar, main, thread, bottom nav; one pane under 600 px) | none (DuVay and component CSS) | `messenger.html` | `components/app/shell/tac.html` `<app-shell>` + `ShellService.go` (current pane, current domain) | F1 | CSS grid; `w-bottom-navigation` |
+| Skip links and live announcer | `.ms-skip-link` | `messenger.html` | inside `<app-shell>`; `AnnounceService.go` | F1 | none (plain links, DuVay `w-sr-only`) |
 | Domain rail and domain tile | `.ms-rail`, `.ms-domain-tile` | `messenger.html`, `domain-switcher.html` | `components/app/rail/tac.html` `<app-rail>` + `DomainService.go` | F1 | none fits: Mesail tile + `w-badge`, `w-icon` |
-| Domain menu (switch from `Session.domains`, default first, Default and Admin tags, default-domain link, one Sign out) and its phone sheet | none (DuVay and Tailwind) | `domain-switcher.html`, `domain-switcher-mobile.html`, `domain-switch-states.html` | `components/app/domain-menu/tac.html` `<app-domain-menu>` | F1 | `w-menu` + `w-list`; `w-bottom-sheet` on phones |
+| Domain menu (switch from `Session.domains`, default first, Default and Admin tags, default-domain link, one Sign out) and its phone sheet | none (DuVay and component CSS) | `domain-switcher.html`, `domain-switcher-mobile.html`, `domain-switch-states.html` | `components/app/domain-menu/tac.html` `<app-domain-menu>` | F1 | `w-menu` + `w-list`; `w-bottom-sheet` on phones |
 | Sidebar (head, search button, sections, footer) | `.ms-sidebar*` | `messenger.html` | `components/sidebar/nav/tac.html` `<sidebar-nav>` + `SidebarService.go` | F2 | `w-list nav`, `w-btn`, `w-icon-btn`, `w-hotkey` |
-| Sidebar section (collapsible, add button) | none (DuVay and Tailwind) | `messenger.html` | `components/sidebar/section/tac.html` `<sidebar-section>` | F2 | Mesail toggle + `w-icon-btn` + `w-list` |
-| Sidebar row (channel, DM, group DM, email conversation; current, unread, mention, muted) | none (DuVay and Tailwind) | `messenger.html` | `components/sidebar/item/tac.html` `<sidebar-item>` | F2 | `w-list-item href` + `w-avatar`/`w-icon` + `w-badge` |
-| Me button (avatar, presence, address) | none (DuVay and Tailwind) | `messenger.html`, `presence-menu.html` | `components/sidebar/me/tac.html` `<sidebar-me>` | F2 | `w-avatar status` + `w-menu` |
-| Bottom navigation (phones) | none (DuVay and Tailwind) | `messenger.html`, `mobile-home.html` | `components/app/bottom-nav/tac.html` `<app-bottom-nav>` | F1 | `w-bottom-navigation grow` + `w-bottom-nav-item` + `w-icon` |
+| Sidebar section (collapsible, add button) | none (DuVay and component CSS) | `messenger.html` | `components/sidebar/section/tac.html` `<sidebar-section>` | F2 | Mesail toggle + `w-icon-btn` + `w-list` |
+| Sidebar row (channel, DM, group DM, email conversation; current, unread, mention, muted) | none (DuVay and component CSS) | `messenger.html` | `components/sidebar/item/tac.html` `<sidebar-item>` | F2 | `w-list-item href` + `w-avatar`/`w-icon` + `w-badge` |
+| Me button (avatar, presence, address) | none (DuVay and component CSS) | `messenger.html`, `presence-menu.html` | `components/sidebar/me/tac.html` `<sidebar-me>` | F2 | `w-avatar status` + `w-menu` |
+| Bottom navigation (phones) | none (DuVay and component CSS) | `messenger.html`, `mobile-home.html` | `components/app/bottom-nav/tac.html` `<app-bottom-nav>` | F1 | `w-bottom-navigation grow` + `w-bottom-nav-item` + `w-icon` |
 
 ## Conversation (F2)
 
 | Component | Mesail class | Mockups | Tac target | DuVay element(s) |
 | --- | --- | --- | --- | --- |
-| Conversation view (header + timeline + composer slot) | none (DuVay and Tailwind) | `messenger.html` | `components/conversation/view/tac.html` `<conversation-view>` + `ConversationService.go` | Tailwind flex column with `@container` |
-| Conversation header (title, topic, members, actions, back) | none (DuVay and Tailwind) | `messenger.html` | `components/conversation/header/tac.html` `<conversation-header>` | `w-icon-btn`, `w-btn` |
+| Conversation view (header + timeline + composer slot) | none (DuVay and component CSS) | `messenger.html` | `components/conversation/view/tac.html` `<conversation-view>` + `ConversationService.go` | component CSS flex column with `@container` |
+| Conversation header (title, topic, members, actions, back) | none (DuVay and component CSS) | `messenger.html` | `components/conversation/header/tac.html` `<conversation-header>` | `w-icon-btn`, `w-btn` |
 | Timeline (`role="log"`, day divider, New divider, jump to new) | `.ms-day`, `.ms-new-divider` | `messenger.html`, `states-error.html` | `components/conversation/timeline/tac.html` `<conversation-timeline>` + `RealtimeService.go` | none fits: Mesail log + `w-infinite-scroll side="start"` |
 | Message (grouped, mention, highlight, system, pending, failed, deleted, edited) | `.ms-msg*` | `messenger.html`, `delivery-status.html`, `message-delete.html` | `components/conversation/message/tac.html` `<conversation-message>` | none fits: `.ms-msg` + `w-avatar`, `w-chip`, `w-alert` |
 | Message actions toolbar and phone action sheet | `.ms-msg__actions` | `messenger.html`, `mobile-conversation.html` | `components/conversation/actions/tac.html` `<conversation-actions>` | `w-icon-btn` toolbar; `w-bottom-sheet` + `w-list` on touch |
-| Reactions | none (DuVay and Tailwind) | `messenger.html` | `components/conversation/reactions/tac.html` `<conversation-reactions>` | `w-chip size="small" selected` + `w-icon-btn` |
+| Reactions | none (DuVay and component CSS) | `messenger.html` | `components/conversation/reactions/tac.html` `<conversation-reactions>` | `w-chip size="small" selected` + `w-icon-btn` |
 | Thread summary link | `.ms-thread-link` | `messenger.html` | part of `<conversation-message>` | Mesail link + `w-avatar` |
 | Attachment (file card) | `.ms-file*` | `messenger.html`, `email-conversation.html` | `components/conversation/file/tac.html` `<conversation-file>` | Mesail `.ms-file` (DuVay `.w-attachment` is CSS only) |
 | Delivery line and delivery details | `.ms-delivery*` | `delivery-status.html` | `components/conversation/delivery/tac.html` `<conversation-delivery>` | Mesail line + `w-icon`; details in `w-popover` |
 | Email card (subject, From/To/Cc, sender check, quoted text, remote images) | `.ms-email-card*` | `email-conversation.html`, `email-inbound-new.html` | `components/conversation/email-card/tac.html` `<conversation-email-card>` | `.ms-email-card` + `w-chip`, `w-expansion-panels` |
-| Banners in a conversation (outside people, archived, offline) | none (DuVay and Tailwind) | `email-conversation.html`, `channel-details.html`, `states-error.html` | `<app-banner>` | `w-banner` |
+| Banners in a conversation (outside people, archived, offline) | none (DuVay and component CSS) | `email-conversation.html`, `channel-details.html`, `states-error.html` | `<app-banner>` | `w-banner` |
 
 ## Composer (F3)
 
@@ -78,20 +78,20 @@ The mockup is the reference for look and states.
 | --- | --- | --- | --- | --- |
 | Composer (chat mode, email mode, reply mode) | `.ms-composer*` | `messenger.html`, `compose-*.html` | `components/composer/box/tac.html` `<composer-box>` + `ComposerService.go` | `.ms-composer` frame + `w-icon-btn`, `w-btn` |
 | Recipient row (To, Cc, Bcc) with input and suggestions | `.ms-composer__row`, `.ms-recipients`, `.ms-suggest*` | `compose-new.html` | `components/composer/recipients/tac.html` `<composer-recipients>` + `RecipientService.go` (calls `/api/v1/recipients/resolve`) | `w-combobox` (multiple, chips, no-filter) or Mesail row + `w-chip` |
-| Recipient chip (chat, email, both, resolving, invalid, warning) | none (DuVay and Tailwind) | `compose-*.html` | `components/composer/chip/tac.html` `<composer-chip>` | none fits: Mesail chip (a `<button aria-haspopup="menu">` with DuVay chip classes, a separate remove button) + `.ms-how--*` (README section 11) |
-| Chip delivery menu (Chat / Email / Chat and email, disabled reason) | none (DuVay and Tailwind) | `compose-chip-menu.html` | `components/composer/chip-menu/tac.html` `<composer-chip-menu>` | `w-menu` (menuitemradio) |
+| Recipient chip (chat, email, both, resolving, invalid, warning) | none (DuVay and component CSS) | `compose-*.html` | `components/composer/chip/tac.html` `<composer-chip>` | none fits: Mesail chip (a `<button aria-haspopup="menu">` with DuVay chip classes, a separate remove button) + `.ms-how--*` (README section 11) |
+| Chip delivery menu (Chat / Email / Chat and email, disabled reason) | none (DuVay and component CSS) | `compose-chip-menu.html` | `components/composer/chip-menu/tac.html` `<composer-chip-menu>` | `w-menu` (menuitemradio) |
 | Email fields (From, Subject, Cc/Bcc toggles) and email mode bar | `.ms-composer__mode--email` | `compose-email.html`, `compose-mixed.html` | `components/composer/email-fields/tac.html` `<composer-email-fields>` | `w-text-field`, `w-select`, `w-btn` |
 | Send summary (who gets what; error variant) | `.ms-composer__summary*` | `compose-mixed.html`, `compose-errors.html` | `components/composer/summary/tac.html` `<composer-summary>` | `w-alert` / Mesail summary + `w-icon` |
 | Attachment chips with progress | `.ms-attach-list`, `.ms-attach-chip` | `compose-email.html` | `components/composer/attachments/tac.html` `<composer-attachments>` + `UploadService.go` | `w-chip` + `w-progress-linear`; `w-file-upload` for drop |
 | Signature block | `.ms-signature` | `compose-email.html` | part of `<composer-email-fields>` | `w-textarea` (settings), static text in composer |
 | Send button (chat, email, mixed label, disabled) | `w-btn.ms-btn-email` | `compose-*.html` | part of `<composer-box>` | `w-btn` filled (email colour via Mesail class) |
-| Recipients-changed dialog (409) | none (DuVay and Tailwind) | `compose-errors.html` | `components/composer/changed/tac.html` `<composer-changed>` | `w-dialog` |
+| Recipients-changed dialog (409) | none (DuVay and component CSS) | `compose-errors.html` | `components/composer/changed/tac.html` `<composer-changed>` | `w-dialog` |
 
 ## Threads, search, activity, presence (F4)
 
 | Component | Mockups | Tac target | DuVay element(s) |
 | --- | --- | --- | --- |
-| Thread pane (root, replies divider, composer with "Also send to #channel") | `messenger.html` | `components/thread/pane/tac.html` `<thread-pane>` + `ThreadService.go` | Tailwind pane + `w-checkbox` |
+| Thread pane (root, replies divider, composer with "Also send to #channel") | `messenger.html` | `components/thread/pane/tac.html` `<thread-pane>` + `ThreadService.go` | component CSS pane + `w-checkbox` |
 | Search palette (combobox + listbox, recent searches) | `search-palette.html` | `components/search/palette/tac.html` `<search-palette>` + `SearchService.go` | `w-command-palette` |
 | Search page, filter bar, result row | `search.html`, `search-states.html` | `components/search/panel/tac.html` `<search-panel>`, `components/search/filter-bar/tac.html`, `components/search/result/tac.html` | `w-text-field`, `w-chip-group`, `w-list` |
 | Activity list, tabs, notification row | `activity.html` | `components/notifications/list/tac.html` `<notifications-list>`, `components/notifications/item/tac.html` + `NotificationService.go` | `w-tabs`, `w-list`, `w-list-item` |
@@ -129,7 +129,7 @@ The mockup is the reference for look and states.
 | --- | --- | --- | --- |
 | Channel browser and row (Join, Joined, Joining) | `channel-browse.html` | `components/sidebar/channel-browser/tac.html`, `components/sidebar/channel-row/tac.html` | `w-text-field`, `w-list`, `w-btn` |
 | Create channel dialog (name rules, Public or Private, add people) | `channel-create.html` | `components/sidebar/channel-create/tac.html` + `ChannelService.go` | `w-dialog`, `w-text-field`, `w-radio-group`, `w-combobox` |
-| Channel details panel (about, email address, members, notifications, leave) | `channel-details.html` | `components/thread/channel-details/tac.html` (uses the thread pane slot) | Tailwind pane + `w-list`, `w-switch`, `w-btn-toggle` |
+| Channel details panel (about, email address, members, notifications, leave) | `channel-details.html` | `components/thread/channel-details/tac.html` (uses the thread pane slot) | component CSS pane + `w-list`, `w-switch`, `w-btn-toggle` |
 | Archived notice in place of the composer | `channel-details.html` | `components/conversation/readonly-notice/tac.html` | `w-alert` |
 
 ## Sign-in and session (F1)
@@ -148,7 +148,7 @@ The mockup is the reference for look and states.
 Screen CSS: `mockups/assets/screens/offline.css`. File names follow SLICES.md "Wave 4" (`Sync*`, `Queue*`,
 `Attention*`, `DeviceStore*`, `OfflineSearch*`). The "D1" column names what DuVay request D1 (offline-state
 patterns, ADR 0006) would replace; until D1 ships, Mesail draws these parts itself with DuVay v26.46.03
-elements and Tailwind.
+elements and component CSS.
 
 | Component | Mockups | Tac target | DuVay element(s) | D1 would replace |
 | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ elements and Tailwind.
 ## Passkeys and the app lock (PK4, PK5, PK6; ADR 0008)
 
 README section 17. `Passkeys` is TACHYON's page client (T13, grant `passkeys`; T14 in the apps); `StorageLock`
-is T15 with T15b. Neither DuVay nor Mesail has a passkey element: these are DuVay controls and Tailwind.
+is T15 with T15b. Neither DuVay nor Mesail has a passkey element: these are DuVay controls and component CSS.
 
 | Component | Mockups | Tac target | DuVay element(s) |
 | --- | --- | --- | --- |
@@ -200,8 +200,8 @@ Generic parts stay DuVay.
 | Ringing card (computer), full-screen ringing (phone), compact card in a call, "cannot call here" card | `.ms-ring-card`, `.ms-ring-pulse`, `.ms-answer--*` | `call-incoming.html` R1-R10 | `components/calls/ringing/tac.html` + `CallRingService.go` (`call.ringing`, `call.ring.ended`) | `w-avatar`, `w-btn` (text), native buttons for the round answers |
 | Call view: header, grid (at most 9, speaker first, you, "+N more"), tiles, own small picture | `.ms-call`, `.ms-call-grid[data-tiles]`, `.ms-call-tile*`, `.ms-call-self`, `.ms-call-more` | `call-view.html`, `call-layouts.html` V1-V4, V9 | `pages/call/tac.html`, `components/calls/grid/tac.html`, `components/calls/tile/tac.html` (holds `media-view`) + `CallViewService.go` | `w-avatar`, `w-icon` |
 | Control bar (Mute, Camera off, Share screen, Speaker on phones, People, More, Leave) | `.ms-call-bar`, `.ms-call-btn*` | `call-controls.html` K1-K3, K11 | `components/calls/controls/tac.html` + `CallMediaService.go` (mute, camera, share) | none fits: native `<button aria-pressed>` (DuVay `w-btn-toggle` cannot swap the icon and keep one name) |
-| More menu, Choose devices, keyboard shortcuts | none (DuVay and Tailwind) | `call-controls.html` K4-K10 | `components/calls/more/tac.html`, `components/calls/devices/tac.html` + `CallDeviceService.go` (device lists and changes) | `w-menu`, `w-dialog` (sheet on phones), `w-select`, `w-progress-linear`, `w-hotkey` |
-| People panel (in the call, not in the call, Ring again) | none (DuVay and Tailwind) | `call-layouts.html` V5, `call-view.html` | `components/calls/people/tac.html` | `w-avatar`, `w-btn`, `w-icon-btn` |
+| More menu, Choose devices, keyboard shortcuts | none (DuVay and component CSS) | `call-controls.html` K4-K10 | `components/calls/more/tac.html`, `components/calls/devices/tac.html` + `CallDeviceService.go` (device lists and changes) | `w-menu`, `w-dialog` (sheet on phones), `w-select`, `w-progress-linear`, `w-hotkey` |
+| People panel (in the call, not in the call, Ring again) | none (DuVay and component CSS) | `call-layouts.html` V5, `call-view.html` | `components/calls/people/tac.html` | `w-avatar`, `w-btn`, `w-icon-btn` |
 | Screen sharing view and notes | `.ms-call-note` | `call-layouts.html` V6-V8, V10 | inside `pages/call/tac.html` | `w-btn` |
 | Call bar outside the call view | `.ms-call-mini` | `call-layouts.html` V11 | `components/calls/mini-bar/tac.html` (in the app shell) | native buttons as in the bar |
 | Recording: ask dialog, telling everyone, banner (recorder and others), stop, saved, failures | `.ms-rec-banner*` | `call-recording.html` W1-W13 | `components/calls/recording/tac.html`, `components/calls/rec-banner/tac.html` + `CallRecordingService.go` (P7 `Recorder`, the notice `signal`) | `w-dialog`, `w-btn`, `w-snackbar` |
@@ -220,13 +220,13 @@ Generic parts stay DuVay.
 | Signature editor, send-from addresses | `settings-email.html` | `components/settings/signature/tac.html`, `components/settings/send-from/tac.html` | `w-textarea`, `w-radio-group`, `w-select` |
 | Theme picker (DuVay `w-theme`), density, text size, motion | `settings-appearance.html` | `components/settings/theme-picker/tac.html` | `w-radio-group` cards, `w-btn-toggle`, `w-switch` |
 | Keyboard shortcuts list | `settings-appearance.html` | `components/settings/shortcuts/tac.html` | `w-list` + `w-hotkey` |
-| Account security rows and dialogs (change password; turn on 2-step with QR and key; set up on a new phone; turn off) | none (DuVay and Tailwind) | `settings.html`, `settings-security.html` | `components/settings/account-security/tac.html`, `components/settings/totp-setup/tac.html` + `AccountSecurityService.go` (identity `password` and `totp` routes) | `w-dialog` (full screen under 600 px), `w-text-field`, `w-btn`, `w-alert`, `.ms-tag`, `w-snackbar`, `w-skeleton-loader` |
+| Account security rows and dialogs (change password; turn on 2-step with QR and key; set up on a new phone; turn off) | none (DuVay and component CSS) | `settings.html`, `settings-security.html` | `components/settings/account-security/tac.html`, `components/settings/totp-setup/tac.html` + `AccountSecurityService.go` (identity `password` and `totp` routes) | `w-dialog` (full screen under 600 px), `w-text-field`, `w-btn`, `w-alert`, `.ms-tag`, `w-snackbar`, `w-skeleton-loader` |
 
 ## Admin app (F5: `apps/web-admin/client/`)
 
 | Component | Mockups | Tac target | DuVay element(s) |
 | --- | --- | --- | --- |
-| Admin shell and nav | `admin-*.html` | `components/admin/shell/tac.html` (exists), `components/admin/nav/tac.html` | Tailwind grid + `w-list nav` |
+| Admin shell and nav | `admin-*.html` | `components/admin/shell/tac.html` (exists), `components/admin/nav/tac.html` | CSS grid + `w-list nav` |
 | Domains list (table on desktop, cards on phones) | `admin-domains.html` | `pages/domains/tac.html`, `components/admin/domain-list/tac.html` + `AdminDomainService.go` | `w-table` (cards via container query) + `w-chip` |
 | Add domain dialog | `admin-domain-add.html` | `components/admin/domain-add/tac.html` | `w-dialog`, `w-text-field` |
 | DNS records, status marks, Check again, DKIM rotation, danger zone | `admin-domain-dns.html` | `pages/domains/dns/tac.html`, `components/admin/dns-record/tac.html`, `components/admin/dns-check/tac.html`, `components/admin/dkim-rotation/tac.html`, `components/admin/danger-zone/tac.html` | `w-text-field readonly` + `w-icon-btn`, `w-chip`, `w-btn`, `w-card` |

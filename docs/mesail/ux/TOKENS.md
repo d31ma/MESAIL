@@ -1,20 +1,15 @@
 # Mesail design tokens
 
-Mesail uses two token layers, plus a Tailwind theme that points at them:
+Mesail uses two token layers:
 
-1. **DuVay** `--w-*` tokens, pinned to DuVay **v26.35.01-1** (github `d31ma/DUVAY`, commit `bc8b56a`):
-   `src/tokens.css` and `src/themes.css`, shipped inside Mesail's DuVay CSS subset
-   (`mockups/assets/vendor/duvay-mesail.css`, built by `mockups/build/build.sh`). Type scale, spacing,
-   radii, shadows, focus ring, motion, breakpoints, touch target and every theme colour. They are the
-   source of truth.
+1. **DuVay** `--w-*` tokens, from the DuVay commit pinned in `scripts/vendor/duvay.sh`: type scale,
+   spacing, radii, shadows, focus ring, motion, breakpoints, touch target and every theme colour. They
+   are the source of truth.
 2. **Mesail** `--ms-*` tokens: [mockups/assets/mesail-tokens.css](mockups/assets/mesail-tokens.css).
    Only what DuVay has no name for.
-3. **Tailwind theme** ([mockups/build/tailwind.input.css](mockups/build/tailwind.input.css), Tailwind CSS
-   4.3.5): breakpoints, colours, fonts, radii and text sizes are DuVay or Mesail tokens (`@theme inline`,
-   so a theme switch repaints utilities too). Tailwind's default palette and breakpoints are removed.
 
 Rule for code: use a `--w-*` token when one says what you mean; use an `--ms-*` token otherwise;
-never a raw value. In markup, use the Tailwind names below. Themes switch with DuVay's `w-theme`
+never a raw value. In markup, use DuVay classes; other rules go in the component's `tac.css`. Themes switch with DuVay's `w-theme`
 attribute on `<html>`: `light`, `dark`, `auto` (follows the system) and `high-contrast`. Every `--ms-*`
 colour has a value for each. Density (`w-density`) and platform skin (`w-os`) are DuVay's too.
 
@@ -23,43 +18,17 @@ colour has a value for each. Density (`w-density`) and platform skin (`w-os`) ar
 Decided on 2026-11-11 (the user's choice "Keep 768 px"): the apps have ONE layout step, at 768 px. There is
 no separate 600 px or 960 px layout. The table matches the code in `apps/web` and `apps/web-admin`.
 
-| Tailwind | Width | Mesail layout |
+| Query | Width | Mesail layout |
 | --- | --- | --- |
-| (base), `max-[768px]:` | under 768 px | phones and narrow windows: one pane at a time, bottom navigation, 44 px targets |
-| `min-[768px]:` | 768 px | domain rail + sidebar + conversation; a thread or details pane covers the conversation |
-| `lg` | 1280 px | the thread or details pane docks as a fourth column |
-| `xl` | 1920 px | wider panes: rail 4.5rem, sidebar 19rem, thread 28rem |
-| `2xl` | 2560 px | wider panes (sidebar 21rem, thread 34rem), UI scaled to 112.5 % |
-| `short:` | height under 520 px | landscape phones: 44 px headers, no hint lines |
-| `pointer-coarse:`, `touch:` | touch screens | 44 px targets |
+| (base), `max-width: 768px` | under 768 px | phones and narrow windows: one pane at a time, bottom navigation, 44 px targets |
+| `min-width: 768px` | 768 px | domain rail + sidebar + conversation; a thread or details pane covers the conversation |
+| `min-width: 1280px` | 1280 px | the thread or details pane docks as a fourth column |
+| `pointer: coarse` | touch screens | 44 px targets |
 
-Inside a component, Tailwind's `sm` (600 px) still sets card padding (`--ms-card-pad`), and a few dense rows
+Inside a component, the 600 px step still sets card padding (`--ms-card-pad`), and a few dense rows
 switch at 960 px (the one-line delivery status in a conversation). These change one component, not the page
 layout.
 The mockups in this folder still show DuVay's 600 and 960 px layout steps; the apps follow this table.
-
-Containers (for `@container` queries on panes and cards) use Tailwind's `@xs` 20rem to `@3xl` 64rem plus
-its larger defaults.
-
-## Tailwind names for tokens
-
-| Tailwind utility root | Token |
-| --- | --- |
-| `surface`, `surface-low`, `surface-mid`, `surface-high`, `sidebar` | `--w-surface`, `--w-surface-container-low`, `-container`, `-container-high`, `--w-sidebar` |
-| `text`, `subtle`, `very-subtle` | `--w-text`, `--w-text-subtle`, `--w-text-very-subtle` |
-| `divider`, `border`, `outline` | `--w-divider`, `--w-border`, `--w-outline` |
-| `hover`, `selected`, `on-selected` | `--w-hover`, `--w-selected`, `--w-selected-text` |
-| `accent`, `accent-bg`, `on-accent`, `primary-container`, `on-primary-container` | DuVay accent and primary pairs |
-| `error`, `error-container`, `warning-container`, `success-container` (+ `on-…`) | DuVay feedback pairs |
-| `chat`, `chat-bg`, `on-chat-bg`, `email`, `email-bg`, `on-email-bg`, `email-rule` | Mesail delivery colours |
-| `rail`, `on-rail`, `msg-hover`, `msg-highlight` | Mesail rail and message colours |
-| `font-sans`, `font-mono` | `--w-font-family`, `--w-font-family-mono` |
-| `rounded-sm|md|lg|xl` | `--w-radius`, `-md`, `-lg`, `-xl` |
-| `text-xs|sm|base|lg|xl|2xl` | `--w-font-xs` (12), `-base` (14), `-md` (15), `-lg` (17), `-xl` (20), `-2xl` (24) |
-| spacing (`p-4`, `gap-2`, …) | Tailwind's 0.25rem step, the same 4 px grid as `--w-space-*` |
-
-Mesail utilities: `safe-t`, `safe-b`, `safe-l`, `safe-r` (Tac title-bar insets, else `env(safe-area-inset-*)`),
-`touch-target` (44 px), `drag-region` / `no-drag` (window drag areas).
 
 ## DuVay tokens Mesail relies on
 
@@ -96,7 +65,7 @@ Breakpoints: see the table above (768, 1280, 1920 and 2560 px).
 
 ### Control sizes (one scale, since 2026-11-11)
 Every control has one of three heights, so buttons, fields, menu rows and icon buttons line up.
-| Token | Value | Tailwind | Use |
+| Token | Value | Mockup class | Use |
 | --- | --- | --- | --- |
 | `--ms-control-sm` | 2rem (32 px) | `h-control-sm`, `min-h-control-sm` | menu-nav rows, small buttons, checkbox rows (pointer only) |
 | `--ms-control-md` | 2.5rem (40 px) | `h-control-md`, `min-h-control-md` | default: buttons, text fields (DuVay's field is 40 px), selects, menu items |
@@ -122,16 +91,11 @@ A dense row (sidebar rows, the remove button on a chip, row actions in a list) u
 with a mouse; under `touch:` it grows to `--ms-touch-min` (44 px) like every other target. Agreed with slice F3,
 which adds the same tokens with the same values to `apps/web` and `apps/web-admin` `shared/styles/app.css`.
 
-The Tailwind variant `touch:` (pointer: coarse, or a window under 768 px) matches the rule of `tests/responsive`.
+The touch rule (pointer: coarse, or a window under 768 px) matches the rule of `tests/responsive`.
 `mesail-components.css` applies the floor to DuVay's own controls in that case (`.w-btn`, `.w-icon-btn`,
 `.w-checkbox`, `.w-text-field-control`, `.w-select-field`, and since slice OU `.w-chip`, `.w-list-item`,
 `.w-tab` (width), the recipient input and the thread link), so a small DuVay control grows to 44 px on a phone.
 Tabs never shrink (`flex: none`): a tab strip scrolls sideways instead of cutting labels.
-
-The icon classes `.ms-icon-xs` / `-sm` are not Tailwind utilities: since the `--spacing-icon-*` names exist,
-Tailwind read `ms-icon-sm` as "margin-inline-start: icon-sm" and moved every small icon 16 px to the right.
-`tailwind.input.css` now excludes those class names (`@source not inline(...)`). Apps do not define
-`--spacing-icon-*`, so they are not affected.
 
 Offline states (slice OU, `screens/offline.css`) add no colour token: the sync bar uses
 `--w-surface-container-high` (offline), the primary, warning and success container pairs (updating, needs

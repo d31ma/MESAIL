@@ -156,14 +156,14 @@ wave run at the same time.
     (P1). Details: `docs/mesail/EVENTS.md` section 4.
 14. **UI stack (frontend slices F1 to F5).** Follow ADR 0004 section 8:
     DuVay `w-*` elements for every control and overlay, DuVay tokens for
-    color and type, Tailwind classes for layout and breakpoints, no
-    hard-coded colors, no CSS frameworks other than these two, no
-    JavaScript of our own. The DuVay files in
-    `apps/<app>/client/shared/vendor/duvay/` and the generated Tailwind
-    regions in `tac.css` are produced by `scripts/vendor/duvay.sh` and
-    `tools/styles`; never edit them by hand. A Tac slice's gate also runs
-    `tools/styles --check` and the responsive test in `tests/responsive/`
-    (320 to 2560 px, 44 px touch targets, safe areas, RTL, reduced motion)
+    color and type, DuVay layout classes plus each component's own
+    `tac.css` (inside `@layer utilities`) for layout and breakpoints, no
+    hard-coded colors, no other CSS framework, no JavaScript of our own.
+    The DuVay files in `apps/<app>/client/shared/vendor/duvay/` are produced
+    by `scripts/vendor/duvay.sh`; never edit them by hand. A Tac slice's
+    gate also runs `scripts/ci/no-tailwind.sh` and the responsive test in
+    `tests/responsive/` (320 to 2560 px, 44 px touch targets, safe areas,
+    RTL, reduced motion)
     for the routes it owns.
 15. **UX.** The screens, states and copy come from `docs/mesail/ux/**`
     (owned by the `mesail-ux` session). Frontend slices follow it and do not
@@ -272,7 +272,7 @@ name it in the report.
 merged without a gate). `scripts/gates.sh` runs `gofmt -l`, `go vet ./...`
 and `go test ./...` in every Go module of the repository outside the apps:
 `kit`, `deploy/router`, `edge/realtime`, `edge/smtp`, `tools/crap`,
-`tools/styles`, `tests/responsive` and `tests/blackbox`. `go vet` uses the
+`tests/responsive` and `tests/blackbox`. `go vet` uses the
 build tags the module's files declare (`blackbox`, `responsive`), so the
 tagged suites are vetted; `go test` runs without tags, so the blackbox
 suite (Floci) and the responsive suite (after the web bundle) run in their
@@ -457,10 +457,9 @@ C1, not before each slice merge.
   (`duvay.sh`: fetch DuVay commit `bc8b56a` of release `v26.35.01-1`,
   check it, build the Mesail subset bundle and its CSS from the components
   in `duvay-components.txt`, write them with `PROVENANCE.json` and print the
-  manifest SHA-256 lines; other slices ask F1 to add a component), `tools/styles/**` (the Go generator
-  around the pinned Tailwind 4.3.3 standalone CLI, with `--check`), and
+  manifest SHA-256 lines; other slices ask F1 to add a component), and
   `tests/responsive/**` (the Go responsive test). F1 does the first
-  migration of the web shell to DuVay and Tailwind.
+  migration of the web shell to DuVay.
 - **Depends on:** I1.
 
 ### F5. Admin app
@@ -1650,7 +1649,7 @@ AC-OF-17; CONTRACTS "messaging" (Sync), "identity" (kept devices,
    `w-storage-meter` 0c6aa9a and ca38bee; `w-send-status` and the "Needs
    your attention" list pattern 64be0b7; `w-sync-status` d68028d). Until
    a DuVay release has them, O3 and O4 build Mesail's own parts with
-   Tailwind, as `docs/mesail/ux/COMPONENTS.md` "Offline and sync" says.
+   DuVay and component CSS, as `docs/mesail/ux/COMPONENTS.md` "Offline and sync" says.
    At the DuVay pin move to that release (the slice that moves the pin,
    rule 14), they replace, one for one: the sync bar (`.ms-sync-bar`,
    `SyncStatusService`) by `w-sync-status`; the message queue notes
@@ -3943,4 +3942,4 @@ and CI jobs on the Mac, owned by TACHYON's planning session.
 | Wave 4 files (`DeviceStore*`, `Sync*`, `Queue*`, `Attention*`, `OfflineSearch*` in `apps/web/client/**`; the `changes` log in `apps/messaging`) | the Wave 4 slice named in "Wave 4: offline first" |
 | `Dockerfile` Keycloak stages, `deploy/keycloak/**` (including the realm templates in `deploy/keycloak/realm/`) | `mesail-keycloak` |
 | `.github/workflows/**`, `scripts/gates.sh`, `scripts/ci/**` | C1 |
-| `scripts/vendor/**`, `tools/styles/**`, `tests/responsive/**` | F1 (C1 calls them from `scripts/gates.sh` for Tac apps) |
+| `scripts/vendor/**`, `tests/responsive/**` | F1 (C1 calls them from `scripts/gates.sh` for Tac apps) |

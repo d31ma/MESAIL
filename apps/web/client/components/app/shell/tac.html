@@ -32,7 +32,7 @@
 
   <main class="d-none w-min-h-0 w-min-w-0 flex-column main-pane-flex tablet-column-three tablet-row-one tablet-flex" aria-labelledby="conversation-title">
     <header class="pane-header d-flex header-height-least align-center ga-2 ps-4 pe-3 phone-header-height phone-safe-start phone-safe-end phone-safe-top">
-      <w-icon-btn class="back-button tablet-hidden" icon="arrow-left" aria-label="Back to conversations" on:click="shell.showList()"></w-icon-btn>
+      <w-icon-btn class="tablet-hidden" icon="arrow-left" aria-label="Back to conversations" on:click="shell.showList()"></w-icon-btn>
       <h1 class="pane-title w-min-w-0 text-truncate" id="conversation-title">{shell.title()}</h1>
     </header>
     <switch :value="shell.page">
@@ -74,7 +74,7 @@
   <logic :if="shell.threadOpen">
     <aside class="thread-column d-none w-min-h-0 w-min-w-0 flex-column thread-pane-flex tablet-above tablet-column-three tablet-row-one tablet-flex large-column-four" id="thread" aria-labelledby="thread-title">
       <header class="pane-header d-flex header-height-least align-center ga-2 ps-4 pe-3 phone-header-height phone-safe-start phone-safe-end phone-safe-top">
-        <w-icon-btn class="back-button tablet-hidden" icon="arrow-left" aria-label="Back to the conversation" on:click="shell.closeThread()"></w-icon-btn>
+        <w-icon-btn class="tablet-hidden" icon="arrow-left" aria-label="Back to the conversation" on:click="shell.closeThread()"></w-icon-btn>
         <h2 class="pane-title thread-title w-min-w-0 text-truncate" id="thread-title">Thread</h2>
         <w-icon-btn class="ms-auto" icon="close" aria-label="Close thread" aria-keyshortcuts="Escape" on:click="shell.closeThread()"></w-icon-btn>
       </header>
