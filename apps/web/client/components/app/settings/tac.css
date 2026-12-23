@@ -83,7 +83,7 @@
   .loading-width {
     width: calc(var(--spacing, 0.25rem) * 48);
   }
-  .reading-width {
+  .settings-width {
     max-width: 50rem;
   }
   .break-anywhere {
