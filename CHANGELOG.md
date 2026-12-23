@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN13). `kwyckr` to KWYCKR `18730583` (it holds YCKR `198b05e8` and KYCKR `61d26b38`), `kyckr` to KYCKR `b563817c` (YCKR `198b05e8`), `byckr` to BYCKR `25366388` and DuVay to `47def204`, vendored again for `web` and `web-admin`. Builds are local, from git archives, for macOS and Linux arm64.
 - **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN12). `kwyckr` to KWYCKR `04175f6c` (it holds YCKR `249d521c`) and `kyckr` to KYCKR `af8e0fff` (YCKR `249d521c`), both 26.46.02; DuVay to `970b28dd` (the vendored files do not change); `byckr` stays at BYCKR `f77f1ec0` (26.45.07). Builds are local, from git archives, for macOS and Linux arm64.
 - **Tool pins move to the develop tips of 2026-12-22** (MSL-REPIN11). `kwyckr` to KWYCKR `f4f491d5` (it holds YCKR `3f1631cb`) and `kyckr` to KYCKR `0b459494` (YCKR `6ce89863`), both 26.46.02; `byckr` stays at BYCKR `f77f1ec0` (26.45.07) and DuVay at `4e0017a0`. Builds are local, from git archives, for macOS and Linux arm64.
 - **Page and component files are named `view.<ext>`** (MSL-REPIN11). The new `kwyckr` names them so. The 83 `tac.html` and `tac.css` files are renamed, and the client view checker reads `view.html`.

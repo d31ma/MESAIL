@@ -5,15 +5,15 @@ set -uo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
 
 tool_lock_test_byckr_commit() {
-  echo f77f1ec02feb0fdee734278ce0904c774ea3c23c
+  echo 253663886f5706b12ddf486a8b46652bb1a49dae
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo 04175f6c8cba269bbd48177a9070a5aa0c36e757
+  echo 18730583f122179a5e30b707cf351779b8b1c0b6
 }
 
 tool_lock_test_kyckr_commit() {
-  echo af8e0fff1286bc52684b0ddeef82e41278b24434
+  echo b563817c279b6619c9aa3eb1849965e4d4787de7
 }
 
 tool_lock_test_kyckr_message() {
@@ -99,7 +99,7 @@ tool_lock_test_has_entry() {
 
 tool_lock_test_byckr_version_and_checksums() {
   tool_lock_test_expect_equal "byckr version" "26.45.07" "$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "e1c0123a4ed82a80ebf222ee85274ef5dc8573af4895e5030e84346fec74d6b9" "$(tool_lock_field byckr macos-arm64 5)"
+  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "71bb4bdb55b3b271d8509659d28cec36ee91054dd795bedb248c21cc87c3a397" "$(tool_lock_field byckr macos-arm64 5)"
   tool_lock_test_expect_equal "byckr linux-arm64 checksum" "049eadcefec4d696080af079f6872fe7688c8cfe1b82e1b75309a0a13fc53f11" "$(tool_lock_field byckr linux-arm64 5)"
   tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
 }
@@ -189,8 +189,8 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
-    "kwyckr macos-arm64") echo 6bbd1578d8dc0e62d336f79764b62b0909ea3e063540cf6a8e8cee969892ea03 ;;
-    "kyckr macos-arm64") echo 13092e8519029aeedeca553b2ce736428c6ea269dd1235de626fb409d10957e8 ;;
+    "kwyckr macos-arm64") echo 6a871bdd8a902735feefa63fa537d6bc07d4b6befe4722309986f5cc978e8c93 ;;
+    "kyckr macos-arm64") echo 73d9b8b8904b3ed8d17ca35bcb9b4bf97aa4658b1296a2f5d0f602de55236d54 ;;
     "kwyckr linux-arm64") echo 50d86109805807414ba1892378cbf7cdbf3db645877aa2b671015ca684d859db ;;
     "kyckr linux-arm64") echo 18cc03042ca4c8fe59d412d408c23a83eb7936f0f4d44688d8a1eb5317743f13 ;;
   esac
