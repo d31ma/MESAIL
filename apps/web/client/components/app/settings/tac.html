@@ -1,21 +1,21 @@
-<section class="mx-auto flex w-full max-w-[50rem] flex-col gap-6 px-4 py-6 md:px-8" aria-label="Account settings">
-  <section class="settings-card flex flex-col" aria-label="Account and sign-in">
-    <div class="flex flex-col gap-1 p-4 md:px-6">
+<section class="mx-auto d-flex w-100 reading-width flex-column ga-6 px-4 py-6 px-md-8" aria-label="Account settings">
+  <section class="settings-card d-flex flex-column" aria-label="Account and sign-in">
+    <div class="d-flex flex-column ga-1 pa-4 px-md-6">
       <h2 class="settings-heading">Account and sign-in</h2>
       <p class="settings-help">Mesail never stores your password. Your one username and password work in every domain.</p>
     </div>
     <hr class="settings-rule">
-    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
-      <div class="flex min-w-0 flex-col gap-1">
+    <div class="d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6">
+      <div class="d-flex w-min-w-0 flex-column ga-1">
         <h3 class="settings-subheading">Password</h3>
         <p class="settings-help">Change it here. Other devices are signed out; this one stays signed in.</p>
       </div>
       <w-btn variant="outlined" on:click="sessionSettings.startPasswordChange()">Change password</w-btn>
     </div>
     <hr class="settings-rule">
-    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
-      <div class="flex min-w-0 flex-col gap-1">
-        <div class="flex flex-wrap items-center gap-2">
+    <div class="d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6">
+      <div class="d-flex w-min-w-0 flex-column ga-1">
+        <div class="d-flex flex-wrap align-center ga-2">
           <h3 class="settings-subheading">2-step sign-in</h3>
           <switch :value="sessionSettings.twoStep">
             <case :when="'on'"><w-chip static size="small" color="success">On</w-chip></case>
@@ -26,7 +26,7 @@
       </div>
       <switch :value="sessionSettings.twoStep">
         <case :when="'on'">
-          <div class="flex flex-col gap-2 sm:flex-row">
+          <div class="d-flex flex-column ga-2 wide-row-direction">
             <w-btn variant="outlined" on:click="sessionSettings.startTwoStepReset()">Set up on a new phone</w-btn>
             <w-btn variant="text" on:click="sessionSettings.startTwoStepRemoval()">Turn off</w-btn>
           </div>
@@ -35,38 +35,38 @@
           <w-btn variant="flat" on:click="sessionSettings.startTwoStep()">Turn on</w-btn>
         </case>
         <case :when="'unknown'">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center" role="alert">
+          <div class="d-flex flex-column ga-2 wide-row-direction wide-align-center" role="alert">
             <p class="settings-help">Could not check 2-step sign-in.</p>
             <w-btn variant="text" on:click="sessionSettings.retryTwoStep()">Try again</w-btn>
           </div>
         </case>
         <case default>
-          <w-skeleton-loader type="button" class="w-40" announce loading-text="Checking 2-step sign-in"></w-skeleton-loader>
+          <w-skeleton-loader type="button" class="loading-width-short" announce loading-text="Checking 2-step sign-in"></w-skeleton-loader>
         </case>
       </switch>
     </div>
     <hr class="settings-rule">
-    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:px-6" id="default-domain">
-      <div class="flex min-w-0 flex-col gap-1">
+    <div class="d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6" id="default-domain">
+      <div class="d-flex w-min-w-0 flex-column ga-1">
         <h3 class="settings-subheading" id="default-domain-label">Default domain</h3>
         <p class="settings-help" id="default-domain-help">Opens when you sign in with {sessionAccount.username}.<logic :if="sessionAccount.otherDomain() != ''"> Sign in with {sessionAccount.username}@{sessionAccount.otherDomain()} to open another domain once.</logic></p>
         <logic :if="sessionDefaultDomain.saved != ''">
-          <p class="settings-saved flex items-center gap-1" role="status"><w-icon name="check" class="settings-saved-icon"></w-icon>Saved. Signing in with {sessionAccount.username} now opens {sessionDefaultDomain.saved}.</p>
+          <p class="settings-saved d-flex align-center ga-1" role="status"><w-icon name="check" class="settings-saved-icon"></w-icon>Saved. Signing in with {sessionAccount.username} now opens {sessionDefaultDomain.saved}.</p>
         </logic>
         <logic :if="sessionDefaultDomain.problem == 'unavailable'">
           <p class="settings-error" role="alert">We could not save it. Try again in a minute.</p>
         </logic>
       </div>
       <logic :if="sessionDefaultDomain.problem == 'notMember'">
-        <w-select class="w-full flex-none sm:w-64" label="Default domain" aria-describedby="default-domain-help" :items="sessionAccount.domainList()" :value="sessionAccount.default().domainId" :error="sessionDefaultDomain.problemText" on:change="sessionDefaultDomain.saveWith($event.detail.value)"></w-select>
+        <w-select class="w-100 w-flex-none wide-fixed-width" label="Default domain" aria-describedby="default-domain-help" :items="sessionAccount.domainList()" :value="sessionAccount.default().domainId" :error="sessionDefaultDomain.problemText" on:change="sessionDefaultDomain.saveWith($event.detail.value)"></w-select>
       </logic>
       <logic else>
-        <w-select class="w-full flex-none sm:w-64" label="Default domain" aria-describedby="default-domain-help" :items="sessionAccount.domainList()" :value="sessionAccount.default().domainId" on:change="sessionDefaultDomain.saveWith($event.detail.value)"></w-select>
+        <w-select class="w-100 w-flex-none wide-fixed-width" label="Default domain" aria-describedby="default-domain-help" :items="sessionAccount.domainList()" :value="sessionAccount.default().domainId" on:change="sessionDefaultDomain.saveWith($event.detail.value)"></w-select>
       </logic>
     </div>
   </section>
 
-  <section class="settings-card flex flex-col gap-4 p-4 md:px-6" aria-labelledby="notifications-title">
+  <section class="settings-card d-flex flex-column ga-4 pa-4 px-md-6" aria-labelledby="notifications-title">
     <h2 id="notifications-title" class="settings-heading">Notifications</h2>
     <notifications-push />
   </section>
@@ -74,9 +74,9 @@
   <switch :value="sessionSettings.step">
     <case :when="'password'">
       <w-dialog open heading-level="2" heading="Change your password" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-          <form method="dialog" class="contents" aria-label="Change your password" on:submit="sessionSettings.changePasswordWith($event.target.elements.current.value, $event.target.elements.next.value, $event.target.elements.code.value)">
-            <div class="col-span-full flex flex-col gap-4">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <form method="dialog" class="d-contents" aria-label="Change your password" on:submit="sessionSettings.changePasswordWith($event.target.elements.current.value, $event.target.elements.next.value, $event.target.elements.code.value)">
+            <div class="w-col-span-full d-flex flex-column ga-4">
               <logic :if="sessionSettings.problem == 'wrongPassword'">
                 <w-alert type="error">The current password or 2-step code is not right.</w-alert>
               </logic>
@@ -101,17 +101,17 @@
                 <input type="hidden" name="code" value="">
               </logic>
             </div>
-            <w-btn variant="flat" class="sm:col-start-3 sm:row-start-2">Change password</w-btn>
+            <w-btn variant="flat" class="wide-column-three wide-row-two">Change password</w-btn>
           </form>
-          <w-btn variant="text" class="sm:col-start-2 sm:row-start-2" on:click="sessionSettings.cancel()">Cancel</w-btn>
+          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepPassword'">
       <w-dialog open heading-level="2" heading="Confirm it's you" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-          <form method="dialog" class="contents" aria-label="Confirm it's you" on:submit="sessionSettings.setUpTwoStepWith($event.target.elements.current.value, $event.target.elements.code.value)">
-            <div class="col-span-full flex flex-col gap-4">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <form method="dialog" class="d-contents" aria-label="Confirm it's you" on:submit="sessionSettings.setUpTwoStepWith($event.target.elements.current.value, $event.target.elements.code.value)">
+            <div class="w-col-span-full d-flex flex-column ga-4">
               <p class="settings-help">Step 1 of 3</p>
               <logic :if="sessionSettings.resetting">
                 <p class="settings-help">Your old 2-step code stops working when you continue. Then you add Mesail to the app on your new phone.</p>
@@ -136,40 +136,40 @@
                 <input type="hidden" name="code" value="">
               </logic>
             </div>
-            <w-btn variant="flat" class="sm:col-start-3 sm:row-start-2">Continue</w-btn>
+            <w-btn variant="flat" class="wide-column-three wide-row-two">Continue</w-btn>
           </form>
-          <w-btn variant="text" class="sm:col-start-2 sm:row-start-2" on:click="sessionSettings.cancel()">Cancel</w-btn>
+          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepScan'">
       <w-dialog open heading-level="2" heading="Scan this code with your authenticator app" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-          <div class="col-span-full flex flex-col gap-4">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <div class="w-col-span-full d-flex flex-column ga-4">
             <p class="settings-help">Step 2 of 3</p>
-            <div class="settings-qr-tile self-center p-3">
-              <img class="block h-48 w-48" :src="sessionSettings.twoStepQrImage" alt="QR code for your authenticator app" width="192" height="192">
+            <div class="settings-qr-tile align-self-center pa-3">
+              <img class="d-block loading-height loading-width" :src="sessionSettings.twoStepQrImage" alt="QR code for your authenticator app" width="192" height="192">
             </div>
-            <div class="flex flex-col gap-2">
+            <div class="d-flex flex-column ga-2">
               <p class="settings-help">Can't scan it? Type this key:</p>
-              <div class="flex flex-wrap items-center gap-2">
-                <code class="settings-secret break-all">{sessionSettings.secretGroups()}</code>
+              <div class="d-flex flex-wrap align-center ga-2">
+                <code class="settings-secret break-anywhere">{sessionSettings.secretGroups()}</code>
                 <w-btn variant="text" size="small" on:click="sessionSettings.copyKey()">Copy key</w-btn>
               </div>
               <p class="settings-help">Any authenticator app works, for example the one built into your phone's password manager.</p>
             </div>
             <w-alert type="info">If you lose your phone, ask an admin of {sessionAccount.currentDomain} to reset 2-step sign-in.</w-alert>
           </div>
-          <w-btn variant="text" class="sm:col-start-2" on:click="sessionSettings.back()">Back</w-btn>
-          <w-btn variant="flat" class="sm:col-start-3 sm:row-start-2" on:click="sessionSettings.showCode()">Next</w-btn>
+          <w-btn variant="text" class="wide-column-two" on:click="sessionSettings.back()">Back</w-btn>
+          <w-btn variant="flat" class="wide-column-three wide-row-two" on:click="sessionSettings.showCode()">Next</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepCode'">
       <w-dialog open heading-level="2" heading="Type the 6-digit code from your app" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-          <form method="dialog" class="contents" aria-label="Type the code from your app" on:submit="sessionSettings.confirmTwoStepWith($event.target.elements.code.value)">
-            <div class="col-span-full flex flex-col gap-4">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <form method="dialog" class="d-contents" aria-label="Type the code from your app" on:submit="sessionSettings.confirmTwoStepWith($event.target.elements.code.value)">
+            <div class="w-col-span-full d-flex flex-column ga-4">
               <p class="settings-help">Step 3 of 3</p>
               <logic :if="sessionSettings.problem == 'invalidCode'">
                 <w-text-field autofocus label="Code from your app" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" error="That code is not right. Codes change every 30 seconds; type the newest one."></w-text-field>
@@ -181,17 +181,17 @@
                 <w-alert type="error">We cannot reach sign-in right now. Try again in a minute.</w-alert>
               </logic>
             </div>
-            <w-btn variant="flat" class="sm:col-start-3 sm:row-start-2">Turn on</w-btn>
+            <w-btn variant="flat" class="wide-column-three wide-row-two">Turn on</w-btn>
           </form>
-          <w-btn variant="text" class="sm:col-start-2 sm:row-start-2" on:click="sessionSettings.back()">Back</w-btn>
+          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.back()">Back</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepRemove'">
       <w-dialog open heading-level="2" heading="Turn off 2-step sign-in?" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto]">
-          <form method="dialog" class="contents" aria-label="Turn off 2-step sign-in" on:submit="sessionSettings.removeTwoStepWith($event.target.elements.current.value, $event.target.elements.code.value)">
-            <div class="col-span-full flex flex-col gap-4">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <form method="dialog" class="d-contents" aria-label="Turn off 2-step sign-in" on:submit="sessionSettings.removeTwoStepWith($event.target.elements.current.value, $event.target.elements.code.value)">
+            <div class="w-col-span-full d-flex flex-column ga-4">
               <w-alert type="warning">Without it, anyone with your password can sign in.</w-alert>
               <logic :if="sessionSettings.problem == 'wrongPassword'">
                 <w-alert type="error">The password or 2-step code is not right.</w-alert>
@@ -205,9 +205,9 @@
               <w-text-field autofocus label="Current password" name="current" type="password" autocomplete="current-password"></w-text-field>
               <w-text-field label="2-step code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></w-text-field>
             </div>
-            <w-btn variant="flat" color="danger" class="sm:col-start-3 sm:row-start-2">Turn off</w-btn>
+            <w-btn variant="flat" color="danger" class="wide-column-three wide-row-two">Turn off</w-btn>
           </form>
-          <w-btn variant="text" class="sm:col-start-2 sm:row-start-2" on:click="sessionSettings.cancel()">Cancel</w-btn>
+          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
         </div>
       </w-dialog>
     </case>

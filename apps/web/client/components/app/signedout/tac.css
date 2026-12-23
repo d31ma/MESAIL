@@ -102,111 +102,45 @@
   }
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .relative {
-    position: relative;
-  }
-  .m-0 {
-    margin: 0px;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .inline-flex {
-    display: inline-flex;
-  }
-  .size-8 {
+  .square-small {
     width: calc(var(--spacing, 0.25rem) * 8);
     height: calc(var(--spacing, 0.25rem) * 8);
   }
-  .size-16 {
+  .square-extra-large {
     width: calc(var(--spacing, 0.25rem) * 16);
     height: calc(var(--spacing, 0.25rem) * 16);
   }
-  .min-h-dvh {
-    min-height: 100dvh;
-  }
-  .w-full {
-    width: 100%;
-  }
-  .max-w-\[var\(--ms-auth-card-max\)\] {
+  .auth-width {
     max-width: var(--ms-auth-card-max);
   }
-  .flex-none {
-    flex: none;
-  }
-  .grid-rows-\[auto_1fr\] {
+  .header-and-fill-rows {
     grid-template-rows: auto 1fr;
   }
-  .place-items-center {
-    place-items: center;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .justify-center {
-    justify-content: center;
-  }
-  .justify-items-center {
-    justify-items: center;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .gap-5 {
-    gap: calc(var(--spacing, 0.25rem) * 5);
-  }
-  .gap-6 {
-    gap: calc(var(--spacing, 0.25rem) * 6);
-  }
-  .self-center {
-    align-self: center;
-  }
-  .p-3 {
-    padding: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .px-6 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 6);
-  }
-  .py-8 {
-    padding-block: calc(var(--spacing, 0.25rem) * 8);
-  }
-  .ps-\[max\(var\(--w-space-4\)\,env\(safe-area-inset-left\)\)\] {
+  .safe-start-wide {
     padding-inline-start: max(var(--w-space-4), env(safe-area-inset-left));
   }
-  .pe-\[max\(var\(--w-space-4\)\,env\(safe-area-inset-right\)\)\] {
+  .safe-end-wide {
     padding-inline-end: max(var(--w-space-4), env(safe-area-inset-right));
   }
-  .pt-\[max\(var\(--w-space-8\)\,env\(safe-area-inset-top\)\)\] {
+  .safe-top-tall {
     padding-top: max(var(--w-space-8), env(safe-area-inset-top));
   }
-  .pb-\[max\(var\(--w-space-4\)\,env\(safe-area-inset-bottom\)\)\] {
+  .safe-bottom-wide {
     padding-bottom: max(var(--w-space-4), env(safe-area-inset-bottom));
   }
-  .text-center {
-    text-align: center;
-  }
-  .text-start {
-    text-align: start;
-  }
   @media (width < 480px) {
-    .max-\[480px\]\:gap-4 {
+    .narrow-gap {
       gap: calc(var(--spacing, 0.25rem) * 4);
     }
-    .max-\[480px\]\:px-0 {
+    .narrow-no-side-space {
       padding-inline: 0px;
     }
-    .max-\[480px\]\:py-2 {
+    .narrow-end-space {
       padding-block: calc(var(--spacing, 0.25rem) * 2);
     }
-    .max-\[480px\]\:pt-\[max\(var\(--w-space-5\)\,env\(safe-area-inset-top\)\)\] {
+    .narrow-safe-top {
       padding-top: max(var(--w-space-5), env(safe-area-inset-top));
     }
   }
 }
-/* @tachyon-generated-tailwind:end */

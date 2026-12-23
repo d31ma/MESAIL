@@ -1,10 +1,10 @@
-<div class="flex min-w-0 flex-1">
-  <button type="button" id="domain-menu-trigger" class="domain-trigger domain-name flex min-w-0 items-center gap-1 px-2 max-[768px]:hidden">
-    <span class="truncate">{sessionAccount.currentDomain}</span>
+<div class="d-flex w-min-w-0 w-flex-rest">
+  <button type="button" id="domain-menu-trigger" class="domain-trigger domain-name d-flex w-min-w-0 align-center ga-1 px-2 phone-hidden">
+    <span class="text-truncate">{sessionAccount.currentDomain}</span>
     <w-icon name="chevron-down" class="domain-name-icon"></w-icon>
   </button>
-  <w-menu class="domain-menu min-w-0 max-[768px]:hidden" activator="domain-menu-trigger" location="bottom-start" offset="4" on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
-    <div class="menu-head grid gap-0.5 px-3 py-2">
+  <w-menu class="domain-menu w-min-w-0 phone-hidden" activator="domain-menu-trigger" location="bottom-start" offset="4" on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
+    <div class="menu-head d-grid ga-half px-3 py-2">
       <logic :if="sessionAccount.single()">
         <span class="menu-title">Your domain</span>
         <span class="menu-meta">When an admin adds you to another domain, it shows here.</span>
@@ -17,19 +17,19 @@
     <app-domain-list />
   </w-menu>
 
-  <w-bottom-sheet class="domain-sheet min-w-0 min-[768px]:hidden" close-on-content-click on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
-    <span slot="activator" class="domain-name flex min-w-0 items-center gap-1 px-2">
-      <span class="truncate">{sessionAccount.currentDomain}</span>
+  <w-bottom-sheet class="domain-sheet w-min-w-0 tablet-hidden" close-on-content-click on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
+    <span slot="activator" class="domain-name d-flex w-min-w-0 align-center ga-1 px-2">
+      <span class="text-truncate">{sessionAccount.currentDomain}</span>
       <w-icon name="chevron-down" class="domain-name-icon"></w-icon>
     </span>
-    <div class="grid gap-2 px-3 pt-2 pb-[max(var(--w-space-4),env(safe-area-inset-bottom))]">
-      <span class="sheet-grip mx-auto h-1 w-10" aria-hidden="true"></span>
-      <div class="flex items-center gap-2 ps-2">
+    <div class="d-grid ga-2 px-3 pt-2 safe-bottom-wide">
+      <span class="sheet-grip mx-auto grip-height grip-width" aria-hidden="true"></span>
+      <div class="d-flex align-center ga-2 ps-2">
         <logic :if="sessionAccount.single()">
-          <h2 class="sheet-title min-w-0 flex-1">Your domain</h2>
+          <h2 class="sheet-title w-min-w-0 w-flex-rest">Your domain</h2>
         </logic>
         <logic else>
-          <h2 class="sheet-title min-w-0 flex-1">Your domains</h2>
+          <h2 class="sheet-title w-min-w-0 w-flex-rest">Your domains</h2>
         </logic>
         <w-icon-btn icon="close" aria-label="Close"></w-icon-btn>
       </div>
@@ -39,7 +39,7 @@
       <logic else>
         <p class="menu-meta px-2">One sign-in for all of them. This tab shows one domain at a time.</p>
       </logic>
-      <div class="grid" role="menu" aria-label="Your domains">
+      <div class="d-grid" role="menu" aria-label="Your domains">
         <app-domain-list />
       </div>
     </div>
