@@ -1,0 +1,38 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+const styledView = `<div class="known d-flex" :class="row.kind"></div>`
+
+const unstyledView = `<div class="known
+  made-up-class"></div>`
+
+const styleRules = `/* .made-up-class {} */ .known, .d-flex:hover { content: ".made-up-class"; }`
+
+func styledApp(t *testing.T, view string) string {
+	t.Helper()
+	app := cleanApp(t, t.TempDir())
+	writeClientFile(t, app, "shared/styles/app.css", styleRules)
+	writeClientFile(t, app, "components/app/root/view.html", view)
+	return app
+}
+
+func TestClassesWithAStyleRuleHaveNoProblems(t *testing.T) {
+	problems, err := ClientCheck{}.Apps([]string{styledApp(t, styledView)})
+	if err != nil || len(problems) != 0 {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}
+
+func TestAClassWithoutAStyleRuleIsReported(t *testing.T) {
+	app := styledApp(t, unstyledView)
+	problems, err := ClientCheck{}.Apps([]string{app})
+	view := filepath.Join(app, "client", "components", "app", "root", "view.html")
+	want := Problem{File: view, Line: 1, Reason: "class made-up-class has no style rule"}
+	if err != nil || len(problems) != 1 || problems[0] != want {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}

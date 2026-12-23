@@ -21,7 +21,7 @@ func TestRunAnswersOneAndListsEachProblem(t *testing.T) {
 	var output bytes.Buffer
 	code := Command{Output: &output}.Run([]string{app})
 	lines := strings.Split(strings.TrimSpace(output.String()), "\n")
-	if code != 1 || len(lines) != 2 || !strings.Contains(lines[0], "nav/view.html:1: the view holds a ? : expression") || lines[1] != "clientviews: 1 problems break SLICES rule 19 (client layers)" {
+	if code != 1 || len(lines) != 2 || !strings.Contains(lines[0], "nav/view.html:1: the view holds a ? : expression") || lines[1] != "clientviews: 1 client view problems (SLICES rule 19, or a class without a style rule)" {
 		t.Fatalf("got %d, %q", code, output.String())
 	}
 }

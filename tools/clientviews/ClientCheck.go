@@ -91,7 +91,16 @@ func (check ClientCheck) pageViewProblems(client string) ([]Problem, error) {
 	if err := check.requirePageFile(filepath.Join(client, "pages"), names); err != nil {
 		return nil, err
 	}
-	return check.problemsInViews(names)
+	return check.allViewProblems(client, names)
+}
+
+func (check ClientCheck) allViewProblems(client string, names []string) ([]Problem, error) {
+	valueProblems, err := check.problemsInViews(names)
+	if err != nil {
+		return nil, err
+	}
+	styleProblems, err := StyleRuleCheck{Client: client}.Problems(names)
+	return append(valueProblems, styleProblems...), err
 }
 
 func (ClientCheck) requirePageFile(pages string, names []string) error {
