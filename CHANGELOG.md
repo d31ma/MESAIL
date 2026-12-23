@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Clean-up after the change to DuVay** (MSL-CLEAN1). The view check now fails on a class in a `view.html` that no style rule of the app names. The icon set moves from the old mockups to `scripts/vendor/mesail-icons.js`. In `web` and `web-admin`, 290 style declarations are replaced by the DuVay class that does the same.
+- **Clean-up after the change to DuVay** (MSL-CLEAN1). The view check now fails on a class in a `view.html` without a style rule in the component's own `view.css` or in a sheet the app shares. The icon set moves from the old mockups to `scripts/vendor/mesail-icons.js`. In `web` and `web-admin`, 290 style declarations are replaced by the DuVay class that does the same.
 - **Front page of the public repository** (MSL-OPEN1). New README, `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`; the licence names the MESAIL contributors; old names leave the README and the usage text of `scripts/native/run-all.sh`.
 - **Fix: deleting a person answers 202 again** (MSL-OPEN1), as `docs/mesail/CONTRACTS.md` says. The current `kyckr` answers 204 for a route method that returns only an error, so the method now returns the 202 answer itself.
 - **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN14). `kwyckr` to KWYCKR `f3fc8e81` (it holds YCKR `568872b5` and KYCKR `a7b27e3c`), `kyckr` to KYCKR `a7b27e3c` (YCKR `568872b5`), `byckr` to BYCKR `d3cc8a48` and DuVay to `88f662e9`, vendored again for `web` and `web-admin`; the new DuVay writes component attribute values as text, not HTML. Builds are local, from git archives, for macOS and Linux arm64.

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,28 +15,36 @@ type StyleRuleCheck struct {
 }
 
 func (check StyleRuleCheck) Problems(views []string) ([]Problem, error) {
-	styled, err := check.styledClasses()
+	shared, err := check.sharedClasses()
 	if err != nil {
 		return nil, err
 	}
-	return check.viewsProblems(views, styled)
+	return check.viewsProblems(views, shared)
 }
 
-func (check StyleRuleCheck) styledClasses() (map[string]bool, error) {
-	styled := map[string]bool{}
+func (check StyleRuleCheck) sharedClasses() (map[string]bool, error) {
+	shared := map[string]bool{}
 	err := filepath.WalkDir(check.Client, func(name string, entry fs.DirEntry, walkError error) error {
 		if walkError != nil {
 			return walkError
 		}
-		return check.addClasses(styled, name)
+		return check.addShared(shared, name)
 	})
-	return styled, err
+	return shared, err
+}
+
+func (check StyleRuleCheck) addShared(shared map[string]bool, name string) error {
+	if filepath.Ext(name) != ".css" || filepath.Base(name) == check.ownSheet() {
+		return nil
+	}
+	return check.addClasses(shared, name)
+}
+
+func (StyleRuleCheck) ownSheet() string {
+	return "view.css"
 }
 
 func (check StyleRuleCheck) addClasses(styled map[string]bool, name string) error {
-	if filepath.Ext(name) != ".css" {
-		return nil
-	}
 	source, err := os.ReadFile(name)
 	check.markClasses(styled, StyleSheet{Source: string(source)}.Classes())
 	return err
@@ -46,16 +56,34 @@ func (StyleRuleCheck) markClasses(styled map[string]bool, classes []string) {
 	}
 }
 
-func (check StyleRuleCheck) viewsProblems(views []string, styled map[string]bool) ([]Problem, error) {
+func (check StyleRuleCheck) viewsProblems(views []string, shared map[string]bool) ([]Problem, error) {
 	problems := []Problem{}
 	for _, view := range views {
-		source, err := os.ReadFile(view)
+		found, err := check.oneViewProblems(view, shared)
 		if err != nil {
 			return nil, err
 		}
-		problems = append(problems, check.viewProblems(view, string(source), styled)...)
+		problems = append(problems, found...)
 	}
 	return problems, nil
+}
+
+func (check StyleRuleCheck) oneViewProblems(view string, shared map[string]bool) ([]Problem, error) {
+	source, err := os.ReadFile(view)
+	if err != nil {
+		return nil, err
+	}
+	styled := maps.Clone(shared)
+	err = check.addOwnClasses(styled, view)
+	return check.viewProblems(view, string(source), styled), err
+}
+
+func (check StyleRuleCheck) addOwnClasses(styled map[string]bool, view string) error {
+	err := check.addClasses(styled, filepath.Join(filepath.Dir(view), check.ownSheet()))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	return err
 }
 
 func (check StyleRuleCheck) viewProblems(view string, source string, styled map[string]bool) []Problem {

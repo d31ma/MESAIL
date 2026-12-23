@@ -36,3 +36,21 @@ func TestAClassWithoutAStyleRuleIsReported(t *testing.T) {
 		t.Fatalf("got %v, %v", problems, err)
 	}
 }
+
+func TestARuleInAnotherComponentDoesNotStyleAClass(t *testing.T) {
+	app := styledApp(t, `<div class="far"></div>`)
+	writeClientFile(t, app, "components/app/other/view.css", ".far {}")
+	problems, err := ClientCheck{}.Apps([]string{app})
+	if err != nil || len(problems) != 1 || problems[0].Reason != "class far has no style rule" {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}
+
+func TestARuleInTheViewsOwnStyleSheetStylesAClass(t *testing.T) {
+	app := styledApp(t, `<div class="near"></div>`)
+	writeClientFile(t, app, "components/app/root/view.css", ".near {}")
+	problems, err := ClientCheck{}.Apps([]string{app})
+	if err != nil || len(problems) != 0 {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}
