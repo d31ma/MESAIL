@@ -5,7 +5,7 @@
   "source": {
     "repository": "https://github.com/d31ma/DUVAY",
     "release": "develop",
-    "commit": "88f662e9b02d75e7f077fa272768b9253e6784b5"
+    "commit": "d16cfee384b34c3535d6d41d32e8baadc7fc637f"
   },
   "components": [
     "base",
@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-23T19:10:59Z"
+    "builtAt": "2026-12-23T20:08:41Z"
   },
   "inputs": {
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba",
@@ -150,7 +150,7 @@
     "src/components/alert-title.js": "940d34d70dbde723aca7952260aa94dcb2d7b1de755e1a6b43c7d03e61ce8337",
     "src/components/alert.js": "bd9e9b097c23a85a3d60e6ebcdee55d022935113c22680ecdf99d70dd9f865fa",
     "src/components/alerts.css": "a0461bd52f4d75cd90679411fee15eef9acc84c1e782ddd85a05570000f754f1",
-    "src/components/application.css": "06a05b0a470fd478d707b3f83d2bf72ddbb9419d713b49a11601d0249ab892e3",
+    "src/components/application.css": "5cfe0f066cf192a5339bb3615b10c80f334ef0cd47981a22ae907dbec8dca1c9",
     "src/components/autocomplete.js": "8a4ac908f794364ca05781fb67f25bc9640593b2dce587f0ff396a052a81f452",
     "src/components/autocompletes.css": "73827b9ce9ba739f0c84e8663eb5499fb417f3aa5f4049602ce6ccebb23541d0",
     "src/components/avatar-group.js": "fd240abc7c806a27d1efe7e2d971f05d86cd3cb45264e802fd142ddfd7789d15",
@@ -170,7 +170,7 @@
     "src/components/bottom-sheets.css": "73fbfb6ccee7231efc40fdeb0ec2a0fceacb400a27bf1f5e653e798d40f0d219",
     "src/components/btn-group.js": "00f2143ee6d84809c408886556d65c35199e30eed840eebed12a7a2a39730b14",
     "src/components/btn-toggle.js": "26096c19a898f92f49dbc0f4784d5ff2dec251d2dde0627c920ea4b07380ea07",
-    "src/components/btn.js": "d4bcc5f5c78abcb5c97ad82324a08f71f3d2caa6a3ba620affc3f379d3c2b8f9",
+    "src/components/btn.js": "7142ea2a3e64833f3cb85ead54db538484ebf42e08018b35653c5669533f5d0a",
     "src/components/button-groups.css": "33564b1e8a8045ef7e9e0659dfee7da9e2ccdfc5086868964a1401e14721243c",
     "src/components/buttons.css": "69b5a0494502817382a0abde3949d9441882935d3312d55a8c9f7cd11cfbaa53",
     "src/components/card-actions.js": "c1fa522ee6f66894a48caf37e7d804eddd15722bdd793b1d30c9ae65149c12cb",
@@ -178,7 +178,7 @@
     "src/components/card-text.js": "b25731a9040e193bac4c5cd2d3dc03c7d59351e8782a5b9514731b12c2886055",
     "src/components/card-title.js": "91ea0d9d519d9fe218d8594577d44003ea75b93c0f9568253453be573c85d50a",
     "src/components/card.js": "c7dac1c10364deac1c09844a53f91f836444a16cef223137723afea710711110",
-    "src/components/cards.css": "78ed790d2ca452f89de5f83b9b089e078e1446b6e49dbffef4869fb93db193df",
+    "src/components/cards.css": "4b43087ce51278d3fb03cf3274a36dc7665a872734d3d4757e3d1713d47d106d",
     "src/components/carousels.css": "32429d908dbdf2116c44bdc1b941edf00f267c6a138e1a76ca37885dd2722f21",
     "src/components/checkbox.js": "9f75b8b067d960e508deed24d4bb1ccaa9f9f744c0100b28feeee6558f48e308",
     "src/components/chip-group.js": "6e26d2fd761533bafe6a30e44868b7f271e1ade3fda9baf972e20927420ef62a",
@@ -204,7 +204,7 @@
     "src/components/expansion-panel.js": "0297c1b238733f1c1acc30eebf3060de199c1d682a9d2c0dd9d612e064dfaab6",
     "src/components/expansion-panels.css": "b833afe7f57f4bd064a0a75bc1c7e5d413cbeeaf96cabc3606e54683d80b91a4",
     "src/components/expansion-panels.js": "03fa16e6242da1043e06c4581487d1c91b5bb5bfbff0595bb73a13cd704cd32d",
-    "src/components/fab.js": "1345225511425a48eab8137eb097c639e001db823f9496041f3fba5afb830d70",
+    "src/components/fab.js": "95a3c49232aa6d3fcd9695764aae59c6986e99a2e95f78c0f32eaa779d019c0f",
     "src/components/fabs.css": "383c191433d4d47bcd3f46a436f096ac16acd6940f9d6633d9bcb182a397fde0",
     "src/components/feedback-aliases.css": "8b4e2533a931e8e7b65041ba07e9b721706af42bdac15c9fe9c90e04d36962c0",
     "src/components/feedback-motion.css": "1885f838dc12df336ab946be6aec9df67ee59ef6fa54fa916889a799bacf04b2",
@@ -230,7 +230,7 @@
     "src/components/list.js": "16459536a08966b59501d2ace689de5ac59f8447336758d5f8449c3897ab07b5",
     "src/components/listener-ledger.js": "25cc23b0302f9ea1ce5c74176a0caced68df5fd8c1bf4201173c2c90339a2280",
     "src/components/lists.css": "c2ad066241559def807fd634e6549df6816c99368e144a0e2ea590039a4fda52",
-    "src/components/menu.js": "66fbae070b49482581ff2a774afecec3cce67272f786a7085b788f910921f810",
+    "src/components/menu.js": "c9bef01bfd02628e480893a25d8f74ffddbf69a149faf72e73b1587517c53a48",
     "src/components/menus.css": "6b928cadb21266a4424221e1e2a076cde096f9c2842a967462e46cafdaf7f693",
     "src/components/messages.css": "13744afab157c2ee951e8aaebcc85eaa7351ed8a79b91f0b35439dfbba963064",
     "src/components/messages.js": "41bbb91aa5462ecd168a757fe546cab9524a1a2b8b5c26ccbb8f2c0790a2c2a9",
@@ -240,9 +240,9 @@
     "src/components/otp-field.js": "350cbd774936391d24129048c0970e7d9653a1757cf6607a57e8b830bcd20268",
     "src/components/otp-group.js": "41ad6b02a8547154dccbc434b75e471dca275aecf38fe5415aa3bb95b402e593",
     "src/components/otp-input.js": "fee333cda4a37b192ea43179f472e7e8ccdc8873ae8244923c42b5f70c2a5f8a",
-    "src/components/otp-inputs.css": "b9487bd0adb1d7e10091a2da9e8c216810eca8c8e410740c10db0917f64845c0",
+    "src/components/otp-inputs.css": "3c0f2357c548119710c5fb0432d7fb935b65f159a95dd52dbf0899f565438acf",
     "src/components/otp-separator.js": "710e7c2e6a8470568b180a09a4b800af7502cff219870a30f79f5a7f262a3fa1",
-    "src/components/otp.js": "a91234b6b6d20371c564bf77dd47bc8c077157919cda801d3ba31d00d132b944",
+    "src/components/otp.js": "f8502976ba8006ea0aeff3f39bcf7b1effdde13d5328dbb30cd8f01385fa7b5f",
     "src/components/overlay-utils.js": "f14d10761c0a87567f22441530527cf9ebe1b30046bd6f2a14aec2b7b0edc957",
     "src/components/overlay.js": "8ea8dd1257b540206a0cb6ad7932edb1213d7d44cf5513dd851361f939cd222c",
     "src/components/overlays.css": "db3d2a4bb3576523169e4f97a8135b34988654bc802f0902c4e930f81adb0833",
@@ -276,20 +276,20 @@
     "src/components/tab.js": "8ced7b04ed866727b65307b9c9ff30be89ad306409401dde369c4c8bb37f690d",
     "src/components/table-context.js": "8186cf3c481565300850268c0e475f8d4a32a6ba1beb6148d78b3b4dc3edf490",
     "src/components/table.js": "e0f1484092230ea64ca362c0567914eefb8bf162845bced84526faf69085ae56",
-    "src/components/tables.css": "e953db242f9c3e1b03d03dc49acee97c21955c3395ac4f700ac60e1d079c7992",
+    "src/components/tables.css": "076a0491cde2076bcdab8000c20eed477026586c71d7f2b6926de070891e16ec",
     "src/components/tabs.css": "d14e7aad486aa88d99be072f982a0a2e1d3d55cc6ffef3b8ddefdc8b667e0129",
     "src/components/tabs.js": "6ee00af3798de056134c6c2d5c1c40ea1633d79da29d1842ab38fbb6a8c663fc",
-    "src/components/text-field.js": "299b82845f1e6d810fba3960502ca607a3f9c63635d33c83fb9823cd3d37686c",
-    "src/components/text-fields.css": "452347082df0caccddcc404cedfc9f201f4a4ba675bb23e581cb327ab9d570f4",
+    "src/components/text-field.js": "d28a473585cf02b5ab58fdd76661700faa6f4b644da842292f51f1be622e6a5c",
+    "src/components/text-fields.css": "a29892e0cca0b761ce69c26cdf9caf2aecea63c9bb53f6822a58381db824bb83",
     "src/components/textarea.js": "be1d72fece1967cf54d08c95bbf9ba4e5bbc38d173c0e3f3540ddadfce14fa35",
-    "src/components/textareas.css": "f16e10a143549c7d6f8bfb16d7035e11d26db0838571cb27ea9c8ca40e8e54d4",
+    "src/components/textareas.css": "3658a711dc922f530b2b41b3f042d0927047c3367fabcf4d7ed8bb3f9d5a061f",
     "src/components/toolbar-items.js": "03770bab69559a538483623960cf0c822a58296bc27b1768ecb6143859fc2478",
     "src/components/toolbar-title.js": "5c5274e7c604a23c2a0f8c2c2a4035c7a75a218bda31ea5c2d86944e659f2998",
     "src/components/toolbar.js": "70b37a5709ebff2651c7466898882a599b0731ce29e848b9355300e7a568ac65",
     "src/components/toolbars.css": "45251c1613b13d4a5077179026ad19660f922392bfe40fd9729677a567f8e78b",
     "src/components/tooltip.js": "0a456e0c0a7911dc60ee5c6a57da6c58223e6a4448bc5d5eb62129b8dc47574e",
     "src/components/tooltips.css": "c7aa8559a7c0077c8c720ede8e8f104be5dd8a54fead866fb3625010400bac3a",
-    "src/components/utils.js": "8f46fbf080f8ed57604defd91c05ca25ae645d6f8dcc603180e2c76b7a137013",
+    "src/components/utils.js": "07101655c2e90064c65e6978939fcea096d9334524c7c2d0ddd59e53b2f72239",
     "src/density.css": "f4cb5f94ed0a56f73bf57007ed63f083c9f948a3d9af9d9b0dfeac2d103c6607",
     "src/icons.js": "9b887d7abaab3b965da765ef4e5803746ed85b8d6e92e638176fb829ff77e8eb",
     "src/motion.css": "f8a310223f88d04779a2b8a011608f00151a19c9b5c29a93d7765bde29c76c21",
@@ -301,8 +301,8 @@
     "src/utilities.css": "879febe1b6d2e6c0acfbb1e89b58c17f417a2d418b55aa15af06dffe23fdebf2"
   },
   "outputs": {
-    "duvay-mesail.js": "f1599b9be7333dd46b49263ce7093750442bbd82360f38e3d1f47c70b82b4bff",
-    "duvay-mesail.css": "70ee0d9f93a5b91c9418e81ad5bb0759201c7507f221c9c07ddb64acfeec778a",
+    "duvay-mesail.js": "1c7b1811b4eff0cb98da3a952eef0610996e2fdb36339dee32bfdc3b43dd3a44",
+    "duvay-mesail.css": "da824d6c8d080b70aab17fea27c9153518b28323afb33ef647b53113310efdc3",
     "duvay-layout.css": "b7d62db5c78b125ecba84276d9201bcfdd1d3d10d71995f6848d4220f8b8ecc2",
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba"
   }
