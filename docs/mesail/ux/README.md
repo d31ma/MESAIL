@@ -312,7 +312,7 @@ super responsive on every platform the frontend ships to.
   components. DuVay's tokens and themes are the source of truth for colour, type, spacing, radii, focus,
   motion and breakpoints; Mesail's `--ms-*` tokens cover only what DuVay has no name for (TOKENS.md).
 - **Layout** uses DuVay's layout classes (`duvay-layout.css`). What DuVay has no class for (fixed sizes,
-  container queries, safe areas, state rules) goes in the component's own `tac.css`, inside
+  container queries, safe areas, state rules) goes in the component's own `view.css`, inside
   `@layer utilities`. `scripts/ci/no-tailwind.sh` is the gate.
 - **Mesail components** fill the gaps no DuVay element covers: the chat timeline and message row, the
   email card, the composer frame, the recipient "how" label (Chat / Email), the domain tile, presence
@@ -350,14 +350,14 @@ super responsive on every platform the frontend ships to.
   | `w-tabs` / `w-tab` | No roving tabindex, no `aria-controls`, `aria-label` not passed on; link tabs get no `aria-current` | Panels use `role="tabpanel"` + `aria-labelledby` |
   | `w-menu` | Always renders its own trigger and ignores `target` | Static frames in mockups; the menu component wraps its own trigger |
   | `w-hover-card` | Content is `role="tooltip"`, so it cannot hold buttons | Profile cards are a popover with `role="dialog"` |
-  | `w-dialog` | Title is an `h3`; no `aria-describedby`; no phone sheet mode; `title` also shows a browser tooltip | `slot="title"`; `max-width` rules in `tac.css` make it a bottom sheet |
+  | `w-dialog` | Title is an `h3`; no `aria-describedby`; no phone sheet mode; `title` also shows a browser tooltip | `slot="title"`; `max-width` rules in `view.css` make it a bottom sheet |
   | `w-select` | Its accessible name is the selected text, so the label is lost | Visible label plus `aria-labelledby` once patched |
   | `w-switch` | Announced as a checkbox | Accept, or patch `role="switch"` |
   | `w-btn-toggle`, `w-chip-group`, `w-avatar-group` | Group has no accessible name | Wrap in a labelled `role="group"` or use `w-radio-group` |
   | `w-otp-input` | Keeps one character per box when a password manager fills the code | Use `w-text-field` with `autocomplete="one-time-code"` |
   | `w-empty-state` | Title is a `<p>`; `icon` prints text | Slot a real heading and a `<w-icon>` |
   | `w-skeleton-loader` | Each loader is its own live region | Wrap in `aria-hidden`; one "Loading …" status line |
-  | `w-table` | Nests two table roles | Semantic `<table>` styled in the component's `tac.css` |
+  | `w-table` | Nests two table roles | Semantic `<table>` styled in the component's `view.css` |
   | `w-bottom-nav-item`, `w-bottom-navigation` | `icon` prints text; `grow` sizes the inner buttons, not the items | Slotted `<w-icon>`; Mesail CSS for equal widths |
   | `w-avatar` | Status dot labelled "warning badge"; only online, away, busy | Presence in `alt`; Mesail shapes for idle, do not disturb, offline |
   | `w-command-palette` | Items are text only (no avatars, tags, snippets) | Mesail palette list inside the same pattern |

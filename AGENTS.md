@@ -72,7 +72,7 @@ the scripts in `scripts/`, CI and documentation.
 - Shared Go code lives in `kit/` and is copied into apps with
   `scripts/kit-sync.sh`; never edit a copy under `server/packages/`.
 - Tac client layers (SLICES rule 19): a page holds only components, a
-  component holds only `tac.html` and `tac.css`, views reach only client
+  component holds only `view.html` and `view.css`, views reach only client
   services, and only services hold remotes. Never turn
   `tac.dependencies.check` off; a view holds no `? :` and no computed
   text, only values a service gives by name.

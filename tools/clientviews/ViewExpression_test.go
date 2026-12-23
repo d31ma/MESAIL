@@ -66,8 +66,8 @@ func TestAQuestionMarkInsideATemplateStringHasNoChoice(t *testing.T) {
 }
 
 func TestAProblemNamesTheFileTheLineAndTheExpression(t *testing.T) {
-	problem := ViewExpression{Text: " a ? b : c ", Line: 7}.Problem("tac.html")
-	want := "tac.html:7: the view holds a ? : expression (a ? b : c); give the result a service field and show that field"
+	problem := ViewExpression{Text: " a ? b : c ", Line: 7}.Problem("view.html")
+	want := "view.html:7: the view holds a ? : expression (a ? b : c); give the result a service field and show that field"
 	if problem.String() != want {
 		t.Fatalf("got %q", problem.String())
 	}
@@ -98,7 +98,7 @@ func TestAPlusInsideAStringHasNoJoin(t *testing.T) {
 }
 
 func TestAJoinProblemNamesTheExpression(t *testing.T) {
-	problem := ViewExpression{Text: " 'Remove ' + item.name ", Line: 4}.JoinProblem("view/tac.html")
+	problem := ViewExpression{Text: " 'Remove ' + item.name ", Line: 4}.JoinProblem("view/view.html")
 	if problem.Line != 4 || !strings.Contains(problem.Reason, "builds a value with + ('Remove ' + item.name)") {
 		t.Fatalf("got %v", problem)
 	}

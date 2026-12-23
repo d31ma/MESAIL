@@ -6,8 +6,8 @@ checker() { echo "$(cd "$(dirname "$0")" && pwd)/no-tailwind.sh"; }
 fixture() {
   local folder="$1" html="$2" css="$3"
   rm -rf "$folder" && mkdir -p "$folder/components/a/b"
-  echo "$html" > "$folder/components/a/b/tac.html"
-  echo "$css" > "$folder/components/a/b/tac.css"
+  echo "$html" > "$folder/components/a/b/view.html"
+  echo "$css" > "$folder/components/a/b/view.css"
 }
 
 expect() {

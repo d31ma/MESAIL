@@ -9,7 +9,7 @@ Mesail uses two token layers:
    Only what DuVay has no name for.
 
 Rule for code: use a `--w-*` token when one says what you mean; use an `--ms-*` token otherwise;
-never a raw value. In markup, use DuVay classes; other rules go in the component's `tac.css`. Themes switch with DuVay's `w-theme`
+never a raw value. In markup, use DuVay classes; other rules go in the component's `view.css`. Themes switch with DuVay's `w-theme`
 attribute on `<html>`: `light`, `dark`, `auto` (follows the system) and `high-contrast`. Every `--ms-*`
 colour has a value for each. Density (`w-density`) and platform skin (`w-os`) are DuVay's too.
 

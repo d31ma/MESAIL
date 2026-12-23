@@ -14,7 +14,7 @@
       "title": "Account and folder sidebar",
       "upstreamEvidence": ["app/internal_packages/account-sidebar"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/external-folder-tree.js", "client/components/app/shell/tac.html", "client/components/app/shell/tac.js", "client/components/inbox/view/tac.html", "client/components/inbox/view/tac.js", "server/routes/inbox/yon.js", "server/routes/inbox/export/rfc822/yon.js", "server/routes/search/yon.js", "server/routes/threads/yon.js", "server/routes/api/v1/external-accounts/_id/mutations/yon.js", "internal/accountsync/types.go", "internal/accountsync/worker.go", "internal/adapters/bridgeapi/accounts.go", "internal/adapters/mailprovider/imap_sync.go", "internal/adapters/fylostore/accountsync.go", "db/schemas/provider-mutations/history/v2.schema.json", "tests/unit/mailbox-scope.test.js", "tests/unit/external-folder-tree.test.js", "internal/adapters/bridgeapi/accounts_test.go", "internal/adapters/mailprovider/imap_sync_test.go", "internal/adapters/fylostore/accountsync_test.go", "tests/routes/external-accounts.test.js", "tests/e2e/external-mailbox-navigation.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/external-folder-tree.js", "client/components/app/shell/view.html", "client/components/app/shell/tac.js", "client/components/inbox/view/view.html", "client/components/inbox/view/tac.js", "server/routes/inbox/yon.js", "server/routes/inbox/export/rfc822/yon.js", "server/routes/search/yon.js", "server/routes/threads/yon.js", "server/routes/api/v1/external-accounts/_id/mutations/yon.js", "internal/accountsync/types.go", "internal/accountsync/worker.go", "internal/adapters/bridgeapi/accounts.go", "internal/adapters/mailprovider/imap_sync.go", "internal/adapters/fylostore/accountsync.go", "db/schemas/provider-mutations/history/v2.schema.json", "tests/unit/mailbox-scope.test.js", "tests/unit/external-folder-tree.test.js", "internal/adapters/bridgeapi/accounts_test.go", "internal/adapters/mailprovider/imap_sync_test.go", "internal/adapters/fylostore/accountsync_test.go", "tests/routes/external-accounts.test.js", "tests/e2e/external-mailbox-navigation.test.mjs"],
       "gap": ""
     },
     {
@@ -22,7 +22,7 @@
       "title": "Open and link-tracking activity feed",
       "upstreamEvidence": ["app/internal_packages/activity"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/repositories/tracking.js", "server/routes/activity/yon.js", "client/pages/activity/tac.js", "client/pages/activity/tac.html", "client/pages/activity/tac.css", "client/components/app/shell/tac.js", "client/components/app/shell/tac.html", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
+      "caduceusEvidence": ["server/features/delivery/repositories/tracking.js", "server/routes/activity/yon.js", "client/pages/activity/tac.js", "client/pages/activity/view.html", "client/pages/activity/view.css", "client/components/app/shell/tac.js", "client/components/app/shell/view.html", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
       "gap": ""
     },
     {
@@ -30,7 +30,7 @@
       "title": "Message attachment viewing and download",
       "upstreamEvidence": ["app/internal_packages/attachments"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/mailbox/repositories/attachments.js", "server/features/mailbox/services/attachment-policy.js", "server/features/delivery/services/mail-validation.js", "server/routes/inbox/_id/attachments/_attachment_id/yon.js", "client/shared/scripts/attachment-content.js", "client/shared/scripts/email-content-protection.js", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "tests/unit/attachment-content.test.js", "tests/unit/attachment-policy.test.js", "tests/unit/email-content-protection.test.js", "tests/unit/mail-validation.test.js", "tests/db/attachments.test.js", "tests/e2e/attachments.test.mjs"],
+      "caduceusEvidence": ["server/features/mailbox/repositories/attachments.js", "server/features/mailbox/services/attachment-policy.js", "server/features/delivery/services/mail-validation.js", "server/routes/inbox/_id/attachments/_attachment_id/yon.js", "client/shared/scripts/attachment-content.js", "client/shared/scripts/email-content-protection.js", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "tests/unit/attachment-content.test.js", "tests/unit/attachment-policy.test.js", "tests/unit/email-content-protection.test.js", "tests/unit/mail-validation.test.js", "tests/db/attachments.test.js", "tests/e2e/attachments.test.mjs"],
       "gap": ""
     },
     {
@@ -45,8 +45,8 @@
         "server/routes/inbox/yon.js",
         "server/routes/inbox/_id/yon.js",
         "client/components/settings/view/tac.js",
-        "client/components/settings/view/tac.html",
-        "client/components/settings/view/tac.css",
+        "client/components/settings/view/view.html",
+        "client/components/settings/view/view.css",
         "db/schemas/users/history/v10.schema.json",
         "tests/unit/category-mappings.test.js",
         "tests/routes/category-mappings.test.js",
@@ -72,11 +72,11 @@
         "server/routes/inbox/actions/_id/redo/yon.js",
         "client/shared/scripts/category-picker.js",
         "client/components/inbox/view/tac.js",
-        "client/components/inbox/view/tac.html",
-        "client/components/inbox/view/tac.css",
+        "client/components/inbox/view/view.html",
+        "client/components/inbox/view/view.css",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
-        "client/components/email/detail/tac.css",
+        "client/components/email/detail/view.html",
+        "client/components/email/detail/view.css",
         "db/schemas/users/history/v15.schema.json",
         "db/schemas/emails/history/v5.schema.json",
         "db/schemas/mail-actions/history/v3.schema.json",
@@ -93,7 +93,7 @@
       "title": "Rich mail composer",
       "upstreamEvidence": ["app/internal_packages/composer"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/rich-compose-editor.js", "client/shared/scripts/external-accounts-ui.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/compose/view/tac.css", "client/components/email/detail/tac.js", "server/routes/send/yon.js", "server/routes/contacts/suggestions/yon.js", "tests/unit/rich-compose-editor.test.js", "tests/unit/external-accounts-ui.test.js", "tests/routes/drafts.test.js", "tests/routes/external-accounts.test.js", "tests/e2e/contacts.test.mjs", "tests/e2e/attachments.test.mjs", "tests/e2e/composer-rich-text.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/rich-compose-editor.js", "client/shared/scripts/external-accounts-ui.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/compose/view/view.css", "client/components/email/detail/tac.js", "server/routes/send/yon.js", "server/routes/contacts/suggestions/yon.js", "tests/unit/rich-compose-editor.test.js", "tests/unit/external-accounts-ui.test.js", "tests/routes/drafts.test.js", "tests/routes/external-accounts.test.js", "tests/e2e/contacts.test.mjs", "tests/e2e/attachments.test.mjs", "tests/e2e/composer-rich-text.test.mjs"],
       "gap": ""
     },
     {
@@ -108,8 +108,8 @@
         "server/routes/users/me/preferences/yon.js",
         "client/shared/scripts/grammar-check.js",
         "client/components/compose/view/tac.js",
-        "client/components/compose/view/tac.html",
-        "client/components/compose/view/tac.css",
+        "client/components/compose/view/view.html",
+        "client/components/compose/view/view.css",
         "db/schemas/users/history/v9.schema.json",
         "tests/unit/grammar-check.test.js",
         "tests/routes/grammar-check.test.js",
@@ -122,7 +122,7 @@
       "title": "Per-account signatures",
       "upstreamEvidence": ["app/internal_packages/composer-signature"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/composer-signatures.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "server/features/mailbox/services/signature-content.js", "server/features/mailbox/repositories/signatures.js", "server/features/users/services/sender-addresses.js", "server/routes/signatures/yon.js", "server/routes/signatures/_id/yon.js", "server/routes/send/yon.js", "server/routes/drafts/yon.js", "server/routes/drafts/_id/yon.js", "db/schemas/signatures/history/v1.schema.json", "tests/unit/composer-signatures.test.js", "tests/routes/admin.test.js", "tests/routes/send.test.js", "tests/routes/drafts.test.js", "tests/e2e/composer-signatures.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/composer-signatures.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "server/features/mailbox/services/signature-content.js", "server/features/mailbox/repositories/signatures.js", "server/features/users/services/sender-addresses.js", "server/routes/signatures/yon.js", "server/routes/signatures/_id/yon.js", "server/routes/send/yon.js", "server/routes/drafts/yon.js", "server/routes/drafts/_id/yon.js", "db/schemas/signatures/history/v1.schema.json", "tests/unit/composer-signatures.test.js", "tests/routes/admin.test.js", "tests/routes/send.test.js", "tests/routes/drafts.test.js", "tests/e2e/composer-signatures.test.mjs"],
       "gap": ""
     },
     {
@@ -130,7 +130,7 @@
       "title": "Reusable composer templates",
       "upstreamEvidence": ["app/internal_packages/composer-templates"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/composer-templates.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "server/features/mailbox/services/template-content.js", "server/features/mailbox/repositories/templates.js", "server/routes/templates/yon.js", "server/routes/templates/_id/yon.js", "tests/unit/composer-templates.test.js", "tests/routes/admin.test.js", "tests/e2e/composer-templates.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/composer-templates.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "server/features/mailbox/services/template-content.js", "server/features/mailbox/repositories/templates.js", "server/routes/templates/yon.js", "server/routes/templates/_id/yon.js", "tests/unit/composer-templates.test.js", "tests/routes/admin.test.js", "tests/e2e/composer-templates.test.mjs"],
       "gap": ""
     },
     {
@@ -138,7 +138,7 @@
       "title": "Contacts, groups, found-in-mail, provider sync, and vCard",
       "upstreamEvidence": ["app/internal_packages/contacts"],
       "status": "implemented",
-      "caduceusEvidence": ["client/pages/contacts/tac.js", "client/pages/contacts/tac.html", "server/features/contacts/services/contacts.js", "server/features/contacts/repositories/contacts.js", "server/routes/contacts/yon.js", "server/routes/contacts/address-books/yon.js", "server/routes/contacts/_id/yon.js", "server/routes/contacts/_id/mutations/_mutation_id/yon.js", "internal/adapters/carddav/client.go", "internal/adapters/carddav/connector.go", "internal/adapters/carddav/client_test.go", "internal/adapters/carddav/connector_test.go", "internal/adapters/carddav/vcard.go", "internal/adapters/carddav/vcard_test.go", "internal/adapters/googlecontacts/connector.go", "internal/adapters/googlecontacts/connector_test.go", "internal/adapters/microsoftcontacts/connector.go", "internal/adapters/microsoftcontacts/connector_test.go", "internal/adapters/contactapi/vcard.go", "internal/adapters/contactapi/vcard_test.go", "internal/adapters/fylostore/contactsync.go", "internal/adapters/fylostore/contactsync_test.go", "internal/adapters/bridgeapi/accounts.go", "internal/adapters/bridgeapi/accounts_test.go", "internal/contactsync/types.go", "internal/contactsync/types_test.go", "internal/contactsync/router.go", "internal/contactsync/router_test.go", "internal/contactsync/job.go", "internal/contactsync/job_test.go", "internal/platform/cli/run.go", "db/schemas/contacts/history/v1.schema.json", "db/schemas/contact-groups/history/v1.schema.json", "tests/routes/contacts.test.js", "tests/e2e/contacts.test.mjs"],
+      "caduceusEvidence": ["client/pages/contacts/tac.js", "client/pages/contacts/view.html", "server/features/contacts/services/contacts.js", "server/features/contacts/repositories/contacts.js", "server/routes/contacts/yon.js", "server/routes/contacts/address-books/yon.js", "server/routes/contacts/_id/yon.js", "server/routes/contacts/_id/mutations/_mutation_id/yon.js", "internal/adapters/carddav/client.go", "internal/adapters/carddav/connector.go", "internal/adapters/carddav/client_test.go", "internal/adapters/carddav/connector_test.go", "internal/adapters/carddav/vcard.go", "internal/adapters/carddav/vcard_test.go", "internal/adapters/googlecontacts/connector.go", "internal/adapters/googlecontacts/connector_test.go", "internal/adapters/microsoftcontacts/connector.go", "internal/adapters/microsoftcontacts/connector_test.go", "internal/adapters/contactapi/vcard.go", "internal/adapters/contactapi/vcard_test.go", "internal/adapters/fylostore/contactsync.go", "internal/adapters/fylostore/contactsync_test.go", "internal/adapters/bridgeapi/accounts.go", "internal/adapters/bridgeapi/accounts_test.go", "internal/contactsync/types.go", "internal/contactsync/types_test.go", "internal/contactsync/router.go", "internal/contactsync/router_test.go", "internal/contactsync/job.go", "internal/contactsync/job_test.go", "internal/platform/cli/run.go", "db/schemas/contacts/history/v1.schema.json", "db/schemas/contact-groups/history/v1.schema.json", "tests/routes/contacts.test.js", "tests/e2e/contacts.test.mjs"],
       "gap": ""
     },
     {
@@ -146,7 +146,7 @@
       "title": "Configurable interface and composer fonts",
       "upstreamEvidence": ["app/internal_packages/custom-fonts"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/font-preferences.js", "client/shared/assets/styles.css", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/components/settings/view/tac.css", "client/components/compose/view/tac.css", "server/features/users/services/font-preferences.js", "server/features/users/repositories/users.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v5.schema.json", "tests/unit/font-preferences.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/custom-fonts.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/font-preferences.js", "client/shared/assets/styles.css", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/components/settings/view/view.css", "client/components/compose/view/view.css", "server/features/users/services/font-preferences.js", "server/features/users/repositories/users.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v5.schema.json", "tests/unit/font-preferences.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/custom-fonts.test.mjs"],
       "gap": ""
     },
     {
@@ -154,7 +154,7 @@
       "title": "Custom notification sounds",
       "upstreamEvidence": ["app/internal_packages/custom-sounds"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/notification-sounds.js", "client/components/app/shell/tac.js", "client/components/compose/view/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/components/settings/view/tac.css", "server/features/users/services/notification-sounds.js", "server/features/users/repositories/users.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v6.schema.json", "tests/unit/notification-sounds.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/custom-sounds.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/notification-sounds.js", "client/components/app/shell/tac.js", "client/components/compose/view/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/components/settings/view/view.css", "server/features/users/services/notification-sounds.js", "server/features/users/repositories/users.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v6.schema.json", "tests/unit/notification-sounds.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/custom-sounds.test.mjs"],
       "gap": ""
     },
     {
@@ -162,14 +162,14 @@
       "title": "Persistent drafts and draft list",
       "upstreamEvidence": ["app/internal_packages/draft-list"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/mailbox/services/drafts.js", "server/routes/drafts/yon.js", "server/routes/drafts/_id/yon.js", "client/components/app/shell/tac.html", "client/components/compose/view/tac.js", "client/pages/folder/_name/tac.js", "tests/routes/drafts.test.js", "tests/e2e/app.test.mjs"]
+      "caduceusEvidence": ["server/features/mailbox/services/drafts.js", "server/routes/drafts/yon.js", "server/routes/drafts/_id/yon.js", "client/components/app/shell/view.html", "client/components/compose/view/tac.js", "client/pages/folder/_name/tac.js", "tests/routes/drafts.test.js", "tests/e2e/app.test.mjs"]
     },
     {
       "id": "events",
       "title": "Calendar event cards and RSVP from messages",
       "upstreamEvidence": ["app/internal_packages/events"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/calendar/services/ics.js", "server/features/calendar/services/calendar-attachments.js", "server/features/calendar/services/calendar-import.js", "server/routes/calendar/invites/respond/yon.js", "server/routes/inbox/_id/yon.js", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "client/components/email/detail/tac.css", "tests/unit/ics.test.js", "tests/unit/email-unsubscribe.test.js", "tests/db/calendar-import.test.js", "tests/routes/calendar.test.js", "tests/routes/mailbox.test.js", "tests/e2e/calendar-invite-card.test.mjs"],
+      "caduceusEvidence": ["server/features/calendar/services/ics.js", "server/features/calendar/services/calendar-attachments.js", "server/features/calendar/services/calendar-import.js", "server/routes/calendar/invites/respond/yon.js", "server/routes/inbox/_id/yon.js", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "client/components/email/detail/view.css", "tests/unit/ics.test.js", "tests/unit/email-unsubscribe.test.js", "tests/db/calendar-import.test.js", "tests/routes/calendar.test.js", "tests/routes/mailbox.test.js", "tests/e2e/calendar-invite-card.test.mjs"],
       "gap": ""
     },
     {
@@ -182,10 +182,10 @@
         "server/routes/github/profile/yon.js",
         "server/routes/users/me/preferences/yon.js",
         "client/components/settings/view/tac.js",
-        "client/components/settings/view/tac.html",
+        "client/components/settings/view/view.html",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
-        "client/components/email/detail/tac.css",
+        "client/components/email/detail/view.html",
+        "client/components/email/detail/view.css",
         "db/schemas/users/history/v8.schema.json",
         "tests/unit/github-profiles.test.js",
         "tests/routes/github-profiles.test.js",
@@ -198,7 +198,7 @@
       "title": "Tracked outbound links and click events",
       "upstreamEvidence": ["app/internal_packages/link-tracking"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/services/tracking-tokens.js", "server/features/delivery/services/smtp.js", "server/features/delivery/services/send.js", "server/features/delivery/repositories/tracking.js", "server/routes/track/click/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/email/detail/tac.html", "client/pages/activity/tac.js", "tests/unit/tracking-tokens.test.js", "tests/unit/delivery-services.test.js", "tests/routes/send.test.js", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
+      "caduceusEvidence": ["server/features/delivery/services/tracking-tokens.js", "server/features/delivery/services/smtp.js", "server/features/delivery/services/send.js", "server/features/delivery/repositories/tracking.js", "server/routes/track/click/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/email/detail/view.html", "client/pages/activity/tac.js", "tests/unit/tracking-tokens.test.js", "tests/unit/delivery-services.test.js", "tests/routes/send.test.js", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
       "gap": ""
     },
     {
@@ -211,7 +211,7 @@
         "server/features/delivery/services/inbound-delivery.js",
         "client/shared/scripts/unsubscribe.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "tests/unit/list-unsubscribe.test.js",
         "tests/unit/unsubscribe-action.test.js",
         "tests/unit/email-unsubscribe.test.js",
@@ -224,7 +224,7 @@
       "title": "Integrated calendar",
       "upstreamEvidence": ["app/internal_packages/main-calendar"],
       "status": "implemented",
-      "caduceusEvidence": ["client/pages/calendar/tac.js", "client/pages/calendar/tac.html", "client/pages/calendar/tac.css", "client/shared/scripts/calendar-date.js", "client/shared/scripts/external-accounts-ui.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "server/features/calendar/services/calendar-date.js", "server/features/calendar/services/recurrence.js", "server/features/calendar/services/ics.js", "server/features/calendar/services/provider-calendars.js", "server/features/calendar/repositories/calendar-events.js", "server/routes/calendar/calendars/yon.js", "server/routes/calendar/events/yon.js", "server/routes/calendar/events/_id/yon.js", "server/platform/accounts/bridge.js", "internal/calendarsync/types.go", "internal/calendarsync/job.go", "internal/calendarsync/router.go", "internal/accounts/capability_validator.go", "internal/adapters/calendarapi/ical.go", "internal/adapters/caldav/client.go", "internal/adapters/caldav/connector.go", "internal/adapters/caldav/validator.go", "internal/adapters/googlecalendar/connector.go", "internal/adapters/microsoftcalendar/connector.go", "internal/adapters/googleoauth/client.go", "internal/adapters/microsoftoauth/client.go", "internal/adapters/fylostore/calendarsync.go", "internal/adapters/bridgeapi/accounts.go", "internal/platform/cli/run.go", "contracts/http/external-accounts.v1.schema.json", "contracts/http/routes.v1.json", "tests/unit/calendar-date.test.js", "tests/unit/calendar-recurrence.test.js", "tests/unit/ics.test.js", "tests/unit/provider-calendars.test.js", "tests/unit/external-accounts-ui.test.js", "tests/routes/calendar.test.js", "tests/e2e/calendar-recurrence.test.mjs", "tests/e2e/provider-calendar.test.mjs", "tests/e2e/external-accounts-settings.test.mjs", "tests/e2e/keyboard-shortcuts.test.mjs", "internal/calendarsync/job_test.go", "internal/calendarsync/router_test.go", "internal/calendarsync/types_test.go", "internal/accounts/capability_validator_test.go", "internal/adapters/calendarapi/ical_test.go", "internal/adapters/caldav/client_test.go", "internal/adapters/caldav/connector_test.go", "internal/adapters/caldav/validator_test.go", "internal/adapters/googlecalendar/connector_test.go", "internal/adapters/microsoftcalendar/connector_test.go", "internal/adapters/googleoauth/client_test.go", "internal/adapters/microsoftoauth/client_test.go", "internal/adapters/fylostore/calendarsync_test.go", "internal/adapters/bridgeapi/accounts_test.go"],
+      "caduceusEvidence": ["client/pages/calendar/tac.js", "client/pages/calendar/view.html", "client/pages/calendar/view.css", "client/shared/scripts/calendar-date.js", "client/shared/scripts/external-accounts-ui.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "server/features/calendar/services/calendar-date.js", "server/features/calendar/services/recurrence.js", "server/features/calendar/services/ics.js", "server/features/calendar/services/provider-calendars.js", "server/features/calendar/repositories/calendar-events.js", "server/routes/calendar/calendars/yon.js", "server/routes/calendar/events/yon.js", "server/routes/calendar/events/_id/yon.js", "server/platform/accounts/bridge.js", "internal/calendarsync/types.go", "internal/calendarsync/job.go", "internal/calendarsync/router.go", "internal/accounts/capability_validator.go", "internal/adapters/calendarapi/ical.go", "internal/adapters/caldav/client.go", "internal/adapters/caldav/connector.go", "internal/adapters/caldav/validator.go", "internal/adapters/googlecalendar/connector.go", "internal/adapters/microsoftcalendar/connector.go", "internal/adapters/googleoauth/client.go", "internal/adapters/microsoftoauth/client.go", "internal/adapters/fylostore/calendarsync.go", "internal/adapters/bridgeapi/accounts.go", "internal/platform/cli/run.go", "contracts/http/external-accounts.v1.schema.json", "contracts/http/routes.v1.json", "tests/unit/calendar-date.test.js", "tests/unit/calendar-recurrence.test.js", "tests/unit/ics.test.js", "tests/unit/provider-calendars.test.js", "tests/unit/external-accounts-ui.test.js", "tests/routes/calendar.test.js", "tests/e2e/calendar-recurrence.test.mjs", "tests/e2e/provider-calendar.test.mjs", "tests/e2e/external-accounts-settings.test.mjs", "tests/e2e/keyboard-shortcuts.test.mjs", "internal/calendarsync/job_test.go", "internal/calendarsync/router_test.go", "internal/calendarsync/types_test.go", "internal/accounts/capability_validator_test.go", "internal/adapters/calendarapi/ical_test.go", "internal/adapters/caldav/client_test.go", "internal/adapters/caldav/connector_test.go", "internal/adapters/caldav/validator_test.go", "internal/adapters/googlecalendar/connector_test.go", "internal/adapters/microsoftcalendar/connector_test.go", "internal/adapters/googleoauth/client_test.go", "internal/adapters/microsoftoauth/client_test.go", "internal/adapters/fylostore/calendarsync_test.go", "internal/adapters/bridgeapi/accounts_test.go"],
       "gap": ""
     },
     {
@@ -239,7 +239,7 @@
         "server/routes/mcp/audit/yon.js",
         "server/features/mcp/services/access.js",
         "server/features/mcp/services/tools.js",
-        "client/components/settings/view/tac.html",
+        "client/components/settings/view/view.html",
         "db/schemas/mcp-access-tokens/manifest.json",
         "db/schemas/mcp-audit-events/manifest.json",
         "tests/routes/mcp.test.js",
@@ -255,7 +255,7 @@
       "caduceusEvidence": [
         "client/shared/scripts/email-content-protection.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "client/components/settings/view/tac.js",
         "server/routes/users/me/preferences/yon.js",
         "db/schemas/users/history/v4.schema.json",
@@ -273,7 +273,7 @@
         "client/shared/scripts/message-conversation.js",
         "client/shared/scripts/email-content-protection.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "client/shared/data/keymap.json",
         "server/features/mailbox/repositories/threads.js",
         "server/routes/threads/yon.js",
@@ -292,7 +292,7 @@
         "server/routes/inbox/_id/yon.js",
         "client/shared/scripts/github-notification.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "client/shared/data/keymap.json",
         "tests/unit/github-notification.test.js",
         "tests/routes/mailbox.test.js",
@@ -306,8 +306,8 @@
       "status": "implemented",
       "caduceusEvidence": [
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
-        "client/components/email/detail/tac.css",
+        "client/components/email/detail/view.html",
+        "client/components/email/detail/view.css",
         "tests/e2e/participant-profile.test.mjs"
       ]
     },
@@ -320,10 +320,10 @@
         "client/shared/scripts/notification-center.js",
         "client/shared/scripts/notification-sounds.js",
         "client/components/app/shell/tac.js",
-        "client/components/app/shell/tac.html",
-        "client/components/app/shell/tac.css",
+        "client/components/app/shell/view.html",
+        "client/components/app/shell/view.css",
         "client/components/settings/view/tac.js",
-        "client/components/settings/view/tac.html",
+        "client/components/settings/view/view.html",
         "server/features/notifications/services/push.js",
         "server/features/users/services/new-mail-notification-preferences.js",
         "server/routes/notifications/subscriptions/yon.js",
@@ -341,7 +341,7 @@
       "title": "Account onboarding and provider setup",
       "upstreamEvidence": ["app/internal_packages/onboarding"],
       "status": "implemented",
-      "caduceusEvidence": ["client/components/login/form/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/components/settings/view/tac.css", "client/shared/scripts/external-accounts-ui.js", "internal/platform/cli/auth.go", "internal/accounts/providers.go", "internal/accounts/discovery.go", "internal/accounts/oauth.go", "internal/adapters/microsoftoauth/client.go", "internal/adapters/googleoauth/client.go", "internal/adapters/providerdiscovery/network.go", "internal/adapters/mailprovider/password_validator.go", "internal/adapters/bridgeapi/accounts.go", "server/routes/api/v1/external-accounts/yon.js", "server/routes/api/v1/external-accounts/oauth/microsoft/begin/yon.js", "server/routes/api/v1/external-accounts/oauth/microsoft/complete/yon.js", "server/routes/api/v1/external-accounts/oauth/google/begin/yon.js", "server/routes/api/v1/external-accounts/oauth/google/complete/yon.js", "internal/accounts/discovery_test.go", "internal/accounts/oauth_test.go", "internal/adapters/googleoauth/client_test.go", "internal/adapters/providerdiscovery/network_test.go", "tests/routes/external-accounts.test.js", "tests/e2e/external-accounts-settings.test.mjs"],
+      "caduceusEvidence": ["client/components/login/form/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/components/settings/view/view.css", "client/shared/scripts/external-accounts-ui.js", "internal/platform/cli/auth.go", "internal/accounts/providers.go", "internal/accounts/discovery.go", "internal/accounts/oauth.go", "internal/adapters/microsoftoauth/client.go", "internal/adapters/googleoauth/client.go", "internal/adapters/providerdiscovery/network.go", "internal/adapters/mailprovider/password_validator.go", "internal/adapters/bridgeapi/accounts.go", "server/routes/api/v1/external-accounts/yon.js", "server/routes/api/v1/external-accounts/oauth/microsoft/begin/yon.js", "server/routes/api/v1/external-accounts/oauth/microsoft/complete/yon.js", "server/routes/api/v1/external-accounts/oauth/google/begin/yon.js", "server/routes/api/v1/external-accounts/oauth/google/complete/yon.js", "internal/accounts/discovery_test.go", "internal/accounts/oauth_test.go", "internal/adapters/googleoauth/client_test.go", "internal/adapters/providerdiscovery/network_test.go", "tests/routes/external-accounts.test.js", "tests/e2e/external-accounts-settings.test.mjs"],
       "gap": ""
     },
     {
@@ -349,7 +349,7 @@
       "title": "Read receipts and open events",
       "upstreamEvidence": ["app/internal_packages/open-tracking"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/services/tracking-tokens.js", "server/features/delivery/services/smtp.js", "server/features/delivery/services/send.js", "server/features/delivery/repositories/tracking.js", "server/routes/track/open/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/email/detail/tac.html", "client/pages/activity/tac.js", "tests/unit/tracking-tokens.test.js", "tests/unit/delivery-services.test.js", "tests/routes/send.test.js", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
+      "caduceusEvidence": ["server/features/delivery/services/tracking-tokens.js", "server/features/delivery/services/smtp.js", "server/features/delivery/services/send.js", "server/features/delivery/repositories/tracking.js", "server/routes/track/open/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/email/detail/view.html", "client/pages/activity/tac.js", "tests/unit/tracking-tokens.test.js", "tests/unit/delivery-services.test.js", "tests/routes/send.test.js", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
       "gap": ""
     },
     {
@@ -364,8 +364,8 @@
         "server/routes/search/yon.js",
         "server/routes/inbox/stream/yon.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
-        "client/components/email/detail/tac.css",
+        "client/components/email/detail/view.html",
+        "client/components/email/detail/view.css",
         "tests/unit/email-ownership.test.js",
         "tests/routes/contacts.test.js",
         "tests/routes/inbox.test.js",
@@ -384,8 +384,8 @@
         "server/features/delivery/services/inbound-delivery.js",
         "server/features/delivery/services/send.js",
         "client/components/inbox/view/tac.js",
-        "client/components/inbox/view/tac.html",
-        "client/components/inbox/view/tac.css",
+        "client/components/inbox/view/view.html",
+        "client/components/inbox/view/view.css",
         "tests/unit/personal-level.test.js",
         "tests/db/spam-delivery.test.js",
         "tests/routes/mailbox.test.js",
@@ -398,14 +398,14 @@
       "title": "Reply-To and sender mismatch warnings",
       "upstreamEvidence": ["app/internal_packages/phishing-detection"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/services/phishing-detection.js", "server/features/delivery/services/inbound-delivery.js", "client/components/email/detail/tac.html", "tests/unit/phishing-detection.test.js", "tests/db/spam-delivery.test.js"]
+      "caduceusEvidence": ["server/features/delivery/services/phishing-detection.js", "server/features/delivery/services/inbound-delivery.js", "client/components/email/detail/view.html", "tests/unit/phishing-detection.test.js", "tests/db/spam-delivery.test.js"]
     },
     {
       "id": "preferences",
       "title": "Account, appearance, composer, notification, and privacy preferences",
       "upstreamEvidence": ["app/internal_packages/preferences"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/mail-preferences.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/components/settings/view/tac.css", "client/components/app/shell/tac.js", "client/components/app/shell/tac.css", "client/components/inbox/view/tac.js", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "client/components/email/detail/tac.css", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/compose/view/tac.css", "client/shared/scripts/email-content-protection.js", "server/features/users/services/mail-preferences.js", "server/features/users/repositories/users.js", "server/features/mailbox/services/snooze.js", "server/features/contacts/services/contacts.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v16.schema.json", "db/schemas/users/upgraders/v15-to-v16.js", "tests/unit/mail-preferences.test.js", "tests/unit/mail-preference-behavior.test.js", "tests/db/user-preferences-routes.test.js", "tests/routes/snooze.test.js", "tests/routes/contacts.test.js", "tests/e2e/mail-preferences.test.mjs", "tests/e2e/attachments.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/mail-preferences.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/components/settings/view/view.css", "client/components/app/shell/tac.js", "client/components/app/shell/view.css", "client/components/inbox/view/tac.js", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "client/components/email/detail/view.css", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/compose/view/view.css", "client/shared/scripts/email-content-protection.js", "server/features/users/services/mail-preferences.js", "server/features/users/repositories/users.js", "server/features/mailbox/services/snooze.js", "server/features/contacts/services/contacts.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v16.schema.json", "db/schemas/users/upgraders/v15-to-v16.js", "tests/unit/mail-preferences.test.js", "tests/unit/mail-preference-behavior.test.js", "tests/db/user-preferences-routes.test.js", "tests/routes/snooze.test.js", "tests/routes/contacts.test.js", "tests/e2e/mail-preferences.test.mjs", "tests/e2e/attachments.test.mjs"],
       "gap": ""
     },
     {
@@ -413,7 +413,7 @@
       "title": "Print messages and conversations",
       "upstreamEvidence": ["app/internal_packages/print"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/mailbox/repositories/threads.js", "server/routes/threads/yon.js", "client/shared/scripts/print-conversation.js", "client/shared/assets/print.css", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "tests/unit/print-conversation.test.js", "tests/routes/mailbox.test.js", "tests/e2e/app.test.mjs"]
+      "caduceusEvidence": ["server/features/mailbox/repositories/threads.js", "server/routes/threads/yon.js", "client/shared/scripts/print-conversation.js", "client/shared/assets/print.css", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "tests/unit/print-conversation.test.js", "tests/routes/mailbox.test.js", "tests/e2e/app.test.mjs"]
     },
     {
       "id": "remove-tracking-pixels",
@@ -423,7 +423,7 @@
       "caduceusEvidence": [
         "client/shared/scripts/email-content-protection.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "tests/unit/email-content-protection.test.js",
         "tests/e2e/app.test.mjs"
       ]
@@ -437,8 +437,8 @@
         "client/shared/scripts/screenshot-mode.js",
         "client/shared/assets/styles.css",
         "client/components/app/shell/tac.js",
-        "client/components/app/shell/tac.html",
-        "client/components/app/shell/tac.css",
+        "client/components/app/shell/view.html",
+        "client/components/app/shell/view.css",
         "client/shared/data/keymap.json",
         "tests/e2e/screenshot-mode.test.mjs"
       ],
@@ -449,7 +449,7 @@
       "title": "Send and archive the source conversation",
       "upstreamEvidence": ["app/internal_packages/send-and-archive"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/mailbox/services/conversation-archive.js", "server/features/mailbox/services/drafts.js", "server/features/delivery/services/send.js", "server/routes/send/yon.js", "server/routes/send/undo/yon.js", "client/components/email/detail/tac.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/components/app/shell/tac.js", "db/schemas/emails/history/v4.schema.json", "tests/routes/send.test.js", "tests/routes/drafts.test.js", "tests/e2e/send-and-archive.test.mjs"],
+      "caduceusEvidence": ["server/features/mailbox/services/conversation-archive.js", "server/features/mailbox/services/drafts.js", "server/features/delivery/services/send.js", "server/routes/send/yon.js", "server/routes/send/undo/yon.js", "client/components/email/detail/tac.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/components/app/shell/tac.js", "db/schemas/emails/history/v4.schema.json", "tests/routes/send.test.js", "tests/routes/drafts.test.js", "tests/e2e/send-and-archive.test.mjs"],
       "gap": ""
     },
     {
@@ -457,7 +457,7 @@
       "title": "Scheduled sending",
       "upstreamEvidence": ["app/internal_packages/send-later"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/repositories/scheduled.js", "server/features/delivery/repositories/outbox.js", "server/features/delivery/services/send.js", "server/features/delivery/services/outbound-queue.js", "server/features/delivery/services/outbound-queue-worker.ts", "server/routes/send/scheduled/yon.js", "server/routes/send/scheduled/_id/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/pages/scheduled/tac.js", "client/pages/scheduled/tac.html", "tests/outbound-queue.test.js", "tests/routes/send.test.js", "tests/e2e/send-later.test.mjs"],
+      "caduceusEvidence": ["server/features/delivery/repositories/scheduled.js", "server/features/delivery/repositories/outbox.js", "server/features/delivery/services/send.js", "server/features/delivery/services/outbound-queue.js", "server/features/delivery/services/outbound-queue-worker.ts", "server/routes/send/scheduled/yon.js", "server/routes/send/scheduled/_id/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/pages/scheduled/tac.js", "client/pages/scheduled/view.html", "tests/outbound-queue.test.js", "tests/routes/send.test.js", "tests/e2e/send-later.test.mjs"],
       "gap": ""
     },
     {
@@ -465,7 +465,7 @@
       "title": "Follow-up reminders when no reply arrives",
       "upstreamEvidence": ["app/internal_packages/send-reminders"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/services/follow-up-reminders.js", "server/features/delivery/services/follow-up-reminder-worker.ts", "server/routes/reminders/yon.js", "server/routes/reminders/tick/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "client/pages/reminders/tac.js", "client/pages/reminders/tac.html", "tests/db/follow-up-reminders.test.js", "tests/routes/send.test.js", "tests/runtime/service-supervisor.test.ts", "tests/e2e/follow-up-reminders.test.mjs"],
+      "caduceusEvidence": ["server/features/delivery/services/follow-up-reminders.js", "server/features/delivery/services/follow-up-reminder-worker.ts", "server/routes/reminders/yon.js", "server/routes/reminders/tick/yon.js", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "client/pages/reminders/tac.js", "client/pages/reminders/view.html", "tests/db/follow-up-reminders.test.js", "tests/routes/send.test.js", "tests/runtime/service-supervisor.test.ts", "tests/e2e/follow-up-reminders.test.mjs"],
       "gap": ""
     },
     {
@@ -492,7 +492,7 @@
       "title": "Theme selection and preview",
       "upstreamEvidence": ["app/internal_packages/theme-picker"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/components/settings/view/tac.css", "server/features/users/services/theme-preferences.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v7.schema.json", "tests/unit/theme-preferences.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/theme-picker.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/components/settings/view/view.css", "server/features/users/services/theme-preferences.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v7.schema.json", "tests/unit/theme-preferences.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/theme-picker.test.mjs"],
       "gap": ""
     },
     {
@@ -500,7 +500,7 @@
       "title": "Thread list, bulk actions, columns, and keyboard navigation",
       "upstreamEvidence": ["app/internal_packages/thread-list"],
       "status": "implemented",
-      "caduceusEvidence": ["client/components/inbox/view/tac.js", "client/components/inbox/view/tac.html", "client/components/inbox/view/tac.css", "client/components/app/shell/tac.js", "server/routes/threads/yon.js", "server/routes/inbox/actions/yon.js", "tests/routes/mailbox.test.js", "tests/routes/mail-actions.test.js", "tests/e2e/message-list.test.mjs"],
+      "caduceusEvidence": ["client/components/inbox/view/tac.js", "client/components/inbox/view/view.html", "client/components/inbox/view/view.css", "client/components/app/shell/tac.js", "server/routes/threads/yon.js", "server/routes/inbox/actions/yon.js", "tests/routes/mailbox.test.js", "tests/routes/mail-actions.test.js", "tests/e2e/message-list.test.mjs"],
       "gap": ""
     },
     {
@@ -508,7 +508,7 @@
       "title": "Tokenized thread search",
       "upstreamEvidence": ["app/internal_packages/thread-search"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/thread-search.js", "client/components/inbox/view/tac.js", "client/components/inbox/view/tac.html", "client/components/inbox/view/tac.css", "server/features/mailbox/services/search-parser.js", "server/routes/search/yon.js", "server/routes/threads/yon.js", "tests/search-parser.test.js", "tests/unit/thread-search.test.js", "tests/routes/mailbox.test.js", "tests/e2e/thread-search.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/thread-search.js", "client/components/inbox/view/tac.js", "client/components/inbox/view/view.html", "client/components/inbox/view/view.css", "server/features/mailbox/services/search-parser.js", "server/routes/search/yon.js", "server/routes/threads/yon.js", "tests/search-parser.test.js", "tests/unit/thread-search.test.js", "tests/routes/mailbox.test.js", "tests/e2e/thread-search.test.mjs"],
       "gap": ""
     },
     {
@@ -524,11 +524,11 @@
         "server/routes/thread-shares/public/_token/yon.js",
         "server/routes/thread-shares/public/_token/attachments/_attachment_id/yon.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
-        "client/components/email/detail/tac.css",
+        "client/components/email/detail/view.html",
+        "client/components/email/detail/view.css",
         "client/pages/share/_token/tac.js",
-        "client/pages/share/_token/tac.html",
-        "client/pages/share/_token/tac.css",
+        "client/pages/share/_token/view.html",
+        "client/pages/share/_token/view.css",
         "db/schemas/thread-shares/history/v1.schema.json",
         "tests/routes/thread-sharing.test.js",
         "tests/e2e/thread-sharing.test.mjs"
@@ -540,7 +540,7 @@
       "title": "Snooze and automatic return to inbox",
       "upstreamEvidence": ["app/internal_packages/thread-snooze"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/snooze-presets.js", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "client/components/inbox/view/tac.js", "server/features/mailbox/repositories/snooze.js", "server/features/mailbox/services/snooze.js", "server/features/mailbox/services/snooze-worker.ts", "server/features/notifications/services/push.js", "server/routes/snooze/yon.js", "server/routes/snooze/_id/yon.js", "server/routes/snooze/tick/yon.js", "db/schemas/snoozed/history/v1.schema.json", "tests/unit/snooze-presets.test.js", "tests/routes/snooze.test.js", "tests/runtime/service-supervisor.test.ts", "tests/e2e/thread-snooze.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/snooze-presets.js", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "client/components/inbox/view/tac.js", "server/features/mailbox/repositories/snooze.js", "server/features/mailbox/services/snooze.js", "server/features/mailbox/services/snooze-worker.ts", "server/features/notifications/services/push.js", "server/routes/snooze/yon.js", "server/routes/snooze/_id/yon.js", "server/routes/snooze/tick/yon.js", "db/schemas/snoozed/history/v1.schema.json", "tests/unit/snooze-presets.test.js", "tests/routes/snooze.test.js", "tests/runtime/service-supervisor.test.ts", "tests/e2e/thread-snooze.test.mjs"],
       "gap": ""
     },
     {
@@ -548,7 +548,7 @@
       "title": "Translate drafts and received messages",
       "upstreamEvidence": ["app/internal_packages/translation"],
       "status": "implemented",
-      "caduceusEvidence": ["translation-models.lock.json", "scripts/vendor-translation-assets.mjs", "server/routes/translation-assets/yon.js", "client/shared/scripts/chunked-asset-fetch.js", "client/shared/scripts/offline-translation-engine.js", "client/shared/scripts/on-device-translation.js", "client/shared/scripts/translation-languages.js", "client/shared/scripts/translation-preferences.js", "client/shared/scripts/translation-cache.js", "client/components/email/detail/tac.js", "client/components/email/detail/tac.html", "client/components/compose/view/tac.js", "client/components/compose/view/tac.html", "tests/unit/on-device-translation.test.js", "tests/unit/translation-preferences.test.js", "tests/unit/translation-cache.test.js", "tests/unit/translation-assets-route.test.js", "tests/routes/translation-assets.test.js", "tests/e2e/translation.test.mjs", "tests/e2e/translation-runtime.test.mjs"],
+      "caduceusEvidence": ["translation-models.lock.json", "scripts/vendor-translation-assets.mjs", "server/routes/translation-assets/yon.js", "client/shared/scripts/chunked-asset-fetch.js", "client/shared/scripts/offline-translation-engine.js", "client/shared/scripts/on-device-translation.js", "client/shared/scripts/translation-languages.js", "client/shared/scripts/translation-preferences.js", "client/shared/scripts/translation-cache.js", "client/components/email/detail/tac.js", "client/components/email/detail/view.html", "client/components/compose/view/tac.js", "client/components/compose/view/view.html", "tests/unit/on-device-translation.test.js", "tests/unit/translation-preferences.test.js", "tests/unit/translation-cache.test.js", "tests/unit/translation-assets-route.test.js", "tests/routes/translation-assets.test.js", "tests/e2e/translation.test.mjs", "tests/e2e/translation-runtime.test.mjs"],
       "gap": ""
     },
     {
@@ -556,7 +556,7 @@
       "title": "Automatic system light/dark theme",
       "upstreamEvidence": ["app/internal_packages/ui-automatic"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "server/features/users/services/theme-preferences.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v7.schema.json", "tests/unit/theme-preferences.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/theme-picker.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "server/features/users/services/theme-preferences.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v7.schema.json", "tests/unit/theme-preferences.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/theme-picker.test.mjs"],
       "gap": ""
     },
     {
@@ -564,7 +564,7 @@
       "title": "Dark theme",
       "upstreamEvidence": ["app/internal_packages/ui-dark"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/tac.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs", "tests/e2e/visual-matrix.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/view.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs", "tests/e2e/visual-matrix.test.mjs"],
       "gap": ""
     },
     {
@@ -572,7 +572,7 @@
       "title": "Alternative customizable dark-sidebar theme",
       "upstreamEvidence": ["app/internal_packages/ui-darkside"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/tac.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/view.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
       "gap": ""
     },
     {
@@ -580,7 +580,7 @@
       "title": "Minimal theme",
       "upstreamEvidence": ["app/internal_packages/ui-less-is-more"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/tac.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/view.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
       "gap": ""
     },
     {
@@ -588,7 +588,7 @@
       "title": "Light theme",
       "upstreamEvidence": ["app/internal_packages/ui-light"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/tac.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs", "tests/e2e/visual-matrix.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/view.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs", "tests/e2e/visual-matrix.test.mjs"],
       "gap": ""
     },
     {
@@ -596,7 +596,7 @@
       "title": "Alternative clean theme",
       "upstreamEvidence": ["app/internal_packages/ui-taiga"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/tac.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/view.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
       "gap": ""
     },
     {
@@ -604,7 +604,7 @@
       "title": "Ubuntu-inspired theme",
       "upstreamEvidence": ["app/internal_packages/ui-ubuntu"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/tac.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
+      "caduceusEvidence": ["client/shared/scripts/theme-preferences.js", "client/shared/assets/themes.css", "client/components/settings/view/view.html", "tests/unit/theme-preferences.test.js", "tests/e2e/theme-picker.test.mjs"],
       "gap": ""
     },
     {
@@ -612,7 +612,7 @@
       "title": "Undoable mail actions and feedback toast",
       "upstreamEvidence": ["app/internal_packages/undo-redo"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/mailbox/repositories/mail-actions.js", "server/features/mailbox/services/mail-actions.js", "server/routes/inbox/actions/yon.js", "server/routes/inbox/actions/_id/undo/yon.js", "server/routes/inbox/actions/_id/redo/yon.js", "db/schemas/mail-actions/history/v1.schema.json", "client/components/app/shell/tac.js", "client/components/inbox/view/tac.js", "client/components/inbox/view/tac.html", "client/components/email/detail/tac.js", "server/routes/send/undo/yon.js", "server/routes/snooze/_id/yon.js", "tests/routes/mail-actions.test.js", "tests/routes/send.test.js", "tests/e2e/message-list.test.mjs", "tests/e2e/thread-snooze.test.mjs"],
+      "caduceusEvidence": ["server/features/mailbox/repositories/mail-actions.js", "server/features/mailbox/services/mail-actions.js", "server/routes/inbox/actions/yon.js", "server/routes/inbox/actions/_id/undo/yon.js", "server/routes/inbox/actions/_id/redo/yon.js", "db/schemas/mail-actions/history/v1.schema.json", "client/components/app/shell/tac.js", "client/components/inbox/view/tac.js", "client/components/inbox/view/view.html", "client/components/email/detail/tac.js", "server/routes/send/undo/yon.js", "server/routes/snooze/_id/yon.js", "tests/routes/mail-actions.test.js", "tests/routes/send.test.js", "tests/e2e/message-list.test.mjs", "tests/e2e/thread-snooze.test.mjs"],
       "gap": ""
     },
     {
@@ -620,7 +620,7 @@
       "title": "New-mail desktop and push notifications",
       "upstreamEvidence": ["app/internal_packages/unread-notifications"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/notifications/services/push.js", "server/features/notifications/services/provider-notification-worker.ts", "server/features/users/services/new-mail-notification-preferences.js", "server/routes/notifications/subscriptions/yon.js", "server/routes/notifications/provider/tick/yon.js", "server/routes/users/me/preferences/yon.js", "db/schemas/provider-notifications/history/v1.schema.json", "db/schemas/users/history/v18.schema.json", "client/shared/service-worker/unread.js", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "internal/adapters/fylostore/accountsync.go", "tests/api/notifications.test.js", "tests/routes/provider-notifications.test.js", "tests/unit/service-worker-unread.test.js", "tests/unit/delivery-services.test.js", "tests/runtime/service-supervisor.test.ts", "tests/db/user-preferences-routes.test.js", "tests/e2e/pwa.test.mjs", "tests/e2e/unread-notifications.test.mjs", "tests/e2e/external-accounts-settings.test.mjs"],
+      "caduceusEvidence": ["server/features/notifications/services/push.js", "server/features/notifications/services/provider-notification-worker.ts", "server/features/users/services/new-mail-notification-preferences.js", "server/routes/notifications/subscriptions/yon.js", "server/routes/notifications/provider/tick/yon.js", "server/routes/users/me/preferences/yon.js", "db/schemas/provider-notifications/history/v1.schema.json", "db/schemas/users/history/v18.schema.json", "client/shared/service-worker/unread.js", "client/components/app/shell/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "internal/adapters/fylostore/accountsync.go", "tests/api/notifications.test.js", "tests/routes/provider-notifications.test.js", "tests/unit/service-worker-unread.test.js", "tests/unit/delivery-services.test.js", "tests/runtime/service-supervisor.test.ts", "tests/db/user-preferences-routes.test.js", "tests/e2e/pwa.test.mjs", "tests/e2e/unread-notifications.test.mjs", "tests/e2e/external-accounts-settings.test.mjs"],
       "gap": ""
     }
   ],
@@ -630,7 +630,7 @@
       "title": "Multiple accounts and unified inbox",
       "upstreamEvidence": ["README.md#features", "CHANGELOG.md#1230-7192026"],
       "status": "implemented",
-      "caduceusEvidence": ["server/routes/inbox/yon.js", "server/routes/inbox/stream/yon.js", "server/routes/inbox/actions/yon.js", "server/routes/inbox/actions/_id/undo/yon.js", "server/routes/inbox/actions/_id/redo/yon.js", "server/routes/search/yon.js", "server/routes/threads/yon.js", "server/routes/notifications/provider/tick/yon.js", "server/features/mailbox/services/unified-mail.js", "server/features/mailbox/services/mail-actions.js", "server/features/mailbox/repositories/mail-actions.js", "server/features/notifications/services/push.js", "server/features/notifications/services/provider-notification-worker.ts", "server/platform/accounts/bridge.js", "client/components/app/shell/tac.js", "client/components/inbox/view/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "internal/accounts/types.go", "internal/accounts/service.go", "internal/accountsync/worker.go", "internal/accountsync/scheduler.go", "internal/platform/accountsecrets/vault.go", "internal/adapters/fylostore/accounts.go", "internal/adapters/fylostore/accountsync.go", "internal/adapters/bridgeapi/accounts.go", "server/routes/api/v1/external-accounts/_id/folders/yon.js", "server/routes/api/v1/external-accounts/_id/messages/yon.js", "server/routes/api/v1/external-accounts/_id/mutations/_mutation_id/yon.js", "db/schemas/provider-accounts/history/v1.schema.json", "db/schemas/provider-folders/history/v1.schema.json", "db/schemas/provider-messages/history/v1.schema.json", "db/schemas/provider-notifications/history/v1.schema.json", "internal/accountsync/worker_test.go", "internal/adapters/fylostore/accountsync_test.go", "internal/adapters/bridgeapi/accounts_test.go", "tests/routes/external-accounts.test.js", "tests/routes/provider-notifications.test.js", "tests/routes/mailbox.test.js", "tests/routes/mail-actions.test.js", "tests/e2e/external-accounts-settings.test.mjs", "tests/e2e/external-mailbox-navigation.test.mjs"],
+      "caduceusEvidence": ["server/routes/inbox/yon.js", "server/routes/inbox/stream/yon.js", "server/routes/inbox/actions/yon.js", "server/routes/inbox/actions/_id/undo/yon.js", "server/routes/inbox/actions/_id/redo/yon.js", "server/routes/search/yon.js", "server/routes/threads/yon.js", "server/routes/notifications/provider/tick/yon.js", "server/features/mailbox/services/unified-mail.js", "server/features/mailbox/services/mail-actions.js", "server/features/mailbox/repositories/mail-actions.js", "server/features/notifications/services/push.js", "server/features/notifications/services/provider-notification-worker.ts", "server/platform/accounts/bridge.js", "client/components/app/shell/tac.js", "client/components/inbox/view/tac.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "internal/accounts/types.go", "internal/accounts/service.go", "internal/accountsync/worker.go", "internal/accountsync/scheduler.go", "internal/platform/accountsecrets/vault.go", "internal/adapters/fylostore/accounts.go", "internal/adapters/fylostore/accountsync.go", "internal/adapters/bridgeapi/accounts.go", "server/routes/api/v1/external-accounts/_id/folders/yon.js", "server/routes/api/v1/external-accounts/_id/messages/yon.js", "server/routes/api/v1/external-accounts/_id/mutations/_mutation_id/yon.js", "db/schemas/provider-accounts/history/v1.schema.json", "db/schemas/provider-folders/history/v1.schema.json", "db/schemas/provider-messages/history/v1.schema.json", "db/schemas/provider-notifications/history/v1.schema.json", "internal/accountsync/worker_test.go", "internal/adapters/fylostore/accountsync_test.go", "internal/adapters/bridgeapi/accounts_test.go", "tests/routes/external-accounts.test.js", "tests/routes/provider-notifications.test.js", "tests/routes/mailbox.test.js", "tests/routes/mail-actions.test.js", "tests/e2e/external-accounts-settings.test.mjs", "tests/e2e/external-mailbox-navigation.test.mjs"],
       "gap": ""
     },
     {
@@ -646,7 +646,7 @@
       "title": "Office 365 shared mailboxes",
       "upstreamEvidence": ["CHANGELOG.md#1230-7192026"],
       "status": "implemented",
-      "caduceusEvidence": ["docs/rfcs/0001-external-account-connectivity.md", "docs/CONFIGURATION.md", "internal/accounts/types.go", "internal/accounts/oauth.go", "internal/adapters/microsoftoauth/client.go", "internal/adapters/microsoftoauth/credentials.go", "internal/adapters/mailprovider/password_validator.go", "internal/adapters/mailprovider/imap_sync.go", "internal/adapters/mailprovider/smtp_submit.go", "internal/adapters/fylostore/accounts.go", "internal/adapters/bridgeapi/accounts.go", "internal/platform/cli/run.go", "server/routes/api/v1/external-accounts/oauth/microsoft/begin/yon.js", "server/routes/api/v1/external-accounts/oauth/microsoft/complete/yon.js", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "db/schemas/provider-oauth-transactions/history/v1.schema.json", "contracts/http/external-accounts.v1.schema.json", "internal/accounts/oauth_test.go", "internal/adapters/microsoftoauth/client_test.go", "internal/adapters/microsoftoauth/credentials_test.go", "internal/adapters/mailprovider/password_validator_test.go", "internal/adapters/mailprovider/imap_sync_test.go", "internal/adapters/mailprovider/smtp_submit_test.go", "internal/adapters/fylostore/accounts_test.go", "internal/adapters/bridgeapi/accounts_test.go", "tests/e2e/external-accounts-settings.test.mjs"],
+      "caduceusEvidence": ["docs/rfcs/0001-external-account-connectivity.md", "docs/CONFIGURATION.md", "internal/accounts/types.go", "internal/accounts/oauth.go", "internal/adapters/microsoftoauth/client.go", "internal/adapters/microsoftoauth/credentials.go", "internal/adapters/mailprovider/password_validator.go", "internal/adapters/mailprovider/imap_sync.go", "internal/adapters/mailprovider/smtp_submit.go", "internal/adapters/fylostore/accounts.go", "internal/adapters/bridgeapi/accounts.go", "internal/platform/cli/run.go", "server/routes/api/v1/external-accounts/oauth/microsoft/begin/yon.js", "server/routes/api/v1/external-accounts/oauth/microsoft/complete/yon.js", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "db/schemas/provider-oauth-transactions/history/v1.schema.json", "contracts/http/external-accounts.v1.schema.json", "internal/accounts/oauth_test.go", "internal/adapters/microsoftoauth/client_test.go", "internal/adapters/microsoftoauth/credentials_test.go", "internal/adapters/mailprovider/password_validator_test.go", "internal/adapters/mailprovider/imap_sync_test.go", "internal/adapters/mailprovider/smtp_submit_test.go", "internal/adapters/fylostore/accounts_test.go", "internal/adapters/bridgeapi/accounts_test.go", "tests/e2e/external-accounts-settings.test.mjs"],
       "gap": ""
     },
     {
@@ -695,7 +695,7 @@
         "server/features/delivery/services/inbound-delivery.js",
         "server/routes/inbox/_id/source/yon.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "tests/db/raw-messages.test.js",
         "tests/routes/mailbox.test.js",
         "tests/e2e/app.test.mjs"
@@ -715,7 +715,7 @@
         "server/routes/inbox/export/rfc822/yon.js",
         "client/shared/scripts/eml-archive.js",
         "client/components/inbox/view/tac.js",
-        "client/components/inbox/view/tac.html",
+        "client/components/inbox/view/view.html",
         "client/components/email/detail/tac.js",
         "tests/unit/message-source.test.js",
         "tests/unit/inbound-parsing.test.js",
@@ -738,7 +738,7 @@
         "server/routes/inbox/export/rfc822/yon.js",
         "client/shared/scripts/mbox.js",
         "client/components/inbox/view/tac.js",
-        "client/components/inbox/view/tac.html",
+        "client/components/inbox/view/view.html",
         "tests/unit/mbox.test.js",
         "tests/routes/mailbox.test.js",
         "tests/e2e/mbox.test.mjs"
@@ -768,10 +768,10 @@
         "server/routes/calendar/events/_id/yon.js",
         "server/routes/calendar/team-events/yon.js",
         "client/pages/calendar/tac.js",
-        "client/pages/calendar/tac.html",
-        "client/pages/calendar/tac.css",
+        "client/pages/calendar/view.html",
+        "client/pages/calendar/view.css",
         "client/shared/scripts/calendar-date.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "server/features/calendar/services/calendar-date.js",
         "tests/unit/calendar-date.test.js",
         "tests/unit/calendar-recurrence.test.js",
@@ -798,8 +798,8 @@
         "server/routes/rules/preview/yon.js",
         "server/routes/rules/order/yon.js",
         "client/components/settings/view/tac.js",
-        "client/components/settings/view/tac.html",
-        "client/components/settings/view/tac.css",
+        "client/components/settings/view/view.html",
+        "client/components/settings/view/view.css",
         "tests/unit/rule-engine.test.js",
         "tests/db/rules.test.js",
         "tests/routes/admin.test.js",
@@ -812,7 +812,7 @@
       "title": "Mailbox and outreach analytics",
       "upstreamEvidence": ["README.md#features", "app/internal_packages/activity"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/delivery/repositories/tracking.js", "server/routes/activity/yon.js", "client/pages/activity/tac.js", "client/pages/activity/tac.html", "client/pages/activity/tac.css", "client/components/app/shell/tac.js", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
+      "caduceusEvidence": ["server/features/delivery/repositories/tracking.js", "server/routes/activity/yon.js", "client/pages/activity/tac.js", "client/pages/activity/view.html", "client/pages/activity/view.css", "client/components/app/shell/tac.js", "tests/routes/tracking-activity.test.js", "tests/e2e/activity-tracking.test.mjs"],
       "gap": ""
     },
     {
@@ -820,7 +820,7 @@
       "title": "Screen-reader, keyboard, focus, contrast, and reduced-motion support",
       "upstreamEvidence": ["CHANGELOG.md#1191-462026", "CHANGELOG.md#1190-392026"],
       "status": "implemented",
-      "caduceusEvidence": ["docs/ACCESSIBILITY.md", "playwright.accessibility.config.mjs", "client/shared/scripts/dialog-focus.js", "client/shared/assets/styles.css", "client/components/app/shell/tac.html", "client/components/app/shell/tac.js", "client/components/inbox/view/tac.html", "client/components/inbox/view/tac.js", "client/pages/contacts/tac.js", "tests/e2e/accessibility.test.mjs", "tests/e2e/interaction-matrix.test.mjs", "tests/e2e/message-list.test.mjs", ".github/workflows/ci.yml"],
+      "caduceusEvidence": ["docs/ACCESSIBILITY.md", "playwright.accessibility.config.mjs", "client/shared/scripts/dialog-focus.js", "client/shared/assets/styles.css", "client/components/app/shell/view.html", "client/components/app/shell/tac.js", "client/components/inbox/view/view.html", "client/components/inbox/view/tac.js", "client/pages/contacts/tac.js", "tests/e2e/accessibility.test.mjs", "tests/e2e/interaction-matrix.test.mjs", "tests/e2e/message-list.test.mjs", ".github/workflows/ci.yml"],
       "gap": ""
     },
     {
@@ -828,7 +828,7 @@
       "title": "Complete keyboard command system",
       "upstreamEvidence": ["app/src/keymaps", "app/internal_packages/main-calendar"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/data/keymap.json", "client/shared/scripts/shortcuts.js", "client/shared/scripts/keyboard.js", "server/features/users/services/keyboard-shortcuts.js", "server/routes/users/me/preferences/yon.js", "client/components/app/shell/tac.js", "client/components/app/shell/tac.html", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/pages/calendar/tac.js", "client/pages/calendar/tac.html", "db/schemas/users/history/v14.schema.json", "tests/unit/keyboard-shortcuts.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/keyboard-shortcuts.test.mjs", "docs/KEYBOARD.md"],
+      "caduceusEvidence": ["client/shared/data/keymap.json", "client/shared/scripts/shortcuts.js", "client/shared/scripts/keyboard.js", "server/features/users/services/keyboard-shortcuts.js", "server/routes/users/me/preferences/yon.js", "client/components/app/shell/tac.js", "client/components/app/shell/view.html", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/pages/calendar/tac.js", "client/pages/calendar/view.html", "db/schemas/users/history/v14.schema.json", "tests/unit/keyboard-shortcuts.test.js", "tests/db/user-preferences-routes.test.js", "tests/e2e/keyboard-shortcuts.test.mjs", "docs/KEYBOARD.md"],
       "gap": ""
     },
     {
@@ -836,7 +836,7 @@
       "title": "Trusted plugin and theme extension system",
       "upstreamEvidence": ["README.md#building-a-plugin", "README.md#building-a-theme"],
       "status": "implemented",
-      "caduceusEvidence": ["server/features/extensions/services/extensions.js", "server/features/extensions/repositories/extensions.js", "server/routes/extensions/yon.js", "server/routes/extensions/inspect/yon.js", "server/routes/extensions/_id/yon.js", "client/shared/scripts/extension-runtime.js", "client/components/app/shell/tac.js", "client/components/app/shell/tac.html", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/components/compose/view/tac.html", "client/components/email/detail/tac.html", "db/schemas/extensions/history/v1.schema.json", "contracts/http/routes.v1.json", "contracts/fylo/catalog.v1.json", "docs/EXTENSIONS.md", "docs/THREAT_MODEL.md", "tests/unit/extensions.test.js", "tests/unit/extension-runtime.test.js", "tests/routes/extensions.test.js", "tests/e2e/extensions.test.mjs"],
+      "caduceusEvidence": ["server/features/extensions/services/extensions.js", "server/features/extensions/repositories/extensions.js", "server/routes/extensions/yon.js", "server/routes/extensions/inspect/yon.js", "server/routes/extensions/_id/yon.js", "client/shared/scripts/extension-runtime.js", "client/components/app/shell/tac.js", "client/components/app/shell/view.html", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/components/compose/view/view.html", "client/components/email/detail/view.html", "db/schemas/extensions/history/v1.schema.json", "contracts/http/routes.v1.json", "contracts/fylo/catalog.v1.json", "docs/EXTENSIONS.md", "docs/THREAT_MODEL.md", "tests/unit/extensions.test.js", "tests/unit/extension-runtime.test.js", "tests/routes/extensions.test.js", "tests/e2e/extensions.test.mjs"],
       "gap": ""
     },
     {
@@ -844,7 +844,7 @@
       "title": "Localized interface and locale-aware formatting",
       "upstreamEvidence": ["app/src/intl.ts", "app/lang"],
       "status": "implemented",
-      "caduceusEvidence": ["client/shared/locales/en.js", "client/shared/locales/fr.js", "client/shared/locales/ar.js", "client/shared/assets/interface-locales.json", "client/shared/scripts/localization.js", "client/shared/scripts/interface-localizer.js", "client/shared/scripts/imports.js", "client/shared/scripts/mail-preferences.js", "client/components/app/shell/tac.js", "client/components/app/shell/tac.html", "client/components/app/shell/tac.css", "client/components/app/nav/tac.js", "client/components/app/nav/tac.html", "client/components/settings/view/tac.js", "client/components/settings/view/tac.html", "client/pages/calendar/tac.js", "client/pages/activity/tac.js", "client/components/compose/view/tac.js", "client/components/email/detail/tac.js", "scripts/data/interface-locale-overrides.mjs", "scripts/generate-interface-locales.mjs", "scripts/publish-interface-locales.mjs", "server/features/users/services/locale-preferences.js", "server/features/users/repositories/users.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v19.schema.json", "tests/unit/localization.test.js", "tests/unit/mail-preference-behavior.test.js", "tests/db/user-preferences-routes.test.js", "tests/routes/admin.test.js", "tests/e2e/localization.test.mjs", "tests/e2e/interaction-matrix.test.mjs", "docs/THIRD_PARTY_MODELS.md"],
+      "caduceusEvidence": ["client/shared/locales/en.js", "client/shared/locales/fr.js", "client/shared/locales/ar.js", "client/shared/assets/interface-locales.json", "client/shared/scripts/localization.js", "client/shared/scripts/interface-localizer.js", "client/shared/scripts/imports.js", "client/shared/scripts/mail-preferences.js", "client/components/app/shell/tac.js", "client/components/app/shell/view.html", "client/components/app/shell/view.css", "client/components/app/nav/tac.js", "client/components/app/nav/view.html", "client/components/settings/view/tac.js", "client/components/settings/view/view.html", "client/pages/calendar/tac.js", "client/pages/activity/tac.js", "client/components/compose/view/tac.js", "client/components/email/detail/tac.js", "scripts/data/interface-locale-overrides.mjs", "scripts/generate-interface-locales.mjs", "scripts/publish-interface-locales.mjs", "server/features/users/services/locale-preferences.js", "server/features/users/repositories/users.js", "server/routes/users/me/preferences/yon.js", "db/schemas/users/history/v19.schema.json", "tests/unit/localization.test.js", "tests/unit/mail-preference-behavior.test.js", "tests/db/user-preferences-routes.test.js", "tests/routes/admin.test.js", "tests/e2e/localization.test.mjs", "tests/e2e/interaction-matrix.test.mjs", "docs/THIRD_PARTY_MODELS.md"],
       "gap": ""
     },
     {
@@ -869,8 +869,8 @@
         "client/components/app/shell/tac.js",
         "client/components/inbox/view/tac.js",
         "client/components/settings/view/tac.js",
-        "client/components/settings/view/tac.html",
-        "client/components/settings/view/tac.css",
+        "client/components/settings/view/view.html",
+        "client/components/settings/view/view.css",
         "db/schemas/users/history/v12.schema.json",
         "tests/unit/unread-badge.test.js",
         "tests/unit/delivery-services.test.js",
@@ -887,7 +887,7 @@
       "caduceusEvidence": [
         "client/shared/scripts/email-content-protection.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
+        "client/components/email/detail/view.html",
         "server/routes/inbox/_id/source/yon.js",
         "tests/unit/email-content-protection.test.js",
         "tests/routes/mailbox.test.js",
@@ -900,7 +900,7 @@
       "title": "Reply-To composer field",
       "upstreamEvidence": ["CHANGELOG.md#1210-552026"],
       "status": "implemented",
-      "caduceusEvidence": ["client/components/compose/view/tac.html", "server/features/delivery/services/mail-validation.js", "server/features/delivery/services/smtp.js", "tests/unit/mail-validation.test.js", "tests/routes/send.test.js"]
+      "caduceusEvidence": ["client/components/compose/view/view.html", "server/features/delivery/services/mail-validation.js", "server/features/delivery/services/smtp.js", "tests/unit/mail-validation.test.js", "tests/routes/send.test.js"]
     },
     {
       "id": "platform-content-security",
@@ -916,8 +916,8 @@
         "client/shared/scripts/attachment-content.js",
         "client/shared/scripts/email-content-protection.js",
         "client/components/email/detail/tac.js",
-        "client/components/email/detail/tac.html",
-        "client/components/email/detail/tac.css",
+        "client/components/email/detail/view.html",
+        "client/components/email/detail/view.css",
         "tests/unit/attachment-policy.test.js",
         "tests/unit/email-content-protection.test.js",
         "tests/unit/remote-images.test.js",

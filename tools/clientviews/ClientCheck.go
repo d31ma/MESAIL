@@ -90,7 +90,7 @@ func (check ClientCheck) viewFiles(client string) ([]string, error) {
 }
 
 func (ClientCheck) viewName(name string, entry fs.DirEntry) []string {
-	if entry == nil || entry.IsDir() || entry.Name() != "tac.html" {
+	if entry == nil || entry.IsDir() || entry.Name() != "view.html" {
 		return nil
 	}
 	return []string{name}

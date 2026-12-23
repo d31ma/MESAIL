@@ -673,7 +673,7 @@ usage() {
   echo "                 (a backend app's steps start with tools/controllers, ADR 0009, unless the app" >&2
   echo "                 is still in tools/controllers/unconverted.list)" >&2
   echo "                 (a Tac app's steps include tools/clientviews, SLICES rule 19: the manifest keeps" >&2
-  echo "                 tac.dependencies.check on, and no tac.html view holds a ? : expression or" >&2
+  echo "                 tac.dependencies.check on, and no view.html view holds a ? : expression or" >&2
   echo "                 builds a value with +; every app's steps check that server/application.json keeps" >&2
   echo "                 dependencies.check on and .env and .env.example never turn TAC_DEPENDENCIES_CHECK off)" >&2
   echo "  FYLO roots go under ~/Developer/AtlasFylo/mesail/slice-<id>: <id> is MESAIL_SLICE when set, else" >&2

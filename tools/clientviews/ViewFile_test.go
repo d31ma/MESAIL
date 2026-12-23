@@ -13,7 +13,7 @@ const viewWithEveryExpressionKind = `<div :data-x="row.x" :title='row.title' on:
 `
 
 func TestExpressionsFindsBoundAttributesHandlersAndTextValues(t *testing.T) {
-	got := ViewFile{Name: "tac.html", Source: viewWithEveryExpressionKind}.expressions()
+	got := ViewFile{Name: "view.html", Source: viewWithEveryExpressionKind}.expressions()
 	want := []ViewExpression{
 		{Text: "row.x", Line: 1},
 		{Text: "row.title", Line: 1},
@@ -26,49 +26,49 @@ func TestExpressionsFindsBoundAttributesHandlersAndTextValues(t *testing.T) {
 }
 
 func TestAPlainAttributeWithAQuestionMarkIsNotAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: viewWithEveryExpressionKind}.Problems()
+	problems := ViewFile{Name: "view.html", Source: viewWithEveryExpressionKind}.Problems()
 	if len(problems) != 0 {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestATernaryInABoundAttributeIsAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: "<p>\n  <a :aria-current=\"row.current ? 'page' : false\"></a>\n</p>\n"}.Problems()
-	if len(problems) != 1 || problems[0].Line != 2 || problems[0].File != "tac.html" {
+	problems := ViewFile{Name: "view.html", Source: "<p>\n  <a :aria-current=\"row.current ? 'page' : false\"></a>\n</p>\n"}.Problems()
+	if len(problems) != 1 || problems[0].Line != 2 || problems[0].File != "view.html" {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestATernaryInASingleQuotedAttributeIsAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: `<a :title='row.on ? "On" : "Off"'></a>`}.Problems()
+	problems := ViewFile{Name: "view.html", Source: `<a :title='row.on ? "On" : "Off"'></a>`}.Problems()
 	if len(problems) != 1 {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestATernaryInAHandlerIsAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: `<a on:click="list.open(row.on ? 'a' : 'b')"></a>`}.Problems()
+	problems := ViewFile{Name: "view.html", Source: `<a on:click="list.open(row.on ? 'a' : 'b')"></a>`}.Problems()
 	if len(problems) != 1 {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestATernaryInAControlTagIsAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: `<logic :if="row.a ? row.b : row.c"></logic>`}.Problems()
+	problems := ViewFile{Name: "view.html", Source: `<logic :if="row.a ? row.b : row.c"></logic>`}.Problems()
 	if len(problems) != 1 {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestATernaryInATextValueIsAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: "<label>{composer.emailMode ? 'Email body' : 'Message'}</label>"}.Problems()
+	problems := ViewFile{Name: "view.html", Source: "<label>{composer.emailMode ? 'Email body' : 'Message'}</label>"}.Problems()
 	if len(problems) != 1 || problems[0].Line != 1 {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestEachTernaryIsReportedOnItsOwnLine(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: "<a :x=\"a ? b : c\"></a>\n<b>ok</b>\n<a :y=\"d ? e : f\"></a>\n"}.Problems()
+	problems := ViewFile{Name: "view.html", Source: "<a :x=\"a ? b : c\"></a>\n<b>ok</b>\n<a :y=\"d ? e : f\"></a>\n"}.Problems()
 	if len(problems) != 2 || problems[0].Line != 1 || problems[1].Line != 3 {
 		t.Fatalf("got %v", problems)
 	}
@@ -76,14 +76,14 @@ func TestEachTernaryIsReportedOnItsOwnLine(t *testing.T) {
 
 func TestABoundAttributeThatBuildsTextIsAProblem(t *testing.T) {
 	source := "<div>\n  <w-dialog :heading=\"'Delete ' + accountAction.name + '?'\"></w-dialog>\n</div>"
-	problems := ViewFile{Name: "tac.html", Source: source}.Problems()
+	problems := ViewFile{Name: "view.html", Source: source}.Problems()
 	if len(problems) != 1 || problems[0].Line != 2 || !strings.Contains(problems[0].Reason, "with +") {
 		t.Fatalf("got %v", problems)
 	}
 }
 
 func TestATextValueThatBuildsTextIsAProblem(t *testing.T) {
-	problems := ViewFile{Name: "tac.html", Source: "<p>{row.first + ' ' + row.last}</p>"}.Problems()
+	problems := ViewFile{Name: "view.html", Source: "<p>{row.first + ' ' + row.last}</p>"}.Problems()
 	if len(problems) != 1 {
 		t.Fatalf("got %v", problems)
 	}
@@ -91,7 +91,7 @@ func TestATextValueThatBuildsTextIsAProblem(t *testing.T) {
 
 func TestAPlusInAPlainAttributeIsNotAProblem(t *testing.T) {
 	source := `<div class="min-h-[calc(var(--a)+var(--b))]" :aria-label="row.label">{row.title}</div>`
-	problems := ViewFile{Name: "tac.html", Source: source}.Problems()
+	problems := ViewFile{Name: "view.html", Source: source}.Problems()
 	if len(problems) != 0 {
 		t.Fatalf("got %v", problems)
 	}

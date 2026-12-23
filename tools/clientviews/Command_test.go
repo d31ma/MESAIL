@@ -17,11 +17,11 @@ func TestRunAnswersZeroForACleanApp(t *testing.T) {
 
 func TestRunAnswersOneAndListsEachProblem(t *testing.T) {
 	app := cleanApp(t, t.TempDir())
-	writeClientFile(t, app, "components/sidebar/nav/tac.html", choiceView)
+	writeClientFile(t, app, "components/sidebar/nav/view.html", choiceView)
 	var output bytes.Buffer
 	code := Command{Output: &output}.Run([]string{app})
 	lines := strings.Split(strings.TrimSpace(output.String()), "\n")
-	if code != 1 || len(lines) != 2 || !strings.Contains(lines[0], "nav/tac.html:1: the view holds a ? : expression") || lines[1] != "clientviews: 1 problems break SLICES rule 19 (client layers)" {
+	if code != 1 || len(lines) != 2 || !strings.Contains(lines[0], "nav/view.html:1: the view holds a ? : expression") || lines[1] != "clientviews: 1 problems break SLICES rule 19 (client layers)" {
 		t.Fatalf("got %d, %q", code, output.String())
 	}
 }
