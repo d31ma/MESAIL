@@ -24,7 +24,7 @@ The mockup is the reference for look and states.
 | --- | --- | --- | --- | --- |
 | Button (default, primary, email, danger, ghost, sizes; hover, active, disabled, busy) | none | `w-btn` (variant filled, tonal, outlined, text; `color="danger"`; `loading`) | the DuVay element in markup; no Mesail component | all |
 | Icon button | none | `w-icon-btn` | the DuVay element | all |
-| Icon | `.ms-icon-sm`, `.ms-icon-xs` (sizes) | `w-icon` with Mesail's `ms` SVG set | `apps/web/client/shared/mesail-icons.js` (registers the `ms` set with DuVay) | F1 |
+| Icon | `.ms-icon-sm`, `.ms-icon-xs` (sizes) | `w-icon` with Mesail's `ms` SVG set | `scripts/vendor/mesail-icons.js` (registers the `ms` set with DuVay) | F1 |
 | Text field, select, textarea, field with help and error | none | `w-text-field`, `w-select`, `w-textarea`, `w-messages` | the DuVay elements | all |
 | Checkbox, switch | none | `w-checkbox`, `w-switch` | the DuVay elements | all |
 | Badge (count, mention), unread dot | `ms-count` | `w-badge` (`ms-count` for neutral) | the DuVay element | F2 |

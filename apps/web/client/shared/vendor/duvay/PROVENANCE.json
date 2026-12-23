@@ -131,7 +131,7 @@
     "button-groups"
   ],
   "iconSet": {
-    "file": "docs/mesail/ux/mockups/build/mesail-icons.js",
+    "file": "scripts/vendor/mesail-icons.js",
     "sha256": "a3befd637e2eaf96c8f0f713bf2c0b8eee6f22a9083457422270de7795b63707"
   },
   "build": {
@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-23T17:34:35Z"
+    "builtAt": "2026-12-23T19:10:59Z"
   },
   "inputs": {
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba",

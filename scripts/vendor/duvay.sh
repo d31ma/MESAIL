@@ -106,13 +106,13 @@ check_components() {
 }
 
 icon_set_path() {
-  echo "docs/mesail/ux/mockups/build/mesail-icons.js"
+  echo "scripts/vendor/mesail-icons.js"
 }
 
 check_icon_set() {
   local root="$1"
   [ -f "$root/$(icon_set_path)" ] && return 0
-  fail "Mesail's icon set $(icon_set_path) is missing; it comes from mesail-ux's mockups build on develop, so rebase onto develop after that merge and run again"
+  fail "Mesail's icon set $(icon_set_path) is missing"
 }
 
 write_script_entry() {

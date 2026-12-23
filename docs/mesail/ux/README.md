@@ -784,7 +784,7 @@ keeps a copy; browsers and the Linux app never show it (`StorageUnlockUnavailabl
   lost." **Sign out and remove** (danger).
 - **Both locks:** when the copy is also locked after 30 days (`device-locked.html`), the OS unlock comes first
   (Mesail needs the key to read the copy), then the sign-in.
-- **Sizes and checks:** no new token; one new icon, `fingerprint`, in `mockups/build/mesail-icons.js` (F1 adds
+- **Sizes and checks:** no new token; one new icon, `fingerprint`, in `scripts/vendor/mesail-icons.js` (F1 adds
   it to the app's icon set). Every new target is at least 44 px on touch and under 768 px. Checked in headless
   Chromium at 320, 375, 768, 1024, 1440 and 2560 px, light and dark, coarse pointer at 375, 768 and 1024: no
   sideways scroll, no small targets.
@@ -1015,6 +1015,6 @@ header ("End-to-end encrypted", lock icon). Email conversations have no calls.
 - **Sizes:** controls 48 px faces (44 px floor on touch and under 768 px); answer buttons 56 px; every new target at
   least 44 px on touch. Checked in headless Chromium at 320, 375, 768, 1024, 1440 and 2560 px, light, dark and high
   contrast, coarse pointer at 375, 768 and 1024: no sideways scroll, no small target, every icon known.
-- **New icons** in `mockups/build/mesail-icons.js` (the same 2 px stroke on the 24 px grid): `phone`, `phone-off`,
+- **New icons** in `scripts/vendor/mesail-icons.js` (the same 2 px stroke on the 24 px grid): `phone`, `phone-off`,
   `phone-incoming`, `phone-missed`, `video`, `video-off`, `mic`, `mic-off`, `screen-share`, `screen-share-stop`,
   `record`, `stop`, `volume`, `audio-lines`, `signal-low`, `layout-grid`, `picture-in-picture`.
