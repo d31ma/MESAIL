@@ -189,10 +189,10 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
-    "kwyckr macos-arm64") echo 51b2a3284b57815d811b2c90336dcb3572cfb6393b3621b42ee4f261b24f8ba1 ;;
-    "kyckr macos-arm64") echo 0c19141339651e4677e2948dcadb4b56d5943acecee787294d8ceda74482f3d3 ;;
-    "kwyckr linux-arm64") echo e208fd27adae3e6cee348055ec016b7ec58d539a484384fa38e3eb74f4c97aaf ;;
-    "kyckr linux-arm64") echo 0fc29a9c520cb77a0bd929f0c7fb9c3976c7b1cbd98c89831bfb3d4678c5dbbf ;;
+    "kwyckr macos-arm64") echo 6bbd1578d8dc0e62d336f79764b62b0909ea3e063540cf6a8e8cee969892ea03 ;;
+    "kyckr macos-arm64") echo 13092e8519029aeedeca553b2ce736428c6ea269dd1235de626fb409d10957e8 ;;
+    "kwyckr linux-arm64") echo 50d86109805807414ba1892378cbf7cdbf3db645877aa2b671015ca684d859db ;;
+    "kyckr linux-arm64") echo 18cc03042ca4c8fe59d412d408c23a83eb7936f0f4d44688d8a1eb5317743f13 ;;
   esac
 }
 
