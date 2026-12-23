@@ -9,11 +9,11 @@ tool_lock_test_byckr_commit() {
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo f4f491d50473d7006a2e58d762a02c4a495641ca
+  echo 0368e5d9e2ed503c64c18c0f198f4e367bd9242d
 }
 
 tool_lock_test_kyckr_commit() {
-  echo 0b4594942709c327e5e935e34a5c6c738214e8c8
+  echo af251d458864af35a5be7a3d57a1760a05c8b60d
 }
 
 tool_lock_test_kyckr_message() {

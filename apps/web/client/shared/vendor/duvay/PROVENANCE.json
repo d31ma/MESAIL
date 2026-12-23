@@ -5,7 +5,7 @@
   "source": {
     "repository": "https://github.com/d31ma/DUVAY",
     "release": "develop",
-    "commit": "4e0017a099a01c7cab1937977ba9c4d8fa166c53"
+    "commit": "970b28dd16f6408144a2cdbc71f68dfa2d8288a4"
   },
   "components": [
     "base",
@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-23T01:36:39Z"
+    "builtAt": "2026-12-23T05:31:20Z"
   },
   "inputs": {
     "LICENSE": "5018934d79ea0bf37c34065635d6cbdbe96701c0e7b59e39f40d47641a7da6b7",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN12). `kwyckr` to KWYCKR `0368e5d9` (it holds YCKR `249d521c`) and `kyckr` to KYCKR `af251d45` (YCKR `83a7b2ed`), both 26.46.02; DuVay to `970b28dd` (the vendored files do not change); `byckr` stays at BYCKR `f77f1ec0` (26.45.07). Builds are local, from git archives, for macOS and Linux arm64.
 - **Tool pins move to the develop tips of 2026-12-22** (MSL-REPIN11). `kwyckr` to KWYCKR `f4f491d5` (it holds YCKR `3f1631cb`) and `kyckr` to KYCKR `0b459494` (YCKR `6ce89863`), both 26.46.02; `byckr` stays at BYCKR `f77f1ec0` (26.45.07) and DuVay at `4e0017a0`. Builds are local, from git archives, for macOS and Linux arm64.
 - **Page and component files are named `view.<ext>`** (MSL-REPIN11). The new `kwyckr` names them so. The 83 `tac.html` and `tac.css` files are renamed, and the client view checker reads `view.html`.
 - **`directory`: the settings model is now `ApplicationSettings`** (MSL-REPIN11). The new `kyckr` keeps Go type names that start with `Yon` for its own code and stops with KY1380. Settings and their JSON names do not change.
