@@ -100,7 +100,7 @@ tool_lock_test_has_entry() {
 tool_lock_test_byckr_version_and_checksums() {
   tool_lock_test_expect_equal "byckr version" "26.45.07" "$(tool_lock_version byckr)"
   tool_lock_test_expect_equal "byckr macos-arm64 checksum" "71d08f17131ed826125b2941d6f85703b09069b0be0bae494f9243bc6704487f" "$(tool_lock_field byckr macos-arm64 5)"
-  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "0000000000000000000000000000000000000000000000000000000000000000" "$(tool_lock_field byckr linux-arm64 5)"
+  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "d4548cb8be2fffdd7a97cfed041c99350f1f5c118bb5b8c97700ea8d8aec9151" "$(tool_lock_field byckr linux-arm64 5)"
   tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
 }
 
@@ -191,8 +191,8 @@ tool_lock_test_engine_checksum() {
   case "$1 $2" in
     "kwyckr macos-arm64") echo c62b34c5c7deb4b795ca6635a48b82dabc6a8517320687a4180234c584b54d1e ;;
     "kyckr macos-arm64") echo 3a9e09fbf1b2d94bd47ffadf1b00e6c1e53a4d5432cb17da912cf2dd87b18ec6 ;;
-    "kwyckr linux-arm64") echo 0000000000000000000000000000000000000000000000000000000000000000 ;;
-    "kyckr linux-arm64") echo 0000000000000000000000000000000000000000000000000000000000000000 ;;
+    "kwyckr linux-arm64") echo df2c5d512db13cd29cf03d737e16f04b8a1c0cdee347fe214e9bfb29c18d23d3 ;;
+    "kyckr linux-arm64") echo af69b24ea2bebed313f7dcfc045d22fe35ea43e5d8ddd50e15137444d50cbfbb ;;
   esac
 }
 
