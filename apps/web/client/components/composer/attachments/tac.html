@@ -1,32 +1,32 @@
 <logic :if="composer.uploads.length > 0">
-  <div class="composer-attachments grid gap-2 px-3 pb-2">
-    <ul class="m-0 flex flex-wrap gap-2 p-0" role="list" aria-label="Attachments">
+  <div class="composer-attachments d-grid ga-2 px-3 pb-2">
+    <ul class="ma-0 d-flex flex-wrap ga-2 pa-0" role="list" aria-label="Attachments">
       <loop :for="upload of composer.uploads">
-        <li class="composer-attach flex max-w-full flex-wrap items-center gap-2 px-2 py-1" :data-state="upload.state" :aria-busy="shell.flag(upload.state == 'uploading')">
+        <li class="composer-attach d-flex mw-100 flex-wrap align-center ga-2 px-2 py-1" :data-state="upload.state" :aria-busy="shell.flag(upload.state == 'uploading')">
           <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>
-          <span class="composer-attach-name truncate">{upload.fileName}</span>
+          <span class="composer-attach-name text-truncate">{upload.fileName}</span>
           <span class="composer-attach-size">{upload.sizeText}</span>
           <logic :if="upload.state == 'uploading'">
-            <w-progress-linear class="composer-attach-progress w-12" indeterminate :aria-label="upload.uploadingLabel"></w-progress-linear>
+            <w-progress-linear class="composer-attach-progress progress-width" indeterminate :aria-label="upload.uploadingLabel"></w-progress-linear>
           </logic>
           <switch :value="upload.problem">
             <case :when="'fileTooLarge'">
-              <span class="composer-attach-problem basis-full">{upload.fileName} is {upload.sizeText}. Files can be up to 25 MB.</span>
+              <span class="composer-attach-problem own-line">{upload.fileName} is {upload.sizeText}. Files can be up to 25 MB.</span>
             </case>
             <case :when="'messageTooLarge'">
-              <span class="composer-attach-problem basis-full">{upload.fileName} does not fit: a message can carry up to 50 MB.</span>
+              <span class="composer-attach-problem own-line">{upload.fileName} does not fit: a message can carry up to 50 MB.</span>
             </case>
           </switch>
           <logic :if="upload.state == 'failed'">
             <span class="composer-attach-problem">{upload.fileName} did not finish uploading.</span>
             <button type="button" class="composer-attach-action px-2" :aria-label="upload.retryLabel" on:click="composer.retryUpload(upload.fileName)">Retry</button>
           </logic>
-          <button type="button" class="composer-attach-remove inline-flex items-center justify-center" :aria-label="upload.removeLabel" on:click="composer.removeUpload(upload.fileName)">
+          <button type="button" class="composer-attach-remove d-inline-flex align-center justify-center" :aria-label="upload.removeLabel" on:click="composer.removeUpload(upload.fileName)">
             <svg class="composer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </li>
       </loop>
     </ul>
-    <p class="composer-attach-limit m-0">Up to 25 MB per file and 50 MB per message. {composer.uploadsUsed}.</p>
+    <p class="composer-attach-limit ma-0">Up to 25 MB per file and 50 MB per message. {composer.uploadsUsed}.</p>
   </div>
 </logic>
