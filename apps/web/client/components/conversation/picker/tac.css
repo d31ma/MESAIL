@@ -71,7 +71,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  @media (width >= 40rem) {
+  @media (min-width: 600px) {
     .wide-six-columns {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
