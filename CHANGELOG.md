@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Current tool names in `docs/mesail/SLICES.md`** (MSL-CLEAN2, MESAIL-55). Setting names, file paths, file names and ticket ids stay as they are. `scripts/ci/old-names_test.sh` fails in the shared gates when an old tool name comes back.
 - **Clean-up after the change to DuVay** (MSL-CLEAN1). The view check now fails on a class in a `view.html` without a style rule in the component's own `view.css` or in a sheet the app shares. The icon set moves from the old mockups to `scripts/vendor/mesail-icons.js`. In `web` and `web-admin`, 290 style declarations are replaced by the DuVay class that does the same.
 - **Front page of the public repository** (MSL-OPEN1). New README, `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`; the licence names the MESAIL contributors; old names leave the README and the usage text of `scripts/native/run-all.sh`.
 - **Fix: deleting a person answers 202 again** (MSL-OPEN1), as `docs/mesail/CONTRACTS.md` says. The current `kyckr` answers 204 for a route method that returns only an error, so the method now returns the 202 answer itself.

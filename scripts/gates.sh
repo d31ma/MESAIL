@@ -531,6 +531,7 @@ shared_gates() {
   run_step "shared tools" "$folder/shared-tools.log" "$root/scripts/ci/shared-tools_test.sh" || status=1
   run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind.sh" || status=1
   run_step "no tailwind test" "$folder/no-tailwind-test.log" "$root/scripts/ci/no-tailwind_test.sh" || status=1
+  run_step "old names" "$folder/old-names.log" "$root/scripts/ci/old-names_test.sh" || status=1
   run_step "release version" "$folder/release-version.log" "$root/scripts/release/release-version_test.sh" || status=1
   run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1

@@ -15,7 +15,7 @@ Paths (renamed 2026-11-15, MSL-REN): the repository is `d31ma/MESAIL`, the
 HAVEN checkout `/Volumes/HAVEN/Repositories/DELMA/MESAIL` (no reads, writes
 or git there during development: since 2026-11-21 HAVEN and ATLAS are for
 production only; worktrees and builds are on ANVIL, and VMs, their virtual
-disks and the FYLO test image are on HANGAR),
+disks and the BYCKR test image are on HANGAR),
 the shared clone
 `~/Developer/AnvilTargets/git/MESAIL` (a full clone; never `git gc` or
 `git worktree prune` it), worktrees
@@ -50,7 +50,7 @@ wave run at the same time.
    package owner does this; architecture reviews it). `kit-sync.sh` then
    copies both files into each app, runs `go mod tidy` and `go mod vendor`
    there, so each app keeps only the modules its packages use, vendored for
-   Tachyon's offline build (TY1368); `--check` rebuilds in a temporary
+   YCKR's offline build (TY1368); `--check` rebuilds in a temporary
    copy and compares everything, `vendor/` included. App-owned packages in
    `server/packages/` (such as directory's `dnscheck`) stay untouched and
    use outside modules only through `kit/go.mod`.
@@ -59,33 +59,33 @@ wave run at the same time.
    the same commit and tells the coordinator, because other slices code
    against it.
 4. **Code against interfaces, fake at the boundary.** Until a dependency
-   slice lands, test with a fake of its contract (`// @Fake` fields in Yon
+   slice lands, test with a fake of its contract (`// @Fake` fields in KYCKR
    tests, a fake `oidc.TokenVerifier`, a fake HTTP client). Never wait idle.
 5. **Code rules.** The Junior Software Engineer rules in `~/.claude/CLAUDE.md`
    apply (one type per file named after it, cohesive functions, no magic
    values, no comments, typed models, CRAP at most 15). In Go, the
    `if err != nil { return ..., err }` pattern counts as Rust's `?`.
-   Tachyon enforces most of them for role files (`TY13xx`).
-6. **Markers.** Only Tachyon's `// @Name` comment markers, with an ASCII `@`.
-7. **Tachyon and FYLO versions.** `ty` 26.46.02 and `fylo` 26.45.07 only
-   (`scripts/gates.sh` checks `ty`). Pinned binaries on Falcos-Mini-2:
+   YCKR enforces most of them for role files (`TY13xx`).
+6. **Markers.** Only YCKR's `// @Name` comment markers, with an ASCII `@`.
+7. **YCKR and BYCKR versions.** `yckr --k` 26.46.02 and `byckr` 26.45.07 only
+   (`scripts/gates.sh` checks `yckr --k`). Pinned binaries on Falcos-Mini-2:
    `~/Developer/Tools/tachyon-26.46.02/ty` and
    `~/Developer/Tools/fylo-26.45.07/fylo`.
 8. **Heavy jobs** run as
    `MAC_HEAVY_COORDINATOR=caduceus-build mac-heavy --owner <slice> -- ...`
    (Mesail's own lock root, `~/Library/Caches/mac-locks/caduceus-build`,
-   4 slots, since 2026-11-11; `tachyon-build` belongs to the TACHYON
+   4 slots, since 2026-11-11; `tachyon-build` belongs to the YCKR
    coordinator). Docker and VM jobs use the root `mesail-docker`
    (`TACHYON_LOCK_ROOT=~/Library/Caches/mac-locks/mesail-docker`).
-8a. **Tac setups.** Every `@HTTPClient` needs a setup in
+8a. **KWYCKR setups.** Every `@HTTPClient` needs a setup in
    `client/setups/`. A web slice owns the setups whose names start with
    the same prefixes as its remotes and services (listed under each F
    slice).
-8b. **Thin role files, workflows in plain Go.** `ty bundle` and `ty start`
+8b. **Thin role files, workflows in plain Go.** `yckr --k bundle` and `yckr --k start`
    enforce TY1314 strictly: every `if err != nil` in a public method of a
    role file (controller, service, store, worker) counts as a decision, so
-   a Yon app with multi-step logic does not bundle (found by slices I1 and
-   A1). So every Yon slice puts its workflows in its own plain-Go package
+   a KYCKR app with multi-step logic does not bundle (found by slices I1 and
+   A1). So every KYCKR slice puts its workflows in its own plain-Go package
    `kit/<service>/` (for example `kit/messaging`), copied only into its own
    app by `scripts/kit-sync.sh`, tested with `go test`, and held to the
    CRAP limit by the gate. **Or** it lives in app-local plain-Go packages
@@ -96,16 +96,16 @@ wave run at the same time.
    such package, exactly as on `kit/`, so both places get the same checks.
    Code that a second app needs moves to `kit/`. Role files stay thin: a public method makes one
    call into that package and returns; a private helper holds at most one
-   decision. The package talks to FYLO, HTTP clients and the clock through
+   decision. The package talks to BYCKR, HTTP clients and the clock through
    small Go interfaces that the role files fill in, so it is testable
-   without Tachyon. Design this way from the start (wave 2 slices M3, R1,
+   without YCKR. Design this way from the start (wave 2 slices M3, R1,
    N1 included).
-9. **FYLO on a slow network disk (every FYLO-owning slice).** In
+9. **BYCKR on a slow network disk (every BYCKR-owning slice).** In
    production on kestrel, live roots in Lambda form are on ATLAS (the
    user, 2026-11-21: "Mesail production data will live on ATLAS"), where a write
    takes about 109 ms with stalls up to 11 s (ADR 0004 section 4). The dev
    host's data disk was on ATLAS too until 2026-11-21; it is on HANGAR now,
-   but the limits below stay, because they protect production. So: at most 25 FYLO writes and 20 seconds of work
+   but the limits below stay, because they protect production. So: at most 25 BYCKR writes and 20 seconds of work
    per request or job call (answer `more: true`; the trigger calls again
    within its tick, EVENTS.md section 4 item 5); every write idempotent; slow work through the outbox; callers
    use a 30 s timeout and at most 3 retries with backoff. **Services on the
@@ -116,9 +116,9 @@ wave run at the same time.
    calls again at once (decided 2026-11-12 in K3 as 10 writes and 3
    seconds; lowered 2026-11-14 in K6, whose repeat calls kept the removal
    job busy so often that K2's 2 second sign-in failed).
-10. **Collection names.** Build every FYLO collection name with
+10. **Collection names.** Build every BYCKR collection name with
    `kit/collections` (`CollectionName{}.ForDomain` or `.ForDomainMonth`).
-   FYLO accepts only lowercase letters, digits and `-`; the domain becomes a
+   BYCKR accepts only lowercase letters, digits and `-`; the domain becomes a
    16-character hex key (DOMAIN.md, "The domain key"). Add `collections` to
    your `server/packages/kit.list`.
 11. **The domain is the tenant.** Every store method takes the `domainId`
@@ -126,21 +126,21 @@ wave run at the same time.
    the Mesail access token since ADR 0005; before Wave 3's L5, the Keycloak
    realm name). Chat data never crosses a domain. Email
    crosses domains freely. See SPEC section 2 and DOMAIN.md invariant 1.
-12. **FYLO roots for dev and test.** On this Mac, a test FYLO root lives in
+12. **BYCKR roots for dev and test.** On this Mac, a test BYCKR root lives in
     the shared APFS disk image on the HANGAR SSD (on ATLAS until slice K25;
     ATLAS holds production data only), in your own folder:
     `~/Developer/AtlasFylo/mesail/slice-<slice id>/` (for example
     `slice-m3/`). Never put a root on `/Volumes/ATLAS` or `/Volumes/HAVEN`
-    directly (SMB; FYLO refuses it), and never detach the image: other
+    directly (SMB; BYCKR refuses it), and never detach the image: other
     sessions share it. If it is not attached, attach it (Bash sandbox off):
     `diskutil image attach --mountOptions nobrowse --mountPoint ~/Developer/AtlasFylo/mesail /Volumes/HANGAR/mesail-test/mesail-fylo-test.sparsebundle`.
-    **How `ty test` finds the root** (agreed with slice C1): no `datasource`
+    **How `yckr --k test` finds the root** (agreed with slice C1): no `datasource`
     in the committed `server/application.json`; a committed
     `apps/<app>/.env.example` shows the format, and a local, ignored
     `apps/<app>/.env` holds
-    `YON_DATASOURCE_DRIVER=fylo` and
-    `YON_DATASOURCE_URL=fylo:///Users/<you>/Developer/AtlasFylo/mesail/slice-<id>/<app>`.
-    `ty` reads only the app folder's `.env` (not the process environment,
+    `YON_DATASOURCE_DRIVER=byckr` and
+    `YON_DATASOURCE_URL=byckr:///Users/<you>/Developer/AtlasFylo/mesail/slice-<id>/<app>`.
+    `yckr --k` reads only the app folder's `.env` (not the process environment,
     and a value in `application.json` cannot be overridden), and stops with
     TY2160 when the folder does not exist, so `scripts/gates.sh` (C1)
     creates the folder and the `.env` when they are missing.
@@ -148,7 +148,7 @@ wave run at the same time.
     root on EFS: `/mnt/data/<service>/<domain>/`, one function per
     (service, domain) (ADR 0004 section 4).
 13. **Scheduled work.** A `@Schedule` worker gets no injected providers in
-    TACHYON 26.46.02, so it only triggers: it fetches a service token for
+    YCKR 26.46.02, so it only triggers: it fetches a service token for
     the domain it works on (`kit/oidc`, slice I1; EVENTS.md section 4) and
     POSTs to its own `@Allow(Service)` route
     (`/outbox/relay` or `/jobs/<job>`), where the work runs with injected
@@ -160,7 +160,7 @@ wave run at the same time.
     `tac.css` (inside `@layer utilities`) for layout and breakpoints, no
     hard-coded colors, no other CSS framework, no JavaScript of our own.
     The DuVay files in `apps/<app>/client/shared/vendor/duvay/` are produced
-    by `scripts/vendor/duvay.sh`; never edit them by hand. A Tac slice's
+    by `scripts/vendor/duvay.sh`; never edit them by hand. A KWYCKR slice's
     gate also runs `scripts/ci/no-tailwind.sh` and the responsive test in
     `tests/responsive/` (320 to 2560 px, 44 px touch targets, safe areas,
     RTL, reduced motion)
@@ -168,43 +168,43 @@ wave run at the same time.
 15. **UX.** The screens, states and copy come from `docs/mesail/ux/**`
     (owned by the `mesail-ux` session). Frontend slices follow it and do not
     edit it.
-16. **TACHYON 26.46.02 facts every Yon slice follows** (found by slices M3
+16. **YCKR 26.46.02 facts every KYCKR slice follows** (found by slices M3
     and R1, 2026-11-11):
-    - **Outgoing HTTP without keep-alive.** TACHYON's Go prelude sends
+    - **Outgoing HTTP without keep-alive.** YCKR's Go prelude sends
       every outgoing request, loopback included, through its egress guard,
       and for plain HTTP the guard keeps piping a kept-alive connection to
       the first target it saw. Go reuses idle connections for any host, so
-      a later request can reach the wrong service. Until TACHYON fixes it,
+      a later request can reach the wrong service. Until YCKR fixes it,
       every Mesail HTTP client uses `kit/transport`'s
       `SingleUseTransport{}.Client(timeout)` (a clone of the default
       transport with keep-alives off; the proxy setting stays). Add
       `transport` to your `kit.list`.
     - **Request-body fields without `,omitempty` are required** under
-      `ty start` (`400 "body.<field> is required"`); `ty test` does not
+      `yckr --k start` (`400 "body.<field> is required"`); `yckr --k test` does not
       catch it. Optional fields get `,omitempty`.
     - **`@HandlesError` parameter types and `@FromBody` types are
       package-main types** (in `server/models/` or `server/shared/`). A
-      kit or app-package type passes `ty test` but fails `ty start` and
-      `ty bundle`.
+      kit or app-package type passes `yckr --k test` but fails `yckr --k start` and
+      `yckr --k bundle`.
     - **Error types go in `server/shared/`**, not `server/errors/`:
       identity providers and workers compile without `server/errors/`.
     - **Path variables match `[a-z0-9_]`** (TY2015).
     - **A public role-file method that is called only through a Go
-      interface fails TY1333** in `ty bundle`: keep stores in plain Go and
+      interface fails TY1333** in `yckr --k bundle`: keep stores in plain Go and
       pass the `DataSource` in (rule 8b).
-    - **A missing or forged token gets TACHYON's own plain-text `401`**
+    - **A missing or forged token gets YCKR's own plain-text `401`**
       ("Sign in to call this route."), not an `ApiError` body (CONTRACTS.md
       "Conventions").
     `scripts/gates.sh` bundles every app and starts every server app, so
     most of these fail the gate rather than production.
-17. **Operator settings accept text.** TACHYON 26.46.02 passes an
-    environment override to a Yon setting as a JSON string (`"true"`,
+17. **Operator settings accept text.** YCKR 26.46.02 passes an
+    environment override to a KYCKR setting as a JSON string (`"true"`,
     `"60"`), whatever the setting's type. So every setting that
     `docs/mesail/OPERATIONS.md` lists, or that an operator may set from an
     env file, is read by a settings reader that accepts both the JSON
     value and its text form (`true` and `"true"`, `60` and `"60"`), and
     refuses any other text at start with a clear message (decided
-    2026-11-11, from slice OP1; a TACHYON request asks for typed
+    2026-11-11, from slice OP1; a YCKR request asks for typed
     overrides).
 18. **Thin controllers and numbered errors** (the owner's rule of
     2026-11-12, ADR 0009). A controller route method has exactly one
@@ -218,16 +218,16 @@ wave run at the same time.
     `@ErrorHandler` with `kit/apierrors`. New code follows this rule from
     the day E0 merges; existing apps change in Wave 7.
 19. **Client layers** (checked 2026-11-12 for the owner; no behavior
-    change). In the Tac apps a page holds only components, a component
+    change). In the KWYCKR apps a page holds only components, a component
     holds only `tac.html` and `tac.css`, its view reaches only client
     services by name, and only services hold remotes (`client/remotes/`,
-    `@HTTPClient`). TACHYON enforces most of it: a page with anything but
+    `@HTTPClient`). YCKR enforces most of it: a page with anything but
     component tags fails with TY1309 (ADR 0029), a script beside a
     component fails with TY1310 (ADR 0030), a view resolves names only
     against `client/services`, and dependencies point down (TY1327, ADR
     0069: a remote may not need a service). Mesail adds: never set
     `tac.dependencies.check` to `false` (it turns TY1327 off), and a
-    component view uses TACHYON's control tags (`if`, `for`, `switch`)
+    component view uses YCKR's control tags (`if`, `for`, `switch`)
     only on a value the service gives by name: no `? :` and no
     computation in the view; a service field such as `row.ariaCurrent`
     holds the result. Slice E10 adds the check.
@@ -237,18 +237,18 @@ wave run at the same time.
 Every slice runs, in its worktree, before it merges:
 
 ```sh
-scripts/gates.sh --app <each app it owns>   # versions, doctor, gofmt, kit sync, every Go module outside apps/ (gofmt, vet, test, CRAP), ty migrate check, ty test --coverage, ty bundle, ty start
+scripts/gates.sh --app <each app it owns>   # versions, doctor, gofmt, kit sync, every Go module outside apps/ (gofmt, vet, test, CRAP), yckr --k migrate check, yckr --k test --coverage, yckr --k bundle, yckr --k start
 ```
 
 plus, when it owns a `kit/` package, `cd kit && go test ./<package>/...`,
 and its named blackbox tests against the services started natively (see
 below) once `scripts/native/run-all.sh` exists (slice P1); until then, the
 compile check is enough.
-`ty test --coverage` fails when a public method has no test (TY2022).
+`yckr --k test --coverage` fails when a public method has no test (TY2022).
 
-**Large real-FYLO size tests under memory pressure** (decided
+**Large real-BYCKR size tests under memory pressure** (decided
 2026-11-12, from K1; until K10): the tests that write documents near the
-512 KiB cap (in `search` and other apps) can fail with "Yon managed
+512 KiB cap (in `search` and other apps) can fail with "KYCKR managed
 resource operation failed" when the Mac is short of memory. When such a
 test fails while the run's `mac-memory.log` shows swap above 6 GiB, rerun
 that test file alone once and write both results in the report. A failure
@@ -260,10 +260,10 @@ commit you will push (after the rebase), wait for the result, and push only
 when that run's log shows `rc=0` for that commit's SHA. Never push while a
 gate is still running or after a gate of an older commit.
 
-**A slice is done only when its app builds and starts.** `ty test` does not
-apply every build rule (TY1314 is enforced by `ty bundle` and `ty start`).
-So every slice, server-only apps included, also runs `ty bundle apps/<app>`
-and starts the app with `ty start` against its test FYLO root, and checks
+**A slice is done only when its app builds and starts.** `yckr --k test` does not
+apply every build rule (TY1314 is enforced by `yckr --k bundle` and `yckr --k start`).
+So every slice, server-only apps included, also runs `yckr --k bundle apps/<app>`
+and starts the app with `yckr --k start` against its test BYCKR root, and checks
 that `GET /api/v1/<service>/health` answers `200`. Slice C1 adds this step
 to `scripts/gates.sh` for every app; until it lands, run it by hand and
 name it in the report.
@@ -284,9 +284,9 @@ runs `scripts/gates.sh --shared-only` before it merges. Slice C1 owns the
 script change.
 
 **Everything in a slice gate runs natively on macOS. No VM.** That means
-`ty test`, `ty bundle`, `ty start`, `go test`, and the blackbox tests
-against services started with `ty start` on this Mac behind the native dev
-router. FYLO roots go in `~/Developer/AtlasFylo/mesail/slice-<id>/`.
+`yckr --k test`, `yckr --k bundle`, `yckr --k start`, `go test`, and the blackbox tests
+against services started with `yckr --k start` on this Mac behind the native dev
+router. BYCKR roots go in `~/Developer/AtlasFylo/mesail/slice-<id>/`.
 When a test needs a real Keycloak token, use Keycloak running natively on
 macOS (the `mesail-keycloak` session documents how). Fakes at the boundary
 (rule 4) are preferred for unit tests.
@@ -374,7 +374,7 @@ C1, not before each slice merge.
   (upserted from the caller's token on each request and from Keycloak
   admin events), addresses and aliases, `POST /directory/recipients/resolve`
   with the kinds `member`, `channel`, `otherDomain` and `external`
-  (SPEC AC-CP-1, AC-CP-2, AC-ID-2), member search inside the caller's domain. FYLO store per DOMAIN.md.
+  (SPEC AC-CP-1, AC-CP-2, AC-ID-2), member search inside the caller's domain. BYCKR store per DOMAIN.md.
   Publishes `member.upserted`.
 - **Depends on:** I1 for real tokens, I2 for publishing (fake both until
   they land).
@@ -421,7 +421,7 @@ C1, not before each slice merge.
   (AC-DM-3, 4), direct-to-MX and relay adapters, the internal hand-off
   to `mail-in` for recipients in another hosted domain (ADR 0004 section
   2; never SMTP to itself), the `email.delivery.changed` event. Note: a
-  confined Tachyon handler cannot open raw SMTP sockets (TACHYON ADR 0113),
+  confined YCKR handler cannot open raw SMTP sockets (TACHYON ADR 0113),
   so remote delivery goes through a relay adapter or the SMTP edge. Reads the CADUCEUS JS queue
   (`background/OutboundQueueWorker.ts` at 4ef82f72).
 - **Depends on:** I2, A1 (attachment bytes).
@@ -478,11 +478,11 @@ C1, not before each slice merge.
   `mesail-keycloak`), `docker-compose.yml`, `.dockerignore`, `.env.example`,
   new `deploy/lambda/**`, `deploy/floci/**`, `deploy/router/**`,
   `scripts/floci/**` and `scripts/native/**` (never `deploy/keycloak/**`).
-- **Builds:** one Lambda container image per Yon app (arm64, Ubuntu 24.04
-  base because `fylo` needs glibc 2.39, AWS Lambda Web Adapter, `ty start`,
+- **Builds:** one Lambda container image per KYCKR app (arm64, Ubuntu 24.04
+  base because `byckr` needs glibc 2.39, AWS Lambda Web Adapter, `yckr --k start`,
   the Go toolchain that built the handlers, an entrypoint that writes the
-  app's `.env` (`YON_DATASOURCE_URL=fylo:///mnt/data/<service>/<domain>`)
-  from the function's environment because `ty` reads the root only from
+  app's `.env` (`YON_DATASOURCE_URL=byckr:///mnt/data/<service>/<domain>`)
+  from the function's environment because `yckr --k` reads the root only from
   `.env` and Floci ignores the access point root folder), one function per
   (service, domain) with reserved concurrency 1, a router that picks the
   function by path prefix and domain and queues calls to a busy function
@@ -490,29 +490,29 @@ C1, not before each slice merge.
   (Lambda cannot hold connections), live roots on the ATLAS-backed EFS
   volumes (the owner's decision), Lambda timeouts of 120 s (60 s since
   K8), an entrypoint
-  that clears a stale FYLO write lock only when no writer is alive (ADR
-  0004 section 4) and logs it, `fylo pack` snapshots to ATLAS before every
+  that clears a stale BYCKR write lock only when no writer is alive (ADR
+  0004 section 4) and logs it, `byckr pack` snapshots to ATLAS before every
   deploy, the Floci description that runs every service in
   the `mesail` Lima VM (built by the `mesail-devhost` session), the
   path-routing front (API Gateway in Floci and AWS), static hosting for the
-  Tac apps, seeded realms `example.com`, `example.org` (a second hosted
+  KWYCKR apps, seeded realms `example.com`, `example.org` (a second hosted
   domain) and `partner.test`, and `scripts/floci/run-all.sh` for the
   end-to-end integration run in Floci. **First**, the native path that every
-  slice gate uses: `scripts/native/run-all.sh` starts every Yon app that
-  exists with `ty start` on this Mac (FYLO roots under
-  `~/Developer/AtlasFylo/mesail/slice-<id>/`), the static Tac apps, and a
+  slice gate uses: `scripts/native/run-all.sh` starts every KYCKR app that
+  exists with `yckr --k start` on this Mac (BYCKR roots under
+  `~/Developer/AtlasFylo/mesail/slice-<id>/`), the static KWYCKR apps, and a
   small native dev router on one origin that routes `/api/v1/<service>/`
   by prefix (a plain Go program in `deploy/router/`), and prints the
   `MESAIL_BASE_URL` for the blackbox tests. Deliver the native path before
   the Floci path. The
   deployment to kestrel through PaaS (like FitNest) comes later.
 - **Depends on:** `mesail-devhost` (the VM), `mesail-keycloak` (Keycloak
-  stages), `mesail-serverless` (the FYLO-on-EFS findings).
+  stages), `mesail-serverless` (the BYCKR-on-EFS findings).
 
 ### C1. Local CI
 - **Owns:** `.github/workflows/**`, `scripts/gates.sh`, new `scripts/ci/**`.
 - **Builds:** workflows that run `scripts/gates.sh` for every app on pinned
-  runner images (no `*-latest`), with pinned `ty` and `fylo` downloads and
+  runner images (no `*-latest`), with pinned `yckr --k` and `byckr` downloads and
   checksum checks; a nightly blackbox run against the compose stack.
 - **Depends on:** P1 for the blackbox job.
 
@@ -532,7 +532,7 @@ C1, not before each slice merge.
 
 ### R1. Realtime and presence
 - **Owns:** `apps/realtime/**` (except kit copies), new `edge/realtime/**`
-  (a plain-Go connection gateway with its own module: a Yon
+  (a plain-Go connection gateway with its own module: a KYCKR
   `@SocketRoute` holds at most 32 connections and nothing can push into it,
   TACHYON ADR 0060; design in `slice-r1-design.md`), and `kit/realtime`.
 - **Builds:** `realtime` as one small long-running container in the first
@@ -554,7 +554,7 @@ C1, not before each slice merge.
 - **Builds:** AC-PN-2..4: notification records, in-app delivery through
   `realtime`, mute, the email summary (via `email.send.requested`). The Web
   Push sender (`kit/webpush`, VAPID keys from the secret store); the
-  browser side comes with slice N2 (Wave 3b) once Mesail uses a TACHYON
+  browser side comes with slice N2 (Wave 3b) once Mesail uses a YCKR
   release with the push client (TACHYON ADR 0118).
 - **Depends on:** I2, M3 events, M2 contract.
 
@@ -627,7 +627,7 @@ an earlier slice text in this file says "realm of the domain",
 | `kit/addresses` (new) | Prefix rules, login parsing (prefix or address), address normalization, the role names (SPEC AC-ID-11). Used by identity, directory, mail-in, messaging. |
 | `apps/identity` | Sign-in by prefix or address, the person lookup, Mesail token issuing, `GET /jwks`, `POST /service-token`, `POST /session/domain`, membership check on refresh, `mustChangePassword`, account routes in the realm `mesail`. |
 | `apps/directory` | `people` and `local-parts`, member admin routes, person routes, the AC-ID-13 check, default domain, Keycloak users through `mesail-directory`; no realm creation (`packages/keycloak` realm template code and `RealmService` go away); prefix check on aliases and channel addresses; `member.upserted` with `removed`. |
-| Every Yon app | `application.json` `oidc` block (issuer, `jwks`, `servicetokens`; no `keycloak`), the kit copy of `oidc`, test token setups (`Domain` field), install-wide calls with `oidc.InstallWide`. |
+| Every KYCKR app | `application.json` `oidc` block (issuer, `jwks`, `servicetokens`; no `keycloak`), the kit copy of `oidc`, test token setups (`Domain` field), install-wide calls with `oidc.InstallWide`. |
 | `kit/realtime`, `kit/channels`, `kit/mailin`, `kit/mailout` | `OidcTokenChecker` reads the `domain` claim; `"mesail-operators"` becomes `oidc.InstallWide`. |
 | P1 (`deploy/floci/**`, `deploy/lambda/**`, `deploy/router/**`, `scripts/floci/**`, `scripts/native/**`, `.env.example`) | `stack.json` `keycloak.domains` and `testUsers` become people with memberships; the signing key and the service secret in `generatedSecrets`; `rewrite-config.sh` rewrites `issuer`, `jwks` and `servicetokens` to `identity`'s URL; `tokens.sh` gets tokens from `identity`'s sign-in, not from Keycloak; `keycloak.sh` checks the realm `mesail`; dev seed adds memberships. |
 | `apps/web` | Sign-in field "Username or email address"; no domain guessing (`SessionRealmService` goes away); one `Session` per tab; domain switcher from `Session.domains`; `mustChangePassword` screen; default domain in settings. |
@@ -700,7 +700,7 @@ an earlier slice text in this file says "realm of the domain",
   realm import), and the directory's dev seed (L3, P1's people list) uses
   the same ids, so a Keycloak that is re-created for a run keeps every
   `sub` and the tests' member ids still match (CONTRACTS "identity", a
-  Keycloak user without a person). A fresh FYLO root per Floci run stays
+  Keycloak user without a person). A fresh BYCKR root per Floci run stays
   allowed, but is not needed for this.
 
 ### L3. Directory: people and members (D1's successor)
@@ -727,7 +727,7 @@ an earlier slice text in this file says "realm of the domain",
   listed there, `GET /jwks`, `POST /service-token`, `POST
   /session/domain`, the membership check on refresh, `mustChangePassword`,
   the account routes in the realm `mesail`; `names.words` for the JWK
-  names. Settings `identity.issuer` (not `token.issuer`: `ty` refuses an
+  names. Settings `identity.issuer` (not `token.issuer`: `yckr --k` refuses an
   `application.json` key named `token`, TY2010) and the env names in
   CONTRACTS.
 - **Depends on:** L1; L3's `GET /people/{personId}` (fake until it lands);
@@ -828,7 +828,7 @@ an earlier slice text in this file says "realm of the domain",
     dev host; K3's series stopped): **K8**. Floci series are not reliable
     until K8 finds the store outage's cause.
 15. ~~K9~~ dropped (ADR 0011).
-16. After K8 and the next TACHYON release (the owner approves it): **K10**.
+16. After K8 and the next YCKR release (the owner approves it): **K10**.
 
 ### K5. Channel events without reader lists (messaging's, realtime's and notify's owners, one session)
 Found by K1 (2026-11-12): `memberIds` in a channel message's events lists
@@ -850,8 +850,8 @@ limit and no owner question.
   only; a direct conversation refuses a 101st member participant (`400
   invalid_request`, field `recipients`).
 - **Done when** (changed 2026-11-12: seeding 10,000 participants in real
-  FYLO takes about 100 seconds, over `ty test`'s fixed 30 seconds per file):
-  - a real-FYLO `ty test` in `apps/messaging` with a channel of 1,000
+  BYCKR takes about 100 seconds, over `yckr --k test`'s fixed 30 seconds per file):
+  - a real-BYCKR `yckr --k test` in `apps/messaging` with a channel of 1,000
     members: a post with a mention, an edit and a reaction; the message,
     conversation and reaction documents stay under 512 KiB and the staged
     events have empty `memberIds`;
@@ -882,7 +882,7 @@ copies, so `messaging` does not need the list. No owner question.
   participants of a channel on the post path. Direct conversations keep
   reading their participants (at most 100).
 - **Depends on:** K5 merged (both change `messaging`'s posting).
-- **Done when:** a real-FYLO measurement shows a post's reads do not grow
+- **Done when:** a real-BYCKR measurement shows a post's reads do not grow
   with the channel's size (the same number of reads at 100 and at 1,000
   members); a post in a 1,000-member channel answers in under 1 second in
   that test; mentions and notifications still work; gates pass.
@@ -899,10 +899,10 @@ question.
   type and key on the same document, with the union of subscribers;
   `message.deleted` dropping waiting `message.edited` of that message; a
   refusal (`503`) when staging would pass the document's 512 KiB cap.
-- **Done when** (changed 2026-11-12: TACHYON 26.46.02 runs each `ty test`
-  file as one call with a fixed 30 second deadline, and one real-FYLO edit
+- **Done when** (changed 2026-11-12: YCKR 26.46.02 runs each `yckr --k test`
+  file as one call with a fixed 30 second deadline, and one real-BYCKR edit
   takes about 30 ms, so 1,000 edits cannot fit):
-  - a real-FYLO `ty test` in `apps/messaging` edits one message 300 times
+  - a real-BYCKR `yckr --k test` in `apps/messaging` edits one message 300 times
     with a 4 KB body while `search` is down (1.2 MB of bodies, so without
     K4 the document would pass the cap after about 120 edits); the
     message document stays under 512 KiB with one waiting
@@ -950,7 +950,7 @@ longer than SPEC AC-ID-4's 60 seconds.
 - **Merge bar** (decided 2026-11-12, after run 1 of 10 failed for causes
   outside K3; findings in `slice-k3-floci-findings.md`):
   1. Before the series, wait until no domain is `removing` in the dev
-     host's FYLO data (the two 200-member test domains from attempt 1 and
+     host's BYCKR data (the two 200-member test domains from attempt 1 and
      run 0); do not remove dev host volumes. Start the series warm: every
      function answers its health route and one sign-in has passed.
   2. The K3 test has passed once (run 0, 497fde5, the same product code as
@@ -984,10 +984,10 @@ longer than SPEC AC-ID-4's 60 seconds.
      K3's parts worked as designed (no queue wait, one retry). The K2
      check of 10 runs in a row moves to K8's done-when.
 
-### K8. Store outage on Floci: one FYLO process per root (directory's and messaging's owners, with the deploy files and TACHYON)
+### K8. Store outage on Floci: one BYCKR process per root (directory's and messaging's owners, with the deploy files and YCKR)
 Found by K3 (2026-11-12, run 2): from 07:29:31 to 07:29:43 UTC every
 `directory` call answered `503` "the directory store is not available"
-(`DirectoryErrorHandler.Store`, a `YonResourceError` from TACHYON's FYLO
+(`DirectoryErrorHandler.Store`, a `YonResourceError` from YCKR's BYCKR
 datasource). A `POST /members` hung 8.5 seconds first, then every call
 failed in about 7 ms, and `directory` recovered at 07:29:44. The load was
 15, and the dev host supervisor logged nothing. The same message was seen
@@ -998,45 +998,45 @@ Run 3 (07:40:36-07:41:23 UTC, about 47 seconds, load 6 to 13) was wider:
 `messaging` ("the message store is not available", 19 calls) failed at the
 same time, mostly on writes, while reads kept answering `200`. Ruled out
 by K3: function restarts, guest kernel I/O errors, host NFS messages, a
-full disk (the data disk was 1% used). So K8 covers every FYLO-owning
+full disk (the data disk was 1% used). So K8 covers every BYCKR-owning
 service, not only `directory`.
-**FYLO's report** (2026-11-12, FYLO coordinator's notes
+**BYCKR's report** (2026-11-12, BYCKR coordinator's notes
 `mesail-store-outage-report.md`; probes in
 `~/Library/Logs/local/FYLO/mesail-store-outage/`):
 - K3's index-size lead is ruled out: index files may grow to 256 MiB;
-  FYLO's 1 MiB limit is only for one request line on standard input.
-  FYLO measured 3.4 MB index files with no errors.
-- Likely cause, not yet proven on the dev host: every `fylo exec --loop`
+  BYCKR's 1 MiB limit is only for one request line on standard input.
+  BYCKR measured 3.4 MB index files with no errors.
+- Likely cause, not yet proven on the dev host: every `byckr exec --loop`
   takes the root's exclusive lease on its first request and keeps it until
-  the process exits (FYLO ADR 0003). In Floci each container of a function
-  runs its own `ty start` and its own loop on `/mnt/data/<service>`. When a
+  the process exits (BYCKR ADR 0003). In Floci each container of a function
+  runs its own `yckr --k start` and its own loop on `/mnt/data/<service>`. When a
   second container of the same function runs (a replacement after a
   timeout, an old container still alive after a redeploy, or a scale-out),
-  its FYLO answers `EROOTLOCKED` in about 0.1 ms to every call until the
-  first container's process exits. TACHYON reports that as "FYLO operation
+  its BYCKR answers `EROOTLOCKED` in about 0.1 ms to every call until the
+  first container's process exits. YCKR reports that as "BYCKR operation
   failed (EROOTLOCKED)" (diagnostic 2160), and Mesail answers `503`. That
   matches the router log: one slow call (8.5, 5.5 and 6.8 seconds, a cold
   start), then fast `503`s.
 **Decision (architecture, 2026-11-12; no owner question):** Mesail keeps
-its design, one live process per FYLO root (ADR 0004 section 4: one
+its design, one live process per BYCKR root (ADR 0004 section 4: one
 function per root with reserved concurrency 1), and makes Floci keep it:
-fix option (a). TACHYON is asked for option (b) as a second line of
-defence. Option (c), FYLO releasing the lease after each request, is the
-FYLO owner's design choice; Mesail does not need it.
+fix option (a). YCKR is asked for option (b) as a second line of
+defence. Option (c), BYCKR releasing the lease after each request, is the
+BYCKR owner's design choice; Mesail does not need it.
 - **Owns:** `apps/directory` and `apps/messaging` store error handling
   (with their owners); for this change only, the parts of
   `deploy/floci/**` and `deploy/lambda/**` that create, replace and stop
   function containers and set their timeouts (OP2 owns `deploy/**`:
-  coordinate if OP2 is running); any TACHYON gap goes through the
+  coordinate if OP2 is running); any YCKR gap goes through the
   coordinator.
 - **Builds:**
   - **Prove it first** on the dev host: during an outage, `docker ps`
     shows two `floci-aws-mesail-<service>-*` containers of one function,
-    Floci's log is kept through the window, and the FYLO error behind each
+    Floci's log is kept through the window, and the BYCKR error behind each
     `503` is `EROOTLOCKED` (through `YonLog` below, or a direct probe of
     the datasource error). Write the proof in the findings note.
-  - **Fix (a), one container per FYLO root at any time, in Floci:**
-    - every FYLO-owning function's timeout in `stack.json` is 60 seconds
+  - **Fix (a), one container per BYCKR root at any time, in Floci:**
+    - every BYCKR-owning function's timeout in `stack.json` is 60 seconds
       (it was 30, and 60 for `attachments`, `mail-in` and `mail-out`),
       under the router's 70 second upstream timeout
       (`MESAIL_ROUTER_TIMEOUT_SECONDS`); ADR 0004 section 4 says 60
@@ -1045,72 +1045,72 @@ FYLO owner's design choice; Mesail does not need it.
       sooner than at 120);
     - a redeploy stops the old container before the new one takes calls;
     - a deploy guard during Floci runs checks every 5 seconds for two
-      containers of one FYLO-owning function, stops the older one, and
+      containers of one BYCKR-owning function, stops the older one, and
       logs it;
-  - **Second lead, from K8 (2026-11-12): two `fylo` processes in one
+  - **Second lead, from K8 (2026-11-12): two `byckr` processes in one
     container.** K3's Floci logs show no second container in either
-    window, and Floci 2.4.0 honours reserved concurrency 1. TACHYON
+    window, and Floci 2.4.0 honours reserved concurrency 1. YCKR
     v26.46.02's data source gives each store call a 5 second deadline; when
-    it fires, the `fylo exec --loop` process is killed without a wait and
+    it fires, the `byckr exec --loop` process is killed without a wait and
     the next call starts a new one. A process stuck in a slow disk write
     (ATLAS stalls up to 10.9 seconds) cannot die until the write ends, so
     it keeps the root lease, and the new process gets `EROOTLOCKED`. That
     fits the router log (the first `503` after 5.5 to 8.5 seconds, then
-    fast `503`s, two services at once on one shared disk), and TACHYON's 2
+    fast `503`s, two services at once on one shared disk), and YCKR's 2
     second wait (its ADR 0128) does not cover a longer stall. K8 proves it
-    with a read-only guest watcher (fylo processes per container, their
+    with a read-only guest watcher (byckr processes per container, their
     state and kernel wait, the disk's in-flight counters) under K3's load.
     A controlled 10 second `fsfreeze` of the guest data disk needs the
     coordinator's OK, and only after K8 has checked that the dev host
     supervisor's write probe will not block the host for it. If proven,
-    TACHYON is asked (through the coordinator) to wait for the old `fylo`
+    YCKR is asked (through the coordinator) to wait for the old `byckr`
     process to exit, for a bounded time, before it starts a new one;
-    - `directory` and `messaging` (and every FYLO-owning service through
+    - `directory` and `messaging` (and every BYCKR-owning service through
       its store error handler) report `EROOTLOCKED` as "store busy" in
       their log, not only "store is not available", so the next outage
       names itself.
-  - **Ask TACHYON for (b)** through the coordinator: in Lambda form, use
-    FYLO's per-invocation lease (FYLO ADR 0011, a bounded wait for the
+  - **Ask YCKR for (b)** through the coordinator: in Lambda form, use
+    BYCKR's per-invocation lease (BYCKR ADR 0011, a bounded wait for the
     root) instead of one long-lived loop per container, or at least treat
     `EROOTLOCKED` as busy and wait a bounded time (about 2 seconds) before
     failing.
-    **TACHYON's answer** (TACHYON `develop` 3a1008a0e, TACHYON ADR 0128,
+    **YCKR's answer** (YCKR `develop` 3a1008a0e, TACHYON ADR 0128,
     not released yet): a failed store call writes `handler.storage_failed`
-    with the `request_id` and `TY2160` "FYLO operation failed (<code>)" to
-    `ty`'s standard error (no data, token or path); on `EROOTLOCKED` the
+    with the `request_id` and `TY2160` "BYCKR operation failed (<code>)" to
+    `yckr --k`'s standard error (no data, token or path); on `EROOTLOCKED` the
     data source retries for up to 2 seconds (10 ms, doubling to 200 ms)
-    before it fails. The per-call lease is only a plan: FYLO ADR 0011's
-    lease is a Rust library API, not in the `fylo` binary, and not approved
+    before it fails. The per-call lease is only a plan: BYCKR ADR 0011's
+    lease is a Rust library API, not in the `byckr` binary, and not approved
     for deployment. So fix (a) above is the real fix; after Mesail's
-    TACHYON pin moves, the outage names itself and short overlaps of two
+    YCKR pin moves, the outage names itself and short overlaps of two
     containers end within 2 seconds.
-  - make the cause visible first, by using TACHYON's running handler-log
-    work, not a new request: session "TACHYON: Yon handlers can write logs
+  - make the cause visible first, by using YCKR's running handler-log
+    work, not a new request: session "YCKR: KYCKR handlers can write logs
     on every answer" (branch `feat/yon-handler-logs`, 2eade57a5, its ADR
-    "Yon handlers write logs on every answer"; not merged or released
+    "KYCKR handlers write logs on every answer"; not merged or released
     yet). With it, `directory`'s store error handler calls
     `YonLog.Error("...", fields)` with what the `YonResourceError`
-    carries, and the line reaches TACHYON's run log. It does not cover two
-    parts, which the coordinator passes to TACHYON's coordinator: (1)
-    TACHYON's FYLO datasource writing its own cause (the FYLO error behind
+    carries, and the line reaches YCKR's run log. It does not cover two
+    parts, which the coordinator passes to YCKR's coordinator: (1)
+    YCKR's BYCKR datasource writing its own cause (the BYCKR error behind
     the `YonResourceError`) to the run log, because the handler sees only
     what the error carries; (2) a statement or test that the run log
     reaches the Floci function log in Lambda form (the ADR does not
-    mention Lambda). Mesail uses it after the TACHYON release that has it
+    mention Lambda). Mesail uses it after the YCKR release that has it
     and the pin move; until then, use the router, Floci and dev host logs.
-    TACHYON answered part (2) on 2026-11-12: handler log lines go only to
-    `ty`'s standard error, `deploy/lambda/start.sh` runs `exec ty start`
+    YCKR answered part (2) on 2026-11-12: handler log lines go only to
+    `yckr --k`'s standard error, `deploy/lambda/start.sh` runs `exec yckr --k start`
     with no redirect, so on real Lambda they reach CloudWatch; Floci is a
     known limit of their ADR. So K8 checks once, with Floci's logs API,
-    that a line `ty` writes to its standard error appears in the function
+    that a line `yckr --k` writes to its standard error appears in the function
     log, and writes the result in the hand-over. A successful answer has
     no `x-tachyon-request-id`, so its access line has no `request_id`;
     failures carry the id, and all lines of one call share it. K8 does not
-    ask TACHYON for the header on successful answers: the outage is
+    ask YCKR for the header on successful answers: the outage is
     failures, and the router's log gives the time of each call;
   - if the proof fails (one container only during an outage), look at the
     other causes with logs: an ATLAS write stall (ADR 0004 section 4:
-    stalls up to 11 seconds), the FYLO process restarting, or the
+    stalls up to 11 seconds), the BYCKR process restarting, or the
     datasource marking the store down after one slow call;
   - do not delete or reset the dev host's data to make runs pass before
     the cause is known.
@@ -1120,43 +1120,43 @@ FYLO owner's design choice; Mesail does not need it.
   seconds and uses it only when `directory` answers `503`; that keeps SPEC
   AC-ID-4's 60 second limit. It needs an architecture decision first.
 - **Depends on:** the dev host, so after K3's and K1's Floci runs; the
-  `YonLog` part after the TACHYON release and pin move.
+  `YonLog` part after the YCKR release and pin move.
 - **Done when:** the cause is written in the hand-over with logs; the K2
   sign-in check passes 10 runs in a row on Floci (moved here from K3; a
   failure that points at K3's parts comes back as a fix slice); and a
   1-hour Floci run under K3's sign-in load shows no "store is not
   available" answer, or the owner accepts a written limit.
-- **Merge, changed 2026-11-12:** TACHYON's fix (its `develop` ff94a61dd,
+- **Merge, changed 2026-11-12:** YCKR's fix (its `develop` ff94a61dd,
   an amendment to its ADR 0128; not released) makes the next store call
-  wait, within its own deadline, for a killed `fylo` to exit, logs
+  wait, within its own deadline, for a killed `byckr` to exit, logs
   `storage.fylo_process_stopped`, and adds the data source setting
-  `timeout` in the FYLO data source settings (milliseconds, 1,000 to
+  `timeout` in the BYCKR data source settings (milliseconds, 1,000 to
   60,000, default 5,000; first named `operationTimeoutMs`, renamed because
-  TACHYON setting keys hold only lowercase letters and digits, TY2010). The
-  Floci image installs `ty` only from a release, so the rerun needs one.
+  YCKR setting keys hold only lowercase letters and digits, TY2010). The
+  Floci image installs `yckr --k` only from a release, so the rerun needs one.
   K8 merges its own parts now (the 60 second function timeout and the
   writer guard, with the proof in the findings note); the K2 10-run check
   and the 1-hour run move to K10.
 
-### K10. Move to the next TACHYON release (a small session, after K8 and that release)
-- **Owns:** the TACHYON version and SHA-256 pins (the Floci image, the
-  native setup and CI), the FYLO-owning apps' `application.json` data
+### K10. Move to the next YCKR release (a small session, after K8 and that release)
+- **Owns:** the YCKR version and SHA-256 pins (the Floci image, the
+  native setup and CI), the BYCKR-owning apps' `application.json` data
   source settings, and their store error handlers' logging.
 - **Builds:**
-  - the pin moves to the first TACHYON release with ADR 0128 and its
+  - the pin moves to the first YCKR release with ADR 0128 and its
     amendment (ff94a61dd), after the owner approves that release;
-  - the FYLO data source setting `timeout` 15,000 for every FYLO-owning service
+  - the BYCKR data source setting `timeout` 15,000 for every BYCKR-owning service
     in Lambda form (the dev host and kestrel); native runs keep
     5,000 (decided 2026-11-12: ATLAS write stalls reach 10.9 seconds and
     cold-start writes took 9.5 and 18 seconds, so 5 seconds turns them
     into failures; a shorter deadline does not free the store sooner,
-    because the next call waits for the stuck `fylo` to exit anyway;
+    because the next call waits for the stuck `byckr` to exit anyway;
     `directory` gets the same value; so does the `realtime` container in
     the Floci stack and on kestrel, added 2026-11-14 after K7 found every
     `realtime` 503 took 5.01 to 5.08 s, the 5 second limit, during cold
     starts and disk stalls). Since the owner's approval of
-    2026-11-12, TACHYON's budget is for ALL store calls of one HTTP
-    request together (the wait for an old `fylo` and the `EROOTLOCKED`
+    2026-11-12, YCKR's budget is for ALL store calls of one HTTP
+    request together (the wait for an old `byckr` and the `EROOTLOCKED`
     wait included), not per call. Checked: 15 seconds per request is far
     under the 60 second function timeout and the router's 70 seconds. It
     is over the client's 10 second timeout, accepted: during a long stall
@@ -1169,30 +1169,30 @@ FYLO owner's design choice; Mesail does not need it.
     `OutboxDesk` and relay limits (`kit/channels`, `kit/mailin`,
     `apps/notify` `OutboxRelayService`, and any other job's own limit) and
     rule 9 itself; the sign-in path's 3 seconds stays;
-  - the store error handlers log the TACHYON storage code with `YonLog`
-    (K8's logging step). TACHYON already writes one
-    `handler.storage_failed` line to `ty`'s standard error for every
+  - the store error handlers log the YCKR storage code with `YonLog`
+    (K8's logging step). YCKR already writes one
+    `handler.storage_failed` line to `yckr --k`'s standard error for every
     failed store command (since 52145f09f, TACHYON ADR 0128), with the
     `request_id` and the diagnostic code and message (for example TY2160
-    "FYLO operation failed (EROOTLOCKED)"); since 85e0370b0 (amendment 2)
-    a deadline failure also names the FYLO operation. Mesail's `YonLog`
-    line adds what TACHYON cannot know (the service, the domain, the
+    "BYCKR operation failed (EROOTLOCKED)"); since 85e0370b0 (amendment 2)
+    a deadline failure also names the BYCKR operation. Mesail's `YonLog`
+    line adds what YCKR cannot know (the service, the domain, the
     collection and the step) and carries the same `request_id`, so the
-    two lines can be joined. FYLO's own full error text is not in
-    TACHYON's line; TACHYON has a low-priority ticket for it, not a
-    blocker (checked on TACHYON `develop` 1e9b6b57f, 2026-11-14);
+    two lines can be joined. BYCKR's own full error text is not in
+    YCKR's line; YCKR has a low-priority ticket for it, not a
+    blocker (checked on YCKR `develop` 1e9b6b57f, 2026-11-14);
   - every call of `Passkeys.create`, `get` or `offer` passes the new
-    `prfKey` argument (TACHYON develop 8777d0ed7): empty everywhere until
+    `prfKey` argument (YCKR develop 8777d0ed7): empty everywhere until
     G7 names a key for its backup slot;
-  - nothing else: the slices that wait for T1, T13 and other TACHYON
+  - nothing else: the slices that wait for T1, T13 and other YCKR
     features use them in their own changes.
 - **While K10 waits** (noted 2026-11-14: the owner chose that the next
-  TACHYON release waits for every TACHYON session, so K10 is weeks away).
+  YCKR release waits for every YCKR session, so K10 is weeks away).
   No stopgap slice:
-  - TACHYON 26.46.02 has no setting for the store limit: it is a fixed
+  - YCKR 26.46.02 has no setting for the store limit: it is a fixed
     5 seconds per store call (`OPERATION_TIMEOUT` in its `storage.rs`), so
     no Mesail change can raise it before the pin moves, and Mesail does
-    not pin an unreleased TACHYON build.
+    not pin an unreleased YCKR build.
   - The 5 second `503` answers are rare: K7's Floci run had none in 102
     `realtime` pushes; the ones seen came within about 2 minutes of a cold
     start or during a disk stall (K8).
@@ -1204,16 +1204,16 @@ FYLO owner's design choice; Mesail does not need it.
     the stopgap is in `tests/blackbox` only: the test client retries a
     `503` once after 2 seconds (after the script freeze; the owner of
     `tests/blackbox` adds it), never in the services.
-- **TACHYON's follow-up** (TACHYON `develop` 272faa1ce, commits
+- **YCKR's follow-up** (YCKR `develop` 272faa1ce, commits
   85e0370b0, dab716c14 and 272faa1ce; TACHYON ADR 0128 amendment 2; not
   released): all store calls of one handler for one answer share one
-  deadline from the first store call (the wait for an old `fylo`, the
+  deadline from the first store call (the wait for an old `byckr`, the
   lock wait and the 2 second `EROOTLOCKED` wait count); a call after the
-  deadline fails before FYLO is called; streams and sockets keep one
+  deadline fails before BYCKR is called; streams and sockets keep one
   deadline per call, and a scroll's first page keeps 30 seconds; every
-  deadline failure names the FYLO operation. Tested on Mac, Linux (with a
+  deadline failure names the BYCKR operation. Tested on Mac, Linux (with a
   frozen-disk proof) and Windows.
-- **Depends on:** K8 merged; K12 merged before the 1-hour run; the TACHYON
+- **Depends on:** K8 merged; K12 merged before the 1-hour run; the YCKR
   release approved by the owner.
 - **Done when:** gates pass on the new pin; the K2 sign-in check passes 10
   runs in a row on Floci; a 1-hour Floci run under K3's sign-in load shows
@@ -1311,9 +1311,9 @@ EVENTS.md section 4, item 6; no owner question.
   - find why `realtime` answers `503` after 5 seconds on Floci (an upstream
     container behind the router), and fix it or write the cause in the
     hand-over;
-  - `channels` cannot write its own log on Floci (a TACHYON handler-log
+  - `channels` cannot write its own log on Floci (a YCKR handler-log
     gap); if that blocks the work, report it to the coordinator as a
-    TACHYON request, not a workaround.
+    YCKR request, not a workaround.
 - **Depends on:** K4 merged (both change `kit/outbox`).
 - **Done when:** a kit test with a subscriber that waits 10 seconds shows
   `RelayDocument` returning within 3.5 seconds with that push still
@@ -1394,26 +1394,26 @@ section 7).
     `*` for its install-wide calls) instead of OAuth client credentials with
     a form body; its `MESAIL_SERVICE_TOKEN_URL` setting is replaced by the
     `servicetokens` URL. Needed before OP2 deploys the SMTP edge.
-  - **D2's 200-member test gets its own empty FYLO root** for each run (or a
+  - **D2's 200-member test gets its own empty BYCKR root** for each run (or a
     fresh domain key), so its time no longer depends on what other tests
     left behind; its deadline stays.
   - **web-admin's `DomainListServiceTest`** uses the install-wide domain `*`
     (`oidc.InstallWide`), not `mesail-operators`.
   - **`tests/responsive/IdentityFake.go`** accepts `login`, not `address`.
   - **Document size check** (DOMAIN.md "Every document stays under 512
-    KiB"): for each FYLO-owning service, find its largest possible
-    document at today's caps and add a real-FYLO test at that size; at
+    KiB"): for each BYCKR-owning service, find its largest possible
+    document at today's caps and add a real-BYCKR test at that size; at
     least `messaging`'s email `Message` (body, `blocksJson` and a staged
     `message.created` that carries the body), `search`'s index document and
     `notify`'s summary. Lower a cap where a document can pass 512 KiB, and
     tell the architect which caps changed.
-  - **`mail-in`'s `inbound-content` is split by month** (DOMAIN.md "FYLO
+  - **`mail-in`'s `inbound-content` is split by month** (DOMAIN.md "BYCKR
     layout", decided 2026-11-12): `kit/mailin` `ContentShelf` uses
     `CollectionName{}.ForDomainMonth` with the email's received month, and
     reads look in that month's collection (the content's key carries the
     month, or the reader finds it from `InboundRaw`'s received time). Each
     email's content may be up to about 2 MiB, so one collection per domain
-    would reach FYLO's 256 MiB limit after about 128 large emails. With the
+    would reach BYCKR's 256 MiB limit after about 128 large emails. With the
     mail-in owner's agreement; no data migration is needed before the first
     release.
 - **Done when:** gates pass for every touched app and module, and the
@@ -1489,7 +1489,7 @@ sending); this wave adds the payload format and the browser side.
     toggle, the suggestion (hidden for good after "Not now" or closing),
     the prompt moment, the denied state, the iPhone and iPad Home Screen
     hint, and a click that opens the first unread message.
-- **Depends on:** Mesail on a TACHYON release that has the push client
+- **Depends on:** Mesail on a YCKR release that has the push client
   (ADR 0118; not 26.46.02); Wave 3 (one login) merged for the domain
   switch.
 - **Done when:** in Chromium and Firefox on the dev stack, with no Mesail
@@ -1516,7 +1516,7 @@ AC-OF-17; CONTRACTS "messaging" (Sync), "identity" (kept devices,
 | `apps/identity` | `keepSignedIn` (Keycloak `offline_access`), `Session.kept`, `signedInAt` in the `sessionKey`, `403 access_revoked` for ended-elsewhere sessions, `DELETE /sessions`, `sessions-ended` call on the person's own password change. |
 | `apps/directory` | `people.sessionsEndedAt`, `POST /people/{personId}/sessions-ended`, set on the AC-ID-13 account actions; `PersonRecord.sessionsEndedAt`. |
 | `deploy/keycloak` | Client scope `offline_access` for `mesail-identity`; offline session idle 30 days and at most 90 days; revoking offline sessions through the admin API. |
-| `apps/web/client` | The `DeviceStore` port and its TACHYON `Store` adapter (partitions per person and domain, page rows, budget, wipe), the sync engine, the queue, "Needs your attention", offline recipient chips, offline search, the kept-device sign-in and storage of the `sessionKey`, the offline states of every screen. |
+| `apps/web/client` | The `DeviceStore` port and its YCKR `Store` adapter (partitions per person and domain, page rows, budget, wipe), the sync engine, the queue, "Needs your attention", offline recipient chips, offline search, the kept-device sign-in and storage of the `sessionKey`, the offline states of every screen. |
 | `realtime`, `channels`, `search`, `attachments`, `notify`, `web-admin` | No change. Realtime events become pokes on the client side. |
 | `docs/mesail/ux/**` | The offline states (OU). |
 | `tests/blackbox` | O0. |
@@ -1582,22 +1582,22 @@ AC-OF-17; CONTRACTS "messaging" (Sync), "identity" (kept devices,
 - **Owns:** `apps/web/client/**` files named `DeviceStore*`,
   `DevicePartition*`, `DeviceBudget*`, `DeviceWipe*` and the `Device*`
   entities and models; the kept-device parts of `Session*`.
-- **Builds:** the `DeviceStore` port and its adapter on TACHYON's `Store`
-  with the IndexedDB adapter (ADR 0006 sections 1, 6 and 9): with TACHYON
+- **Builds:** the `DeviceStore` port and its adapter on YCKR's `Store`
+  with the IndexedDB adapter (ADR 0006 sections 1, 6 and 9): with YCKR
   T1, one row per message partitioned by
   `<personId>/<domainId>/<conversationId>`, eager tables for the
   conversation list, cursors, queue and drafts, load and unload of
   partitions, `StoreWriteFailed` handling; attachments through `Blobs`
-  (T2, on TACHYON `develop` c515d1d6f, ADR 0134, not released yet; its
+  (T2, on YCKR `develop` c515d1d6f, ADR 0134, not released yet; its
   blobs are sealed through a seal hook that T6b installs next to the
-  table seal (TACHYON's answer, 2026-11-14): until then blobs are kept
+  table seal (YCKR's answer, 2026-11-14): until then blobs are kept
   plain with an empty key id, and a sealed blob that no seal can open
   fails with `unavailable`, never as plain bytes. Each read of a sealed
   blob opens the whole blob, so a 25 MiB attachment is read whole. No
-  TACHYON request is needed; O3's blob part waits for T6b) with AC-OF-2's
+  YCKR request is needed; O3's blob part waits for T6b) with AC-OF-2's
   full window;
   every table and the blob store sealed
-  with `"sealed": "whenAvailable"` (TACHYON T6b, in wave 3 with sealed
+  with `"sealed": "whenAvailable"` (YCKR T6b, in wave 3 with sealed
   tables), the warning of SPEC AC-OF-18 on the fallback event, and the
   plain-to-sealed refill when a device can seal later; `StorageSpace.persist()` and
   `estimate()` (T9), the 30-day lock, storing the kept `sessionKey`, and
@@ -1659,10 +1659,10 @@ AC-OF-17; CONTRACTS "messaging" (Sync), "identity" (kept devices,
    release comes before O3 or O4 build these parts, they use D1 at once.
 5. **Release gate** (SPEC Q16, decided "Wait for encryption"; ADR 0006
    section 9): O1 and O2 are server changes and ship as soon as they
-   merge. O3 needs TACHYON's T1, T9 and T2 (waves 1 and 2) to build, and
+   merge. O3 needs YCKR's T1, T9 and T2 (waves 1 and 2) to build, and
    sealed tables (wave 3) to finish. O3, O4 and O5 may merge earlier, but
    "Keep me signed in on this device" stays hidden and no device keeps a
-   copy until sealed tables are in a TACHYON release that Mesail uses and
+   copy until sealed tables are in a YCKR release that Mesail uses and
    O3's tables are declared sealed. Turning it on is one small last slice
    (show the box, run S15 to S17 on the dev stack in a browser and the
    macOS, Windows, Linux and Android shells).
@@ -1813,7 +1813,7 @@ except for the items below.
 - **Builds:** what an on-premise operator must provide and set: host
   disks, the resolver, the relay or direct delivery (port 25 out, reverse
   DNS), inbound port 25 and MX records, TLS certificate files and the CA,
-  NTP, secret files, Keycloak backups, FYLO `pack` backups, push on or off.
+  NTP, secret files, Keycloak backups, BYCKR `pack` backups, push on or off.
 - **Depends on:** OP2's settings names.
 - **Landed (first version, 2026-11-11):** `docs/mesail/OPERATIONS.md`, with
   the planned settings marked; OP1 and OP2 update it when they add or
@@ -1861,7 +1861,7 @@ except for the items below.
   `StoreFactory` and `kit/mailin` `BlobStoreFactory` build only the local
   adapter and take no environment; an adapter other than `local` or any
   `bucket` setting fails every file call with a message that names the
-  setting (`attachments` `[MS3513]`, `mail-in` `[MS2514]`). Yon builds the
+  setting (`attachments` `[MS3513]`, `mail-in` `[MS2514]`). KYCKR builds the
   store for each request and has no start step that can stop the app, so
   the refusal shows on the first call and on every call after it, not at
   start. The SMTP edge always uses `MESAIL_RAW_STORE_DIR` and stops at
@@ -1944,8 +1944,8 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
   output K19 added to `mesail_directory_call`), for example `seed person
   operator: 503 ... number=MS1048, retry 1 of 3`. The warning stays when
   every try fails. A retry must never hide the cause.
-- **Also builds, capture before retry** (FYLO's plan after K19, approved by
-  the FYLO Build Coordinator): when a FYLO app answers MS1048 (store over
+- **Also builds, capture before retry** (BYCKR's plan after K19, approved by
+  the BYCKR Build Coordinator): when a BYCKR app answers MS1048 (store over
   5 s) or another store-unavailable number, the scripts save the state
   BEFORE the first retry or any other call to that app:
   1. `docker compose stop` (never `rm`) the scheduler services, and at once
@@ -1959,10 +1959,10 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
      describes for the blob folder), saved as `root-after.tar`; with the
      build argument on, also the start snapshot and the trace logs from
      the stopped container with `docker cp` (see the next point);
-  3. time `fylo` on a copy of the root (made from the start snapshot when
+  3. time `byckr` on a copy of the root (made from the start snapshot when
      there is one, else from `root-after.tar`; the times name which one)
      with no time limit, in a one-shot `--rm` container from the app's
-     image (the same `fylo` binary), as uid 10001, with only the app's
+     image (the same `byckr` binary), as uid 10001, with only the app's
      `FYLO_` variables, that mounts the kept named volume
      `mesail-op8-capture` at `/mnt/data` (made once with `docker volume
      create`, on the dev host's ext4 data disk, and never removed by a
@@ -1983,52 +1983,52 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
      is written once into the new empty volume and never deleted, and the
      unpack and the delete check it first: they refuse when the volume has
      files but no marker, or a marker with another name. Start
-     `fylo` with the same command line TACHYON uses: with 26.46.02 that is
-     `fylo exec --loop --root <root> --max-request-bytes 1048576
+     `byckr` with the same command line YCKR uses: with 26.46.02 that is
+     `byckr exec --loop --root <root> --max-request-bytes 1048576
      --max-response-bytes 8388608`, with no profile, no `--exclusive-root`
-     and no key (read it again from the TACHYON source when the pin
+     and no key (read it again from the YCKR source when the pin
      changes). Time start plus handshake apart from the failed request's
      real store steps in order (for the directory seed: read `local-parts`,
      write `local-parts`, find in `people`, write `people`), and write the
-     times and fylo's stderr to `timing.txt`;
+     times and byckr's stderr to `timing.txt`;
   4. only then start the scheduler again and retry.
-  The tars stay on the Mac until FYLO says they can go, and the run log
+  The tars stay on the Mac until BYCKR says they can go, and the run log
   names the capture folder.
-- **Also builds, a fylo trace wrapper** in the Floci test image only,
+- **Also builds, a byckr trace wrapper** in the Floci test image only,
   behind a build argument that is off by default (for example
   `MESAIL_FYLO_TRACE=1`), never in an image for kestrel or production: a
-  shell wrapper in place of `fylo` (the real binary renamed) that writes
+  shell wrapper in place of `byckr` (the real binary renamed) that writes
   one line with the UTC start time, the pid and the subcommand (never the
-  arguments or the environment), then sends only fylo's stderr to
+  arguments or the environment), then sends only byckr's stderr to
   `/tmp/fylo-trace-<pid>.log` in the container (a timestamp helper on a
-  pipe is fine), and ends with `exec` into the real `fylo`, so it keeps
-  fylo's pid. stdin and stdout stay untouched (they carry the `exec --loop`
-  protocol). The `exec` is required: TACHYON stops a timed-out store call
-  with SIGKILL, and a wrapper that ran fylo as a child would die alone and
-  leave fylo holding the root. The capture copies these logs out with
+  pipe is fine), and ends with `exec` into the real `byckr`, so it keeps
+  byckr's pid. stdin and stdout stay untouched (they carry the `exec --loop`
+  protocol). The `exec` is required: YCKR stops a timed-out store call
+  with SIGKILL, and a wrapper that ran byckr as a child would die alone and
+  leave byckr holding the root. The capture copies these logs out with
   `docker cp` before the container goes away.
 - **Also builds, a start snapshot of the root** (decided 2026-11-21 after
   K20; the same build argument, test image only). K20's two Floci runs
-  showed that a copy taken after the 503 is too late: TACHYON kills `fylo`
+  showed that a copy taken after the 503 is too late: YCKR kills `byckr`
   at the 5 s limit, and the app's next store call in the SAME request
-  starts a new `fylo` at once (K20 run 2: the new process at 10:12:04, the
+  starts a new `byckr` at once (K20 run 2: the new process at 10:12:04, the
   503 at 10:12:04.57). That new process can finish the recovery before any
   script sees the 503, so the slow state is gone. So, with the build
   argument on, the container's start script, BEFORE it starts the app
-  process (so no `fylo` of this container runs yet), writes a tar of the
+  process (so no `byckr` of this container runs yet), writes a tar of the
   root and its owner files `.<root>.fylo-root-owner.lock*` to
   `/tmp/fylo-root-at-start.tar` in the container, reading only, and writes
   one line with the UTC time, the size and the seconds it took to
   `/tmp/fylo-trace-start.log`. It skips the copy, and says so in that line,
   when the root is over 200 MB. The copy costs nothing inside any store
   call, so it does not change what it measures. Two other ways were
-  refused: copying when a `fylo` start passes a few seconds copies a root
-  that the recovering `fylo` is writing (a torn copy, and the
+  refused: copying when a `byckr` start passes a few seconds copies a root
+  that the recovering `byckr` is writing (a torn copy, and the
   never-copy-while-it-writes rule of the capture); and stopping the
   container on the first MS1048 alone is too late, for the reason above
   (step 1 still does it, to keep the state after the restart and the logs).
-  If an earlier `fylo` start of the same container (a health call, an
-  outbox sweep) came before the slow call, the trace shows it, and FYLO
+  If an earlier `byckr` start of the same container (a health call, an
+  outbox sweep) came before the slow call, the trace shows it, and BYCKR
   decides whether the start snapshot is still the state the slow call saw.
 - **Also builds, a higher sign-in limit for the Floci blackbox run**
   (K20, 2026-11-21): K20's first Floci run sent 1068 sign-ins in one
@@ -2045,15 +2045,15 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
   not chosen: it slows every run, and the limit protects nothing in a
   test stack.
 - **Also owns, for these:** `scripts/floci/**` (retry, capture and the
-  sign-in limit) and the Floci test image's `fylo` install and start
+  sign-in limit) and the Floci test image's `byckr` install and start
   script (the wrapper and the start snapshot).
 - **Also done when:** a forced MS1048 (a fake answer in a script test, or
   a real one) produces the capture folder before the first retry; each
   retry is logged with its number; with the build argument on, a Floci run
-  writes one trace line per `fylo` start, each app container holds
+  writes one trace line per `byckr` start, each app container holds
   `/tmp/fylo-root-at-start.tar` whose start line comes before its first
-  `fylo` line, and a forced MS1048's capture folder holds that snapshot and
-  times `fylo` on it; a full Floci blackbox run has no router 429.
+  `byckr` line, and a forced MS1048's capture folder holds that snapshot and
+  times `byckr` on it; a full Floci blackbox run has no router 429.
 
 OP5 (an offline build bundle) is dropped: the owner decided that builds
 may download pinned parts (SPEC Q20).
@@ -2068,11 +2068,11 @@ E1; OP8 after OP7, not beside OP2.
 
 The owner's request of 2026-11-12: biometrics (Touch ID, Face ID and the
 like) as a sign-in option. SPEC S18, AC-ID-15 to AC-ID-19, Q21 and Q22;
-CONTRACTS "identity" (passkeys). TACHYON's plan (approved 2026-11-12):
+CONTRACTS "identity" (passkeys). YCKR's plan (approved 2026-11-12):
 T13 (web passkeys) in its wave 2, already started; T15 (biometric unlock)
 in its wave 3b, after the sealed tables; T14 (app passkeys) first in its
 wave 4. T15b (a run-time on/off switch for the unlock) was accepted into
-TACHYON's T15 slice (ADR 0008). The Keycloak and identity parts may be built before.
+YCKR's T15 slice (ADR 0008). The Keycloak and identity parts may be built before.
 
 ### PU. UX for passkeys (`mesail-ux` or a UX session)
 - **Owns:** `docs/mesail/ux/**`.
@@ -2122,7 +2122,7 @@ TACHYON's T15 slice (ADR 0008). The Keycloak and identity parts may be built bef
 - **Depends on:** PK1.
 
 ### PK4. Web: passkey sign-in and settings (the web app's owner)
-- **Builds:** PU's screens with TACHYON's `Passkeys` client (T13, TACHYON
+- **Builds:** PU's screens with YCKR's `Passkeys` client (T13, YCKR
   ADR 0126): `passkeys` in the web app's `tac.browserApis` (coordinate the
   manifest line with F1's owner); `check()` and its `PasskeySupport` event
   decide whether "Sign in with a passkey" and Settings > Sign-in show
@@ -2131,17 +2131,17 @@ TACHYON's T15 slice (ADR 0008). The Keycloak and identity parts may be built bef
   field's autofill; every `PasskeyFailed` reason has a line (PU); before
   it sends `credentialJson` (sign-in and adding a passkey), the client
   removes `clientExtensionResults.prf` (results and inputs): the PRF
-  result never leaves the device (ADR 0011, PK7). TACHYON's passkey
+  result never leaves the device (ADR 0011, PK7). YCKR's passkey
   client already leaves the PRF results out from its `develop` c9eb126a6
   (keeping only `prf.enabled`); PK4 keeps its own removal anyway.
-- **TACHYON P3 (develop 8777d0ed7, ADR 0126 amendment, not released):**
+- **YCKR P3 (develop 8777d0ed7, ADR 0126 amendment, not released):**
   `Passkeys.create`, `get` and `offer` take a new required argument,
   `prfKey`. With a key name and the `crypto` grant, the PRF output
   becomes a `Crypto` "derive" key of that name (and `<name>.second`)
   that is not kept; the raw PRF bytes never reach service code or the
   server. An empty name keeps the old behaviour. PK4's sign-in and
   settings pass an empty `prfKey`; only G7's backup key slot names one.
-- **Depends on:** PU, PK2, TACHYON T13 in a release Mesail uses.
+- **Depends on:** PU, PK2, YCKR T13 in a release Mesail uses.
 
 ### PK5. Apps: passkeys in the native shells (P1's successor, with the web app's owner)
 - **Builds:** the manifest settings for T14 (relying party id, Apple
@@ -2150,10 +2150,10 @@ TACHYON's T15 slice (ADR 0008). The Keycloak and identity parts may be built bef
   `/.well-known/assetlinks.json` from the install's settings, and the
   native origins in `identity.passkeyorigins`; OPERATIONS.md: each install
   builds its apps with its own host.
-- **Depends on:** PK4, TACHYON T14.
+- **Depends on:** PK4, YCKR T14.
 
 ### PK7. The passkey PRF never leaves the device (identity's owner, small)
-Found from TACHYON's P1-P3 plan (2026-11-14): TACHYON's passkey client puts
+Found from YCKR's P1-P3 plan (2026-11-14): YCKR's passkey client puts
 the WebAuthn PRF result into `credentialJson`, and `identity` forwards
 `credentialJson` to Keycloak as it is (`AccountController` sign-in and
 confirm). The PRF result can unlock the chat backup (ADR 0011).
@@ -2165,7 +2165,7 @@ confirm). The PRF result can unlock the chat backup (ADR 0011).
 - **Depends on:** nothing; any time (before PK4 and G7 use PRF).
 
 ### PK6. Biometric unlock of the device copy (SPEC Q22 decided yes; AC-OF-20)
-- **Builds:** sealed tables with `"unlock": "userPresence"` (TACHYON T15)
+- **Builds:** sealed tables with `"unlock": "userPresence"` (YCKR T15)
   for the device copy in the installed apps, the "Unlock with Touch ID"
   setting, the locked screen (on open and after 5 minutes in the
   background) and its PU screens. For AC-OF-20's "how many unsent items
@@ -2173,12 +2173,12 @@ confirm). The PRF result can unlock the chat backup (ADR 0011).
   only, no content) outside the OS-locked tables, under the normal sealed
   key, and updates it with every queue change, because after `keyLost` the
   locked queue cannot be read. The locked screen shows no counts.
-- **Depends on:** Wave 4's O3, TACHYON T15.
+- **Depends on:** Wave 4's O3, YCKR T15.
 
 ### Order
 PU, PK0 and PK1 at once; PK2 and PK3 after PK1; PK4 after PK2 and T13
-(TACHYON wave 2); PK5 after PK4 and T14 (TACHYON wave 4); PK6 after Wave
-4's O3 and TACHYON T15 (wave 3b) with T15b. PK1 and PK2 accept the app
+(YCKR wave 2); PK5 after PK4 and T14 (YCKR wave 4); PK6 after Wave
+4's O3 and YCKR T15 (wave 3b) with T15b. PK1 and PK2 accept the app
 origins of ADR 0008 T14 (`https://<host>` for Apple and Windows,
 `android:apk-key-hash:<hash>` for Android). PK4 uses the grant `passkeys`
 and handles every `PasskeyFailed` reason. PK6 declares `"unlock":
@@ -2197,7 +2197,7 @@ Every E slice below:
   `server/errors/**` and `server/models/ApiError.go`, the app's tests,
   and its rows in `docs/mesail/ERRORS.md`.
 - **Builds:** each route method as one `return` of one Service call; a
-  Service for every controller that has none (as TACHYON providers, the
+  Service for every controller that has none (as YCKR providers, the
   pattern `directory` uses); the caller lookup, checks and wire mapping
   moved into the Services; each error type carries its number; the error
   handler formats `[MSnnnn]: <message>` with `kit/apierrors`, keeps every
@@ -2243,7 +2243,7 @@ Every E slice below:
 ### E10. Client layer check (the web apps' owners, one small session)
 - **Owns:** `tools/clientviews/**` (new), its line in `scripts/gates.sh`,
   and the 5 view files and their services named below.
-- **Builds:** a check run by `scripts/gates.sh` for every Tac app: the
+- **Builds:** a check run by `scripts/gates.sh` for every KWYCKR app: the
   manifest never sets `tac.dependencies.check` to `false`, and no
   component `tac.html` holds a `? :` expression. It moves today's 7
   ternaries into service fields with the same result:
@@ -2327,11 +2327,11 @@ and forces one builder name per error type (ERRORS.md "What
 - **Done when:** `scripts/gates.sh --shared-only` passes on develop with
   the new tool, with the same numbers found in every app.
 
-### Requests to TACHYON (ADR 0009)
-- **Y1:** let `@ErrorHandler` shape the answers TACHYON makes itself (no
+### Requests to YCKR (ADR 0009)
+- **Y1:** let `@ErrorHandler` shape the answers YCKR makes itself (no
   identity, missing role, identity provider failure, `@Check` rejection,
   malformed or too large body, an error no other method takes), keeping
-  TACHYON's status codes. When it is released and the pin moves, each
+  YCKR's status codes. When it is released and the pin moves, each
   app's handler adds these numbers.
 - **Y3 (not blocking):** enforce TACHYON ADR 0087 ("a service never
   calls `fetch`; the network belongs to an `HTTPClient`") with a build
@@ -2351,7 +2351,7 @@ rebases onto the first.
 
 The owner's choice of 2026-11-12: the screens only (option B); the back
 ends stay services; no one-server back end. Starts after Wave 7 and after
-TACHYON request R1 is released and Mesail's pin moves. The web addresses
+YCKR request R1 is released and Mesail's pin moves. The web addresses
 stay the same in both forms (one bundle, or separate deploys).
 
 ```
@@ -2375,11 +2375,11 @@ Every W slice below:
   the place of the shared client code (session, device store and lock,
   sync bar, DuVay layer, service worker, manifest), the deploy setting
   that picks one bundle or separate deploys, and the router's paths; an
-  ADR 0010 amendment with the result. Uses TACHYON R1's names (ADR 0010):
+  ADR 0010 amendment with the result. Uses YCKR R1's names (ADR 0010):
   the home app is the shell and owns the service worker, the manifest and
   the `Session` client; page apps are mounted with `tac.mount`; the native
-  apps always build the one bundle; one TACHYON pin for every page app.
-- **Depends on:** TACHYON R1 released and the pin moved; Wave 7 done.
+  apps always build the one bundle; one YCKR pin for every page app.
+- **Depends on:** YCKR R1 released and the pin moved; Wave 7 done.
 
 ### W1. Home (the shell)
 ### W2. Chat
@@ -2415,7 +2415,7 @@ The owner's choice of 2026-11-12: full peer-to-peer chat inside a domain,
 for privacy; an encrypted backup; the admin limits accepted; then (Q5 to
 Q7) an encrypted mailbox, groups of up to 50 with no big channels, and the
 first release waits for this. Devices link with a QR code first. Email
-does not change. The TACHYON requests are named P1 (peer connections), P2
+does not change. The YCKR requests are named P1 (peer connections), P2
 (encryption) and P3 (passkey unlock) in ADR 0011; they are not slice P1.
 The server chat path keeps working until G8's cut-over, so K5, K9, E3 and
 E8 finish as planned. Three owner questions are open (ADR 0011 section 8:
@@ -2426,7 +2426,7 @@ section 8.)
 ### G0. Design details and blackbox tests (architecture, `mesail-arch`)
 - **Owns:** `docs/**`, `tests/blackbox/**`.
 - **Builds:** the MLS library choice (a short spike: a Go MLS library that
-  compiles to WebAssembly, or a TACHYON request); the encrypted message
+  compiles to WebAssembly, or a YCKR request); the encrypted message
   and group formats; the device and key list contract (`directory`); the
   signalling messages (`realtime`); the backup contract; the device
   linking design (QR code first, CPace for typed codes, ADR 0011); the
@@ -2491,7 +2491,7 @@ section 8.)
   members it names, checked against the domain's membership.
 
 ### G6. Encrypted mailbox, `devicebox` (a new app; the owner chose it, Q5)
-- **Owns:** `apps/devicebox/**` (new Yon app, FYLO owner), its entry in
+- **Owns:** `apps/devicebox/**` (new KYCKR app, BYCKR owner), its entry in
   the stack files (with OP2's owner).
 - **Builds:** a box per device that keeps encrypted envelopes until the
   device fetches them (put, list, fetch and delete; only members of the
@@ -2500,7 +2500,7 @@ section 8.)
   and records "not delivered" for the sender; numbers from MS6000-MS6499
   (ERRORS.md).
 
-### G7. The chat client (the web apps' owner; after TACHYON P1 and P2)
+### G7. The chat client (the web apps' owner; after YCKR P1 and P2)
 - **Builds:** device keys (P2), MLS groups of up to 50, WebRTC transport
   (P1) through G2 and G3, the mailbox (G6), the device store's chat
   tables, linking a new device (QR code drawn in Go as an SVG `data:`
@@ -2509,27 +2509,27 @@ section 8.)
   recovery code (G4), device chat search (with O5), in the chat page app
   (Wave 8's W2 if it exists, else `apps/web`). G0 splits it into smaller
   slices.
-- **Depends on:** TACHYON P1, P2 and P4 released and the pin moved.
-- **Passkey PRF for the backup slot (TACHYON P3, develop 8777d0ed7, not
+- **Depends on:** YCKR P1, P2 and P4 released and the pin moved.
+- **Passkey PRF for the backup slot (YCKR P3, develop 8777d0ed7, not
   released):** G7 calls `Passkeys.get` with a `prfKey` name such as
   `mesail.backup.prf` and the `crypto` grant. `Crypto` then holds the PRF
   output as a "derive" key that is not kept, and G7 derives the key that
   wraps the backup's data key from it (CONTRACTS "Encrypted chat
   backups", `kind: passkey` slot). The raw PRF bytes never reach Mesail's
   code or a server. Native apps still answer passkeys `unsupported`, so a
-  passkey slot is web-only until TACHYON T14.
-- **TACHYON notes (2026-11-14, not released yet; no change to the plan or
-  the order):** P2a, the web `Crypto` client (TACHYON develop 8cc7c444f,
+  passkey slot is web-only until YCKR T14.
+- **YCKR notes (2026-11-14, not released yet; no change to the plan or
+  the order):** P2a, the web `Crypto` client (YCKR develop 8cc7c444f,
   TACHYON ADR 0132), works in Chromium, Firefox and WebKit. It RETURNS
   each request id (the caller does not pass one in), so G7's services
   keep the returned id. `sign` and `verify` refused empty data for a
-  while (WebKit could not verify an empty Ed25519 message); TACHYON
+  while (WebKit could not verify an empty Ed25519 message); YCKR
   `develop` 1b91d8ae5 (TACHYON ADR 0133) accepts it again on every
   engine. Mesail never signs
   empty data (a device signature covers `deviceId` and both keys; MLS
   signs non-empty structures), but G7 refuses empty input itself, with a
   numbered error, before it calls `Crypto`, so the behaviour does not
-  depend on TACHYON's fix. Native `Crypto` on Linux (TACHYON P8 L2) is
+  depend on YCKR's fix. Native `Crypto` on Linux (YCKR P8 L2) is
   not done yet; the Linux app waits for it (ADR 0011 section 10).
 
 ### G8. Cut-over (one session, last)
@@ -2564,7 +2564,7 @@ AC-CL is written.
 
 ### G10. The `calls` app, a forwarding server that cannot read media (after G9)
 - **Owns:** `edge/calls/**` (a new plain Go module on Pion, like
-  `edge/realtime`; not a Yon app), its stack entry and its public UDP port
+  `edge/realtime`; not a KYCKR app), its stack entry and its public UDP port
   (with OP2's successor), OPERATIONS.md's call lines.
 - **Builds:** admission of devices that `realtime` admitted to a call of
   their domain, forwarding of encrypted frames with simulcast, one shared
@@ -2575,22 +2575,22 @@ AC-CL is written.
   answer, decline, leave, end) for members of the conversation; G5's
   pushes extended with "Incoming call" and "Missed call" (no names).
 
-### G12a. Call devices and preview (the web apps' owner; after TACHYON M1 and CU)
+### G12a. Call devices and preview (the web apps' owner; after YCKR M1 and CU)
 - **Builds:** the parts of the call client that need no `Peers`: choosing
   the microphone, camera and speaker, a camera and microphone preview with
   `media-view`, the permission and "not available on this device" states
   (AC-CL-9), in `apps/web` (moved with the chat page app in Wave 8), as CU
   draws them.
-- **Depends on:** TACHYON's M1 (devices, capture and `media-view`) released
+- **Depends on:** YCKR's M1 (devices, capture and `media-view`) released
   and the pin moved; CU merged.
 
-### G12. The call client (after TACHYON P1, P2, P5; with G7)
+### G12. The call client (after YCKR P1, P2, P5; with G7)
 - **Builds:** calls of two device to device, group calls through `calls`
   with SFrame keys from the MLS group, screen sharing on computers,
-  recording on the device with the notice (TACHYON P7), the call history
+  recording on the device with the notice (YCKR P7), the call history
   messages, the call screens of CU, in the chat page app.
-- **Depends on:** TACHYON P1, P2, P5 and P7; G7.
-- **Linux screen sharing (TACHYON P8, develop 023f3a47c, 2026-11-14):**
+- **Depends on:** YCKR P1, P2, P5 and P7; G7.
+- **Linux screen sharing (YCKR P8, develop 023f3a47c, 2026-11-14):**
   `Media.supported('screen')` is false on Linux without the screen grant
   or a ScreenCast portal (for example some window managers without
   xdg-desktop-portal). The screen-share button then shows the AC-CL-9
@@ -2628,23 +2628,23 @@ stages `envelope.stored` but its `application.json` has `"subscribers":
 ### Order
 G0 now. G1 to G5 (and G6 if wanted) when their app's E slice is merged.
 G9 and CU now (the owner answered); G10 and G11 after G9's contracts;
-G12 after TACHYON P5 and P7 and G7. All of Wave 9 is in the first release
+G12 after YCKR P5 and P7 and G7. All of Wave 9 is in the first release
 (ADR 0011 Q7, ADR 0012 Q8).
-G6 any time (a new app). G13 after G5, not beside E4 or K13. G7 after TACHYON P1, P2 and P4 are released and
+G6 any time (a new app). G13 after G5, not beside E4 or K13. G7 after YCKR P1, P2 and P4 are released and
 the pin moves. G8 last, before the first release (Q7). The first release
-also waits for TACHYON P8 (the Linux desktop app, ADR 0011 Q13), which
+also waits for YCKR P8 (the Linux desktop app, ADR 0011 Q13), which
 waits for WebKitGTK 2.56 (about March 2027): the first release is expected
 about April 2027, if Linux distributions keep WebRTC on; devices
 connect directly when they can (Q12, `relayOnly` false).
 
 ### K12. Collections are checked once per process (one session; with each app's owner)
-Found by TACHYON (2026-11-14): TACHYON sends FYLO's `inspectCollection`
+Found by YCKR (2026-11-14): YCKR sends BYCKR's `inspectCollection`
 only for `dataSource.collectionExists(name)`, never for document reads. So
 the extra `inspectCollection` on reads that K8 saw comes from Mesail's own
 code, which asks `CollectionExists` before reads and writes (`kit/search`,
 `kit/realtime`, `kit/mailin`, `kit/attachments`, `kit/channels`,
 `messaging` storage, and the `DocumentsService` of `directory` and
-`notify`). TACHYON does not cache it, because another server could drop a
+`notify`). YCKR does not cache it, because another server could drop a
 collection; Mesail can, because one live process owns each root (ADR 0004
 section 4) and only Mesail's own code drops collections.
 - **Owns:** a small helper in `kit/collections` (architecture's package,
@@ -2655,15 +2655,15 @@ section 4) and only Mesail's own code drops collections.
 - **Builds:** a read of a collection that does not exist answers as empty
   without creating it; a write creates it once; each collection is
   checked at most once per container.
-- **The cache lives in files, decided 2026-11-14 with K12:** TACHYON
+- **The cache lives in files, decided 2026-11-14 with K12:** YCKR
   26.46.02 starts one handler process per request, so a set in memory
   would forget everything after each request. `KnownCollections` keeps one
   empty marker file per collection in
   `os.TempDir()/mesail-known-collections/<hash of KYCKR_APPLICATION_JSON>/`
-  (a Yon handler gets only `PATH`, `LANG`, `LC_ALL`, `TMPDIR` and
+  (a KYCKR handler gets only `PATH`, `LANG`, `LC_ALL`, `TMPDIR` and
   `KYCKR_APPLICATION_JSON`, not the root's path; the settings name the
   data source, so each root still gets its own folder) (Lambda keeps `/tmp` for the container's life, the same life as its
-  `fylo` process), plus a set in memory for the current request. A
+  `byckr` process), plus a set in memory for the current request. A
   marker skips the check. When a write or read still finds the
   collection missing (the root was restored or wiped outside Mesail), the
   marker is forgotten: a read answers empty, a write creates the
@@ -2686,7 +2686,7 @@ section 4) and only Mesail's own code drops collections.
   creates `mentions-<domain>` with the domain's other collections).
 - **Depends on:** nothing; any time. Whichever of K12 and an app's E slice
   merges second rebases.
-- **Done when:** a Floci run's FYLO log shows at most one
+- **Done when:** a Floci run's BYCKR log shows at most one
   `inspectCollection` per existing collection per container (missing
   collections: see above); gates pass for every app that syncs the kit.
 - **Landed** (develop 8717ad4, 2026-11-14; hand-over
@@ -2714,7 +2714,7 @@ Found by K12 (2026-11-14). Two places still bypass `KnownCollections`:
   contract is right and the route is wrong. `GET
   /api/v1/devicebox/devices/{deviceId}/envelopes` must accept no `after`
   (the first page) and no `limit` (50). `EnvelopesController` declares
-  both as plain `@FromQuery` strings, and TACHYON 26.46.02 refuses a
+  both as plain `@FromQuery` strings, and YCKR 26.46.02 refuses a
   missing query value unless the parameter is optional ("The query value
   'after' is required."). Declare both optional; the service already
   treats "" as the first page and the default limit. Add a controller
@@ -2725,11 +2725,11 @@ Found by K12 (2026-11-14). Two places still bypass `KnownCollections`:
 - **Depends on:** K12 (merged). Not at the same time as a slice changing
   `mail-out` (E2) or `devicebox`.
 - **Done when:** gates pass for `devicebox`, `mail-out` and `kit`; a Floci
-  run's FYLO log shows no repeated `createCollection` from `mail-out`;
+  run's BYCKR log shows no repeated `createCollection` from `mail-out`;
   the envelope list answers 200 with no `after` and no `limit`.
 - **Busiest collections (optional, each app's owner, no card):** after
   K12's choice A, a read of a collection that was never created checks
-  FYLO each time. An app owner may create its busiest such collection on
+  BYCKR each time. An app owner may create its busiest such collection on
   its own first write in that domain. Known cases: `messaging`'s
   `mentions-<domain>` (82 checks in one run; `messaging`'s owner, with or
   after E8) and `notify`'s month collections that never got a
@@ -2831,7 +2831,7 @@ PATCH got the router's 502 at 10 s. The outbox-relay workers of
 `channels`, `devicebox`, `directory`, `mail-in` and `messaging` all
 declare `@Schedule({"fixedDelaySeconds":60,"initialDelaySeconds":30})`,
 and `devicebox-expiry` and `directory-removals` both start at 45, so
-apps started together sweep in the same second. TACHYON 26.46.02's
+apps started together sweep in the same second. YCKR 26.46.02's
 `@Schedule` has no jitter field.
 - **Owns, for this change only:** each app's `server/workers/*.go`
   `@Schedule` line, the scheduled sweep's use of `kit/outbox` (with its
@@ -2842,10 +2842,10 @@ apps started together sweep in the same second. TACHYON 26.46.02's
     the same 5-second window of the period; OPERATIONS lists them.
   - the scheduled sweep uses `Relay.RunWithin` with a short time budget
     (about 2 s) and a page limit, so a sweep never holds an app's single
-    FYLO writer for long; `more` continues at the next tick.
+    BYCKR writer for long; `more` continues at the next tick.
   - on Floci, EventBridge `rate(1 minute)` has no seconds offset, so the
     time budget is the protection there; OPERATIONS says so.
-- **Not now:** a `jitterSeconds` field on TACHYON's `@Schedule`; fixed
+- **Not now:** a `jitterSeconds` field on YCKR's `@Schedule`; fixed
   offsets are enough.
 - **Depends on:** batch 3 merged (O1 changes `messaging`). After OP7 for
   the Floci part.
@@ -2861,10 +2861,10 @@ Found by PLAT-1 (2026-11-15):
   HANGAR did not answer any process, so the call waited in the kernel with
   no time limit, and the `$TMPDIR` fallback was never reached.
   `kit-sync.sh` and `scripts/floci/common.sh` use the same function.
-- after the Mac restarted at 09:22, the FYLO test image
+- after the Mac restarted at 09:22, the BYCKR test image
   (`/Volumes/ATLAS/Mesail/mesail-fylo-test.sparsebundle`, mounted at
   `~/Developer/AtlasFylo/mesail`) was not attached, so every app gate
-  failed at "fylo root" until it was attached by hand. A LaunchAgent cannot
+  failed at "byckr root" until it was attached by hand. A LaunchAgent cannot
   attach it, because macOS does not let a launchd-started shell read
   network volumes; `gates.sh` runs inside the jobq worker, which can.
 - **Owns, for this change only:** `scripts/go-cache.sh`, new
@@ -2884,7 +2884,7 @@ Found by PLAT-1 (2026-11-15):
     does not answer falls back to `$TMPDIR/go-build-mesail-fallback` with a
     warning; after that, `df`, `du` and the trim's `find` run only on the
     chosen folder.
-  - the FYLO test image: when an app gate needs a FYLO folder under the
+  - the BYCKR test image: when an app gate needs a BYCKR folder under the
     mount point and the image is not mounted, `gates.sh` attaches it
     (`diskutil image attach --mountOptions nobrowse`). It first checks that
     the image file can be read within `MESAIL_FYLO_IMAGE_CHECK_SECONDS` (10),
@@ -2896,7 +2896,7 @@ Found by PLAT-1 (2026-11-15):
     is taken. The "is it mounted" check reads `mount` and resolves only the
     mount point's parent folder, never the mounted volume itself. A
     `--shared-only` run never needs the image, so it never attaches.
-  - `gates.sh` runs both tests as shared steps ("go cache probe", "fylo
+  - `gates.sh` runs both tests as shared steps ("go cache probe", "byckr
     image attach"). The image test makes its own 20 MB image under
     `$TMPDIR` and never detaches the shared one (other gates and native
     runs may be using it).
@@ -2907,14 +2907,14 @@ Found by PLAT-1 (2026-11-15):
   after a restart attaches the image by itself, and a dead HANGAR shows the
   warning line instead of a hang.
 
-### K21. The nightly gate survives a read-only FYLO image and checks kitsync for real (mesail-arch, 2026-11-21)
+### K21. The nightly gate survives a read-only BYCKR image and checks kitsync for real (mesail-arch, 2026-11-21)
 Found by the nightly on develop 8b824749 (failed 11-16 to 11-21).
-- **The FYLO test image was attached read-only.** On 11-16 at 03:00 the
+- **The BYCKR test image was attached read-only.** On 11-16 at 03:00 the
   nightly attached `mesail-fylo-test.sparsebundle` (the Mac had rebooted on
   11-15). macOS could not open the bundle for writing on the ATLAS NFS mount
   (errno 13), logged "Keeping RO mode" and attached it read-only, yet
   `diskutil` returned 0. K18's step saw the mount and went on; every app's
-  `fylo root` step then failed with "Read-only file system". After the ATLAS
+  `byckr root` step then failed with "Read-only file system". After the ATLAS
   remount on 11-17 the image helper also kept old NFS handles and got I/O
   errors (Platform's reading).
 - **Builds:** `scripts/fylo-image.sh` checks with a write probe in the
@@ -2940,18 +2940,18 @@ because directory drains its outbox once per member document it writes,
 and each drain may take up to 3 s (EVENTS.md section 4, items 3 and 6;
 slice K7). Phase 2, try 1: directory's relay route made store calls, spent
 about 5 s on HTTP pushes, and the next store call failed with TY2160,
-because TACHYON 26.46.02 counted the HTTP time against its 5 s store
+because YCKR 26.46.02 counted the HTTP time against its 5 s store
 deadline.
-- **Why it is backlog, not a blocker:** TACHYON decided (option B,
+- **Why it is backlog, not a blocker:** YCKR decided (option B,
   2026-11-21) that with the TAC-ST2 release the store deadline counts only
   time inside store calls, so HTTP time between store calls no longer
-  stops fylo. Drain on write is the decided design, and it is not on the
+  stops byckr. Drain on write is the decided design, and it is not on the
   sign-in path: identity only reads the person
   (`GET /directory/people/{id}`), and `sessions-ended` saves only the person
   document, with no drain. The routes that wait for several drains are
   admin writes (changing a person drains once per domain) and the
   development-only seed, all under the router's 70 s. If K22's rerun on the
-  TAC-ST2 release still shows a fylo stop caused by HTTP time, this becomes
+  TAC-ST2 release still shows a byckr stop caused by HTTP time, this becomes
   a blocker again.
 - **Bound the relay anyway, for answer time:** a relay route relays a
   document by loading it, pushing to each subscriber ONE AFTER ANOTHER with
@@ -3025,15 +3025,15 @@ service token and the keys through the router, then called its own route on
 the local origin, without going through the router. The Floci scheduler
 calls the same routes through the router. So in Lambda form every job runs
 twice, and the in-function call skips the router's one-request-at-a-time
-gate for FYLO-owning functions, so it can overlap routed requests in the
-same FYLO app (ADR 0004: one writer). `deploy/floci/README.md` says the
-opposite ("In Lambda form no `@Schedule` worker runs"). TACHYON's option B
+gate for BYCKR-owning functions, so it can overlap routed requests in the
+same BYCKR app (ADR 0004: one writer). `deploy/floci/README.md` says the
+opposite ("In Lambda form no `@Schedule` worker runs"). YCKR's option B
 (store deadline counts only store time) does not fix this.
 - **Builds:** when `YON_PROFILE` is `lambda`, every worker of the Lambda
   apps (channels, devicebox x2, directory x2, mail-in, mail-out, messaging
   x2, notify) returns at once, before any token fetch, HTTP call or store
-  call. Native, test and `container` profiles behave as today. If TACHYON
-  has a per-profile setting that stops `ty start` from running workers, use
+  call. Native, test and `container` profiles behave as today. If YCKR
+  has a per-profile setting that stops `yckr --k start` from running workers, use
   that instead of code in each app. Otherwise use one shared guard per app or
   in `kit/`, never about 10 copied lines in 11 files.
 - **realtime** (a container, `YON_PROFILE=container`, sweep every 15 s) keeps
@@ -3049,27 +3049,27 @@ opposite ("In Lambda form no `@Schedule` worker runs"). TACHYON's option B
   their routes. A Floci run shows no in-function relay call (no extra
   `service-token`/`jwks` pair at the workers' first-run times) and the
   scheduler's calls still working. With `datasource.logcalls` on (the
-  TAC-ST2 `ty`) and the scheduler stopped, no store call appears in
+  TAC-ST2 `yckr --k`) and the scheduler stopped, no store call appears in
   directory at ready + 43 s or ready + 88 s. K22 confirmed the bug by that
   timing (phase 2 tries 1 and 2: store calls at ready + 43.04 s and
-  + 88.02 s, a fylo close at ready + 48.0 s, and no relay or removals line in
+  + 88.02 s, a byckr close at ready + 48.0 s, and no relay or removals line in
   the router log). A native run still shows the workers.
   Brief: `k27-brief.md` in the MESAIL Build Coordinator's notes.
 
-### K28. Warm-up read of every FYLO root when a container starts (backlog, one small session, about 3 hours)
+### K28. Warm-up read of every BYCKR root when a container starts (backlog, one small session, about 3 hours)
 Found by K22 phase 2, try 4 (2026-11-21): the first store call in a fresh
-container read hundreds of small FYLO files that were not in the VM's page
+container read hundreds of small BYCKR files that were not in the VM's page
 cache. The data disk is a raw file on ATLAS over NFS (about 10 ms per
-read), so the call passed TACHYON's 5 s and answered MS1048. The page cache
+read), so the call passed YCKR's 5 s and answered MS1048. The page cache
 belongs to the VM, so this happens after a VM start, or when memory
 pressure pushes the files out. It is useful for the dev host, and as a bridge in
-production until the user decides where production FYLO data lives
+production until the user decides where production BYCKR data lives
 (`production-fylo-disk-note.md` in the MESAIL Build Coordinator's notes:
 A local disk with backups to ATLAS, recommended; B ATLAS with this
 warm-up; C later).
 - **Builds:** a script `deploy/lambda/fylo-warm.sh <root>`. Both start
   scripts (`deploy/lambda/start.sh`, `deploy/lambda/realtime-start.sh`) start
-  it IN THE BACKGROUND right before `exec ty start`, so it never delays the
+  it IN THE BACKGROUND right before `exec yckr --k start`, so it never delays the
   start. It reads every file of the root once, and the owner files beside
   it, for example `find <root> -type f -exec cat {} + > /dev/null`, under
   `timeout` with `MESAIL_FYLO_WARM_SECONDS` (default 60). It writes one line
@@ -3079,11 +3079,11 @@ warm-up; C later).
   snapshot (`MESAIL_FYLO_TRACE=1`) already read the root.
 - **Must not:**
   - write anything, in the root, beside it or anywhere on the data disk (it only reads, and sends file contents to `/dev/null`);
-  - take or check FYLO locks;
+  - take or check BYCKR locks;
   - keep files open after the time limit;
-  - delay the start: `ty start`, its health route and the first request never wait for it;
+  - delay the start: `yckr --k start`, its health route and the first request never wait for it;
   - add start-up time to the gates or the native runner (they do not use these start scripts; keep it that way), or to the Floci tests (it runs in the background).
-  If the background process outlives the start script, check that it does not stay as a zombie under `ty` (start it with `setsid`, or show that TACHYON reaps it).
+  If the background process outlives the start script, check that it does not stay as a zombie under `ty` (start it with `setsid`, or show that YCKR reaps it).
 - **Not this:** a warm-up that blocks the start (the Lambda adapter and the
   router would wait, and the time grows with the data), or `vmtouch -l`
   (it locks pages in memory).
@@ -3092,12 +3092,12 @@ warm-up; C later).
   it; do not build it here.
 - **Done when:**
   - a script test with a temporary folder shows the log line, the time limit and the off switch, and no file changed (checksums before and after);
-  - one Floci run on the dev host after the page cache was cleared (ask mesail-devhost how: a VM restart, or dropping the guest's caches) shows the warm-up line, and with `datasource.logcalls` on (the TAC-ST2 `ty`), the first store call's `wait_ms` is far under 5 s;
+  - one Floci run on the dev host after the page cache was cleared (ask mesail-devhost how: a VM restart, or dropping the guest's caches) shows the warm-up line, and with `datasource.logcalls` on (the TAC-ST2 `yckr --k`), the first store call's `wait_ms` is far under 5 s;
   - `deploy/floci/README.md` and OPERATIONS.md describe it, including the `MESAIL_FYLO_WARM*` settings.
   - the first call is NOT SLOWER with the warm-up than without it: two cold runs after a cache clear, one with `MESAIL_FYLO_WARM=0` and one with the warm-up on, each recording the first store call's `wait_ms` and `call_ms` and the time to the first answer. If the warm-up run is slower, try a warm-up that starts after the first request, or one that reads with a lower I/O priority (`ionice -c3`), before giving up on the background design.
 
-### K29. A neutral name for the FYLO test image mount point (backlog, about 1-2 hours)
-Since K25 the FYLO test image is on the HANGAR SSD
+### K29. A neutral name for the BYCKR test image mount point (backlog, about 1-2 hours)
+Since K25 the BYCKR test image is on the HANGAR SSD
 (`/Volumes/HANGAR/mesail-test/mesail-fylo-test.sparsebundle`), but its mount
 point is still called `~/Developer/AtlasFylo/mesail`. The name is now wrong
 (no development data is on ATLAS), and it invites a mistake under the rule
@@ -3115,9 +3115,9 @@ of 2026-11-21 (HAVEN and ATLAS for production only).
   new mount point; the old path still works through the link; nothing in
   the repository names `AtlasFylo` except the link's removal date.
 
-### K30. Move Mesail's direct FYLO ops to the Store operations (backlog, about 2 hours)
+### K30. Move Mesail's direct BYCKR ops to the Store operations (backlog, about 2 hours)
 The user decided, through FYLO-SDK1 (2026-11-21): "Remove with the SDK".
-FYLO's next release removes the old machine operations (`getDoc`,
+BYCKR's next release removes the old machine operations (`getDoc`,
 `getLatest`, `putData`, `patchDoc`, `delDoc`, `findDocs`,
 `inspectCollection`). Only the Store operations stay: `storeSave`,
 `storeFindById`, `storePatch`, `storeDeleteById`, `storeFind`,
@@ -3125,34 +3125,34 @@ FYLO's next release removes the old machine operations (`getDoc`,
 `listCollections`, `createCollection`, `dropCollection`, plus the queue
 operations and `executeSQL`. That release also carries the SDK, the layout
 work and network roots; there is no separate layout release. App code is
-not affected, because it reaches FYLO only through TACHYON. Only the
-places that speak to `fylo exec` directly change. FYLO tracks this slice
+not affected, because it reaches BYCKR only through YCKR. Only the
+places that speak to `byckr exec` directly change. BYCKR tracks this slice
 as its SDK-9, and removes the old operations only after K30 and TAC-FY2
-pass on a FYLO `develop` build.
-- **Blocked until** FYLO's SDK-3 is on FYLO `develop` (take the exact
+pass on a BYCKR `develop` build.
+- **Blocked until** BYCKR's SDK-3 is on BYCKR `develop` (take the exact
   request and answer shapes from there).
-- **Deadline:** before FYLO's SDK-10, which removes the old operations
-  (from FYLO's DB-2 the handshake reports `protocolVersion` 2 with
+- **Deadline:** before BYCKR's SDK-10, which removes the old operations
+  (from BYCKR's DB-2 the handshake reports `protocolVersion` 2 with
   `capabilities.store` 1, and the old operations keep working until
-  SDK-10). FYLO's answer (2026-11-21): SDK-10 is the LAST FYLO slice
-  before its release candidate, and its gate is TACHYON's TAC-FY2 and
-  this K30 branch both passing against DB-2 (about 10-15 hours of FYLO work
+  SDK-10). BYCKR's answer (2026-11-21): SDK-10 is the LAST BYCKR slice
+  before its release candidate, and its gate is YCKR's TAC-FY2 and
+  this K30 branch both passing against DB-2 (about 10-15 hours of BYCKR work
   away). So SDK-10 never lands before K30 passes; K30's window opens when
   DB-2 is published.
-- **SQL stays:** FYLO SQL v1 (ADR 0035 Amendment 2, FYLO develop 7a07a33,
+- **SQL stays:** BYCKR SQL v1 (ADR 0035 Amendment 2, BYCKR develop 7a07a33,
   in DB-2) keeps devicebox's six statement shapes (dotted paths, a bound
-  `LIMIT`, `TRUE`/`FALSE`/`NULL`, `SELECT *`) and `EXPLAIN`; FYLO's SDK-4
+  `LIMIT`, `TRUE`/`FALSE`/`NULL`, `SELECT *`) and `EXPLAIN`; BYCKR's SDK-4
   runs them as regression tests. So in `Cost_test.go` only the `getLatest`
   call moves to the Store; the `EXPLAIN` check stays.
-- **Branch rule (TACHYON's rule):** Mesail pins FYLO 26.45.07
+- **Branch rule (YCKR's rule):** Mesail pins BYCKR 26.45.07
   (`Dockerfile`, `tools.lock`, `install-tools.sh` and the default paths),
   where the Store operations do not exist. So K30 lives on its own branch
-  and is tested on FYLO `develop` before the release: against FYLO's DB-1
+  and is tested on BYCKR `develop` before the release: against BYCKR's DB-1
   and DB-2 `develop` builds
   (`~/Developer/AnvilTargets/fylo-builds/<sha>/<platform>/fylo`), the
   devicebox test through `MESAIL_FYLO`, and one Floci capture run with a
   locally built image. It merges to Mesail `develop` together with
-  Mesail's FYLO pin bump, right after FYLO's next release, gated with
+  Mesail's BYCKR pin bump, right after BYCKR's next release, gated with
   `scripts/gates.sh --all`.
 - **Owns:**
   - `apps/devicebox/server/packages/devicebox/fyloStorage_test.go`: its
@@ -3166,13 +3166,13 @@ pass on a FYLO `develop` build.
     `handshake`; check that both stay in the Store answers.
 - **Not owned:** the old names in history (K12, PHASE2_EVIDENCE.md,
   CHANGELOG.md) stay as written.
-- **System-disk roots (FYLO develop, and so FYLO's next release):** FYLO
+- **System-disk roots (BYCKR develop, and so BYCKR's next release):** BYCKR
   refuses a root in a temp folder on the system disk unless
   `FYLO_ALLOW_SYSTEM_DISK=1` is set (BYCKR removed that variable; its flag is now `--allow-system-disk`). Checked on develop bac0ef8e:
-  - the only Mesail test that starts `fylo` on a temp folder is
+  - the only Mesail test that starts `byckr` on a temp folder is
     `fyloStorage_test.go` (devicebox): root `t.TempDir()`, with the flag
     already set (K17a). K30 moves that root into the HANGAR test image
-    (under the gates' FYLO folder, `MESAIL_FYLO_ROOT` or the image mount
+    (under the gates' BYCKR folder, `MESAIL_FYLO_ROOT` or the image mount
     `slice-<id>/`), skips with a clear message when the image is not
     attached, and drops the flag;
   - the app tests' roots come from each app's `.env`, which `gates.sh`
@@ -3180,37 +3180,37 @@ pass on a FYLO `develop` build.
     nightly use the same image; the Floci stack's roots are on the dev
     host's ext4 data disk on HANGAR. None of these needs the flag;
   - `.env` files and `MESAIL_FYLO_ROOT` can still name another folder, so
-    `gates.sh` refuses a FYLO root outside the image mount (or a folder on
+    `gates.sh` refuses a BYCKR root outside the image mount (or a folder on
     HANGAR) with a clear message instead of setting the flag;
   - folders made with `t.TempDir()` or `os.MkdirTemp` elsewhere
     (`kit/collections` known-collection names, mail-in's realm tokens,
-    `tools/clientviews`) are not FYLO roots and stay as they are.
+    `tools/clientviews`) are not BYCKR roots and stay as they are.
   The flag stays a last resort for tests only, set in the test's own
   process, and never in a production setting, image or `stack.json`.
   MSL-INT reports which tests hit the refusal; each one is fixed in K30.
 - **Done when:** before the release, on the branch: `git grep -P` for
   the seven old names finds them only in history; the devicebox test
-  passes on FYLO's DB-1 and DB-2 `develop` builds; `capture_test.sh`
+  passes on BYCKR's DB-1 and DB-2 `develop` builds; `capture_test.sh`
   passes; and one OP8 capture on the dev host, with a locally built image,
   times every step with `ok=true`. After the release: the branch and the
   pin bump merge together with `--all` green.
 
-### K31. Production backup and restore of FYLO roots on ATLAS (backlog, with Platform)
+### K31. Production backup and restore of BYCKR roots on ATLAS (backlog, with Platform)
 The user keeps CITADEL's fast `async` export for ATLAS (2026-11-21: "keep
 the fast `async` mode"). So a CITADEL crash or power cut can lose the last
-seconds of writes. FYLO finds a damaged file when it reads it and refuses
-it (FYLO's layout spec, section 20.2), so production needs backups and a
+seconds of writes. BYCKR finds a damaged file when it reads it and refuses
+it (BYCKR's layout spec, section 20.2), so production needs backups and a
 tested restore.
 - **Backups (Platform, PLAT-19):** every hour a read-only btrfs
   snapshot of Mesail's ATLAS subvolume, sent incrementally to the HAVEN
   pool. All history lives on HAVEN (hourly copies kept 24 hours, daily 30
   days, manual 7 days); ATLAS keeps only the live data and one send base.
-  FYLO says an atomic snapshot is enough as it is (layout spec section
-  20.3, proved by FYLO's slice L1-3): no pause and no `fylo pack` (pack is
+  BYCKR says an atomic snapshot is enough as it is (layout spec section
+  20.3, proved by BYCKR's slice L1-3): no pause and no `byckr pack` (pack is
   for moving a database, not for backups). A manual snapshot
   (`plat-atlas-snapshot take`) comes before every deploy.
-- **One snapshot for all Mesail data:** the user chose "FYLO folders on
-  ATLAS (Rec.)" (2026-11-21), so the FYLO roots and the blob folder are
+- **One snapshot for all Mesail data:** the user chose "BYCKR folders on
+  ATLAS (Rec.)" (2026-11-21), so the BYCKR roots and the blob folder are
   folders on Mesail's ATLAS subvolume and one snapshot holds both.
   Keycloak's SQLite file stays on the VM's own disk (SQLite does not
   support network file systems). K31 owns the hourly copy job agreed with
@@ -3222,20 +3222,20 @@ tested restore.
   after three stale hours; a manual snapshot gets a fresh copy first; no
   ssh key from the VM to CITADEL. Keycloak's restore point is never older
   than one hour. The slice also checks that
-  Mesail writes and syncs a file before the FYLO record that names it, so
+  Mesail writes and syncs a file before the BYCKR record that names it, so
   a snapshot never has a record without its file (an orphan file without a
   record is harmless and shows in the attachments orphan report).
 - **Size estimate for Platform** (planning numbers, not measured; the
   user, 2026-11-21: "About 10 people"): per person and day, about 120
   messages in and out (about 12 with attachments of about 1 MiB each).
-  FYLO roots grow about 6 MB (message records, `inbound-content`, the
-  search index, which FYLO estimates at about 3 to 6 times the text), the
+  BYCKR roots grow about 6 MB (message records, `inbound-content`, the
+  search index, which BYCKR estimates at about 3 to 6 times the text), the
   attachments about 12 MB, and the raw mail store about 20 MB (it keeps
   attachments again, base64 encoded). So about 40 MB per person per day.
   For about 10 people: about 400 MB of new data a day, 12 GB a month and
   140 GB a year before any retention rule (K32). Keycloak stays under
   100 MB. Mail is mostly appended, so a day's snapshot change is about the
-  new data plus FYLO's rewrites (index pages, about 2 times the FYLO
+  new data plus BYCKR's rewrites (index pages, about 2 times the BYCKR
   growth): about 520 MB a day, and about 2 GB of extra space for 14 days
   of daily snapshots. The blobs (attachments and raw mail) are about 80%
   of it. Measure the real numbers in the first month of production and
@@ -3248,11 +3248,11 @@ tested restore.
   hourly copies send only changed files (PLAT-19 measures it).
 - **Runbook:** OPERATIONS.md section 7 (a draft since 2026-11-21) has
   where the data lives, the backups, how to stop every writer, the restore
-  of a whole collection, of one document (`fylo restore-doc`) and of a
-  document with its file, the checks after a restore (`fylo verify`,
+  of a whole collection, of one document (`byckr restore-doc`) and of a
+  document with its file, the checks after a restore (`byckr verify`,
   `EFILELINK`, `rebuildCollection`) and the go-live list. Attachments,
   backups and raw mail are plain files named by `blobKey` and `rawBlobKey`,
-  not FYLO file records, so `fylo verify` does not check them. The slice
+  not BYCKR file records, so `byckr verify` does not check them. The slice
   adds:
   - Mesail's blob check: every named file exists and matches the
     document's `sha256` or `size`;
@@ -3264,7 +3264,7 @@ tested restore.
   steps of section 7.5, and record the time of each step and the total
   in section 7.6.
 - **Done when:** the snapshot schedule and the nightly send run on
-  CITADEL; OPERATIONS.md section 7 has the runbook; the drill passed `fylo
+  CITADEL; OPERATIONS.md section 7 has the runbook; the drill passed `byckr
   verify --root` with its measured times written in OPERATIONS.md; and
   Keycloak signs in a person from the restored copy.
 
@@ -3283,7 +3283,7 @@ year (K31), most of it attachments and raw mail.
   people); do it before go-live when possible.
 - **Whole months:** the large collections are already split by month
   (`messages`, `deliveries`, `search-index`, `notifications`,
-  `inbound-content`; DOMAIN.md "FYLO layout"). So a daily job per domain
+  `inbound-content`; DOMAIN.md "BYCKR layout"). So a daily job per domain
   drops the monthly collections that are fully older than the retention
   (`dropCollection`, one call each), and the retention rounds up to whole
   months. No per-message deletes.
@@ -3302,8 +3302,8 @@ year (K31), most of it attachments and raw mail.
 ### K33. Blackbox flow tests for the flows MSL-INT cannot prove yet (release blocker, about 6-10 hours)
 **Done** (develop 38d93ef5): 33 `TestFlow*` tests, 32 pass; 1 stays red
 until K36 (`TestFlowMailOutToAnUnknownMailboxInAHostedDomainIsReportedBounced`).
-MSL-INT (the integration run of Mesail `develop` against DuVay, TACHYON
-and FYLO `develop`) found that `tests/blackbox/` has no flow tests for six
+MSL-INT (the integration run of Mesail `develop` against DuVay, YCKR
+and BYCKR `develop`) found that `tests/blackbox/` has no flow tests for six
 flows; only `Health_test.go` names them. Brief: `k33-brief.md` in the
 MESAIL Build Coordinator's notes.
 - **Tests** (build tag `blackbox`, names MSL-INT can select, such as
@@ -3351,14 +3351,14 @@ SMTP edge is inbound only, so mail to an outside address can only reach
 - **Done when:** both tests pass on the dev host's Floci stack, and no
   production file names the sink.
 
-### K35. Turn off workers with TACHYON's setting and remove K27's bridge (backlog, after the TACHYON release with TAC-WK1, about 2 hours)
+### K35. Turn off workers with YCKR's setting and remove K27's bridge (backlog, after the YCKR release with TAC-WK1, about 2 hours)
 K27 (merged, develop bac0ef8e) stops every Lambda app's `@Schedule`
 workers with Mesail's own bridge: `kit/scheduling` (`WorkerSwitch`), the
 wrapper in each app's `server/workers/`, and the tests in
-`tests/workers/`. TACHYON's TAC-WK1 adds a setting that stops `ty start`
+`tests/workers/`. YCKR's TAC-WK1 adds a setting that stops `yckr --k start`
 from running workers at all.
-- **Blocked until** the TACHYON release with TAC-WK1 is out and Mesail's
-  TACHYON pin bump is on `develop` (take the exact setting from that
+- **Blocked until** the YCKR release with TAC-WK1 is out and Mesail's
+  YCKR pin bump is on `develop` (take the exact setting from that
   release's docs).
 - **Builds:** each Lambda app's `application-lambda.json` (the `lambda`
   profile; add the file where it is missing) sets `"server": {"workers":
@@ -3369,7 +3369,7 @@ from running workers at all.
 - **Writers to stop** (OPERATIONS.md section 7.3) do not change: the
   router, `scheduler`, `scheduler-daily`, `scheduler-fast`, the SMTP edge
   and `realtime`.
-- **Done when:** with `YON_PROFILE=lambda` no worker starts (the `ty start`
+- **Done when:** with `YON_PROFILE=lambda` no worker starts (the `yckr --k start`
   log shows none, and a Floci run with `datasource.logcalls` on shows no
   store call at the workers' first-run times while the schedulers are
   stopped); native runs still run their workers; `git grep` finds no
@@ -3423,9 +3423,9 @@ checks every recipient at RCPT; the hand-off checks none.
   pass.
 
 ### K37. mail-out and notify stay within 25 writes per call (release blocker, about 2 hours)
-Found by the write-rate study for FYLO on ATLAS (2026-11-21,
+Found by the write-rate study for BYCKR on ATLAS (2026-11-21,
 `fylo-write-rates-atlas.md` in the MESAIL Build Coordinator's notes). On
-ATLAS a FYLO commit takes about 228 ms (p95 377 ms, FYLO-L1-3), so rule 9
+ATLAS a BYCKR commit takes about 228 ms (p95 377 ms, FYLO-L1-3), so rule 9
 (at most 25 writes and 20 s per call) matters.
 - **mail-out deliver** (`kit/mailout` `QueueRun`, `Batch: 50`) has no
   write or time cap: about 4 writes per item, so up to about 200 writes per
@@ -3439,9 +3439,9 @@ ATLAS a FYLO commit takes about 228 ms (p95 377 ms, FYLO-L1-3), so rule 9
   cap with `more: true` and the next call continues; a 22-reader message
   stays within 25 writes in one call; the K33 flow tests still pass.
 
-### K38. One FYLO transaction per user action (backlog; waits for FYLO's next release and TACHYON's call)
+### K38. One BYCKR transaction per user action (backlog; waits for BYCKR's next release and YCKR's call)
 The user decided Q-TXN2 (2026-11-21, quoted through the hub): "Yes,
-several (Rec.)". FYLO's coming release allows ONE all-or-nothing
+several (Rec.)". BYCKR's coming release allows ONE all-or-nothing
 transaction across several collections of the same namespace. So each user
 action becomes one commit in its app's root, and Mesail drops the repair
 work it needed for half-saved actions (below). Earlier per-collection
@@ -3452,29 +3452,29 @@ MESAIL Build Coordinator's notes) are replaced.
   its ordering and repair rules, which stay until K38's code replaces
   them, so go-live is correct without K38. K38 brings simpler code and
   no drifted counts, not speed. It may land before go-live if FYLO-TXN2
-  and TACHYON's call arrive in time, but nothing waits for it.
-- **Blocked until** FYLO's release with cross-collection transactions and
-  TACHYON's data source call for them are in the releases Mesail pins.
-  FYLO builds it as FYLO-TXN2, after its L1-3b and SDK-3 (DB-2); FYLO's
+  and YCKR's call arrive in time, but nothing waits for it.
+- **Blocked until** BYCKR's release with cross-collection transactions and
+  YCKR's data source call for them are in the releases Mesail pins.
+  BYCKR builds it as FYLO-TXN2, after its L1-3b and SDK-3 (DB-2); BYCKR's
   handshake reports it with a flag, and Mesail's transaction helper
   refuses to start (a clear error, not a silent fallback) when the flag is
   missing. Same namespace only: a transaction never spans two roots or two
   namespaces. Mesail uses only the default namespace here; K38 adds no
-  namespace use (see K40 for why: FYLO develop 154d232 does not yet
+  namespace use (see K40 for why: BYCKR develop 154d232 does not yet
   separate namespaces).
-- **Call shape and limits** (FYLO BC, TACHYON BC and TAC-FY2, 2026-11-21;
-  check against the releases): TACHYON's `DataSource.Command` with
+- **Call shape and limits** (BYCKR BC, YCKR BC and TAC-FY2, 2026-11-21;
+  check against the releases): YCKR's `DataSource.Command` with
   `{"operation":"transaction","action":"begin"}`, writes with
   `"transaction":<id>` (and, from FYLO-TXN2, an optional `"collection"`
   per write), then `commit`, with a deferred `rollback`; the handshake
   flag is `capabilities.store.multiCollectionTransactions`. Over the whole
   transaction: at most 1,000 writes and 8 MiB (`ETXNLIMIT`); at most 64
-  fields per document and 1 MiB per FYLO request (TACHYON). Time: the
+  fields per document and 1 MiB per BYCKR request (YCKR). Time: the
   smaller of 10 s from `begin` and the answer's remaining store budget
   (the datasource `timeout`, 5 s by default), so begin, the writes and
-  commit share that budget. At most 4 open transactions per ty server
-  (never reached: one call at a time per function). In a `ty test` unit
-  (with TAC-ST2) each store call gets its own 5 s, and FYLO's transaction
+  commit share that budget. At most 4 open transactions per yckr --k server
+  (never reached: one call at a time per function). In a `yckr --k test` unit
+  (with TAC-ST2) each store call gets its own 5 s, and BYCKR's transaction
   gets about 5 s from its first write, so K38's tests keep each
   transaction short. Another namespace
   answers `ETXNSCOPE`; raw-file or segments-layout collections `ETXNLAYOUT`
@@ -3482,9 +3482,9 @@ MESAIL Build Coordinator's notes) are replaced.
   outside: create a new monthly collection before `begin`. Until
   TAC-YON-ERRCODE gives Go stable error codes, any error means "nothing
   was written": the action answers as today (a retryable `503`, or the
-  event is redelivered). Ships in FYLO's DB-3, the coordinated release;
-  FYLO sends a develop build earlier for MSL-INT.
-- **Write order and readers:** FYLO gives no read snapshot across
+  event is redelivered). Ships in BYCKR's DB-3, the coordinated release;
+  BYCKR sends a develop build earlier for MSL-INT.
+- **Write order and readers:** BYCKR gives no read snapshot across
   collections; collections become stable in the order of their first
   write, and readers of a collection that is still being written wait.
   So each transaction writes data first and pointers last (the message,
@@ -3493,23 +3493,23 @@ MESAIL Build Coordinator's notes) are replaced.
   missing treats it as "not found yet" and retries once after a short
   wait. In Lambda form this never happens inside a root (one call at a
   time per function); it matters for `realtime` and native runs.
-  FYLO confirmed the order (FYLO BC, 2026-11-21): FYLO-TXN2's ADR (the
+  BYCKR confirmed the order (BYCKR BC, 2026-11-21): FYLO-TXN2's ADR (the
   ADR 0013 amendment "one commit over several collections") states it,
-  and two FYLO tests guard it (a reader that follows pointers written
+  and two BYCKR tests guard it (a reader that follows pointers written
   last never finds a missing target; a crash after the first applied
   part leaves the target present and the pointer absent). The lock order
   (by collection name) does not change it. No separate limit on the
   number of collections (only 1,000 writes, 8 MiB and one 64 MiB log
-  record); FYLO's own limit for an open transaction is 30 s by default
-  (300 s at most), but TACHYON's 10 s bound above comes first; locks
-  are taken only at commit. About 2 more FYLO working days; FYLO sends
+  record); BYCKR's own limit for an open transaction is 30 s by default
+  (300 s at most), but YCKR's 10 s bound above comes first; locks
+  are taken only at commit. About 2 more BYCKR working days; BYCKR sends
   the SHA and the flag name when it lands.
 - **What stays outside a transaction:** writes in ANOTHER app's root (a
-  different FYLO root) still go through the outbox and events, so the
+  different BYCKR root) still go through the outbox and events, so the
   outbox, `events-seen` and idempotency keys stay. Plain blob files
   (attachments, raw mail) are written and synced before the transaction
   that names them. Keycloak calls (directory) stay ordered before the
-  FYLO transaction. A new monthly collection is created before `begin`.
+  BYCKR transaction. A new monthly collection is created before `begin`.
 - **Per action** (counts from the code on develop 9f5f6bb4; today's
   commits -> with K38):
   | Action (root) | One transaction holds | Commits |
@@ -3531,25 +3531,25 @@ MESAIL Build Coordinator's notes) are replaced.
   K38 is for correctness (no half-saved action, no drifted count, the
   repair work below dropped), not for speed: a chat send costs about what
   its 7 commits cost today. Faster multi-collection transactions are
-  FYLO's backlog FYLO-TXN3, after the release. The ATLAS number comes from
+  BYCKR's backlog FYLO-TXN3, after the release. The ATLAS number comes from
   OPERATIONS.md section 7.6, with the user's yes.
 - **After a power cut:** until a writer opens the root, a reader of an
   affected collection gets `EENGINE_NAMESPACE_UNSETTLED` (retryable); any
-  write or `fylo recover` settles it. Mesail answers it like any store
+  write or `byckr recover` settles it. Mesail answers it like any store
   error that wrote nothing (a retryable `503`, or the event is
   redelivered), and K38's crash test checks that a reader recovers.
-- **FYLO's order:** FYLO-TXN2 ships first inside FYLO (ADR 0013
+- **BYCKR's order:** FYLO-TXN2 ships first inside BYCKR (ADR 0013
   Amendment 3, accepted), then the machine protocol (`storeTransaction`
   with a per-write `collection`, begin and commit over several
-  collections) as its step 2, after L1-3b lands. TACHYON's call follows
+  collections) as its step 2, after L1-3b lands. YCKR's call follows
   that, so K38 waits for both.
-- **Repair work dropped** (it existed only because FYLO had no
+- **Repair work dropped** (it existed only because BYCKR had no
   cross-collection transaction):
   - the ordering rule of the per-collection plan (helpers first, the
     outbox document last as the commit point, a retry completing half-saved
     actions);
   - DOMAIN.md "One collection per write" and the directory's "Order of
-    writes" for its FYLO steps (the Keycloak step keeps its order);
+    writes" for its BYCKR steps (the Keycloak step keeps its order);
   - DOMAIN.md "Box counts can drift": the counts commit with the slips, so
     no repair job is ever needed for them;
   - CONTRACTS.md's devicebox note that the box count "may drift after a
@@ -3590,26 +3590,26 @@ deadline` at Mac load 37, with no store failure, and passed alone at load
   `mac-heavy` job while other gates run (load over 30), and it still fails
   when coalescing is turned off by hand (one check, not committed).
 
-### K40. FYLO roots directly below a mount, test slices as namespaces (backlog, blocked until a FYLO build with L1-5; FYLO calls it Mesail's L1-13 work)
-FYLO's batch B adds a rule (2026-11-21): a root must be a folder DIRECTLY
+### K40. BYCKR roots directly below a mount, test slices as namespaces (backlog, blocked until a BYCKR build with L1-5; BYCKR calls it Mesail's L1-13 work)
+BYCKR's batch B adds a rule (2026-11-21): a root must be a folder DIRECTLY
 below a mount point (`<mount>/<app>`); any other root gets
 `ENOTVOLUMEROOT` unless `FYLO_ALLOW_SYSTEM_DISK=1` (now the flag `--allow-system-disk`). The rule ships OFF
-until FYLO's L1-5 (namespaces), so K30 on DB-2 works with today's layout;
+until BYCKR's L1-5 (namespaces), so K30 on DB-2 works with today's layout;
 this slice moves Mesail to the new layout with DB-1.
-- **Test slices become FYLO namespaces** (the user's earlier decision:
+- **Test slices become BYCKR namespaces** (the user's earlier decision:
   "for testing we can use namespaces feature for the slices"): app roots
   at `<image mount>/<app>` with the namespace `slice-<id>`, not folders
   `<image mount>/slice-<id>/<app>`. Changes `scripts/gates.sh` (the `.env`
   it writes and K30's root check), `scripts/native/run-all.sh`
   (`<owner>/native/<service>` becomes namespaces too), the nightly, and
   the docs that name the old paths. Take the namespace setting from the
-  FYLO and TACHYON releases Mesail pins.
+  BYCKR and YCKR releases Mesail pins.
 - **Namespaces must really separate data first** (TAC-FY2, 2026-11-21):
-  FYLO develop 154d232 accepts a namespace but does NOT separate data (a
+  BYCKR develop 154d232 accepts a namespace but does NOT separate data (a
   collection written in `tenant-b` shows in the default namespace). The
-  TACHYON BC asked the FYLO BC to refuse other namespaces until a build
-  really separates them, and to name that build. Mesail uses no FYLO
-  namespaces today. So K40 starts only on the FYLO build the FYLO BC
+  YCKR BC asked the BYCKR BC to refuse other namespaces until a build
+  really separates them, and to name that build. Mesail uses no BYCKR
+  namespaces today. So K40 starts only on the BYCKR build the BYCKR BC
   names as separating namespaces, and its first step is a test that
   proves separation (write in `slice-a`, then list and read from
   `slice-b` and the default namespace: nothing from `slice-a` shows, and
@@ -3617,10 +3617,10 @@ this slice moves Mesail to the new layout with DB-1.
 - **Dev host:** `/mnt/data/<service>` is already a folder directly below
   the function's mount; no change.
 - **Production:** `/Volumes/MESAIL/<app>` (ADR 0004 section 4, OPERATIONS.md
-  section 7.1), never `/Volumes/ATLAS/Mesail/<app>`, which FYLO refuses.
+  section 7.1), never `/Volumes/ATLAS/Mesail/<app>`, which BYCKR refuses.
 - **The system-disk opt-out (once `FYLO_ALLOW_SYSTEM_DISK`, now the flag `--allow-system-disk`)** is not needed with this layout: remove it
   wherever it is still set.
-- **Done when:** with the rule ON (a FYLO build with L1-5), `gates.sh
+- **Done when:** with the rule ON (a BYCKR build with L1-5), `gates.sh
   --all`, the native run, the nightly and the Floci stack pass; parallel
   slices write only their own namespace; and `git grep` finds no
   `slice-<id>/<app>` path and no system-disk opt-out.
@@ -3680,18 +3680,18 @@ Production on kestrel still comes from PaaS `production`, through
 **ADR 0014 outline** (written in K41): Mesail runs on K3s on this Mac and
 on kestrel; it supersedes ADR 0007 section 4 (Lambda images in Floci on
 kestrel) and ADR 0004 section 4's Lambda packaging. It keeps:
-- one writer per FYLO root: a Deployment with replicas 1, strategy
-  `Recreate`, terminationGracePeriodSeconds 40 (FYLO needs about 30 s
+- one writer per BYCKR root: a Deployment with replicas 1, strategy
+  `Recreate`, terminationGracePeriodSeconds 40 (BYCKR needs about 30 s
   to close; every Deployment sets it explicitly, at most 120), and a clean
-  FYLO close on SIGTERM (FYLO's 20 s lease and fencing cover a crash);
-- FYLO's root rule (a root's parent is a mount point): one folder per app,
+  BYCKR close on SIGTERM (BYCKR's 20 s lease and fencing cover a crash);
+- BYCKR's root rule (a root's parent is a mount point): one folder per app,
   `<area>/<app>.vol/<app>`, mounted by subPath at `/mnt/data`, root
   `/mnt/data/<app>`; never a hostPath on the boot disk;
 - images in Zot inside the cluster, pushed with skopeo and pulled by
   digest only; deploys by Flux from git with kustomize overlays (`dev`,
   `kestrel`); no Helm;
-- plain Deployments, no Knative (one pod per FYLO root, no rollout
-  overlap, no cold reopen of FYLO);
+- plain Deployments, no Knative (one pod per BYCKR root, no rollout
+  overlap, no cold reopen of BYCKR);
 - the on-premise rules of ADR 0007 (no cloud, outgoing traffic only to
   declared hosts, network policies that deny by default).
 
@@ -3702,10 +3702,10 @@ from kestrel; ONE sparse disk on HANGAR
 (`/Volumes/HANGAR/mesail/k3s/mesail-k3s-images.raw`, 30 GiB cap, mounted
 at `/mnt/mesail-k3s`) holds all of `/var/lib/rancher/k3s` (containerd
 images, K3s's data and volumes, Zot's store), nothing on the OS disk; the
-FYLO roots, Keycloak and the blobs stay on the data disk; K3s does not
+BYCKR roots, Keycloak and the blobs stay on the data disk; K3s does not
 start at boot (the dev host's supervisor starts it after the disk is
 mounted); Zot; namespaces and policies;
-`scripts/k3s/node-check.sh` (a test image by digest, a FYLO root write and
+`scripts/k3s/node-check.sh` (a test image by digest, a BYCKR root write and
 read with the subPath layout, the guest's memory, and the K3s disk's use:
 over 85%, Platform is told). Done when ADR 0014 is
 on develop, the node check passes and Platform signs off.
@@ -3730,19 +3730,19 @@ Mesail has no GitRepository and no deploy key of its own. Mesail's part:
 the router's proxy mode (each `/api/v1/<service>` to that app's Service),
 `scripts/k3s/secrets.sh` (creates the Secret objects on the node, never in
 git), `scripts/k3s/test.sh` (the blackbox suite against the K3s
-loopback ports), and the inputs PaaS needs (apps, ports, environment, FYLO
+loopback ports), and the inputs PaaS needs (apps, ports, environment, BYCKR
 roots, digests). Each Mesail workload: a Deployment, replicas 1,
 `Recreate`, a ClusterIP Service, terminationGracePeriodSeconds set
-explicitly (40 for FYLO owners, at most 120 for any), so the dev host's
+explicitly (40 for BYCKR owners, at most 120 for any), so the dev host's
 drain before a VM stop (`sudo k3s kubectl drain mesail --ignore-daemonsets
---delete-emptydir-data --grace-period=-1 --timeout=150s`) lets FYLO close
+--delete-emptydir-data --grace-period=-1 --timeout=150s`) lets BYCKR close
 cleanly. PaaS develop's static check refuses manifests
 that break its rules, so build them in from the start: no
 PodDisruptionBudget that blocks a single replica, no DaemonSets, never a
 hostPath into the OS disk. **Volumes are static local PVs, not
 local-path** (decided 2026-11-21 with MSL-K41's probe): with local-path the
 kubelet creates a missing subPath folder as root, and a non-root pod under
-pod-security `restricted` cannot create its FYLO root there (a root init
+pod-security `restricted` cannot create its BYCKR root there (a root init
 container is not allowed). So the node layer (K41's
 `scripts/k3s/node-folders.sh`, run as root through `mesail-devhost exec`
 before Flux applies) makes each folder under `/mnt/mesail-data/apps/`,
@@ -3753,7 +3753,7 @@ one PVC bound to it by `volumeName`. Retain also means deleting a PVC
 never deletes data. Every Mesail image, Keycloak included, runs as 10001
 (K42). The script refuses a folder that exists with another owner, and
 never deletes a folder. Each
-FYLO app a static local volume `/mnt/mesail-data/apps/<app>.vol` mounted at
+BYCKR app a static local volume `/mnt/mesail-data/apps/<app>.vol` mounted at
 `/mnt/data` (root `/mnt/data/<app>`); Keycloak's SQLite
 (`keycloak.vol`) and the blobs (`blobs.vol`) the same way on the data
 disk. Loopback ports on the Mac: Zot 15000 (Zot is a ClusterIP
@@ -3781,19 +3781,19 @@ for Mesail.
 The kestrel manifests live in PaaS too, reviewed through `staging` into
 `production` (the `/Volumes/MESAIL/<app>.vol` mounts, port 25, the
 operator's settings, no test parts); Mesail supplies the images, digests
-and settings. FYLO lease rules for network roots (FYLO-L1-3,
+and settings. BYCKR lease rules for network roots (FYLO-L1-3,
 2026-11-21): one replica with `Recreate`, a grace period long enough for
-FYLO's clean stop (a crash or liveness kill costs a 20 s takeover wait);
+BYCKR's clean stop (a crash or liveness kill costs a 20 s takeover wait);
 the same `FYLO_LEASE_HEARTBEAT_SECONDS` and `FYLO_LEASE_TAKEOVER_SECONDS`
-in every pod; FYLO at or after slice L1-3b, which adds the fencing
+in every pod; BYCKR at or after slice L1-3b, which adds the fencing
 check before every commit-log append and rewrites the lease record in
 place, read with a fresh open each check, so NFS attribute caching no
-longer delays a takeover. FYLO's bench with its defaults (5 s heartbeat,
+longer delays a takeover. BYCKR's bench with its defaults (5 s heartbeat,
 20 s takeover) and default NFS mount options: a live owner on another
 machine was never taken over in 60 s, and a killed owner was taken over
 after 20.5 s, so `actimeo=3` is optional. That was a macOS NFSv3 client
-only; K3s pods use a Linux NFS client, which FYLO benches with Platform
-before L1-5's go-live. Until that Linux bench passes, mount the FYLO
+only; K3s pods use a Linux NFS client, which BYCKR benches with Platform
+before L1-5's go-live. Until that Linux bench passes, mount the BYCKR
 volumes with `actimeo=3`; measure the takeover from a pod before
 go-live. Each
 kestrel and CITADEL change needs the user's yes. Done when the kestrel
@@ -3806,22 +3806,22 @@ and notes named. None of them blocks work on `develop` today. Decisions are
 raised through the hub.
 
 Release blockers:
-- **MS1048 on a fresh FYLO container:** fixed by the TACHYON release with
-  TAC-ST2 (store-time deadline per answer, start-up allowance, clean fylo
+- **MS1048 on a fresh BYCKR container:** fixed by the YCKR release with
+  TAC-ST2 (store-time deadline per answer, start-up allowance, clean byckr
   stop, no hard 5 s limit in the Go prelude). Mesail moves to it in one
-  pin-bump slice (`tachyon-st2-pin-bump-notes.md` in the MESAIL Build
+  pin-bump slice (`yckr-st2-pin-bump-notes.md` in the MESAIL Build
   Coordinator's notes: rebuild every image,
   `TAC_SHUTDOWN_GRACE_SECONDS=5`, ADR 0128's new meaning of `timeout`),
   and K22 phase 2 proves it on Floci.
 - **K27:** no in-function `@Schedule` workers in the Lambda profile:
-  merged (develop bac0ef8e). K35 replaces its bridge after the TACHYON
+  merged (develop bac0ef8e). K35 replaces its bridge after the YCKR
   release with TAC-WK1.
-- **FYLO roots on ATLAS** (the user, 2026-11-21: "Mesail production data
-  will live on ATLAS", then "FYLO folders on ATLAS (Rec.)"; ADR 0004 and
+- **BYCKR roots on ATLAS** (the user, 2026-11-21: "Mesail production data
+  will live on ATLAS", then "BYCKR folders on ATLAS (Rec.)"; ADR 0004 and
   ADR 0007 amended): each root is a folder directly below the Mesail-only
   area's own mount (`/Volumes/MESAIL/<app>`, K40), which
-  needs FYLO's next release (network roots with leases) and Mesail's pin
-  bump with K30. Until then FYLO refuses a native root there
+  needs BYCKR's next release (network roots with leases) and Mesail's pin
+  bump with K30. Until then BYCKR refuses a native root there
   (EREMOTEROOT).
 - **Cold first call, measured on production:** once TAC-ST2 and FYLO-CR1
   are released, measure the first store call after a start on a
@@ -3843,24 +3843,24 @@ Release blockers:
   `mesail`, fsid 113; its own mount at `/Volumes/MESAIL` on the production
   host, and in the production VM its own mount line; the hourly copy to
   HAVEN) need the user's yes before go-live; Platform does them (PLAT-19,
-  "FYLO root rule" in `plat-19-atlas-backup-changes.md` in the hub's
+  "BYCKR root rule" in `plat-19-atlas-backup-changes.md` in the hub's
   notes).
-- **One-document restore:** the FYLO release Mesail ships with has `fylo
-  restore-doc` (FYLO slice L1-10), or the whole-collection restore
+- **One-document restore:** the BYCKR release Mesail ships with has `byckr
+  restore-doc` (BYCKR slice L1-10), or the whole-collection restore
   (OPERATIONS.md section 7.4) is accepted through the hub.
 - **K37:** mail-out's deliver job and notify's fan-out stay within 25
   writes per call.
 - **K3s (K41-K46):** Mesail runs on K3s on kestrel (ADR 0014); kestrel
   no longer runs Floci, so the Lambda-in-Floci production plan (OP2) is
   replaced.
-- **FYLO with the crash fix:** a known FYLO bug (also in the released
+- **BYCKR with the crash fix:** a known BYCKR bug (also in the released
   26.45.07): after a crash only, a document deleted after an earlier save
   can come back (with a copy in `.deleted`). Normal running is fine. The
-  fix goes into FYLO develop and DB-3. Mesail production uses a FYLO with
+  fix goes into BYCKR develop and DB-3. Mesail production uses a BYCKR with
   this fix (DB-3 or later); no Mesail code change. The restore drill
-  (K31) runs on that FYLO.
+  (K31) runs on that BYCKR.
 - **Write speed on ATLAS:** OPERATIONS.md section 7.6's measurement; if
-  it fails it is a go-live blocker for FYLO (FYLO-TXN3) and the hub. K38
+  it fails it is a go-live blocker for BYCKR (FYLO-TXN3) and the hub. K38
   does not fix speed: it makes each action all or nothing.
 - **K36:** done (develop 3d83a264): a hand-off to an unknown mailbox in
   another hosted domain is reported `bounced`, not `sent`.
@@ -3872,13 +3872,13 @@ Release blockers:
 - **Dependencies tested on their `develop` (the release rule):** Mesail
   tests each dependency's `develop` build before that dependency's release,
   then moves to the release:
-  - FYLO: K17a (the devicebox test's system-disk opt-out) is merged
-    (c4abfa9b). Left: Mesail's release test on FYLO's frozen release
-    commit F; FYLO-R1 builds `fylo` at F and sends its paths and SHA-256
+  - BYCKR: K17a (the devicebox test's system-disk opt-out) is merged
+    (c4abfa9b). Left: Mesail's release test on BYCKR's frozen release
+    commit F; FYLO-R1 builds `byckr` at F and sends its paths and SHA-256
     through the MESAIL Build Coordinator to a Mesail session that runs it;
-    K30 (Store operations only) is tested on FYLO `develop` before
-    FYLO's next release, and merged with Mesail's FYLO pin bump after it;
-  - TACHYON `develop`: K22 phase 2 on the TAC-ST2 branch, and again on
+    K30 (Store operations only) is tested on BYCKR `develop` before
+    BYCKR's next release, and merged with Mesail's BYCKR pin bump after it;
+  - YCKR `develop`: K22 phase 2 on the TAC-ST2 branch, and again on
     `develop` after TAC-ST2 merges;
   - DuVay: DT3 tested d977477 (no new bug); DT4 retests e08ae67 (the
     w-menu fix, DUVAY-11). K26's contrast fix does not wait for DuVay's
@@ -3894,36 +3894,36 @@ Mesail must be assumed to run on-premise (ADR 0013 "Rejection", ADR 0007
 "Affirmed 2026-11-14"). No J slice started. Events keep the outbox with
 HTTP push (EVENTS.md), jobs keep the local scheduler, and K6 and K7
 finish as planned. The Floci queue the owner wants is for build, test
-and CI jobs on the Mac, owned by TACHYON's planning session.
+and CI jobs on the Mac, owned by YCKR's planning session.
 
 ## Later (after the first release)
 
 - **X1** SMTP submission for third-party mail clients (app passwords or
   SASL OAUTHBEARER).
 - **X2** Port external accounts, calendar and contacts sync from
-  `internal/` at commit 4ef82f72 into a Yon app.
+  `internal/` at commit 4ef82f72 into a KYCKR app.
 - **X3** CADUCEUS data migration tool.
 - **X4** Interface translations and in-browser message translation.
 - **X5** Replaced by Wave 8 (ADR 0010, decided 2026-11-12).
-- **X6** Use FYLO's word index and sorted pages (FYLO ADR 0023, on FYLO
-  `develop` since 2026-11-11, not yet in a FYLO release Mesail pins) in
+- **X6** Use BYCKR's word index and sorted pages (BYCKR ADR 0023, on BYCKR
+  `develop` since 2026-11-11, not yet in a BYCKR release Mesail pins) in
   `search` and in `messaging`'s newest-first lists, replacing Mesail's own
-  word index (`kit/textindex`) where it is simpler. FYLO sorts by number
+  word index (`kit/textindex`) where it is simpler. BYCKR sorts by number
   only, so add numeric companion fields (for example `createdAtMs`, epoch
   milliseconds) next to the RFC 3339 times; the wire format stays RFC 3339.
-  Check the index size first: FYLO estimates 6 to 12 KB of word-index keys
+  Check the index size first: BYCKR estimates 6 to 12 KB of word-index keys
   per 2 KB message body against its 256 MiB limit per collection, so a
   busy domain's monthly `search-index` collection may need a finer split
-  (DOMAIN.md "FYLO layout").
-- **X7** Consider FYLO's change feed (FYLO ADR 0024, on FYLO `develop`
+  (DOMAIN.md "BYCKR layout").
+- **X7** Consider BYCKR's change feed (BYCKR ADR 0024, on BYCKR `develop`
   since 2026-11-12) instead of `messaging`'s own `changes` log (ADR 0006
-  section 3). Before switching, check two limits: it needs FYLO's segments
+  section 3). Before switching, check two limits: it needs BYCKR's segments
   layout, and a cursor expires after a pack, a rekey, a layout move or a
   restore. Mesail packs every root before every deploy (ADR 0004 section
   4), so every device would do a full resync after each deploy. Keep
-  Mesail's own log unless both are solved. FYLO's browser `.vdbx`
-  encryption with a host key (FYLO ADR 0025) and its Android AAR and C ABI
-  (from F2) matter only if FYLO later replaces TACHYON's store behind the
+  Mesail's own log unless both are solved. BYCKR's browser `.vdbx`
+  encryption with a host key (BYCKR ADR 0025) and its Android AAR and C ABI
+  (from F2) matter only if BYCKR later replaces YCKR's store behind the
   `DeviceStore` port (ADR 0006 section 1).
 
 ## Ownership check
@@ -3942,4 +3942,4 @@ and CI jobs on the Mac, owned by TACHYON's planning session.
 | Wave 4 files (`DeviceStore*`, `Sync*`, `Queue*`, `Attention*`, `OfflineSearch*` in `apps/web/client/**`; the `changes` log in `apps/messaging`) | the Wave 4 slice named in "Wave 4: offline first" |
 | `Dockerfile` Keycloak stages, `deploy/keycloak/**` (including the realm templates in `deploy/keycloak/realm/`) | `mesail-keycloak` |
 | `.github/workflows/**`, `scripts/gates.sh`, `scripts/ci/**` | C1 |
-| `scripts/vendor/**`, `tests/responsive/**` | F1 (C1 calls them from `scripts/gates.sh` for Tac apps) |
+| `scripts/vendor/**`, `tests/responsive/**` | F1 (C1 calls them from `scripts/gates.sh` for KWYCKR apps) |
