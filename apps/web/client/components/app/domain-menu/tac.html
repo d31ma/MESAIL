@@ -1,9 +1,9 @@
 <div class="d-flex w-min-w-0 w-flex-rest">
-  <button type="button" id="domain-menu-trigger" class="domain-trigger domain-name d-flex w-min-w-0 align-center ga-1 px-2 phone-hidden">
+  <button type="button" id="domain-menu-trigger" class="domain-trigger domain-name d-flex w-min-w-0 align-center ga-1 px-2 below-tablet-hidden">
     <span class="text-truncate">{sessionAccount.currentDomain}</span>
     <w-icon name="chevron-down" class="domain-name-icon"></w-icon>
   </button>
-  <w-menu class="domain-menu w-min-w-0 phone-hidden" activator="domain-menu-trigger" location="bottom-start" offset="4" on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
+  <w-menu class="domain-menu w-min-w-0 below-tablet-hidden" activator="domain-menu-trigger" location="bottom-start" offset="4" on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
     <div class="menu-head d-grid ga-half px-3 py-2">
       <logic :if="sessionAccount.single()">
         <span class="menu-title">Your domain</span>
