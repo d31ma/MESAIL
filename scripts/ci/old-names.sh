@@ -5,13 +5,24 @@ repository_root() {
   cd "$(dirname "$0")/../.." && pwd
 }
 
-# A name joined to a path, a setting name or a ticket id is an identifier and stays.
 old_name() {
-  echo '(?<![A-Za-z0-9_./\$])(?:(?<!-)|(?<=real-))(?<!under `)(?:TACHYON(?! ADR)|Tachyon(?! ADR)|tachyon|DYCKR|dyckr|FYLO|Fylo|fylo|Tac|tac|Yon|yon|ty)(?![A-Za-z0-9_])(?!-[A-Z0-9])(?!-build)(?!-[a-z-]+\.md)(?![./][A-Za-z0-9])'
+  echo '(?<![A-Za-z0-9_./\$])(?:(?<!-)|(?<=real-))(?<!under `)(?:TACHYON(?! ADR)|Tachyon(?! ADR)|tachyon|DYCKR|dyckr|FYLO|Fylo|fylo|Tac|tac|Yon|yon|ty)(?![A-Za-z0-9_])(?!-[A-Z0-9])(?!-build)(?!-[a-z0-9-]+\.md)(?![./][A-Za-z0-9])'
+}
+
+kept_quotes() {
+  cat "$(repository_root)/scripts/ci/old-names-quotes.txt"
+}
+
+without_kept_quotes() {
+  QUOTES="$(kept_quotes)" perl -0777 -pe '
+    for my $quote (split /\n/, $ENV{QUOTES}) {
+      my $words = join q{\s+}, map { quotemeta } split q{ }, $quote;
+      s/$words/(my $kept = $&) =~ tr{ \n}{.}c; $kept/ge;
+    }' "$1"
 }
 
 old_name_lines() {
-  NAME="$(old_name)" perl -ne 'print "$ARGV:$.: $_" if /$ENV{NAME}/' "$1"
+  without_kept_quotes "$1" | NAME="$(old_name)" FILE="$1" perl -ne 'print "$ENV{FILE}:$.: $_" if /$ENV{NAME}/'
 }
 
 main() {

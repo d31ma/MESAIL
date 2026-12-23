@@ -248,7 +248,7 @@ compile check is enough.
 
 **Large real-BYCKR size tests under memory pressure** (decided
 2026-11-12, from K1; until K10): the tests that write documents near the
-512 KiB cap (in `search` and other apps) can fail with "KYCKR managed
+512 KiB cap (in `search` and other apps) can fail with "Yon managed
 resource operation failed" when the Mac is short of memory. When such a
 test fails while the run's `mac-memory.log` shows swap above 6 GiB, rerun
 that test file alone once and write both results in the report. A failure
@@ -1013,7 +1013,7 @@ service, not only `directory`.
   second container of the same function runs (a replacement after a
   timeout, an old container still alive after a redeploy, or a scale-out),
   its BYCKR answers `EROOTLOCKED` in about 0.1 ms to every call until the
-  first container's process exits. YCKR reports that as "BYCKR operation
+  first container's process exits. YCKR reports that as "FYLO operation
   failed (EROOTLOCKED)" (diagnostic 2160), and Mesail answers `503`. That
   matches the router log: one slow call (8.5, 5.5 and 6.8 seconds, a cold
   start), then fast `503`s.
@@ -1076,7 +1076,7 @@ BYCKR owner's design choice; Mesail does not need it.
     failing.
     **YCKR's answer** (YCKR `develop` 3a1008a0e, TACHYON ADR 0128,
     not released yet): a failed store call writes `handler.storage_failed`
-    with the `request_id` and `TY2160` "BYCKR operation failed (<code>)" to
+    with the `request_id` and `TY2160` "FYLO operation failed (<code>)" to
     `yckr --k`'s standard error (no data, token or path); on `EROOTLOCKED` the
     data source retries for up to 2 seconds (10 ms, doubling to 200 ms)
     before it fails. The per-call lease is only a plan: BYCKR ADR 0011's
@@ -1085,9 +1085,9 @@ BYCKR owner's design choice; Mesail does not need it.
     YCKR pin moves, the outage names itself and short overlaps of two
     containers end within 2 seconds.
   - make the cause visible first, by using YCKR's running handler-log
-    work, not a new request: session "YCKR: KYCKR handlers can write logs
+    work, not a new request: session "TACHYON: Yon handlers can write logs
     on every answer" (branch `feat/yon-handler-logs`, 2eade57a5, its ADR
-    "KYCKR handlers write logs on every answer"; not merged or released
+    "Yon handlers write logs on every answer"; not merged or released
     yet). With it, `directory`'s store error handler calls
     `YonLog.Error("...", fields)` with what the `YonResourceError`
     carries, and the line reaches YCKR's run log. It does not cover two
@@ -1174,7 +1174,7 @@ BYCKR owner's design choice; Mesail does not need it.
     `handler.storage_failed` line to `yckr --k`'s standard error for every
     failed store command (since 52145f09f, TACHYON ADR 0128), with the
     `request_id` and the diagnostic code and message (for example TY2160
-    "BYCKR operation failed (EROOTLOCKED)"); since 85e0370b0 (amendment 2)
+    "FYLO operation failed (EROOTLOCKED)"); since 85e0370b0 (amendment 2)
     a deadline failure also names the BYCKR operation. Mesail's `YonLog`
     line adds what YCKR cannot know (the service, the domain, the
     collection and the step) and carries the same `request_id`, so the
@@ -1407,7 +1407,7 @@ section 7).
     `message.created` that carries the body), `search`'s index document and
     `notify`'s summary. Lower a cap where a document can pass 512 KiB, and
     tell the architect which caps changed.
-  - **`mail-in`'s `inbound-content` is split by month** (DOMAIN.md "BYCKR
+  - **`mail-in`'s `inbound-content` is split by month** (DOMAIN.md "FYLO
     layout", decided 2026-11-12): `kit/mailin` `ContentShelf` uses
     `CollectionName{}.ForDomainMonth` with the email's received month, and
     reads look in that month's collection (the content's key carries the
@@ -2864,7 +2864,7 @@ Found by PLAT-1 (2026-11-15):
 - after the Mac restarted at 09:22, the BYCKR test image
   (`/Volumes/ATLAS/Mesail/mesail-fylo-test.sparsebundle`, mounted at
   `~/Developer/AtlasFylo/mesail`) was not attached, so every app gate
-  failed at "byckr root" until it was attached by hand. A LaunchAgent cannot
+  failed at "fylo root" until it was attached by hand. A LaunchAgent cannot
   attach it, because macOS does not let a launchd-started shell read
   network volumes; `gates.sh` runs inside the jobq worker, which can.
 - **Owns, for this change only:** `scripts/go-cache.sh`, new
@@ -2896,7 +2896,7 @@ Found by PLAT-1 (2026-11-15):
     is taken. The "is it mounted" check reads `mount` and resolves only the
     mount point's parent folder, never the mounted volume itself. A
     `--shared-only` run never needs the image, so it never attaches.
-  - `gates.sh` runs both tests as shared steps ("go cache probe", "byckr
+  - `gates.sh` runs both tests as shared steps ("go cache probe", "fylo
     image attach"). The image test makes its own 20 MB image under
     `$TMPDIR` and never detaches the shared one (other gates and native
     runs may be using it).
@@ -2914,7 +2914,7 @@ Found by the nightly on develop 8b824749 (failed 11-16 to 11-21).
   11-15). macOS could not open the bundle for writing on the ATLAS NFS mount
   (errno 13), logged "Keeping RO mode" and attached it read-only, yet
   `diskutil` returned 0. K18's step saw the mount and went on; every app's
-  `byckr root` step then failed with "Read-only file system". After the ATLAS
+  `fylo root` step then failed with "Read-only file system". After the ATLAS
   remount on 11-17 the image helper also kept old NFS handles and got I/O
   errors (Platform's reading).
 - **Builds:** `scripts/fylo-image.sh` checks with a write probe in the
@@ -3209,7 +3209,7 @@ tested restore.
   20.3, proved by BYCKR's slice L1-3): no pause and no `byckr pack` (pack is
   for moving a database, not for backups). A manual snapshot
   (`plat-atlas-snapshot take`) comes before every deploy.
-- **One snapshot for all Mesail data:** the user chose "BYCKR folders on
+- **One snapshot for all Mesail data:** the user chose "FYLO folders on
   ATLAS (Rec.)" (2026-11-21), so the BYCKR roots and the blob folder are
   folders on Mesail's ATLAS subvolume and one snapshot holds both.
   Keycloak's SQLite file stays on the VM's own disk (SQLite does not
@@ -3283,7 +3283,7 @@ year (K31), most of it attachments and raw mail.
   people); do it before go-live when possible.
 - **Whole months:** the large collections are already split by month
   (`messages`, `deliveries`, `search-index`, `notifications`,
-  `inbound-content`; DOMAIN.md "BYCKR layout"). So a daily job per domain
+  `inbound-content`; DOMAIN.md "FYLO layout"). So a daily job per domain
   drops the monthly collections that are fully older than the retention
   (`dropCollection`, one call each), and the retention rounds up to whole
   months. No per-message deletes.
@@ -3809,7 +3809,7 @@ Release blockers:
 - **MS1048 on a fresh BYCKR container:** fixed by the YCKR release with
   TAC-ST2 (store-time deadline per answer, start-up allowance, clean byckr
   stop, no hard 5 s limit in the Go prelude). Mesail moves to it in one
-  pin-bump slice (`yckr-st2-pin-bump-notes.md` in the MESAIL Build
+  pin-bump slice (`tachyon-st2-pin-bump-notes.md` in the MESAIL Build
   Coordinator's notes: rebuild every image,
   `TAC_SHUTDOWN_GRACE_SECONDS=5`, ADR 0128's new meaning of `timeout`),
   and K22 phase 2 proves it on Floci.
@@ -3817,7 +3817,7 @@ Release blockers:
   merged (develop bac0ef8e). K35 replaces its bridge after the YCKR
   release with TAC-WK1.
 - **BYCKR roots on ATLAS** (the user, 2026-11-21: "Mesail production data
-  will live on ATLAS", then "BYCKR folders on ATLAS (Rec.)"; ADR 0004 and
+  will live on ATLAS", then "FYLO folders on ATLAS (Rec.)"; ADR 0004 and
   ADR 0007 amended): each root is a folder directly below the Mesail-only
   area's own mount (`/Volumes/MESAIL/<app>`, K40), which
   needs BYCKR's next release (network roots with leases) and Mesail's pin
@@ -3843,7 +3843,7 @@ Release blockers:
   `mesail`, fsid 113; its own mount at `/Volumes/MESAIL` on the production
   host, and in the production VM its own mount line; the hourly copy to
   HAVEN) need the user's yes before go-live; Platform does them (PLAT-19,
-  "BYCKR root rule" in `plat-19-atlas-backup-changes.md` in the hub's
+  "FYLO root rule" in `plat-19-atlas-backup-changes.md` in the hub's
   notes).
 - **One-document restore:** the BYCKR release Mesail ships with has `byckr
   restore-doc` (BYCKR slice L1-10), or the whole-collection restore
@@ -3914,7 +3914,7 @@ and CI jobs on the Mac, owned by YCKR's planning session.
   Check the index size first: BYCKR estimates 6 to 12 KB of word-index keys
   per 2 KB message body against its 256 MiB limit per collection, so a
   busy domain's monthly `search-index` collection may need a finer split
-  (DOMAIN.md "BYCKR layout").
+  (DOMAIN.md "FYLO layout").
 - **X7** Consider BYCKR's change feed (BYCKR ADR 0024, on BYCKR `develop`
   since 2026-11-12) instead of `messaging`'s own `changes` log (ADR 0006
   section 3). Before switching, check two limits: it needs BYCKR's segments
