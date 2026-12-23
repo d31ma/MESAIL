@@ -1,56 +1,56 @@
-<section class="flex min-h-full min-w-0 flex-col" aria-label="Thread">
+<section class="thread-section d-flex w-min-w-0 flex-column" aria-label="Thread">
   <switch :value="thread.status">
     <case :when="'loading'">
-      <p class="sr-only" role="status">Loading the thread…</p>
-      <div class="grid gap-4 px-4 py-4 max-sm:px-3" aria-hidden="true">
-        <w-skeleton-loader type="list-item-avatar-three-line" class="block max-w-[80ch]"></w-skeleton-loader>
-        <w-skeleton-loader type="list-item-avatar-two-line" class="block max-w-[60ch]"></w-skeleton-loader>
-        <w-skeleton-loader type="list-item-avatar-two-line" class="block max-w-[50ch]"></w-skeleton-loader>
+      <p class="w-sr-only" role="status">Loading the thread…</p>
+      <div class="d-grid ga-4 px-3 px-sm-4 py-4" aria-hidden="true">
+        <w-skeleton-loader type="list-item-avatar-three-line" class="thread-line-long d-block"></w-skeleton-loader>
+        <w-skeleton-loader type="list-item-avatar-two-line" class="thread-line-medium d-block"></w-skeleton-loader>
+        <w-skeleton-loader type="list-item-avatar-two-line" class="thread-line-short d-block"></w-skeleton-loader>
       </div>
     </case>
 
     <case :when="'error'">
-      <div class="grid flex-1 place-items-center px-4 py-8 max-sm:px-3">
-        <w-alert type="error" title="This thread did not load" class="block w-full max-w-md">
+      <div class="d-grid w-flex-rest w-place-items-center px-3 px-sm-4 py-8">
+        <w-alert type="error" title="This thread did not load" class="thread-state d-block w-100">
           <p>Check your connection, then try again.</p>
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <w-btn variant="filled" prepend-icon="refresh" class="pointer-coarse:min-h-11 max-sm:min-h-11" on:click="thread.reload()">Try again</w-btn>
-            <w-btn variant="text" class="pointer-coarse:min-h-11 max-sm:min-h-11" on:click="thread.close()">Close thread</w-btn>
+          <div class="mt-3 d-flex flex-wrap align-center ga-2">
+            <w-btn variant="filled" prepend-icon="refresh" class="thread-touch" on:click="thread.reload()">Try again</w-btn>
+            <w-btn variant="text" class="thread-touch" on:click="thread.close()">Close thread</w-btn>
           </div>
         </w-alert>
       </div>
     </case>
 
     <case :when="'session'">
-      <div class="grid flex-1 place-items-center px-4 py-8 max-sm:px-3">
-        <w-alert type="error" title="Your session ended" class="block w-full max-w-md">
+      <div class="d-grid w-flex-rest w-place-items-center px-3 px-sm-4 py-8">
+        <w-alert type="error" title="Your session ended" class="thread-state d-block w-100">
           <p>Sign in again to see this thread.</p>
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <w-btn variant="text" class="pointer-coarse:min-h-11 max-sm:min-h-11" on:click="thread.close()">Close thread</w-btn>
+          <div class="mt-3 d-flex flex-wrap align-center ga-2">
+            <w-btn variant="text" class="thread-touch" on:click="thread.close()">Close thread</w-btn>
           </div>
         </w-alert>
       </div>
     </case>
 
     <case :when="'gone'">
-      <div class="grid flex-1 place-items-center px-4 py-8 max-sm:px-3">
-        <w-empty-state class="block max-w-md">
-          <w-icon slot="media" name="thread" class="text-[2rem]"></w-icon>
+      <div class="d-grid w-flex-rest w-place-items-center px-3 px-sm-4 py-8">
+        <w-empty-state class="thread-state d-block">
+          <w-icon slot="media" name="thread" class="thread-state-icon"></w-icon>
           <h3 slot="title" class="ms-state-title">This message is no longer available</h3>
           <span slot="text">It was removed, or you are no longer in this conversation.</span>
-          <div slot="actions" class="flex justify-center">
-            <w-btn variant="text" class="pointer-coarse:min-h-11 max-sm:min-h-11" on:click="thread.close()">Close thread</w-btn>
+          <div slot="actions" class="d-flex justify-center">
+            <w-btn variant="text" class="thread-touch" on:click="thread.close()">Close thread</w-btn>
           </div>
         </w-empty-state>
       </div>
     </case>
 
     <case :when="'ready'">
-      <div class="flex-1 min-w-0 py-4 [&_.ms-msg]:px-4 max-sm:[&_.ms-msg]:px-3" role="log" aria-label="Thread replies">
+      <div class="thread-log w-flex-rest w-min-w-0 py-4" role="log" aria-label="Thread replies">
         <loop :for="row of thread.timeline">
           <article class="ms-msg" :aria-label="row.label">
             <w-avatar :text="row.initials" size="36" alt=""></w-avatar>
-            <div class="min-w-0">
+            <div class="w-min-w-0">
               <div class="ms-msg__meta">
                 <span class="ms-msg__author">{row.authorName}</span>
                 <time class="ms-msg__time" :datetime="row.dateTime">{row.time}</time>
@@ -60,7 +60,7 @@
                 <p class="ms-msg__text ms-msg__text--deleted">This message was deleted</p>
               </logic>
               <logic else>
-                <div class="ms-msg__body flex min-w-0 flex-col gap-2">
+                <div class="ms-msg__body d-flex w-min-w-0 flex-column ga-2">
                 <loop :for="block of row.blocks">
                   <switch :value="block.kind">
                     <case :when="'paragraph'"><p class="block-paragraph"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
@@ -77,9 +77,9 @@
                     <case :when="'code'"><pre class="block-code"><code><loop :for="span of block.spans">{span.text}</loop></code></pre></case>
                     <case :when="'divider'"><hr class="block-divider" /></case>
                     <case :when="'row'">
-                      <div class="block-row grid auto-cols-fr grid-flow-col gap-2"><loop :for="cell of block.cells"><span class="block-cell min-w-0">{cell}</span></loop></div>
+                      <div class="block-row d-grid ga-2"><loop :for="cell of block.cells"><span class="block-cell w-min-w-0">{cell}</span></loop></div>
                     </case>
-                    <case :when="'image'"><logic :if="block.image"><p class="image-card flex items-center gap-2"><w-icon name="image" size="small" aria-hidden="true"></w-icon><span>Image: {block.image.alt}</span></p></logic></case>
+                    <case :when="'image'"><logic :if="block.image"><p class="image-card d-flex align-center ga-2"><w-icon name="image" size="small" aria-hidden="true"></w-icon><span>Image: {block.image.alt}</span></p></logic></case>
                   </switch>
                 </loop>
                 </div>
@@ -88,25 +88,25 @@
                 </logic>
               </logic>
               <logic :if="row.reactions && row.reactions.length > 0">
-                <ul class="reactions mt-1 flex flex-wrap items-center gap-1" aria-label="Reactions">
+                <ul class="reactions mt-1" aria-label="Reactions">
                   <loop :for="reaction of row.reactions">
-                    <li class="reaction-chip inline-flex items-center px-2" :aria-label="reaction.label"><span aria-hidden="true">{reaction.glyph} {reaction.count}</span></li>
+                    <li class="reaction-chip" :aria-label="reaction.label"><span aria-hidden="true">{reaction.glyph} {reaction.count}</span></li>
                   </loop>
                 </ul>
               </logic>
             </div>
           </article>
           <logic :if="row.isRoot">
-            <p class="mx-4 my-2 flex items-center gap-2 ms-meta ms-subtle max-sm:mx-3"><span>{thread.repliesLabel}</span><span class="h-px flex-1 ms-divider-line" aria-hidden="true"></span></p>
+            <p class="thread-replies-mark mx-4 my-2 d-flex align-center ga-2 ms-meta ms-subtle"><span>{thread.repliesLabel}</span><span class="thread-rule w-flex-rest ms-divider-line" aria-hidden="true"></span></p>
           <logic :if="thread.nextCursor != ''">
-            <div class="flex justify-center px-4">
-              <w-btn variant="text" size="small" class="pointer-coarse:min-h-11 max-sm:min-h-11" :loading="thread.loadingOlder" on:click="thread.showOlder()">Show older replies</w-btn>
+            <div class="d-flex justify-center px-4">
+              <w-btn variant="text" size="small" class="thread-touch" :loading="thread.loadingOlder" on:click="thread.showOlder()">Show older replies</w-btn>
             </div>
           </logic>
           <logic :if="thread.replies.length == 0">
             <logic :if="thread.sendStatus == ''">
-              <w-empty-state class="block px-4">
-                <w-icon slot="media" name="thread" class="text-[2rem]"></w-icon>
+              <w-empty-state class="d-block px-4">
+                <w-icon slot="media" name="thread" class="thread-state-icon"></w-icon>
                 <h3 slot="title" class="ms-state-title">No replies yet</h3>
                 <span slot="text">Start the thread. Replies stay in this thread.</span>
               </w-empty-state>
@@ -118,7 +118,7 @@
         <logic :if="thread.sendStatus == 'sending'">
           <article class="ms-msg ms-msg--pending" :aria-label="thread.pending.sendingLabel">
             <w-avatar :text="thread.pending.initials" size="36" alt=""></w-avatar>
-            <div class="min-w-0">
+            <div class="w-min-w-0">
               <div class="ms-msg__meta"><span class="ms-msg__author">{thread.pending.authorName}</span><span class="ms-msg__time">Sending…</span></div>
               <p class="ms-msg__text">{thread.pending.body}</p>
             </div>
@@ -128,33 +128,33 @@
         <logic :if="thread.sendStatus == 'failed'">
           <article class="ms-msg ms-msg--failed" :aria-label="thread.pending.notSentLabel">
             <w-avatar :text="thread.pending.initials" size="36" alt=""></w-avatar>
-            <div class="min-w-0">
+            <div class="w-min-w-0">
               <div class="ms-msg__meta"><span class="ms-msg__author">{thread.pending.authorName}</span><span class="ms-msg__failed"><w-icon name="alert"></w-icon>Not sent</span></div>
               <p class="ms-msg__text">{thread.pending.body}</p>
-              <w-btn variant="text" size="small" prepend-icon="refresh" class="-ml-2 pointer-coarse:min-h-11 max-sm:min-h-11" on:click="thread.retry()">Try again</w-btn>
+              <w-btn variant="text" size="small" prepend-icon="refresh" class="ml-n2 thread-touch" on:click="thread.retry()">Try again</w-btn>
             </div>
           </article>
         </logic>
       </div>
 
-      <div class="sticky bottom-0 ms-reply-dock">
-        <form method="dialog" class="ms-composer grid gap-2" aria-label="Reply in thread" on:submit="thread.replyWith($event.target.elements.reply.value, $event.target.elements.also.checked)">
+      <div class="position-sticky bottom-0 ms-reply-dock">
+        <form method="dialog" class="ms-composer" aria-label="Reply in thread" on:submit="thread.replyWith($event.target.elements.reply.value, $event.target.elements.also.checked)">
           <logic :if="thread.sendStatus == 'session'">
-            <w-alert type="error" class="block">Your session ended, so the reply was not sent. Sign in again, then send it.</w-alert>
+            <w-alert type="error" class="d-block">Your session ended, so the reply was not sent. Sign in again, then send it.</w-alert>
           </logic>
-          <w-textarea label="Reply in thread" name="reply" rows="1" auto-grow no-resize placeholder="Reply…" class="block min-w-0 [&_textarea]:max-h-[30vh]" :value="thread.failedDraft"></w-textarea>
-          <div class="flex flex-wrap items-center gap-2">
-            <w-checkbox label="Also send to the conversation" name="also" density="compact" class="min-w-0 pointer-coarse:min-h-11 max-sm:min-h-11" :checked="thread.alsoToConversation"></w-checkbox>
-            <w-btn variant="filled" prepend-icon="send" class="reply-send ml-auto" :loading="thread.sendStatus == 'sending'">Send</w-btn>
+          <w-textarea label="Reply in thread" name="reply" rows="1" auto-grow no-resize placeholder="Reply…" class="thread-reply-field d-block w-min-w-0" :value="thread.failedDraft"></w-textarea>
+          <div class="d-flex flex-wrap align-center ga-2">
+            <w-checkbox label="Also send to the conversation" name="also" density="compact" class="w-min-w-0 thread-touch" :checked="thread.alsoToConversation"></w-checkbox>
+            <w-btn variant="filled" prepend-icon="send" class="reply-send ms-auto" :loading="thread.sendStatus == 'sending'">Send</w-btn>
           </div>
         </form>
       </div>
     </case>
 
     <case default>
-      <div class="grid flex-1 place-items-center px-4 py-8">
-        <w-empty-state class="block max-w-md">
-          <w-icon slot="media" name="thread" class="text-[2rem]"></w-icon>
+      <div class="d-grid w-flex-rest w-place-items-center px-4 py-8">
+        <w-empty-state class="thread-state d-block">
+          <w-icon slot="media" name="thread" class="thread-state-icon"></w-icon>
           <h3 slot="title" class="ms-state-title">No thread is open</h3>
           <span slot="text">Choose "Reply in thread" on a message to open its thread.</span>
         </w-empty-state>
