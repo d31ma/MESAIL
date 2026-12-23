@@ -19,7 +19,54 @@ func (check StyleRuleCheck) Problems(views []string) ([]Problem, error) {
 	if err != nil {
 		return nil, err
 	}
-	return check.viewsProblems(views, shared)
+	wrappers, err := check.slotComponents(shared)
+	if err != nil {
+		return nil, err
+	}
+	return check.viewsProblems(views, shared, wrappers)
+}
+
+func (check StyleRuleCheck) slotComponents(shared map[string]bool) ([]SlotComponent, error) {
+	views, err := filepath.Glob(filepath.Join(check.Client, check.componentFolder(), "*", "*", "view.html"))
+	if err != nil {
+		return nil, err
+	}
+	return check.slottedOf(views, shared)
+}
+
+func (StyleRuleCheck) componentFolder() string {
+	return "components"
+}
+
+func (check StyleRuleCheck) slottedOf(views []string, shared map[string]bool) ([]SlotComponent, error) {
+	components := []SlotComponent{}
+	for _, view := range views {
+		found, err := check.slotted(view, shared)
+		if err != nil {
+			return nil, err
+		}
+		components = append(components, found...)
+	}
+	return components, nil
+}
+
+func (check StyleRuleCheck) slotted(view string, shared map[string]bool) ([]SlotComponent, error) {
+	source, err := os.ReadFile(view)
+	if err != nil || !check.slotElement().Match(source) {
+		return nil, err
+	}
+	styled := maps.Clone(shared)
+	err = check.addOwnClasses(styled, view)
+	return []SlotComponent{{Tag: check.tagOf(view), Styled: styled}}, err
+}
+
+func (StyleRuleCheck) slotElement() *regexp.Regexp {
+	return regexp.MustCompile(`<slot[\s/>]`)
+}
+
+func (StyleRuleCheck) tagOf(view string) string {
+	folder := filepath.Dir(view)
+	return filepath.Base(filepath.Dir(folder)) + "-" + filepath.Base(folder)
 }
 
 func (check StyleRuleCheck) sharedClasses() (map[string]bool, error) {
@@ -56,10 +103,10 @@ func (StyleRuleCheck) markClasses(styled map[string]bool, classes []string) {
 	}
 }
 
-func (check StyleRuleCheck) viewsProblems(views []string, shared map[string]bool) ([]Problem, error) {
+func (check StyleRuleCheck) viewsProblems(views []string, shared map[string]bool, wrappers []SlotComponent) ([]Problem, error) {
 	problems := []Problem{}
 	for _, view := range views {
-		found, err := check.oneViewProblems(view, shared)
+		found, err := check.oneViewProblems(view, shared, wrappers)
 		if err != nil {
 			return nil, err
 		}
@@ -68,14 +115,23 @@ func (check StyleRuleCheck) viewsProblems(views []string, shared map[string]bool
 	return problems, nil
 }
 
-func (check StyleRuleCheck) oneViewProblems(view string, shared map[string]bool) ([]Problem, error) {
+func (check StyleRuleCheck) oneViewProblems(view string, shared map[string]bool, wrappers []SlotComponent) ([]Problem, error) {
 	source, err := os.ReadFile(view)
 	if err != nil {
 		return nil, err
 	}
 	styled := maps.Clone(shared)
 	err = check.addOwnClasses(styled, view)
-	return check.viewProblems(view, string(source), styled), err
+	styles := ViewStyles{Own: styled, Wrapped: check.wrappedRegions(string(source), wrappers)}
+	return check.viewProblems(view, string(source), styles), err
+}
+
+func (StyleRuleCheck) wrappedRegions(source string, wrappers []SlotComponent) []StyleRegion {
+	regions := []StyleRegion{}
+	for _, wrapper := range wrappers {
+		regions = append(regions, wrapper.Regions(source)...)
+	}
+	return regions
 }
 
 func (check StyleRuleCheck) addOwnClasses(styled map[string]bool, view string) error {
@@ -86,11 +142,11 @@ func (check StyleRuleCheck) addOwnClasses(styled map[string]bool, view string) e
 	return err
 }
 
-func (check StyleRuleCheck) viewProblems(view string, source string, styled map[string]bool) []Problem {
+func (check StyleRuleCheck) viewProblems(view string, source string, styles ViewStyles) []Problem {
 	problems := []Problem{}
 	for _, match := range check.classAttribute().FindAllStringSubmatchIndex(source, -1) {
 		line := strings.Count(source[:match[2]], "\n") + 1
-		problems = append(problems, check.attributeProblems(Problem{File: view, Line: line}, source[match[2]:match[3]], styled)...)
+		problems = append(problems, check.attributeProblems(Problem{File: view, Line: line}, source[match[2]:match[3]], styles.At(match[2]))...)
 	}
 	return problems
 }
