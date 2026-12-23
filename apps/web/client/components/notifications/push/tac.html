@@ -1,30 +1,30 @@
-<div class="notify-push grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-  <section class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3" aria-labelledby="push-title">
-    <div class="grid gap-1">
+<div class="notify-push d-grid w-min-w-0 w-grid-cols-1 ga-4">
+  <section class="d-grid w-min-w-0 w-grid-cols-1 ga-3" aria-labelledby="push-title">
+    <div class="d-grid ga-1">
       <h3 id="push-title" class="notify-heading">Notifications on this device</h3>
       <p class="notify-help">Mesail notifies you when no Mesail tab is in front. Nothing is shown while you are set to Do not disturb.</p>
     </div>
-    <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+    <div class="d-grid w-min-w-0 w-grid-cols-1 ga-3">
       <switch :value="notificationPush.panel">
         <case :when="'notAsked'">
-          <div class="notify-permission flex items-start gap-3 p-4 max-sm:flex-col">
-            <span class="notify-tile notify-tile-primary grid size-10 flex-none place-items-center"><w-icon name="bell"></w-icon></span>
-            <div class="grid min-w-0 flex-1 justify-items-start gap-2">
+          <div class="notify-permission d-flex align-start ga-3 pa-4">
+            <span class="notify-tile notify-tile-primary d-grid w-flex-none w-place-items-center"><w-icon name="bell"></w-icon></span>
+            <div class="d-grid w-min-w-0 w-flex-rest notify-start ga-2">
               <p class="notify-strong">Notifications are off on this device</p>
               <p class="notify-help">Your browser will ask if Mesail may show notifications. Choose Allow.</p>
-              <w-btn variant="flat" prepend-icon="bell" class="max-sm:w-full max-sm:min-h-11 pointer-coarse:min-h-11" on:click="notificationPush.turnOn()">Turn on notifications</w-btn>
+              <w-btn variant="flat" prepend-icon="bell" class="notify-touch-button notify-phone-full" on:click="notificationPush.turnOn()">Turn on notifications</w-btn>
             </div>
           </div>
         </case>
         <case :when="'on'">
-          <div class="notify-permission flex items-start gap-3 p-4 max-sm:flex-col">
-            <span class="notify-tile notify-tile-success grid size-10 flex-none place-items-center"><w-icon name="check"></w-icon></span>
-            <div class="grid min-w-0 flex-1 justify-items-start gap-2">
+          <div class="notify-permission d-flex align-start ga-3 pa-4">
+            <span class="notify-tile notify-tile-success d-grid w-flex-none w-place-items-center"><w-icon name="check"></w-icon></span>
+            <div class="d-grid w-min-w-0 w-flex-rest notify-start ga-2">
               <p class="notify-strong">Notifications are on for this browser</p>
               <p class="notify-help">To stop them on this device, turn them off here. Your other devices keep their own setting.</p>
-              <div class="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:w-full">
-                <w-btn variant="outlined" class="max-sm:min-h-11 pointer-coarse:min-h-11" on:click="notificationPush.sendTest()">Send a test notification</w-btn>
-                <w-btn variant="text" class="max-sm:min-h-11 pointer-coarse:min-h-11" on:click="notificationPush.turnOff()">Turn off on this device</w-btn>
+              <div class="d-flex flex-wrap ga-2 notify-actions">
+                <w-btn variant="outlined" class="notify-touch-button" on:click="notificationPush.sendTest()">Send a test notification</w-btn>
+                <w-btn variant="text" class="notify-touch-button" on:click="notificationPush.turnOff()">Turn off on this device</w-btn>
               </div>
               <logic :if="notificationPush.testSent">
                 <p class="notify-help" role="status">Test notification sent.</p>
@@ -33,41 +33,41 @@
           </div>
         </case>
         <case :when="'off'">
-          <div class="notify-permission flex items-start gap-3 p-4 max-sm:flex-col">
-            <span class="notify-tile grid size-10 flex-none place-items-center"><w-icon name="bell-off"></w-icon></span>
-            <div class="grid min-w-0 flex-1 justify-items-start gap-2">
+          <div class="notify-permission d-flex align-start ga-3 pa-4">
+            <span class="notify-tile d-grid w-flex-none w-place-items-center"><w-icon name="bell-off"></w-icon></span>
+            <div class="d-grid w-min-w-0 w-flex-rest notify-start ga-2">
               <p class="notify-strong">Notifications are off on this device</p>
               <p class="notify-help">You turned them off here. Your browser still allows them.</p>
-              <w-btn variant="flat" prepend-icon="bell" class="max-sm:w-full max-sm:min-h-11 pointer-coarse:min-h-11" on:click="notificationPush.turnOn()">Turn on notifications</w-btn>
+              <w-btn variant="flat" prepend-icon="bell" class="notify-touch-button notify-phone-full" on:click="notificationPush.turnOn()">Turn on notifications</w-btn>
             </div>
           </div>
         </case>
         <case :when="'blocked'">
-          <div class="notify-permission flex items-start gap-3 p-4 max-sm:flex-col">
-            <span class="notify-tile notify-tile-warning grid size-10 flex-none place-items-center"><w-icon name="bell-off"></w-icon></span>
-            <div class="grid min-w-0 flex-1 justify-items-start gap-2">
+          <div class="notify-permission d-flex align-start ga-3 pa-4">
+            <span class="notify-tile notify-tile-warning d-grid w-flex-none w-place-items-center"><w-icon name="bell-off"></w-icon></span>
+            <div class="d-grid w-min-w-0 w-flex-rest notify-start ga-2">
               <p class="notify-strong">Your browser blocks notifications from Mesail</p>
               <p class="notify-help">Mesail cannot ask again. To allow them:</p>
-              <ol class="notify-steps grid list-decimal gap-1 ps-5">
+              <ol class="notify-steps d-grid ga-1 ps-5">
                 <li>Select the icon to the left of the web address (a lock or a settings icon).</li>
                 <li>Find <strong>Notifications</strong> and choose <strong>Allow</strong>.</li>
                 <li>Come back here and select <strong>Check again</strong>.</li>
               </ol>
-              <w-btn variant="outlined" prepend-icon="refresh" class="max-sm:min-h-11 pointer-coarse:min-h-11" on:click="notificationPush.checkAgain()">Check again</w-btn>
+              <w-btn variant="outlined" prepend-icon="refresh" class="notify-touch-button" on:click="notificationPush.checkAgain()">Check again</w-btn>
             </div>
           </div>
         </case>
         <case :when="'unsupported'">
-          <div class="notify-permission flex items-start gap-3 p-4 max-sm:flex-col">
-            <span class="notify-tile grid size-10 flex-none place-items-center"><w-icon name="info"></w-icon></span>
-            <div class="grid min-w-0 flex-1 justify-items-start gap-2">
+          <div class="notify-permission d-flex align-start ga-3 pa-4">
+            <span class="notify-tile d-grid w-flex-none w-place-items-center"><w-icon name="info"></w-icon></span>
+            <div class="d-grid w-min-w-0 w-flex-rest notify-start ga-2">
               <p class="notify-strong">This browser cannot show notifications</p>
               <p class="notify-help">On iPhone and iPad, first add Mesail to your Home Screen: select Share, then Add to Home Screen. Then open Mesail from there.</p>
             </div>
           </div>
         </case>
         <case default>
-          <p class="sr-only" role="status">Checking notifications on this device</p>
+          <p class="w-sr-only" role="status">Checking notifications on this device</p>
           <div aria-hidden="true"><w-skeleton-loader type="list-item-avatar-two-line"></w-skeleton-loader></div>
         </case>
       </switch>
@@ -80,36 +80,36 @@
     </div>
   </section>
 
-  <section class="notify-divider-above grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 pt-4" aria-labelledby="summary-title">
-    <div class="grid gap-1">
+  <section class="notify-divider-above d-grid w-min-w-0 w-grid-cols-1 ga-3 pt-4" aria-labelledby="summary-title">
+    <div class="d-grid ga-1">
       <h3 id="summary-title" class="notify-heading">Email summary</h3>
       <p class="notify-help">If you miss something, get one email instead of many. It lists what you did not read, and it is not sent if you read everything first.</p>
     </div>
-    <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+    <div class="d-grid w-min-w-0 w-grid-cols-1 ga-3">
       <switch :value="notificationPush.settingsStatus">
         <case :when="'ready'">
-          <w-radio-group name="summary-delay" label="Email me when a notification is unread for" class="notify-choices block [&_w-radio]:block [&_w-radio]:min-h-8 [&_w-radio]:py-1 max-sm:[&_w-radio]:min-h-11 pointer-coarse:[&_w-radio]:min-h-11">
+          <w-radio-group name="summary-delay" label="Email me when a notification is unread for" class="notify-choices d-block">
             <loop :for="choice of notificationPush.summaryChoices">
               <w-radio :value="choice.id" :label="choice.label" :checked="choice.selected" on:change="notificationPush.chooseSummary(choice.minutes)"></w-radio>
             </loop>
           </w-radio-group>
-          <p class="notify-help min-h-6" role="status">
+          <p class="notify-help notify-status" role="status">
             <logic :if="notificationPush.saved">Saved.</logic>
             <logic :if="notificationPush.saveProblem == 'error'">Not saved. Check your connection and choose again.</logic>
             <logic :if="notificationPush.saveProblem == 'session'">Not saved. Your session ended. Sign in again.</logic>
           </p>
         </case>
         <case :when="'error'">
-          <div class="notify-problem grid justify-items-start gap-2 px-3 py-2">
+          <div class="notify-problem d-grid notify-start ga-2 px-3 py-2">
             <p role="alert">Your email summary setting could not load. Check your connection, then try again.</p>
-            <w-btn variant="outlined" prepend-icon="refresh" class="max-sm:min-h-11 pointer-coarse:min-h-11" on:click="notificationPush.loadSettings()">Retry</w-btn>
+            <w-btn variant="outlined" prepend-icon="refresh" class="notify-touch-button" on:click="notificationPush.loadSettings()">Retry</w-btn>
           </div>
         </case>
         <case :when="'session'">
           <p class="notify-problem px-3 py-2" role="alert">Your session ended. Sign in again to change this setting.</p>
         </case>
         <case default>
-          <p class="sr-only" role="status">Loading your email summary setting</p>
+          <p class="w-sr-only" role="status">Loading your email summary setting</p>
           <div aria-hidden="true"><w-skeleton-loader type="list-item@3"></w-skeleton-loader></div>
         </case>
       </switch>

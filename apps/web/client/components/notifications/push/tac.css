@@ -84,129 +84,63 @@
   font-size: var(--w-font-sm);
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
+  .notify-tile {
+    width: 2.5rem;
+    height: 2.5rem;
   }
-  .block {
-    display: block;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .size-10 {
-    width: calc(var(--spacing, 0.25rem) * 10);
-    height: calc(var(--spacing, 0.25rem) * 10);
-  }
-  .min-h-6 {
-    min-height: calc(var(--spacing, 0.25rem) * 6);
-  }
-  .min-w-0 {
-    min-width: 0px;
-  }
-  .flex-1 {
-    flex: 1;
-  }
-  .flex-none {
-    flex: none;
-  }
-  .list-decimal {
-    list-style-type: decimal;
-  }
-  .grid-cols-\[minmax\(0\,1fr\)\] {
-    grid-template-columns: minmax(0,1fr);
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .place-items-center {
-    place-items: center;
-  }
-  .items-start {
-    align-items: flex-start;
-  }
-  .justify-items-start {
+
+  .notify-start {
     justify-items: start;
   }
-  .gap-1 {
-    gap: var(--spacing, 0.25rem);
+
+  .notify-steps {
+    list-style-type: decimal;
   }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
+
+  .notify-choices w-radio {
+    display: block;
+    min-height: 2rem;
+    padding-block: var(--w-space-1);
   }
-  .gap-3 {
-    gap: calc(var(--spacing, 0.25rem) * 3);
+
+  .notify-status {
+    min-height: 1.5rem;
   }
-  .gap-4 {
-    gap: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .p-4 {
-    padding: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .ps-5 {
-    padding-inline-start: calc(var(--spacing, 0.25rem) * 5);
-  }
-  .pt-4 {
-    padding-top: calc(var(--spacing, 0.25rem) * 4);
-  }
+
   @media (width < 600px) {
-    .max-sm\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
-    }
-    .max-sm\:w-full {
-      width: 100%;
-    }
-    .max-sm\:flex-col {
+    .notify-permission {
       flex-direction: column;
     }
-  }
-  @media (pointer: coarse) {
-    .pointer-coarse\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
-    }
-  }
-  .\[\&_w-radio\]\:block w-radio {
-    display: block;
-  }
-  .\[\&_w-radio\]\:min-h-8 w-radio {
-    min-height: calc(var(--spacing, 0.25rem) * 8);
-  }
-  .\[\&_w-radio\]\:py-1 w-radio {
-    padding-block: var(--spacing, 0.25rem);
-  }
-  @media (width < 600px) {
-    .max-sm\:\[\&_w-radio\]\:min-h-11 w-radio {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
-    }
-  }
-  @media (pointer: coarse) {
-    .pointer-coarse\:\[\&_w-radio\]\:min-h-11 w-radio {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
-    }
-  }
-  @media (width < 600px) {
-    .max-sm\:\[\&\>\*\]\:w-full > * {
+    .notify-actions {
       width: 100%;
+    }
+    .notify-actions > * {
+      width: 100%;
+    }
+    .notify-choices w-radio {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .notify-choices w-radio {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (width < 600px) {
+    .notify-touch-button {
+      min-height: 2.75rem;
+    }
+    .notify-phone-full {
+      width: 100%;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .notify-touch-button {
+      min-height: 2.75rem;
     }
   }
 }
-/* @tachyon-generated-tailwind:end */
