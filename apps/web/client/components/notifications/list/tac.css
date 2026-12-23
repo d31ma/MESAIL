@@ -227,227 +227,105 @@
   }
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .\@container\/activity {
+  .notify-page {
     container-type: inline-size;
     container-name: activity;
   }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
+
+  .notify-column {
+    max-width: 48rem;
   }
-  .absolute {
-    position: absolute;
+
+  .notify-empty {
+    max-width: 32rem;
   }
-  .relative {
-    position: relative;
+
+  .notify-tile {
+    width: 2.5rem;
+    height: 2.5rem;
   }
-  .mx-3 {
-    margin-inline: calc(var(--spacing, 0.25rem) * 3);
+
+  .notify-unread-dot {
+    width: 0.5rem;
+    height: 0.5rem;
   }
-  .mx-auto {
-    margin-inline: auto;
+
+  .notify-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
   }
-  .me-1 {
-    margin-inline-end: var(--spacing, 0.25rem);
+
+  .notify-kind-badge {
+    width: 1rem;
+    height: 1rem;
   }
-  .mt-2 {
-    margin-top: calc(var(--spacing, 0.25rem) * 2);
+
+  .notify-row-open {
+    min-height: 2.75rem;
   }
-  .mt-4 {
-    margin-top: calc(var(--spacing, 0.25rem) * 4);
+
+  .notify-dot-column {
+    width: 0.5rem;
+    height: 2.25rem;
   }
-  .mb-1 {
-    margin-bottom: var(--spacing, 0.25rem);
+
+  .notify-mark-space {
+    width: 2rem;
+    height: 2rem;
   }
-  .block {
-    display: block;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .hidden {
-    display: none;
-  }
-  .size-2 {
-    width: calc(var(--spacing, 0.25rem) * 2);
-    height: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .size-4 {
-    width: calc(var(--spacing, 0.25rem) * 4);
-    height: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .size-8 {
-    width: calc(var(--spacing, 0.25rem) * 8);
-    height: calc(var(--spacing, 0.25rem) * 8);
-  }
-  .size-9 {
-    width: calc(var(--spacing, 0.25rem) * 9);
-    height: calc(var(--spacing, 0.25rem) * 9);
-  }
-  .size-10 {
-    width: calc(var(--spacing, 0.25rem) * 10);
-    height: calc(var(--spacing, 0.25rem) * 10);
-  }
-  .h-9 {
-    height: calc(var(--spacing, 0.25rem) * 9);
-  }
-  .h-full {
-    height: 100%;
-  }
-  .min-h-0 {
-    min-height: 0px;
-  }
-  .min-h-11 {
-    min-height: calc(var(--spacing, 0.25rem) * 11);
-  }
-  .w-2 {
-    width: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .w-full {
-    width: 100%;
-  }
-  .max-w-3xl {
-    max-width: var(--container-3xl, 48rem);
-  }
-  .max-w-lg {
-    max-width: var(--container-lg, 32rem);
-  }
-  .min-w-0 {
-    min-width: 0px;
-  }
-  .flex-1 {
-    flex: 1;
-  }
-  .flex-\[1_1_14rem\] {
-    flex: 1 1 14rem;
-  }
-  .flex-none {
-    flex: none;
-  }
-  .flex-col {
-    flex-direction: column;
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .place-items-center {
-    place-items: center;
-  }
-  .content-start {
+
+  .notify-loading {
     align-content: flex-start;
   }
-  .items-baseline {
-    align-items: baseline;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .items-start {
-    align-items: flex-start;
-  }
-  .justify-center {
-    justify-content: center;
-  }
-  .gap-1 {
-    gap: var(--spacing, 0.25rem);
-  }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .gap-3 {
-    gap: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .gap-4 {
-    gap: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .overflow-y-auto {
-    overflow-y: auto;
-  }
-  .p-3 {
-    padding: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .p-4 {
-    padding: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .px-1 {
-    padding-inline: var(--spacing, 0.25rem);
-  }
-  .px-2 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 4);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .py-10 {
-    padding-block: calc(var(--spacing, 0.25rem) * 10);
-  }
-  .pe-2 {
-    padding-inline-end: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .pt-4 {
-    padding-top: calc(var(--spacing, 0.25rem) * 4);
-  }
+
   @media (width < 600px) {
-    .max-sm\:size-11 {
-      width: calc(var(--spacing, 0.25rem) * 11);
-      height: calc(var(--spacing, 0.25rem) * 11);
+    .notify-mark-touch {
+      width: 2.75rem;
+      height: 2.75rem;
     }
-    .max-sm\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
+  }
+
+  @media (width >= 600px) {
+    .notify-tabs-row {
+      padding-inline-end: var(--w-space-3);
     }
-    .max-sm\:w-full {
+    .notify-inset {
+      margin-inline: var(--w-space-5);
+    }
+  }
+
+  @container activity (width >= 42rem) {
+    .notify-read-wide {
+      display: inline-flex;
+    }
+    .notify-read-narrow {
+      display: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .notify-mark-touch {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .notify-read-wide {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (width < 600px) {
+    .notify-touch-button {
+      min-height: 2.75rem;
+    }
+    .notify-phone-full {
       width: 100%;
     }
   }
-  @media (width >= 600px) {
-    .sm\:mx-5 {
-      margin-inline: calc(var(--spacing, 0.25rem) * 5);
-    }
-    .sm\:p-4 {
-      padding: calc(var(--spacing, 0.25rem) * 4);
-    }
-    .sm\:px-3 {
-      padding-inline: calc(var(--spacing, 0.25rem) * 3);
-    }
-    .sm\:pe-3 {
-      padding-inline-end: calc(var(--spacing, 0.25rem) * 3);
-    }
-  }
-  @container activity (width >= 42rem) {
-    .\@2xl\/activity\:hidden {
-      display: none;
-    }
-    .\@2xl\/activity\:inline-flex {
-      display: inline-flex;
-    }
-  }
+
   @media (pointer: coarse) {
-    .pointer-coarse\:size-11 {
-      width: calc(var(--spacing, 0.25rem) * 11);
-      height: calc(var(--spacing, 0.25rem) * 11);
-    }
-    .pointer-coarse\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
+    .notify-touch-button {
+      min-height: 2.75rem;
     }
   }
 }
-/* @tachyon-generated-tailwind:end */
