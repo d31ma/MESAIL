@@ -211,3 +211,33 @@ func TestAServerAppWithAClientFolderNeedsItsManifest(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestAnAppWithoutAPageFileIsAnError(t *testing.T) {
+	app := cleanApp(t, t.TempDir())
+	if err := os.Remove(filepath.Join(app, "client", "pages", "view.html")); err != nil {
+		t.Fatal(err)
+	}
+	_, err := ClientCheck{}.Apps([]string{app})
+	if err == nil || err.Error() != "no page file: "+filepath.Join(app, "client", "pages")+" holds no view.html" {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestAPageFileInANestedPageFolderCounts(t *testing.T) {
+	app := cleanApp(t, t.TempDir())
+	writeClientFile(t, app, "pages/settings/view.html", "<app-root />")
+	if err := os.Remove(filepath.Join(app, "client", "pages", "view.html")); err != nil {
+		t.Fatal(err)
+	}
+	problems, err := ClientCheck{}.Apps([]string{app})
+	if err != nil || len(problems) != 0 {
+		t.Fatalf("got %v, %v", problems, err)
+	}
+}
+
+func TestACheckOfNoAppIsAnError(t *testing.T) {
+	_, err := ClientCheck{}.Apps([]string{})
+	if err == nil || err.Error() != "no page file: no app folder was given" {
+		t.Fatalf("got %v", err)
+	}
+}

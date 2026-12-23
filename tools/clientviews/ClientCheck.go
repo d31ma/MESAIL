@@ -1,14 +1,25 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 )
 
 type ClientCheck struct{}
 
 func (check ClientCheck) Apps(appFolders []string) ([]Problem, error) {
+	return check.namedAppsProblems(appFolders)
+}
+
+func (check ClientCheck) namedAppsProblems(appFolders []string) ([]Problem, error) {
+	if len(appFolders) == 0 {
+		return nil, errors.New("no page file: no app folder was given")
+	}
 	return check.appsProblems(appFolders)
 }
 
@@ -57,7 +68,7 @@ func (check ClientCheck) tacProblems(client string) ([]Problem, error) {
 	if err != nil {
 		return nil, err
 	}
-	viewProblems, err := check.viewProblems(client)
+	viewProblems, err := check.pageViewProblems(client)
 	if err != nil {
 		return nil, err
 	}
@@ -72,12 +83,23 @@ func (ClientCheck) manifestProblems(name string) ([]Problem, error) {
 	return ManifestFile{Name: name, Source: source}.Problems()
 }
 
-func (check ClientCheck) viewProblems(client string) ([]Problem, error) {
+func (check ClientCheck) pageViewProblems(client string) ([]Problem, error) {
 	names, err := check.viewFiles(client)
 	if err != nil {
 		return nil, err
 	}
+	if err := check.requirePageFile(filepath.Join(client, "pages"), names); err != nil {
+		return nil, err
+	}
 	return check.problemsInViews(names)
+}
+
+func (ClientCheck) requirePageFile(pages string, names []string) error {
+	inPages := func(name string) bool { return strings.HasPrefix(name, pages+string(filepath.Separator)) }
+	if !slices.ContainsFunc(names, inPages) {
+		return fmt.Errorf("no page file: %s holds no view.html", pages)
+	}
+	return nil
 }
 
 func (check ClientCheck) viewFiles(client string) ([]string, error) {
