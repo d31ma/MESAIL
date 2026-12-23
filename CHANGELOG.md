@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN15). `kwyckr` to KWYCKR `27416bee` and `kyckr` to KYCKR `1eac0211`, `byckr` to BYCKR `2cf5bb83` and DuVay to `7f27d872`, vendored again for `web` and `web-admin`. Builds are local, from git archives, for macOS and Linux arm64.
 - **One shared part for the message block styles** (MSL-CLEAN2, MESAIL-32). The new `message-blocks` component holds the styles of the message blocks and text spans; the conversation view and the thread pane wrap their blocks in it. The view check now counts the style sheet of such a wrapper inside its tag, and no longer counts a view's own sheet there. `scripts/ci/message-styles_test.sh` fails in the shared gates when a block style is repeated outside the component.
 - **Current tool names in `docs/mesail/SLICES.md`** (MSL-CLEAN2, MESAIL-55). Setting names, file paths, file names and ticket ids stay as they are. `scripts/ci/old-names_test.sh` fails in the shared gates when an old tool name comes back.
 - **Clean-up after the change to DuVay** (MSL-CLEAN1). The view check now fails on a class in a `view.html` without a style rule in the component's own `view.css` or in a sheet the app shares. The icon set moves from the old mockups to `scripts/vendor/mesail-icons.js`. In `web` and `web-admin`, 290 style declarations are replaced by the DuVay class that does the same.
