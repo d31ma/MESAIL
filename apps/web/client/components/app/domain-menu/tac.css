@@ -117,7 +117,7 @@
     padding-bottom: max(var(--w-space-4), env(safe-area-inset-bottom));
   }
   @media (width < 768px) {
-    .phone-hidden {
+    .below-tablet-hidden {
       display: none;
     }
   }
