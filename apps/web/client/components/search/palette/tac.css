@@ -135,238 +135,99 @@ mark {
   }
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
-  .absolute {
-    position: absolute;
-  }
-  .fixed {
-    position: fixed;
-  }
-  .relative {
-    position: relative;
-  }
-  .inset-0 {
-    inset: 0px;
-  }
-  .z-50 {
+  .top-layer {
     z-index: 50;
   }
-  .m-0 {
-    margin: 0px;
-  }
-  .mt-1 {
-    margin-top: var(--spacing, 0.25rem);
-  }
-  .mt-3 {
-    margin-top: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .line-clamp-2 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  .block {
-    display: block;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .size-9 {
-    width: calc(var(--spacing, 0.25rem) * 9);
-    height: calc(var(--spacing, 0.25rem) * 9);
-  }
-  .size-10 {
-    width: calc(var(--spacing, 0.25rem) * 10);
-    height: calc(var(--spacing, 0.25rem) * 10);
-  }
-  .h-full {
-    height: 100%;
-  }
-  .min-h-0 {
-    min-height: 0px;
-  }
-  .min-h-10 {
-    min-height: calc(var(--spacing, 0.25rem) * 10);
-  }
-  .min-h-13 {
-    min-height: calc(var(--spacing, 0.25rem) * 13);
-  }
-  .w-full {
-    width: 100%;
-  }
-  .min-w-0 {
-    min-width: 0px;
-  }
-  .flex-1 {
-    flex: 1;
-  }
-  .flex-none {
-    flex: none;
-  }
-  .list-none {
-    list-style-type: none;
-  }
-  .flex-col {
-    flex-direction: column;
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .place-items-center {
-    place-items: center;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .items-stretch {
-    align-items: stretch;
-  }
-  .justify-between {
-    justify-content: space-between;
-  }
-  .justify-center {
-    justify-content: center;
-  }
-  .gap-0\.5 {
-    gap: calc(var(--spacing, 0.25rem) * 0.5);
-  }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .gap-3 {
-    gap: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .self-start {
-    align-self: flex-start;
-  }
-  .truncate {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .overflow-hidden {
-    overflow: hidden;
-  }
-  .overflow-y-auto {
-    overflow-y: auto;
-  }
-  .overscroll-contain {
+
+  .contain-scroll {
     overscroll-behavior: contain;
   }
-  .p-0 {
-    padding: 0px;
+
+  .no-list-marks {
+    list-style-type: none;
   }
-  .p-2 {
-    padding: calc(var(--spacing, 0.25rem) * 2);
+
+  .tile-size {
+    width: calc(var(--w-space-1) * 9);
+    height: calc(var(--w-space-1) * 9);
   }
-  .px-2 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 2);
+
+  .touch-square {
+    width: calc(var(--w-space-1) * 10);
+    height: calc(var(--w-space-1) * 10);
   }
-  .px-4 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 4);
+
+  .option-height {
+    min-height: calc(var(--w-space-1) * 10);
   }
-  .py-2 {
-    padding-block: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .py-8 {
-    padding-block: calc(var(--spacing, 0.25rem) * 8);
-  }
-  .pt-2 {
-    padding-top: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .pt-3 {
-    padding-top: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .pt-\[env\(safe-area-inset-top\)\] {
+
+  .safe-top {
     padding-top: env(safe-area-inset-top);
   }
-  .pr-\[max\(0\.5rem\,env\(safe-area-inset-right\)\)\] {
-    padding-right: max(0.5rem, env(safe-area-inset-right));
-  }
-  .pb-1 {
-    padding-bottom: var(--spacing, 0.25rem);
-  }
-  .pb-2 {
-    padding-bottom: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .pb-\[env\(safe-area-inset-bottom\)\] {
+
+  .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .pl-\[max\(0\.75rem\,env\(safe-area-inset-left\)\)\] {
+
+  .safe-left {
     padding-left: max(0.75rem, env(safe-area-inset-left));
   }
-  .text-center {
-    text-align: center;
+
+  .safe-right-narrow {
+    padding-right: max(0.5rem, env(safe-area-inset-right));
   }
-  .text-start {
-    text-align: start;
-  }
+
   @media (width < 600px) {
-    .max-sm\:hidden {
+    .phone-hidden {
       display: none;
     }
-    .max-sm\:size-11 {
-      width: calc(var(--spacing, 0.25rem) * 11);
-      height: calc(var(--spacing, 0.25rem) * 11);
+    .touch-square {
+      width: calc(var(--w-space-1) * 11);
+      height: calc(var(--w-space-1) * 11);
     }
-    .max-sm\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
+    .option-height {
+      min-height: calc(var(--w-space-1) * 11);
     }
   }
+
   @media (width >= 600px) {
-    .sm\:hidden {
+    .wide-hidden {
       display: none;
     }
-    .sm\:h-auto {
+    .wide-height-auto {
       height: auto;
     }
-    .sm\:max-h-\[28rem\] {
+    .wide-list-height {
       max-height: 28rem;
     }
-    .sm\:max-h-\[calc\(88dvh-2rem\)\] {
+    .wide-sheet-height {
       max-height: calc(88dvh - 2rem);
     }
-    .sm\:w-\[min\(40rem\,100\%\)\] {
+    .wide-sheet-width {
       width: min(40rem, 100%);
     }
-    .sm\:items-start {
+    .wide-align-start {
       align-items: flex-start;
     }
-    .sm\:p-0 {
-      padding: 0px;
+    .wide-no-padding {
+      padding: 0;
     }
-    .sm\:px-4 {
-      padding-inline: calc(var(--spacing, 0.25rem) * 4);
+    .wide-sides {
+      padding-inline: calc(var(--w-space-1) * 4);
     }
-    .sm\:pt-\[12vh\] {
+    .wide-top-gap {
       padding-top: 12vh;
     }
   }
+
   @media (pointer: coarse) {
-    .pointer-coarse\:size-11 {
-      width: calc(var(--spacing, 0.25rem) * 11);
-      height: calc(var(--spacing, 0.25rem) * 11);
+    .touch-square {
+      width: calc(var(--w-space-1) * 11);
+      height: calc(var(--w-space-1) * 11);
     }
-    .pointer-coarse\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
+    .option-height {
+      min-height: calc(var(--w-space-1) * 11);
     }
   }
 }
-/* @tachyon-generated-tailwind:end */
