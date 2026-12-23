@@ -19,50 +19,20 @@
   outline-offset: var(--w-focus-ring-offset);
 }
 
-/* @tachyon-generated-tailwind:start */
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer utilities {
-  .flex {
-    display: flex;
+  .trigger-height {
+    min-height: calc(var(--w-space-1) * 9);
   }
-  .min-h-9 {
-    min-height: calc(var(--spacing, 0.25rem) * 9);
-  }
-  .w-full {
-    width: 100%;
-  }
-  .min-w-0 {
-    min-width: 0px;
-  }
-  .flex-1 {
-    flex: 1;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing, 0.25rem) * 2);
-  }
-  .truncate {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing, 0.25rem) * 3);
-  }
-  .text-start {
-    text-align: start;
-  }
+
   @media (width < 600px) {
-    .max-sm\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
+    .trigger-height {
+      min-height: calc(var(--w-space-1) * 11);
     }
   }
+
   @media (pointer: coarse) {
-    .pointer-coarse\:min-h-11 {
-      min-height: calc(var(--spacing, 0.25rem) * 11);
+    .trigger-height {
+      min-height: calc(var(--w-space-1) * 11);
     }
   }
 }
-/* @tachyon-generated-tailwind:end */
