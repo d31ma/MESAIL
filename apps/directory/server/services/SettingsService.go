@@ -10,7 +10,7 @@ type SettingsService struct {
 }
 
 func (service *SettingsService) Settings() DirectorySettings {
-	settings := YonSettings{}
+	settings := ApplicationSettings{}
 	json.Unmarshal(service.yon(), &settings)
 	return settings.Directory
 }
