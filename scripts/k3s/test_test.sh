@@ -206,6 +206,16 @@ k3s_test_dry_run() {
   k3s_test_expect_contains "it lists the test run" "go test -tags blackbox -run ^TestK3s" "$work/out"
 }
 
+k3s_test_file_port() {
+  local work="$1" status
+  status="$(k3s_test_run "$work")"
+  k3s_test_expect_absent "the port of the file links gets no warning" "makes file links" "$work/out"
+  status="$(k3s_test_run "$work" --base-url http://127.0.0.1:28099)"
+  k3s_test_expect "another port still runs the tests" 0 "$status"
+  k3s_test_expect_contains "it says file links do not reach that port" "the node makes file links for http://127.0.0.1:28080, not for http://127.0.0.1:28099" "$work/out"
+  k3s_test_expect_contains "it says which tests cannot pass and what to do" "tests that upload or download a file cannot pass there; use port 28080 for them" "$work/out"
+}
+
 k3s_test_main() {
   local work status
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-k3s-test.XXXXXX")"
@@ -252,6 +262,7 @@ k3s_test_main() {
   status="$(k3s_test_run "$work" --bogus)"
   k3s_test_expect "an unknown option is refused" 1 "$status"
 
+  k3s_test_file_port "$work"
   k3s_test_mail "$work"
   k3s_test_tokens "$work"
   k3s_test_seed "$work"

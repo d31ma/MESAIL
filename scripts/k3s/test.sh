@@ -30,6 +30,7 @@ so no mail forward either); the port must then be held by the dev host (limactl 
 Settings: MESAIL_K3S_PORT (28080), MESAIL_K3S_READY_SECONDS (120), MESAIL_K3S_LIFETIME_SECONDS (900),
 MESAIL_K3S_NAMESPACE (develop), MESAIL_K3S_TESTS, MESAIL_K3S_LOGS, MESAIL_K3S_SMTP_PORT (22525),
 MESAIL_K3S_SINK_PORT (12580). A long run needs a longer lifetime and GOFLAGS=-timeout=60m.
+File links are signed for the address in deploy/k3s/settings.json; on another port the run says so and goes on.
 Only --seed changes data on the node. The Floci runner (scripts/int/floci.sh) is not used or changed.
 TEXT
   exit 2
@@ -134,6 +135,18 @@ router_answers() {
 
 base_url() {
   echo "${BASE_URL:-http://127.0.0.1:$(port)}"
+}
+
+file_link_base() {
+  jq -r '.attachments.attachments.link.base' "$(root_folder)/deploy/k3s/settings.json"
+}
+
+warn_file_port() {
+  local links
+  links="$(file_link_base)"
+  [ "$links" = "$(base_url)/blobs" ] && return 0
+  links="${links%/blobs}"
+  echo "WARN: the node makes file links for $links, not for $(base_url). The tests that upload or download a file cannot pass there; use port ${links##*:} for them." >&2
 }
 
 wait_for() {
@@ -314,6 +327,7 @@ open_forward() {
 
 run_steps() {
   trap stop_children EXIT
+  warn_file_port
   open_forward
   wait_for_router
   forward_mail_services
