@@ -72,11 +72,15 @@
   }
 }
 
-main:has(.composer[data-new]) .main-conversation {
+main:has(.composer[data-new]):not(:has(.timeline-loading, .timeline-problem)) .main-conversation {
   display: none;
 }
 
-main:has(.composer[data-new]) .main-composer {
+main:has(.timeline-loading, .timeline-problem) .main-composer {
+  display: none;
+}
+
+main:has(.composer[data-new]):not(:has(.timeline-loading, .timeline-problem)) .main-composer {
   flex: 1;
   padding-top: var(--w-space-4);
 }

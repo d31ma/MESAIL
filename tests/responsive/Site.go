@@ -191,6 +191,10 @@ func (site *Site) otherApi(writer http.ResponseWriter, request *http.Request) {
 		site.unknownApi(writer, request)
 		return
 	}
+	if turns, turning := answer.(*FakeTurns); turning {
+		turns.ServeHTTP(writer, request)
+		return
+	}
 	if answer == nil {
 		writer.WriteHeader(http.StatusNoContent)
 		return
