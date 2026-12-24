@@ -532,6 +532,7 @@ shared_gates() {
   run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind.sh" || status=1
   run_step "no tailwind test" "$folder/no-tailwind-test.log" "$root/scripts/ci/no-tailwind_test.sh" || status=1
   run_step "old names" "$folder/old-names.log" "$root/scripts/ci/old-names_test.sh" || status=1
+  run_step "duvay manifest" "$folder/duvay-manifest.log" "$root/scripts/vendor/duvay_test.sh" || status=1
   run_step "message styles" "$folder/message-styles.log" "$root/scripts/ci/message-styles_test.sh" || status=1
   run_step "release version" "$folder/release-version.log" "$root/scripts/release/release-version_test.sh" || status=1
   run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1

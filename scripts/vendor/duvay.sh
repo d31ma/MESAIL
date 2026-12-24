@@ -327,6 +327,30 @@ manifest_entries() {
         ($layout): {kind: "vendor", package: $package, version: $version, license: $license, sha256: $layout_sha}}}'
 }
 
+merged_manifest() {
+  local manifest="$1" output="$2"
+  jq --argjson entries "$(manifest_entries "$output")" \
+    '.tac.scriptSources += $entries.scriptSources | .tac.styleSources += $entries.styleSources' "$manifest"
+}
+
+same_manifest() {
+  local manifest="$1" output="$2"
+  [ "$(jq -S . "$manifest")" = "$(merged_manifest "$manifest" "$output" | jq -S .)" ]
+}
+
+write_manifest() {
+  local manifest="$1" output="$2"
+  merged_manifest "$manifest" "$output" > "$manifest.new" && mv "$manifest.new" "$manifest" || return 1
+  echo "wrote $manifest"
+}
+
+update_manifest() {
+  local manifest="$1" output="$2" mode="$3"
+  same_manifest "$manifest" "$output" && return 0
+  [ "$mode" != check ] || fail "DuVay entries in $manifest are stale; run scripts/vendor/duvay.sh for this app"
+  write_manifest "$manifest" "$output"
+}
+
 parse_arguments() {
   local app="web" mode="build"
   while [ "$#" -gt 0 ]; do
@@ -365,11 +389,12 @@ main() {
   else
     run_step install install_output "$source" "$work" "$output" "$(vendor_folder)/duvay-components.txt" "$(vendor_folder)/duvay-styles.txt"
   fi
-  echo "=== manifest entries for apps/$app/client/manifest.json (tac)"
-  manifest_entries "$output"
+  update_manifest "$root/apps/$app/client/manifest.json" "$output" "$mode"
   echo "=== first lines of apps/$app/client/shared/styles/app.css"
   echo "@layer duvay, theme, base, components, utilities;"
   echo "@import \"../vendor/duvay/$(style_name)\" layer(duvay);"
 }
 
-main "$@"
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi
