@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A tap on a notification opens its conversation.** Before, the notification was marked as read and nothing else happened.
 - **A first black-box test for calls** (MESAIL-84). A made-up join token must get `401` MS6502. It runs when `MESAIL_CALLS_URL` names a calls server.
 - **The calls health route says when the join keys cannot be read** (MESAIL-83). `GET /api/v1/calls/health` answers `503` (MS6512) while `calls` holds no keys. A new `GET /api/v1/calls/live` answers `200` while the process runs; a liveness probe must use it.
 - **The docs name the call key by its real variable** (MESAIL-79): `REALTIME_CALLS_KEY`, not `YON_REALTIME_CALLS_KEY`.

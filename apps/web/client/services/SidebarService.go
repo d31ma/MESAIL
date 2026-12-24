@@ -71,6 +71,18 @@ func (sidebar *SidebarService) Live(event RealtimeEvent) {
 	sidebar.announceRefresh()
 }
 
+// @OnEvent
+// @InBackground
+func (sidebar *SidebarService) NotificationChosen(requested NotificationOpenRequested) {
+	sidebar.refreshWhen(sidebar.isNotListed(requested.ConversationId))
+	sidebar.Open(requested.ConversationId)
+	sidebar.announceRefresh()
+}
+
+func (sidebar *SidebarService) isNotListed(conversationId string) bool {
+	return sidebar.rowOf(conversationId).ConversationId != conversationId
+}
+
 func (sidebar *SidebarService) Open(conversationId string) {
 	sidebar.openWhenKnown(sidebar.rowOf(conversationId))
 }

@@ -302,3 +302,28 @@ func (test *SidebarServiceTest) TestSentInAnOpenConversationKeepsIt() {
 	sidebar.Sent(SendCompleted{ConversationId: "cnv_bo", MessageId: "m-9"})
 	Assert.Equals("cnv_general", sidebar.CurrentId)
 }
+
+func (test *SidebarServiceTest) TestAChosenNotificationOpensItsConversation() {
+	sidebar := test.loaded()
+	sidebar.shell.Page = "notifications"
+	sidebar.NotificationChosen(NotificationOpenRequested{ConversationId: "cnv_carol", MessageId: "m-1"})
+	Assert.Equals("cnv_carol", sidebar.CurrentId)
+	Assert.Equals("", sidebar.shell.Page)
+	Assert.Equals("main", sidebar.shell.Pane)
+	Assert.Equals("Carol Diaz", sidebar.shell.Heading)
+}
+
+func (test *SidebarServiceTest) TestAChosenNotificationFindsAConversationTheListDidNotHaveYet() {
+	sidebar := test.loaded()
+	sidebar.Directs = nil
+	sidebar.NotificationChosen(NotificationOpenRequested{ConversationId: "cnv_bo", MessageId: "m-1"})
+	Assert.Equals("cnv_bo", sidebar.CurrentId)
+	Assert.Equals("Bo Lee", sidebar.shell.Heading)
+}
+
+func (test *SidebarServiceTest) TestAChosenNotificationWithoutAConversationChangesNothing() {
+	sidebar := test.loaded()
+	sidebar.NotificationChosen(NotificationOpenRequested{})
+	Assert.Equals("", sidebar.CurrentId)
+	Assert.Equals("", sidebar.shell.Pane)
+}
