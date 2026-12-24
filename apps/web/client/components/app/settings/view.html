@@ -13,7 +13,7 @@
       <w-btn variant="outlined" on:click="sessionSettings.startPasswordChange()">Change password</w-btn>
     </div>
     <hr class="settings-rule">
-    <div class="d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6">
+    <div class="settings-row d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6">
       <div class="d-flex w-min-w-0 flex-column ga-1">
         <div class="d-flex flex-wrap align-center ga-2">
           <h3 class="settings-subheading">2-step sign-in</h3>
@@ -46,7 +46,7 @@
       </switch>
     </div>
     <hr class="settings-rule">
-    <div class="d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6" id="default-domain">
+    <div class="settings-row d-flex flex-column ga-3 pa-4 wide-row-direction wide-align-center wide-space-between px-md-6" id="default-domain">
       <div class="d-flex w-min-w-0 flex-column ga-1">
         <h3 class="settings-subheading" id="default-domain-label">Default domain</h3>
         <p class="settings-help" id="default-domain-help">Opens when you sign in with {sessionAccount.username}.<logic :if="sessionAccount.otherDomain() != ''"> Sign in with {sessionAccount.username}@{sessionAccount.otherDomain()} to open another domain once.</logic></p>
