@@ -163,6 +163,18 @@ adds `paas-pusher`; `scripts/k3s/zot-scope-check.sh` proves each user's scope (i
 
 Manifests (K43, in PaaS `develop`) name `registry.mesail.local/mesail/<name>@sha256:<digest>`, never a tag.
 
+## Test call key
+
+The realtime app signs the join tokens of group calls with a P-256 key. `scripts/k3s/calls.sh`
+(also run by `scripts/k3s/test.sh --seed`) makes a throwaway one and sends it to the node on standard input. It is
+never printed or written to a file on the Mac. An existing Secret is kept.
+
+| Object (namespace `develop`) | Key | Pod variable |
+| --- | --- | --- |
+| Secret `mesail-calls` | `MESAIL_REALTIME_CALLS_KEY`: base64 of the PKCS #8 DER, one line | `REALTIME_CALLS_KEY`, with `secretKeyRef` |
+
+Restart realtime after a new key is made. `node-folders.sh` makes its data folder `apps/realtime.vol`.
+
 ## Test DKIM keys (MESAIL-72)
 
 Mail-out signs every message of a hosted domain and defers the message when it has no key. `scripts/k3s/dkim.sh`

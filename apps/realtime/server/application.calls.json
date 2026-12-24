@@ -1,0 +1,7 @@
+{
+  "realtime": {
+    "calls": {
+      "key": "${REALTIME_CALLS_KEY}"
+    }
+  }
+}

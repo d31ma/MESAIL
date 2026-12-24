@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC2016
 set -eu
 
 fail() {
@@ -40,7 +41,7 @@ make_stored() {
 start_realtime() {
   rm -rf "$folder/run"
   sed "s#/usr/local/lib/mesail#$folder/lib#g" "$(repository)/deploy/lambda/realtime-start.sh" > "$folder/start.sh"
-  env -u MESAIL_KEYCLOAK_URL -u MESAIL_SERVICE_BASE "$@" PATH="$folder/bin:$PATH" \
+  env -u MESAIL_KEYCLOAK_URL -u MESAIL_SERVICE_BASE -u REALTIME_CALLS_KEY "$@" PATH="$folder/bin:$PATH" \
     MESAIL_REALTIME_GATEWAY_SECRET=test-value MESAIL_REALTIME_LISTEN=127.0.0.1:1 \
     MESAIL_STORED_APP="$folder/stored/app" MESAIL_STORED_CACHE="$folder/stored/cache" \
     MESAIL_SOURCE_SETTINGS="$folder/stored/source.json" \
@@ -91,6 +92,20 @@ realtime_stage() {
   sed -n '/ AS realtime$/,/^FROM .* AS container$/p' "$(repository)/Dockerfile"
 }
 
+pair_profiles() {
+  sed 's/.* --profile //' "$folder/pair-arguments"
+}
+
+check_call_key_start() {
+  start_realtime REALTIME_CALLS_KEY=test-call-value
+  [ "$(pair_profiles)" = container,runtime,secrets,calls ] || fail "call key: profiles are $(pair_profiles)"
+  if grep -r -q -F test-call-value "$folder/output" "$folder/pair-arguments" "$folder/run"; then fail "call key: the value was written or printed"; fi
+  start_realtime REALTIME_CALLS_KEY=
+  [ "$(pair_profiles)" = container,runtime,secrets ] || fail "empty call key: profiles are $(pair_profiles)"
+  [ "$(jq -c . "$(repository)/apps/realtime/server/application.calls.json")" = '{"realtime":{"calls":{"key":"${REALTIME_CALLS_KEY}"}}}' ] || fail "call key: the calls profile"
+  echo "ok   a set call key adds the calls profile, an empty one does not"
+}
+
 check_image() {
   for part in MESAIL_APP_ROOT=/tmp/mesail-app MESAIL_STORED_APP=/opt/mesail/app MESAIL_STORED_CACHE=/opt/mesail/cache \
     MESAIL_SOURCE_SETTINGS=/opt/mesail/application.source.json /usr/local/lib/mesail/write-container-profile.sh; do
@@ -107,6 +122,7 @@ main() {
   check_built_start
   check_cluster_start
   check_one_address
+  check_call_key_start
   check_image
 }
 

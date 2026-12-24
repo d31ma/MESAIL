@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix: the realtime container reads the call key** (MSL-CALLS1). Before, nothing filled `realtime.calls.key`, so `GET /api/v1/realtime/calls/keys` answered `503` even with `REALTIME_CALLS_KEY` set. When it is set, `realtime-start.sh` now adds the `calls` settings profile; without it, nothing changes. For the K3s dev node, `scripts/k3s/calls.sh` (also run by `scripts/k3s/test.sh --seed`) makes a throwaway key in Secret `mesail-calls`, and `node-folders.sh` makes `realtime.vol`.
 - **Fix: the second person in a chat can open a shared file** (MSL-K3S32, MESAIL-66). `attachments` asks `messaging` whether a caller may read an attachment, and no K3s, Floci or native setting named `attachments.messaging`, so every person but the sender got `404`. All three now point it at their router. A new black-box test sends a file to a second person, downloads it, and checks that a third person still gets `404`.
 - **The K3s dev node gets throwaway DKIM keys** (MESAIL-72). `scripts/k3s/dkim.sh`, also run by `scripts/k3s/test.sh --seed`, puts one key per hosted domain into Secret `mesail-dkim` and the public records into ConfigMap `mesail-relay-sink-dkim`, without printing a key.
 - **The version check reads the first word of `--version`.** The new `kwyckr` and `kyckr` print their commit after the version (`26.46.02 (990e71eca5ac)`), and `scripts/gates.sh` and the tool-lock test refused them. With a checksum override set, the gate now checks the version too when the build is the pinned one.

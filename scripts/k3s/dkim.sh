@@ -34,11 +34,6 @@ records_name() {
   echo mesail-relay-sink-dkim
 }
 
-kubectl_on_node() {
-  timeout 60 ssh -F "$(lima_folder)/ssh.config" -o ControlPath=none lima-mesail \
-    "sudo k3s kubectl -n $(namespace) $*" 2> /dev/null
-}
-
 found_on_node() {
   kubectl_on_node get "$1" "$2" --ignore-not-found -o name
 }

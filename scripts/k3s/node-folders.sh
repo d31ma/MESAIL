@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 node_folders_names() {
-  printf '%s\n' directory channels messaging attachments notify search mail-in mail-out devicebox keycloak blobs
+  printf '%s\n' directory channels messaging attachments notify search mail-in mail-out devicebox keycloak blobs realtime
 }
 
 node_folders_data_root() {

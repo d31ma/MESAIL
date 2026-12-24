@@ -65,8 +65,13 @@ prepare_app() {
   name_private_hosts "$MESAIL_APP_ROOT/server/application.runtime.json"
 }
 
+yon_profiles() {
+  if [ -n "${REALTIME_CALLS_KEY:-}" ]; then echo container,runtime,secrets,calls; return; fi
+  echo container,runtime,secrets
+}
+
 start_yon() {
-  REALTIME_GATEWAY_SECRET="$MESAIL_REALTIME_GATEWAY_SECRET" /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --host 0.0.0.0 --port "$yon_port" --allow-non-loopback --profile container,runtime,secrets &
+  REALTIME_GATEWAY_SECRET="$MESAIL_REALTIME_GATEWAY_SECRET" /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --host 0.0.0.0 --port "$yon_port" --allow-non-loopback --profile "$(yon_profiles)" &
   yon_pid=$!
 }
 

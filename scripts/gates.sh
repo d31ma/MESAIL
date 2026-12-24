@@ -565,6 +565,7 @@ shared_gates() {
   run_step "k3s node installer" "$folder/k3s-install-node.log" "$root/scripts/k3s/install-node_test.sh" || status=1
   run_step "k3s test runner" "$folder/k3s-test.log" "$root/scripts/k3s/test_test.sh" || status=1
   run_step "k3s dkim keys" "$folder/k3s-dkim.log" "$root/scripts/k3s/dkim_test.sh" || status=1
+  run_step "k3s call key" "$folder/k3s-calls.log" "$root/scripts/k3s/calls_test.sh" || status=1
   run_step "k3s node folders" "$folder/k3s-node-folders.log" "$root/scripts/k3s/node-folders_test.sh" || status=1
   run_step "k3s digest check" "$folder/k3s-check-digests.log" "$root/scripts/k3s/check-digests_test.sh" || status=1
   run_step "k3s build and push" "$folder/k3s-build-push.log" "$root/scripts/k3s/build-push_test.sh" || status=1

@@ -62,9 +62,10 @@ node_folders_test_main() {
   node_folders_test_expect_equal "makes nothing when the data disk is not mounted" 0 "$(node_folders_test_count "$work/disk")"
 
   node_folders_test_expect_equal "first run succeeds" 0 "$(node_folders_test_run "$work/disk" "$work/mount" "$me")"
-  node_folders_test_expect_equal "makes 11 app folders" 11 "$(node_folders_test_count "$work/disk")"
+  node_folders_test_expect_equal "makes 12 app folders" 12 "$(node_folders_test_count "$work/disk")"
   node_folders_test_expect_equal "folders have mode 0700" "drwx------" "$(node_folders_test_mode "$work/disk/apps/directory.vol")"
   node_folders_test_expect_equal "keycloak.vol exists" yes "$(node_folders_test_has -d "$work/disk/apps/keycloak.vol")"
+  node_folders_test_expect_equal "realtime.vol exists" yes "$(node_folders_test_has -d "$work/disk/apps/realtime.vol")"
   node_folders_test_expect_equal "blobs.vol exists" yes "$(node_folders_test_has -d "$work/disk/apps/blobs.vol")"
 
   touch "$work/disk/apps/messaging.vol/data-file"

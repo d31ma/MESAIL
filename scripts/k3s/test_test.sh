@@ -49,6 +49,7 @@ k3s_test_fake_ssh() {
   k3s_test_fake "$1" 'echo "ssh $*" >> "$FAKE_LOG"
 case "$*" in
   *"get secret mesail-dkim "*) echo secret/mesail-dkim ;;
+  *"get secret mesail-calls "*) echo secret/mesail-calls ;;
   *"get configmap mesail-relay-sink-dkim "*) echo configmap/mesail-relay-sink-dkim ;;
   *"get secret"*) printf "%s" "$FAKE_SECRET" ;;
   *"get service"*) [ "$FAKE_MAIL" != yes ] || echo service/fake ;;
@@ -163,6 +164,8 @@ k3s_test_seed() {
   k3s_test_expect_contains "the people are seeded" "/api/v1/directory/people/seed" "$work/log"
   k3s_test_expect_contains "the tests then get tokens" "fixtures ana=set operator=set password=set service=set" "$work/log"
   k3s_test_expect_contains "seeding sees to the test DKIM keys" "get secret mesail-dkim " "$work/log"
+  k3s_test_expect_contains "seeding sees to the test call key" "get secret mesail-calls " "$work/log"
+  k3s_test_expect_contains "it says the node keeps the call key" "the test call key is on the node" "$work/out"
   k3s_test_expect_contains "it says the node keeps them" "test DKIM keys are on the node" "$work/out"
   k3s_test_expect_no_values "$work"
 
@@ -198,6 +201,7 @@ k3s_test_dry_run() {
   k3s_test_expect_contains "it lists the SMTP forward" "127.0.0.1:22525 -> svc/mesail-smtp:25" "$work/out"
   k3s_test_expect_contains "it lists the sink forward" "127.0.0.1:12580 -> svc/mesail-relay-sink:8025" "$work/out"
   k3s_test_expect_contains "it lists the key step" "scripts/k3s/dkim.sh" "$work/out"
+  k3s_test_expect_contains "it lists the call key step" "scripts/k3s/calls.sh" "$work/out"
   k3s_test_expect_contains "it lists the seed step" "seed.sh http://127.0.0.1:28080" "$work/out"
   k3s_test_expect_contains "it lists the test run" "go test -tags blackbox -run ^TestK3s" "$work/out"
 }
