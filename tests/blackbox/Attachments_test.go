@@ -146,3 +146,24 @@ func TestOp7AChangedLinkOrAPastExpiryIsRefused(t *testing.T) {
 	expectRefused(t, http.MethodGet, changedLink(t, link, "expires", "1"), nil)
 	expectRefused(t, http.MethodPut, changedLink(t, upload.Url, "expires", "1"), upload.Content)
 }
+
+func shareInChat(t *testing.T, stack Stack, token string, address string, attachmentId string) {
+	t.Helper()
+	body := toOne("shared-file", "a shared file", address, "chat", "member")
+	body["attachmentIds"] = []string{attachmentId}
+	send(t, stack, token, body, http.StatusCreated)
+}
+
+func TestOp7ASecondPersonOfAChatDownloadsASharedFile(t *testing.T) {
+	stack := NewStack(t)
+	_, sender := backupPerson(t, stack)
+	reader, readerToken := backupPerson(t, stack)
+	_, stranger := backupPerson(t, stack)
+	upload := readyAttachment(t, stack, sender)
+	shareInChat(t, stack, sender, reader.Username+"@example.com", upload.Id)
+	status, body := sendBytes(t, http.MethodGet, downloadLink(t, stack, readerToken, upload.Id), nil)
+	if status != http.StatusOK || !bytes.Equal(body, upload.Content) {
+		t.Fatalf("the second person's download answered %d with %d bytes; want 200 with the %d bytes sent", status, len(body), attachmentFileSize)
+	}
+	stack.Call(t, http.MethodGet, attachmentsPath+"/"+upload.Id, stranger, nil).ExpectError(t, http.StatusNotFound, "not_found")
+}

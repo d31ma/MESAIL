@@ -327,6 +327,7 @@ add_blob_store() {
   set_property "$app" attachments.adapter local
   set_property "$app" attachments.folder "$(cd "$(blob_folder)" && pwd -P)"
   set_property "$app" attachments.link.base "$(router_base)/blobs"
+  set_property "$app" attachments.messaging "$(router_base)"
 }
 
 prepare_app() {

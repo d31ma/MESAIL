@@ -5,7 +5,8 @@
       "folder": "/mnt/data/blobs",
       "link": {
         "base": "http://127.0.0.1:28080/blobs"
-      }
+      },
+      "messaging": "http://mesail-router.develop.svc.cluster.local:8080"
     }
   },
   "mail-out": {
