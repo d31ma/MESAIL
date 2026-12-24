@@ -135,7 +135,6 @@ func TestAcDm5ChatToAnotherHostedDomainIsRefused(t *testing.T) {
 func TestAcDm6EmailToAnotherHostedDomainIsDelivered(t *testing.T) {
 	stack := NewStack(t)
 	ana := stack.Token(t, "ANA")
-	eve := stack.Token(t, "EVE")
 	text := uniqueClientId("Hello Eve from example.com")
 	body := toOne("crossdomain-email", text, "eve@example.org", "email", "otherDomain")
 	body["email"] = map[string]any{"subject": "Across domains"}
@@ -144,7 +143,7 @@ func TestAcDm6EmailToAnotherHostedDomainIsDelivered(t *testing.T) {
 		t.Fatalf("want an email delivery to eve@example.org, got %+v", channels)
 	}
 	stack.Eventually(t, 60*time.Second, "Eve to see Ana's email in a conversation with hasExternal true", func() bool {
-		return externalConversationHasBody(t, stack, eve, text)
+		return externalConversationHasBody(t, stack, stack.Token(t, "EVE"), text)
 	})
 }
 
