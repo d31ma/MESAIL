@@ -13,14 +13,56 @@ require_secret() {
   exit 1
 }
 
+cluster_addresses_given() {
+  [ -n "${MESAIL_KEYCLOAK_URL:-}${MESAIL_SERVICE_BASE:-}" ]
+}
+
+require_setting() {
+  if [ -n "$(printenv "$1" || true)" ]; then return 0; fi
+  echo "mesail: $1 is not set" >&2
+  exit 1
+}
+
+require_addresses() {
+  if ! cluster_addresses_given; then return 0; fi
+  require_setting MESAIL_KEYCLOAK_URL
+  require_setting MESAIL_SERVICE_BASE
+}
+
+copy_stored() {
+  rm -rf "$2"
+  mkdir -p "$2"
+  cp -R "$1/." "$2/"
+}
+
+use_cluster_addresses() {
+  if ! cluster_addresses_given; then return 0; fi
+  cp "$MESAIL_SOURCE_SETTINGS" "$MESAIL_APP_ROOT/server/application.json"
+  /usr/local/lib/mesail/rewrite-config.sh "$MESAIL_APP_ROOT/server/application.json" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
+}
+
+name_private_hosts() {
+  if ! cluster_addresses_given; then return 0; fi
+  scratch="$(mktemp -d)"
+  mkdir "$scratch/server"
+  /usr/local/lib/mesail/write-container-profile.sh "$scratch" realtime "" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
+  jq -s '.[0] * (.[1] | del(.server, .workers))' "$1" "$scratch/server/application.container.json" > "$scratch/merged.json"
+  cp "$scratch/merged.json" "$1"
+  rm -rf "$scratch"
+}
+
 runtime_profile() {
   printf '{ "datasource": { "url": "%s" }, "realtime": { "gateway": { "url": "http://%s" } } }\n' "$MESAIL_DATA_ROOT" "$management_address"
 }
 
 prepare_app() {
   mkdir -p "$MESAIL_DATA_ROOT"
+  copy_stored "$MESAIL_STORED_CACHE" "$MESAIL_CACHE_DIR"
   /usr/local/lib/mesail/write-machine-settings.sh "$MESAIL_CACHE_DIR"
+  copy_stored "$MESAIL_STORED_APP" "$MESAIL_APP_ROOT"
+  use_cluster_addresses
   runtime_profile > "$MESAIL_APP_ROOT/server/application.runtime.json"
+  name_private_hosts "$MESAIL_APP_ROOT/server/application.runtime.json"
 }
 
 start_yon() {
@@ -56,6 +98,7 @@ finish() {
 
 main() {
   require_secret
+  require_addresses
   prepare_app
   /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
   trap 'stopping=1; signal_children' TERM INT
