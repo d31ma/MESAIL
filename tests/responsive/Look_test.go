@@ -11,6 +11,7 @@ import (
 
 const (
 	readableColumnWidth = 200
+	twoLinesOfHelp      = 40
 	settingsSelector    = `button[aria-label="Settings"]`
 	newMessageButton    = `[...document.querySelectorAll('.new-message button')].find((item) => item.offsetParent)`
 	shownActivity       = `[...document.querySelectorAll('button')].filter((item) => item.textContent.trim() === 'Activity' && item.offsetParent)`
@@ -21,6 +22,7 @@ const (
 		const box = input.getBoundingClientRect();
 		return {x: box.right - parseFloat(getComputedStyle(input).paddingRight) - 8, y: box.y + box.height / 2};
 	})()`
+	twoStepProblem      = `[...document.querySelectorAll('.settings-help')].find((item) => item.textContent.startsWith('Could not check'))`
 	pageTitle           = `document.getElementById('conversation-title').textContent.trim()`
 	placeholderOverflow = `(() => {
 		const input = [...document.querySelectorAll('.composer-row-input')].find((item) => item.offsetParent);
@@ -57,6 +59,18 @@ func TestDefaultDomainTextIsReadable(t *testing.T) {
 	width := measure[float64](t, visit, `document.getElementById('default-domain-help').getBoundingClientRect().width`)
 	if width < readableColumnWidth {
 		t.Errorf("the default domain help is %.0fpx wide, want at least %d", width, readableColumnWidth)
+	}
+}
+
+func TestTwoStepProblemTextIsReadable(t *testing.T) {
+	visit := openSignedIn(t, viewport{768, 1024})
+	if err := chromedp.Do(visit.context, chromedp.Click(chromedp.CSS(settingsSelector))); err != nil {
+		t.Fatal(err)
+	}
+	pause(visit)
+	height := measure[float64](t, visit, twoStepProblem+`.getBoundingClientRect().height`)
+	if height > twoLinesOfHelp {
+		t.Errorf("the 2-step problem text is %.0fpx high, want at most %d", height, twoLinesOfHelp)
 	}
 }
 
