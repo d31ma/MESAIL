@@ -16,10 +16,9 @@ type ComposerUploadService struct {
 
 func (uploads *ComposerUploadService) Pick(picked UploadPicked) {
 	uploads.Items = uploads.withoutFile(picked.FileName)
-	item := uploads.itemOf(picked)
-	item.Problem = uploads.limitProblem(picked.Size, uploads.usedBytes())
-	created := uploads.createdUnlessRefused(item)
-	uploads.Items = append(uploads.Items, created)
+	item := uploads.checked(picked)
+	uploads.Items = append(uploads.Items, item)
+	uploads.keep(uploads.createdUnlessRefused(item))
 }
 
 func (uploads *ComposerUploadService) Complete(attachmentId string) {
@@ -81,9 +80,30 @@ func (uploads *ComposerUploadService) limitProblem(size int64, used int64) strin
 	return ""
 }
 
+func (uploads *ComposerUploadService) checked(picked UploadPicked) UploadItem {
+	item := uploads.itemOf(picked)
+	item.Problem = uploads.limitProblem(picked.Size, uploads.usedBytes())
+	item.State = uploads.stateOfCheck(item.Problem)
+	return item
+}
+
+func (uploads *ComposerUploadService) stateOfCheck(problem string) string {
+	if problem != "" {
+		return uploads.stateRefused()
+	}
+	return uploads.stateUploading()
+}
+
+func (uploads *ComposerUploadService) keep(changed UploadItem) {
+	index := uploads.indexOfName(changed.FileName)
+	if index < 0 {
+		return
+	}
+	uploads.Items[index] = changed
+}
+
 func (uploads *ComposerUploadService) createdUnlessRefused(item UploadItem) UploadItem {
 	if item.Problem != "" {
-		item.State = uploads.stateRefused()
 		return item
 	}
 	return uploads.created(item)
@@ -184,10 +204,13 @@ func (uploads *ComposerUploadService) withoutFile(fileName string) []UploadItem 
 }
 
 func (uploads *ComposerUploadService) find(fileName string) UploadItem {
-	index := slices.IndexFunc(uploads.Items, func(item UploadItem) bool {
+	return uploads.itemAt(uploads.indexOfName(fileName))
+}
+
+func (uploads *ComposerUploadService) indexOfName(fileName string) int {
+	return slices.IndexFunc(uploads.Items, func(item UploadItem) bool {
 		return item.FileName == fileName
 	})
-	return uploads.itemAt(index)
 }
 
 func (uploads *ComposerUploadService) indexOfFile(fileId string) int {
