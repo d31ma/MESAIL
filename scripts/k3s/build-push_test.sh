@@ -72,8 +72,8 @@ build_push_test_after() {
 
 build_push_test_image_settings() {
   local folder="$1"
-  build_push_test_expect_equal "attachments gets the K3s blob folder and link base" \
-    '{"attachments":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://127.0.0.1:28080/blobs"}}}' \
+  build_push_test_expect_equal "attachments gets the K3s blob folder, link base and messaging address" \
+    '{"attachments":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://127.0.0.1:28080/blobs"},"messaging":"http://mesail-router.develop.svc.cluster.local:8080"}}' \
     "$(build_push_test_settings "$folder" attachments)"
   build_push_test_expect_equal "mail-in gets the K3s blob folder and link base" \
     '{"mailin":{"blobs":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://mesail-router.develop.svc.cluster.local:8080/blobs"}}}}' \
@@ -90,6 +90,8 @@ build_push_test_floci_settings() {
   common="$(dirname "$(build_push_test_script)")/../floci/common.sh"
   build_push_test_expect_equal "the Floci link base is unchanged" "http://127.0.0.1:18080/blobs" \
     "$(bash -c '. "$1"; mesail_image_settings attachments' _ "$common" | jq -r .attachments.link.base)"
+  build_push_test_expect_equal "the Floci attachments app asks messaging through its router" "http://router.localhost:18080" \
+    "$(bash -c '. "$1"; mesail_image_settings attachments' _ "$common" | jq -r .attachments.messaging)"
 }
 
 build_push_test_relay_sink() {

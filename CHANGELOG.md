@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix: the second person in a chat can open a shared file** (MSL-K3S32, MESAIL-66). `attachments` asks `messaging` whether a caller may read an attachment, and no K3s, Floci or native setting named `attachments.messaging`, so every person but the sender got `404`. All three now point it at their router. A new black-box test sends a file to a second person, downloads it, and checks that a third person still gets `404`.
 - **The K3s dev node gets throwaway DKIM keys** (MESAIL-72). `scripts/k3s/dkim.sh`, also run by `scripts/k3s/test.sh --seed`, puts one key per hosted domain into Secret `mesail-dkim` and the public records into ConfigMap `mesail-relay-sink-dkim`, without printing a key.
 - **The version check reads the first word of `--version`.** The new `kwyckr` and `kyckr` print their commit after the version (`26.46.02 (990e71eca5ac)`), and `scripts/gates.sh` and the tool-lock test refused them. With a checksum override set, the gate now checks the version too when the build is the pinned one.
 - **Tool pins move to the develop tips of 2026-12-24** (MSL-REPIN16). `kwyckr` to KWYCKR `990e71ec`, `kyckr` to KYCKR `7b6d5ece` and DuVay to `94b9c8d9`, vendored again for `web` and `web-admin`. `byckr` stays at BYCKR `2cf5bb83`, which is still the tip. Builds are local, from git archives, for macOS and Linux arm64.

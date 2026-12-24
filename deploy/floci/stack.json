@@ -279,7 +279,8 @@
         "folder": "/mnt/data/blobs",
         "link": {
           "base": "http://127.0.0.1:18080/blobs"
-        }
+        },
+        "messaging": "http://router.localhost:18080"
       }
     },
     "mail-out": {
