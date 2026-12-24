@@ -70,6 +70,10 @@ tool_lock_version() {
   awk -v tool="$1" '$1 == tool { print $2; exit }' "$(tool_lock_file)"
 }
 
+tool_lock_binary_version() {
+  "$1" --version | awk 'NR == 1 { print $1 }'
+}
+
 tool_lock_tools() {
   awk -v platform="$1" '$3 == platform && !seen[$1]++ { print $1 }' "$(tool_lock_file)"
 }

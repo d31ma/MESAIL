@@ -199,7 +199,7 @@ tool_lock_test_engine_checksum() {
 tool_lock_test_engine_is_a_pinned_build() {
   local tool="$1" platform="$2" entry
   entry="$(tool_lock_entry "$tool" "$platform")" || tool_lock_test_fail "a $tool entry for $platform" "missing"
-  tool_lock_test_expect_equal "$tool version is the string the build prints" "26.46.02" "$(tool_lock_version "$tool")"
+  tool_lock_test_expect_equal "$tool version is the first word the build prints" "26.46.02" "$(tool_lock_version "$tool")"
   tool_lock_test_expect_equal "the $tool $platform url names its own develop build" 'file://${'"$(tool_lock_test_engine_variable "$tool")"'}'"/$(tool_lock_test_engine_commit "$tool")/$platform/$tool" "$(echo "$entry" | awk '{ print $4 }')"
   tool_lock_test_expect_equal "the $tool $platform checksum" "$(tool_lock_test_engine_checksum "$tool" "$platform")" "$(echo "$entry" | awk '{ print $5 }')"
   tool_lock_test_expect_equal "the $tool $platform entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
@@ -300,17 +300,32 @@ tool_lock_test_installs_from_a_temp_folder() {
   mkdir -p "$work/real-$tool/$commit/$platform"
   ln -s "$file" "$work/real-$tool/$commit/$platform/$tool"
   tool_lock_test_install_with "$variable" "$work/real-$tool" "$work/install-$tool" "$tool" > "$work/install-$tool.out" 2>&1 || tool_lock_test_fail "install $tool" "$(cat "$work/install-$tool.out")"
-  tool_lock_test_expect_equal "the installed $tool prints the locked version" "$(tool_lock_version "$tool")" "$("$work/install-$tool/bin/$tool" --version)"
+  tool_lock_test_expect_equal "the installed $tool prints the locked version" "$(tool_lock_version "$tool")" "$(tool_lock_binary_version "$work/install-$tool/bin/$tool")"
+}
+
+tool_lock_test_fake_tool() {
+  local work="$1" text="$2"
+  printf '#!/bin/sh\necho "%s"\n' "$text" > "$work/kwyckr"
+  chmod 755 "$work/kwyckr"
+}
+
+tool_lock_test_fake_lock() {
+  local work="$1" version="$2" checksum="$3"
+  printf 'kwyckr %s %s file:///unused %s -\n' "$version" "$(tool_lock_platform)" "$checksum" > "$work/tools.lock"
+}
+
+tool_lock_test_gate_functions() {
+  local name
+  for name in override_sha256 version_matches report_checked_tool override_is_pinned_build integration_build_matches override_matches pinned_tool_matches; do
+    sed -n -e "/^$name()/,/^}/p" "$(tool_lock_test_repository_file scripts/gates.sh)"
+  done
 }
 
 tool_lock_test_pin_check() {
-  local work="$1" text="$2"
-  printf '#!/bin/sh\necho %s\n' "$text" > "$work/kwyckr"
-  chmod 755 "$work/kwyckr"
-  printf 'kwyckr %s %s file:///unused %s -\n' "$text" "$(tool_lock_platform)" "$(tool_lock_sha256 "$work/kwyckr")" > "$work/tools.lock"
+  local work="$1" override="$2"
   (
-    eval "$(sed -n -e '/^override_sha256()/,/^}/p' -e '/^override_matches()/,/^}/p' -e '/^pinned_tool_matches()/,/^}/p' "$(tool_lock_test_repository_file scripts/gates.sh)")"
-    unset MESAIL_KWYCKR_SHA256
+    eval "$(tool_lock_test_gate_functions)"
+    MESAIL_KWYCKR_SHA256="$override"
     tool_lock_file() { echo "$work/tools.lock"; }
     pinned_tool_matches kwyckr "$work/kwyckr"
   )
@@ -319,8 +334,38 @@ tool_lock_test_pin_check() {
 tool_lock_test_accepts_every_version_form() {
   local work="$1" text
   for text in 26.46.02 26.12.03.07 26.12.03.07-1 26.45.07-develop.8acdfe5 26.12.03.07-develop.8acdfe5; do
-    tool_lock_test_expect_equal "the pin check accepts a tool that prints $text" "kwyckr $text $work/kwyckr checksum ok" "$(tool_lock_test_pin_check "$work" "$text" 2>&1)"
+    tool_lock_test_fake_tool "$work" "$text"
+    tool_lock_test_fake_lock "$work" "$text" "$(tool_lock_sha256 "$work/kwyckr")"
+    tool_lock_test_expect_equal "the pin check accepts a tool that prints $text" "kwyckr $text $work/kwyckr checksum ok" "$(tool_lock_test_pin_check "$work" "" 2>&1)"
   done
+}
+
+tool_lock_test_reads_the_first_version_word() {
+  local work="$1" text="26.46.02 (990e71eca5ac)" checksum
+  tool_lock_test_fake_tool "$work" "$text"
+  checksum="$(tool_lock_sha256 "$work/kwyckr")"
+  tool_lock_test_fake_lock "$work" 26.46.02 "$checksum"
+  tool_lock_test_expect_equal "the version of a tool is the first word it prints" 26.46.02 "$(tool_lock_binary_version "$work/kwyckr")"
+  tool_lock_test_expect_equal "the pin check accepts the version with its commit" "kwyckr $text $work/kwyckr checksum ok" "$(tool_lock_test_pin_check "$work" "" 2>&1)"
+  tool_lock_test_expect_equal "the pin check accepts it with the checksum override set" "kwyckr $text $work/kwyckr checksum ok" "$(tool_lock_test_pin_check "$work" "$checksum" 2>&1)"
+}
+
+tool_lock_test_refuses_another_version() {
+  local work="$1" text="26.46.03 (990e71eca5ac)" checksum refusal
+  tool_lock_test_fake_tool "$work" "$text"
+  checksum="$(tool_lock_sha256 "$work/kwyckr")"
+  tool_lock_test_fake_lock "$work" 26.46.02 "$checksum"
+  refusal="kwyckr must be 26.46.02, found $text ($work/kwyckr)"
+  tool_lock_test_expect_failure "another version is refused" "$refusal" tool_lock_test_pin_check "$work" ""
+  tool_lock_test_expect_failure "another version of the pinned build is refused with the checksum override set" "$refusal" tool_lock_test_pin_check "$work" "$checksum"
+}
+
+tool_lock_test_accepts_an_integration_build() {
+  local work="$1" text="26.46.03 (990e71eca5ac)" checksum
+  tool_lock_test_fake_tool "$work" "$text"
+  checksum="$(tool_lock_sha256 "$work/kwyckr")"
+  tool_lock_test_fake_lock "$work" 26.46.02 "0000000000000000000000000000000000000000000000000000000000000000"
+  tool_lock_test_expect_equal "a build other than the pin may have another version" "kwyckr $text $work/kwyckr checksum ok (integration build, not the pinned 26.46.02)" "$(tool_lock_test_pin_check "$work" "$checksum" 2>&1)"
 }
 
 tool_lock_test_main() {
@@ -339,6 +384,9 @@ tool_lock_test_main() {
   tool_lock_test_no_invented_engine_platforms
   tool_lock_test_no_release_url_or_local_path
   tool_lock_test_accepts_every_version_form "$work"
+  tool_lock_test_reads_the_first_version_word "$work"
+  tool_lock_test_refuses_another_version "$work"
+  tool_lock_test_accepts_an_integration_build "$work"
   tool_lock_test_resolves_the_builds_folders "$work"
   tool_lock_test_asks_for_the_right_folder
   tool_lock_test_install_needs_the_builds_folders "$work"

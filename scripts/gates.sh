@@ -66,21 +66,38 @@ override_sha256() {
   esac
 }
 
+version_matches() {
+  local tool="$1" binary="$2" expected
+  expected="$(tool_lock_version "$tool")"
+  [ "$(tool_lock_binary_version "$binary")" = "$expected" ] || { echo "$tool must be $expected, found $("$binary" --version) ($binary)"; return 1; }
+}
+
+report_checked_tool() {
+  echo "$1 $("$2" --version) $2 checksum ok"
+}
+
+override_is_pinned_build() {
+  local tool="$1" checksum="$2"
+  [ "$checksum" = "$(tool_lock_field "$tool" "$(tool_lock_platform)" 5 2> /dev/null)" ]
+}
+
+integration_build_matches() {
+  echo "$1 $("$2" --version) $2 checksum ok (integration build, not the pinned $(tool_lock_version "$1"))"
+}
+
 override_matches() {
   local tool="$1" binary="$2" expected="$3"
   tool_lock_verify "$binary" "$expected" || return 1
-  echo "$tool $("$binary" --version) $binary checksum ok (integration build, not the pinned $(tool_lock_version "$tool"))"
+  override_is_pinned_build "$tool" "$expected" || { integration_build_matches "$tool" "$binary"; return; }
+  version_matches "$tool" "$binary" && report_checked_tool "$tool" "$binary"
 }
 
 pinned_tool_matches() {
-  local tool="$1" binary="$2" expected found override
-  expected="$(tool_lock_version "$tool")"
+  local tool="$1" binary="$2" override
   override="$(override_sha256 "$tool")"
-  [ -n "$binary" ] || { echo "$tool $expected is required and was not found"; return 1; }
+  [ -n "$binary" ] || { echo "$tool $(tool_lock_version "$tool") is required and was not found"; return 1; }
   [ -z "$override" ] || { override_matches "$tool" "$binary" "$override"; return; }
-  found="$("$binary" --version)"
-  [ "$found" = "$expected" ] || { echo "$tool must be $expected, found $found ($binary)"; return 1; }
-  tool_lock_verify_binary "$tool" "$binary" && echo "$tool $found $binary checksum ok"
+  version_matches "$tool" "$binary" && tool_lock_verify_binary "$tool" "$binary" && report_checked_tool "$tool" "$binary"
 }
 
 check_versions() {
