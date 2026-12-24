@@ -28,7 +28,7 @@ func (test *ConversationServiceTest) requests() *ConversationRequestService {
 	return &ConversationRequestService{
 		messaging:   NewMessagingClientWith(test.behaviors),
 		attachments: NewAttachmentsClientWith(test.behaviors),
-		token:     &ConversationTokenService{session: &SessionService{tokens: tokens, accounts: accounts}, accounts: accounts},
+		token:       &ConversationTokenService{session: &SessionService{tokens: tokens, accounts: accounts}, accounts: accounts},
 	}
 }
 

@@ -11,7 +11,7 @@ func (test *ConversationRequestServiceTest) requests() *ConversationRequestServi
 	return &ConversationRequestService{
 		messaging:   NewMessagingClientWith(test.behaviors),
 		attachments: NewAttachmentsClientWith(test.behaviors),
-		token:     &ConversationTokenService{session: &SessionService{tokens: tokens, accounts: accounts}, accounts: accounts},
+		token:       &ConversationTokenService{session: &SessionService{tokens: tokens, accounts: accounts}, accounts: accounts},
 	}
 }
 
