@@ -9,7 +9,8 @@ func (test *ConversationRequestServiceTest) requests() *ConversationRequestServi
 	accounts.Apply(Session{Me: Me{Username: "ana", MemberId: "ana", DomainId: "example.com", DisplayName: "Ana Ruiz", PrimaryAddress: "ana@example.com"}, Domains: []DomainChoice{{DomainId: "example.com", Default: true}}})
 	tokens := &SessionTokenService{key: "key-1", tokens: SessionTokens{AccessToken: "access-1", ExpiresAtMs: 1900000000000}}
 	return &ConversationRequestService{
-		messaging: NewMessagingClientWith(test.behaviors),
+		messaging:   NewMessagingClientWith(test.behaviors),
+		attachments: NewAttachmentsClientWith(test.behaviors),
 		token:     &ConversationTokenService{session: &SessionService{tokens: tokens, accounts: accounts}, accounts: accounts},
 	}
 }

@@ -26,7 +26,8 @@ func (test *ConversationServiceTest) requests() *ConversationRequestService {
 	accounts.Apply(Session{Me: Me{Username: "ana", MemberId: "ana", DomainId: "example.com", DisplayName: "Ana Ruiz", PrimaryAddress: "ana@example.com"}, Domains: []DomainChoice{{DomainId: "example.com", Default: true}}})
 	tokens := &SessionTokenService{key: "key-1", tokens: SessionTokens{AccessToken: "access-1", ExpiresAtMs: 1900000000000}}
 	return &ConversationRequestService{
-		messaging: NewMessagingClientWith(test.behaviors),
+		messaging:   NewMessagingClientWith(test.behaviors),
+		attachments: NewAttachmentsClientWith(test.behaviors),
 		token:     &ConversationTokenService{session: &SessionService{tokens: tokens, accounts: accounts}, accounts: accounts},
 	}
 }
@@ -271,6 +272,20 @@ func (test *ConversationServiceTest) TestFetchOriginalFailureShowsAProblem() {
 	service.FetchOriginal("m-1")
 	Assert.Equals("", service.OriginalUrl)
 	Assert.Equals("We could not get the original email. Try again.", service.Problem)
+}
+
+func (test *ConversationServiceTest) TestDownloadGivesTheLinkOfTheFile() {
+	service := test.general()
+	service.Download("a1")
+	Assert.Equals("a1", service.DownloadId)
+	Assert.Equals("https://files.example.com/blobs/d1/a1", service.DownloadUrl)
+}
+
+func (test *ConversationServiceTest) TestARefusedDownloadShowsAProblem() {
+	service := test.general()
+	service.Download("a2")
+	Assert.Equals("", service.DownloadUrl)
+	Assert.Equals("We could not get the file. Try again.", service.Problem)
 }
 
 func (test *ConversationServiceTest) TestLiveNewMessageIsAnnounced() {

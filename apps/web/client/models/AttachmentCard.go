@@ -4,4 +4,6 @@ type AttachmentCard struct {
 	TypeLabel    string `json:"typeLabel"`
 	SizeLabel    string `json:"sizeLabel"`
 	Details      string `json:"details"`
+	DownloadLabel string `json:"downloadLabel"`
+	SaveLabel    string `json:"saveLabel"`
 }

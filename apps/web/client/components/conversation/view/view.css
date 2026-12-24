@@ -356,6 +356,29 @@
   color: var(--w-text-subtle);
 }
 
+.file-save {
+  font-size: var(--ms-text-meta);
+  color: var(--w-primary);
+  overflow-wrap: anywhere;
+}
+
+.file-save:focus-visible {
+  outline: var(--w-focus-ring-width) var(--w-focus-ring-style) var(--w-focus-ring-color);
+  outline-offset: var(--w-focus-ring-offset);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .file-download > .w-btn,
+  .file-save {
+    min-height: var(--ms-touch-min);
+  }
+
+  .file-save {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 .scope-note {
   margin: 0;
   font-size: var(--ms-text-meta);

@@ -9,6 +9,8 @@ func (setup ConversationTestSetup) Configure(execution *BehaviorExecution) (*Beh
 	configuration.Http["MessagingClient"] = setup
 	configuration.Http["channels"] = setup
 	configuration.Http["ChannelsClient"] = setup
+	configuration.Http["attachments"] = setup
+	configuration.Http["AttachmentsClient"] = setup
 	return configuration, nil
 }
 
@@ -36,6 +38,8 @@ func (setup ConversationTestSetup) Exchange(request *BehaviorHttpRequest, execut
 		"PUT /api/v1/messaging/conversations/cnv_carol/read",
 		"PUT /api/v1/messaging/conversations/cnv_empty/read":
 		return nil, nil
+	case "GET /api/v1/attachments/a1":
+		return MessageDownload{Url: "https://files.example.com/blobs/d1/a1", ExpiresAt: "2026-11-10T15:00:00Z"}, nil
 	case "GET /api/v1/messaging/messages/m-9/original":
 		return MessageDownload{Url: "https://files.example.com/m-9.eml", ExpiresAt: "2026-11-10T15:00:00Z"}, nil
 	}

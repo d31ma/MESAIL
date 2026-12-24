@@ -161,15 +161,16 @@ func (test *ComposerServiceTest) TestSendWithoutContentAsksForAMessage() {
 }
 
 func (test *ComposerServiceTest) TestSendWaitsForUploads() {
+	BrowserFakes{}.Answer("files", "upload", "upload-1")
 	composer := test.with("bo@example.com")
-	composer.Picked(UploadPicked{FileName: "plan.pdf", Size: 10})
+	composer.FileChosen(FilePicked{Id: "f1", Name: "plan.pdf", Size: 10})
 	test.sendWith(composer, "hello")
 	Assert.Equals("waitForUploads", composer.Problem)
 }
 
 func (test *ComposerServiceTest) TestSendRefusesFailedUploads() {
 	composer := test.with("bo@example.com")
-	composer.Picked(UploadPicked{FileName: "broken.pdf", Size: 10})
+	composer.FileChosen(FilePicked{Id: "f1", Name: "broken.pdf", Size: 10})
 	test.sendWith(composer, "hello")
 	Assert.Equals("fixAttachments", composer.Problem)
 }
@@ -238,15 +239,65 @@ func (test *ComposerServiceTest) TestCloseChangedClosesTheDialog() {
 	Assert.IsTrue(!composer.ChangedOpen)
 }
 
-func (test *ComposerServiceTest) TestUploadsShowInTheComposer() {
+func (test *ComposerServiceTest) filePicked(name string) *ComposerService {
+	BrowserFakes{}.Answer("files", "upload", "upload-1")
+	BrowserFakes{}.Answer("files", "release", nil)
 	composer := test.composer()
-	composer.Picked(UploadPicked{FileName: "plan.pdf", Size: 10})
-	composer.Uploaded(UploadFinished{AttachmentId: "att-plan.pdf"})
+	composer.FileChosen(FilePicked{Id: "f1", Name: name, Size: 10, Media: "application/pdf", Sha256: "abc"})
+	return composer
+}
+
+func (test *ComposerServiceTest) TestAttachOpensTheFileChooser() {
+	BrowserFakes{}.Answer("files", "pick", nil)
+	composer := test.composer()
+	composer.Attach()
+	Assert.Equals("", composer.Problem)
+}
+
+func (test *ComposerServiceTest) TestAChooserThatDoesNotOpenShowsAProblem() {
+	composer := test.composer()
+	composer.CallFailed(BrowserCallFailed{Api: "files", Call: "pick"})
+	Assert.Equals("The file chooser did not open. Try again.", composer.ProblemText)
+}
+
+func (test *ComposerServiceTest) TestAChosenFileShowsInTheComposer() {
+	composer := test.filePicked("plan.pdf")
+	Assert.Equals("plan.pdf", composer.Uploads[0].FileName)
+	Assert.Equals("uploading", composer.Uploads[0].State)
+}
+
+func (test *ComposerServiceTest) TestSentBytesMakeTheFileReady() {
+	composer := test.filePicked("plan.pdf")
+	composer.Uploaded(UploadFinished{Id: "f1", Status: 200})
 	Assert.Equals("ready", composer.Uploads[0].State)
+}
+
+func (test *ComposerServiceTest) TestRefusedBytesMarkTheFileFailed() {
+	composer := test.filePicked("plan.pdf")
+	composer.Uploaded(UploadFinished{Id: "f1", Status: 403})
+	Assert.Equals("failed", composer.Uploads[0].State)
+}
+
+func (test *ComposerServiceTest) TestBytesOfARemovedFileAreIgnored() {
+	composer := test.filePicked("plan.pdf")
+	composer.RemoveUpload("plan.pdf")
+	composer.Uploaded(UploadFinished{Id: "f1", Status: 200})
+	Assert.Equals(0, len(composer.Uploads))
+}
+
+func (test *ComposerServiceTest) TestRetrySendsTheSameFileAgain() {
+	composer := test.filePicked("plan.pdf")
+	composer.Uploaded(UploadFinished{Id: "f1", Error: "UPLOAD_NETWORK"})
 	composer.RetryUpload("plan.pdf")
 	Assert.Equals(1, len(composer.Uploads))
-	composer.RemoveUpload("plan.pdf")
-	Assert.Equals(0, len(composer.Uploads))
+	Assert.Equals("uploading", composer.Uploads[0].State)
+}
+
+func (test *ComposerServiceTest) TestARedrawShowsTheCurrentFiles() {
+	composer := test.filePicked("plan.pdf")
+	composer.uploads.Fail("att-plan.pdf")
+	composer.Redrawn(ComposerRefreshed{Source: "composer"})
+	Assert.Equals("failed", composer.Uploads[0].State)
 }
 
 func (test *ComposerServiceTest) TestTheSenderAddressIsShown() {

@@ -24,6 +24,8 @@ type ConversationService struct {
 	DeleteWarning   string
 	OriginalForId   string
 	OriginalUrl     string
+	DownloadId      string
+	DownloadUrl     string
 	PickerForId     string
 	ReactionChoices []MessageReaction
 	ActionsForId    string
@@ -184,6 +186,26 @@ func (service *ConversationService) FetchOriginal(messageId string) {
 	download, failure := service.requests.Original(messageId)
 	service.Problem = service.problemOf(failure, service.originalFailed())
 	service.keepOriginal(messageId, download, failure)
+}
+
+func (service *ConversationService) Download(attachmentId string) {
+	download, failure := service.requests.Attachment(attachmentId)
+	service.Problem = service.problemOf(failure, service.downloadFailed())
+	service.keepDownload(attachmentId, download, failure)
+}
+
+func (service *ConversationService) downloadFailed() string {
+	return "We could not get the file. Try again."
+}
+
+func (service *ConversationService) keepDownload(attachmentId string, download MessageDownload, failure error) {
+	if failure != nil {
+		service.DownloadId = ""
+		service.DownloadUrl = ""
+		return
+	}
+	service.DownloadId = attachmentId
+	service.DownloadUrl = download.Url
 }
 
 func (service *ConversationService) originalFailed() string {
@@ -438,6 +460,8 @@ func (service *ConversationService) reset() {
 	service.closeActions()
 	service.OriginalForId = ""
 	service.OriginalUrl = ""
+	service.DownloadId = ""
+	service.DownloadUrl = ""
 	service.ShowQuoted = []string{}
 	service.raw = []Message{}
 	service.unreadCount = 0

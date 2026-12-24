@@ -3,6 +3,8 @@ type ConversationRequestService struct {
 	// @Needs
 	messaging *MessagingClient
 	// @Needs
+	attachments *AttachmentsClient
+	// @Needs
 	token *ConversationTokenService
 }
 
@@ -32,6 +34,10 @@ func (service *ConversationRequestService) MarkRead(conversationId string, messa
 
 func (service *ConversationRequestService) Original(messageId string) (MessageDownload, error) {
 	return service.original(messageId)
+}
+
+func (service *ConversationRequestService) Attachment(attachmentId string) (MessageDownload, error) {
+	return service.attachment(attachmentId)
 }
 
 func (service *ConversationRequestService) DomainId() string {
@@ -67,6 +73,16 @@ func (service *ConversationRequestService) delete(messageId string) error {
 		_, failure := service.messaging.Delete(messageId, authorization)
 		return failure
 	})
+}
+
+func (service *ConversationRequestService) attachment(attachmentId string) (MessageDownload, error) {
+	download := MessageDownload{}
+	failure := service.token.WithRenewal(func(authorization string) error {
+		answer, failure := BehaviorsAnswer[MessageDownload](service.attachments.Download(authorization, attachmentId))
+		download = answer
+		return failure
+	})
+	return download, failure
 }
 
 func (service *ConversationRequestService) changeReaction(change func(BehaviorValue, BehaviorValue, BehaviorValue) (BehaviorValue, error), messageId string, name string) error {

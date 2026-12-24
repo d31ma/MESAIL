@@ -79,7 +79,13 @@ func (setup ComposerTestSetup) createUpload(request *BehaviorHttpRequest) (Behav
 	if body.FileName == "broken.pdf" {
 		return nil, errors.New("unavailable")
 	}
-	return Upload{AttachmentId: "att-" + body.FileName, UploadUrl: "/blobs/" + body.FileName, ExpiresAt: "2026-11-11T00:00:00Z"}, nil
+	if body.FileName == "large.pdf" {
+		return nil, &BehaviorError{Code: "HTTP_STATUS", Status: 413}
+	}
+	if body.FileName == "odd.pdf" {
+		return nil, &BehaviorError{Code: "HTTP_STATUS", Status: 400}
+	}
+	return Upload{AttachmentId: "att-" + body.FileName, UploadUrl: "http://127.0.0.1:28080/blobs/d1/" + body.FileName + "?signature=x", ExpiresAt: "2026-11-11T00:00:00Z"}, nil
 }
 
 func (setup ComposerTestSetup) completeUpload(request *BehaviorHttpRequest) (BehaviorValue, error) {
@@ -87,6 +93,9 @@ func (setup ComposerTestSetup) completeUpload(request *BehaviorHttpRequest) (Beh
 		return nil, errors.New("no fake answer for " + request.Method + " " + request.Path)
 	}
 	attachmentId := strings.TrimSuffix(strings.TrimPrefix(request.Path, "/api/v1/attachments/"), "/complete")
+	if attachmentId == "att-page.html" {
+		return UploadComplete{AttachmentId: attachmentId, State: "blocked"}, nil
+	}
 	return UploadComplete{AttachmentId: attachmentId, State: "ready"}, nil
 }
 
@@ -124,7 +133,7 @@ func (setup ComposerTestSetup) Uploads(behaviors *BehaviorContext) *ComposerUplo
 
 func (setup ComposerTestSetup) Composer(behaviors *BehaviorContext) *ComposerService {
 	BrowserFakes{}.Answer("secureRandom", "uuid", "id-1")
-	composer := &ComposerService{recipients: setup.Recipients(behaviors), send: setup.Sender(behaviors), problems: &ComposerProblemService{}, uploads: setup.Uploads(behaviors)}
+	composer := &ComposerService{recipients: setup.Recipients(behaviors), send: setup.Sender(behaviors), problems: &ComposerProblemService{}, uploads: setup.Uploads(behaviors), files: Files{}}
 	composer.Start()
 	return composer
 }

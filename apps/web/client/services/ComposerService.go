@@ -35,7 +35,9 @@ type ComposerService struct {
 	// @Needs
 	problems *ComposerProblemService
 	// @Needs
-	uploads                   *ComposerUploadService
+	uploads *ComposerUploadService
+	// @Needs
+	files                     Files
 	applicationEventPublisher ApplicationEventPublisher
 }
 
@@ -55,14 +57,33 @@ func (composer *ComposerService) Open(target SendTarget) {
 }
 
 // @OnEvent
-func (composer *ComposerService) Picked(picked UploadPicked) {
-	composer.uploads.Pick(picked)
+func (composer *ComposerService) FileChosen(picked FilePicked) {
+	composer.uploads.Pick(UploadPicked{FileId: picked.Id, FileName: picked.Name, MediaType: picked.Media, Size: int64(picked.Size), Sha256: picked.Sha256})
+	composer.sendBytes(picked.Name)
 	composer.refresh()
+	composer.announceRefresh()
 }
 
 // @OnEvent
 func (composer *ComposerService) Uploaded(finished UploadFinished) {
-	composer.uploads.Complete(finished.AttachmentId)
+	composer.finishBytes(composer.uploads.OfFile(finished.Id), int(finished.Status))
+	composer.refresh()
+	composer.announceRefresh()
+}
+
+// @OnEvent
+func (composer *ComposerService) Redrawn(refreshed ComposerRefreshed) {
+	composer.refresh()
+}
+
+// @OnEvent
+func (composer *ComposerService) CallFailed(failed BrowserCallFailed) {
+	composer.Problem = composer.problemOfCall(failed.Api)
+	composer.refresh()
+}
+
+func (composer *ComposerService) Attach() {
+	composer.Problem = composer.problemOfChooser(composer.files.Pick("", true))
 	composer.refresh()
 }
 
@@ -124,12 +145,86 @@ func (composer *ComposerService) CloseChanged() {
 
 func (composer *ComposerService) RetryUpload(fileName string) {
 	composer.uploads.Retry(fileName)
+	composer.sendBytes(fileName)
 	composer.refresh()
 }
 
 func (composer *ComposerService) RemoveUpload(fileName string) {
+	composer.release(composer.uploads.Named(fileName).FileId)
 	composer.uploads.Remove(fileName)
 	composer.refresh()
+}
+
+func (composer *ComposerService) sendBytes(fileName string) {
+	item := composer.uploads.Named(fileName)
+	if item.State != composer.uploads.stateUploading() {
+		return
+	}
+	composer.startBytes(item)
+}
+
+func (composer *ComposerService) startBytes(item UploadItem) {
+	_, failure := composer.files.Upload(item.FileId, "PUT", item.UploadPath, "")
+	composer.failWhen(failure != nil, item.AttachmentId)
+}
+
+func (composer *ComposerService) finishBytes(item UploadItem, status int) {
+	switch {
+	case item.FileId == "":
+		return
+	case status != composer.storedStatus():
+		composer.uploads.Fail(item.AttachmentId)
+		return
+	}
+	composer.complete(item)
+}
+
+func (composer *ComposerService) storedStatus() int {
+	return 200
+}
+
+func (composer *ComposerService) complete(item UploadItem) {
+	composer.uploads.Complete(item.AttachmentId)
+	composer.releaseWhenReady(composer.uploads.OfFile(item.FileId))
+}
+
+func (composer *ComposerService) releaseWhenReady(item UploadItem) {
+	if item.State != composer.uploads.stateReady() {
+		return
+	}
+	composer.release(item.FileId)
+}
+
+func (composer *ComposerService) release(fileId string) {
+	_ = composer.files.Release(fileId)
+}
+
+func (composer *ComposerService) failWhen(failed bool, attachmentId string) {
+	if failed {
+		composer.uploads.Fail(attachmentId)
+	}
+}
+
+func (composer *ComposerService) problemOfCall(api string) string {
+	if api != "files" {
+		return composer.Problem
+	}
+	return composer.problemAttachFailed()
+}
+
+func (composer *ComposerService) problemOfChooser(failure error) string {
+	if failure != nil {
+		return composer.problemAttachFailed()
+	}
+	return ""
+}
+
+func (composer *ComposerService) problemAttachFailed() string {
+	return "attachFailed"
+}
+
+func (composer *ComposerService) announceRefresh() {
+	composer.applicationEventPublisher.PublishEvent(ComposerRefreshed{Source: "composer"}, true)
 }
 
 func (composer *ComposerService) refresh() {

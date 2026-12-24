@@ -21,9 +21,12 @@ func (service *ConversationAttachmentService) cardsOf(attachments []AttachmentRe
 }
 
 func (service *ConversationAttachmentService) card(attachment AttachmentRef) AttachmentCard {
+	name := cmp.Or(attachment.FileName, service.unnamedLabel())
 	return AttachmentCard{
 		AttachmentId: attachment.AttachmentId,
-		FileName:     cmp.Or(attachment.FileName, service.unnamedLabel()),
+		FileName:     name,
+		DownloadLabel: "Download " + name,
+		SaveLabel:    "Save " + name,
 		TypeLabel:    service.typeLabel(attachment.MediaType),
 		SizeLabel:    service.sizeLabel(attachment.Size),
 		Details:      service.detailsOf(attachment),

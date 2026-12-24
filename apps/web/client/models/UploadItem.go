@@ -1,4 +1,6 @@
 type UploadItem struct {
+	FileId         string `json:"fileId"`
+	UploadPath     string `json:"uploadPath"`
 	FileName       string `json:"fileName"`
 	MediaType      string `json:"mediaType"`
 	Size           int64  `json:"size"`

@@ -1,4 +1,5 @@
 type UploadPicked struct {
+	FileId    string `json:"fileId"`
 	FileName  string `json:"fileName"`
 	MediaType string `json:"mediaType"`
 	Size      int64  `json:"size"`
