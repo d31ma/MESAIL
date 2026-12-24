@@ -1,22 +1,32 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 set -uo pipefail
 
 usage() {
   cat << 'TEXT'
-Usage: scripts/k3s/test.sh [--no-tunnel | --base-url http://127.0.0.1:<port>]
+Usage: scripts/k3s/test.sh [--seed] [--tokens] [--dry-run] [--no-tunnel | --base-url http://127.0.0.1:<port>]
 
 Runs Mesail's blackbox flows against the router on the K3s dev node (ADR 0014, slice MSL-K43), from the Mac,
 on 127.0.0.1 only. The Mesail dev host must be running (ask mesail-devhost for the slot first).
   1. checks that the host port is free and, if not, names the holder and stops;
   2. starts one ssh session (its own connection) that runs a bounded kubectl port-forward of svc/mesail-router in the guest and forwards the port to the Mac;
   3. waits, with a bound, for /_router/ready;
-  4. runs the blackbox tests named by MESAIL_K3S_TESTS (default ^TestK3s) with MESAIL_BASE_URL set to the forward.
---no-tunnel: the dev host's own forward of that port is used (no ssh tunnel, no guest port-forward is started);
-the port must then be held by the dev host (limactl or ssh).
+  4. forwards the SMTP edge (svc/mesail-smtp, port 22525 on the Mac) and the relay sink list (svc/mesail-relay-sink,
+     port 12580) the same way, and sets MESAIL_SMTP_ADDR and MESAIL_RELAY_SINK_ADDR. A Service that is not on the node
+     is named in the output, its variable is not set and its tests skip;
+  5. runs the blackbox tests named by MESAIL_K3S_TESTS (default ^TestK3s) with MESAIL_BASE_URL set to the forward.
+--tokens: reads the service client secret that the dev tool generated (Secret mesail on the node) into the
+environment, without printing or writing it, signs in the fixture people of deploy/floci/stack.json and passes their
+tokens and passwords to the tests.
+--seed: as --tokens, and before the sign-in seeds the node with scripts/k3s/seed.sh (verifies both domains).
+--dry-run: prints the steps of this call and starts nothing.
+--no-tunnel: the dev host's own forward of that port is used (no ssh tunnel, no guest port-forward is started,
+so no mail forward either); the port must then be held by the dev host (limactl or ssh).
 --base-url: use any forward you made yourself (no port check, no tunnel); 127.0.0.1 only.
 Settings: MESAIL_K3S_PORT (28080), MESAIL_K3S_READY_SECONDS (120), MESAIL_K3S_LIFETIME_SECONDS (900),
-MESAIL_K3S_NAMESPACE (develop), MESAIL_K3S_TESTS, MESAIL_K3S_LOGS.
-It changes nothing on the node. The Floci runner (scripts/int/floci.sh) is not used or changed.
+MESAIL_K3S_NAMESPACE (develop), MESAIL_K3S_TESTS, MESAIL_K3S_LOGS, MESAIL_K3S_SMTP_PORT (22525),
+MESAIL_K3S_SINK_PORT (12580). A long run needs a longer lifetime and GOFLAGS=-timeout=60m.
+Only --seed changes data on the node. The Floci runner (scripts/int/floci.sh) is not used or changed.
 TEXT
   exit 2
 }
@@ -34,12 +44,63 @@ port() {
   echo "${MESAIL_K3S_PORT:-28080}"
 }
 
+namespace() {
+  echo "${MESAIL_K3S_NAMESPACE:-develop}"
+}
+
+lima_folder() {
+  echo "${LIMA_HOME:-/Volumes/HANGAR/mesail/lima}/mesail"
+}
+
+mail_variable() {
+  case "$1" in
+    smtp) echo MESAIL_SMTP_ADDR ;;
+    sink) echo MESAIL_RELAY_SINK_ADDR ;;
+  esac
+}
+
+mail_port() {
+  case "$1" in
+    smtp) echo "${MESAIL_K3S_SMTP_PORT:-22525}" ;;
+    sink) echo "${MESAIL_K3S_SINK_PORT:-12580}" ;;
+  esac
+}
+
+mail_service() {
+  case "$1" in
+    smtp) echo mesail-smtp ;;
+    sink) echo mesail-relay-sink ;;
+  esac
+}
+
+mail_service_port() {
+  case "$1" in
+    smtp) echo 25 ;;
+    sink) echo 8025 ;;
+  esac
+}
+
+smtp_answers() {
+  curl --silent --output /dev/null --max-time 3 --request NOOP "smtp://127.0.0.1:$(mail_port smtp)"
+}
+
+sink_answers() {
+  curl --fail --silent --output /dev/null --max-time 3 "http://127.0.0.1:$(mail_port sink)/messages"
+}
+
+mail_silence() {
+  case "$1" in
+    smtp) echo "no SMTP greeting on 127.0.0.1:$(mail_port smtp)" ;;
+    sink) echo "no message list on 127.0.0.1:$(mail_port sink)" ;;
+  esac
+}
+
 port_holder() {
-  lsof -nP -iTCP:"$(port)" -sTCP:LISTEN 2> /dev/null | sed -n '2p'
+  lsof -nP -iTCP:"$1" -sTCP:LISTEN 2> /dev/null | sed -n '2p'
 }
 
 dev_host_holder() {
-  case "$(port_holder | awk '{ print $1 }')" in
+  case "$(port_holder "$(port)" | awk '{ print $1 }')" in
     limactl* | ssh*) return 0 ;;
   esac
   return 1
@@ -47,24 +108,28 @@ dev_host_holder() {
 
 check_port_free() {
   local holder
-  holder="$(port_holder)"
-  [ -z "$holder" ] || fail "port $(port) is held by: $holder"
+  holder="$(port_holder "$1")"
+  [ -z "$holder" ] || fail "port $1 is held by: $holder"
 }
 
 check_forward_present() {
   local holder
-  holder="$(port_holder)"
+  holder="$(port_holder "$(port)")"
   [ -n "$holder" ] || fail "nothing listens on port $(port); the dev host forward is not applied (run without --no-tunnel)"
   dev_host_holder || fail "port $(port) is held by: $holder (not the dev host)"
 }
 
-start_tunnel() {
-  local lima="${LIMA_HOME:-/Volumes/HANGAR/mesail/lima}/mesail"
-  ssh -tt -F "$lima/ssh.config" -o ControlPath=none -o ExitOnForwardFailure=yes -o ServerAliveInterval=10 \
-    -L "127.0.0.1:$(port):127.0.0.1:$(port)" lima-mesail \
-    "timeout ${MESAIL_K3S_LIFETIME_SECONDS:-900} sudo k3s kubectl -n ${MESAIL_K3S_NAMESPACE:-develop} port-forward --address 127.0.0.1 svc/mesail-router $(port):8080" \
+start_forward() {
+  local local_port="$1" service="$2" service_port="$3"
+  ssh -tt -F "$(lima_folder)/ssh.config" -o ControlPath=none -o ExitOnForwardFailure=yes -o ServerAliveInterval=10 \
+    -L "127.0.0.1:$local_port:127.0.0.1:$local_port" lima-mesail \
+    "timeout ${MESAIL_K3S_LIFETIME_SECONDS:-900} sudo k3s kubectl -n $(namespace) port-forward --address 127.0.0.1 svc/$service $local_port:$service_port" \
     >> "$(log_folder)/tunnel.log" 2>&1 < /dev/null &
   CHILDREN="$CHILDREN $!"
+}
+
+guest() {
+  timeout 60 ssh -F "$(lima_folder)/ssh.config" -o ControlPath=none lima-mesail "$1" 2>> "$(log_folder)/tunnel.log" < /dev/null
 }
 
 router_answers() {
@@ -75,19 +140,124 @@ base_url() {
   echo "${BASE_URL:-http://127.0.0.1:$(port)}"
 }
 
-wait_for_router() {
-  local limit="${MESAIL_K3S_READY_SECONDS:-120}" started
+wait_for() {
+  local silence="$1" limit="${MESAIL_K3S_READY_SECONDS:-120}" started
+  shift
   started="$(date +%s)"
-  until router_answers; do
-    [ $(($(date +%s) - started)) -lt "$limit" ] || fail "router did not answer /_router/ready within $limit s"
+  until "$@"; do
+    [ $(($(date +%s) - started)) -lt "$limit" ] || fail "$silence within $limit s"
     sleep 1
   done
+}
+
+wait_for_router() {
+  wait_for "router did not answer /_router/ready" router_answers
   echo "router ready at $(base_url)"
 }
 
 log_folder() {
   mkdir -p "$LOG_FOLDER"
   echo "$LOG_FOLDER"
+}
+
+mail_service_on_node() {
+  local found
+  found="$(guest "sudo k3s kubectl -n $(namespace) get service $(mail_service "$1") --ignore-not-found -o name")" \
+    || fail "could not ask the node for Service $(mail_service "$1") (see $(log_folder)/tunnel.log)"
+  [ -n "$found" ]
+}
+
+open_mail_forward() {
+  local kind="$1" variable
+  variable="$(mail_variable "$kind")"
+  check_port_free "$(mail_port "$kind")"
+  start_forward "$(mail_port "$kind")" "$(mail_service "$kind")" "$(mail_service_port "$kind")"
+  wait_for "$(mail_silence "$kind")" "${kind}_answers"
+  export "$variable=127.0.0.1:$(mail_port "$kind")"
+  echo "$variable=127.0.0.1:$(mail_port "$kind")"
+}
+
+skip_mail_forward() {
+  unset "$(mail_variable "$1")"
+  echo "Service $(mail_service "$1") is not on the node, so $(mail_variable "$1") is not set and its tests skip"
+}
+
+forward_mail() {
+  if mail_service_on_node "$1"; then open_mail_forward "$1"; return; fi
+  skip_mail_forward "$1"
+}
+
+forward_mail_services() {
+  if [ -n "$BASE_URL" ] || [ "$TUNNEL" = 0 ]; then return 0; fi
+  forward_mail smtp
+  forward_mail sink
+}
+
+read_service_secret() {
+  MESAIL_SERVICE_CLIENT_SECRET="$(guest "sudo k3s kubectl -n $(namespace) get secret mesail -o jsonpath='{.data.MESAIL_SERVICE_CLIENT_SECRET}' | base64 -d")"
+  [ -n "$MESAIL_SERVICE_CLIENT_SECRET" ] || fail "could not read the service client secret of Secret mesail (see $(log_folder)/tunnel.log)"
+  export MESAIL_SERVICE_CLIENT_SECRET
+}
+
+seed_node() {
+  if [ "$SEED" = 0 ]; then return 0; fi
+  MESAIL_LOG_DIR="$(log_folder)" "$(root_folder)/scripts/k3s/seed.sh" "$(base_url)" || fail "the node was not seeded"
+}
+
+sign_in_person() {
+  local username="$1" password="$2" name="$3" token
+  token="$(mesail_sign_in "$(base_url)" "$username" "$password" 2> /dev/null)"
+  [ -n "$token" ] || fail "no token for $username from identity"
+  export "MESAIL_TOKEN_$name=$token" "MESAIL_PASSWORD_$name=$password"
+}
+
+sign_in_people() {
+  local username password name
+  while read -r username password name; do
+    sign_in_person "$username" "$password" "$name"
+  done < <(mesail_stack '.people[] | "\(.username) \(.password) \(.token)"')
+  echo "fixture people signed in"
+}
+
+prepare_people() {
+  if [ "$TOKENS" = 0 ]; then return 0; fi
+  # shellcheck source=../floci/common.sh
+  . "$(root_folder)/scripts/floci/common.sh"
+  read_service_secret
+  seed_node
+  sign_in_people
+}
+
+plan_mail_forward() {
+  echo "would forward 127.0.0.1:$(mail_port "$1") -> svc/$(mail_service "$1"):$(mail_service_port "$1"), if that Service is on the node, and set $(mail_variable "$1")"
+}
+
+plan_forwards() {
+  if [ -n "$BASE_URL" ]; then echo "would use the forward at $BASE_URL"; return; fi
+  if [ "$TUNNEL" = 0 ]; then echo "would use the dev host forward of port $(port)"; return; fi
+  echo "would forward 127.0.0.1:$(port) -> svc/mesail-router:8080 (namespace $(namespace))"
+  plan_mail_forward smtp
+  plan_mail_forward sink
+}
+
+plan_seed() {
+  if [ "$SEED" = 0 ]; then return 0; fi
+  echo "would seed the node: scripts/k3s/seed.sh $(base_url)"
+}
+
+plan_people() {
+  if [ "$TOKENS" = 0 ]; then return 0; fi
+  echo "would read the service client secret from Secret mesail (never shown)"
+  plan_seed
+  echo "would sign in the fixture people"
+}
+
+print_plan() {
+  echo "dry run: nothing is started, read or changed"
+  plan_forwards
+  echo "would wait for $(base_url)/_router/ready"
+  plan_people
+  echo "would run: go test -tags blackbox -run ${MESAIL_K3S_TESTS:-^TestK3s}"
 }
 
 run_blackbox() {
@@ -105,9 +275,15 @@ stop_children() {
 parse_arguments() {
   TUNNEL=1
   BASE_URL=""
+  SEED=0
+  TOKENS=0
+  DRY_RUN=0
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --no-tunnel) TUNNEL=0 ;;
+      --seed) SEED=1; TOKENS=1 ;;
+      --tokens) TOKENS=1 ;;
+      --dry-run) DRY_RUN=1 ;;
       --base-url) BASE_URL="${2:-}"; shift ;;
       -h | --help) usage ;;
       *) fail "unknown option $1 (see --help)" ;;
@@ -117,24 +293,33 @@ parse_arguments() {
 }
 
 check_base_url() {
+  if [ -z "$BASE_URL" ]; then return 0; fi
   [[ "$BASE_URL" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || fail "base URL must be http://127.0.0.1:<port>"
 }
 
 open_forward() {
-  if [ -n "$BASE_URL" ]; then check_base_url; return; fi
+  if [ -n "$BASE_URL" ]; then return 0; fi
   if [ "$TUNNEL" = 0 ]; then check_forward_present; return; fi
-  check_port_free || return 1
-  start_tunnel
+  check_port_free "$(port)"
+  start_forward "$(port)" mesail-router 8080
+}
+
+run_steps() {
+  trap stop_children EXIT
+  open_forward
+  wait_for_router
+  forward_mail_services
+  prepare_people
+  run_blackbox
 }
 
 main() {
   CHILDREN=""
   LOG_FOLDER="${MESAIL_K3S_LOGS:-$HOME/Library/Logs/local/MESAIL/k3s-test/$(date +%Y%m%d-%H%M%S)}"
   parse_arguments "$@"
-  trap stop_children EXIT
-  open_forward || exit 1
-  wait_for_router || exit 1
-  run_blackbox
+  check_base_url
+  if [ "$DRY_RUN" = 1 ]; then print_plan; return; fi
+  run_steps
 }
 
 main "$@"
