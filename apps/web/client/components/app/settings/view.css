@@ -83,6 +83,14 @@
   .loading-width {
     width: calc(var(--spacing, 0.25rem) * 48);
   }
+  @media (width >= 600px) {
+    #default-domain {
+      flex-wrap: wrap;
+    }
+    #default-domain > .w-min-w-0 {
+      flex: 1 1 calc(var(--spacing, 0.25rem) * 56);
+    }
+  }
   .settings-width {
     max-width: 50rem;
   }
