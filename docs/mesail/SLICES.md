@@ -3767,6 +3767,13 @@ Keycloak, identity, the router and the web apps; (2) directory; (3) all
 the rest. Done when the whole blackbox suite (K33's flows included) passes
 on K3s.
 
+K43 status (2026-12-24): every Mesail server part runs on PaaS `develop`
+(`24e439b2`). The whole black-box suite on K3s gave 188 tests, 183 passed,
+0 failed, 5 skipped, so "done when" is met for the tests that need no extra
+setting. Not there: real calls (media port, TURN relay, call client), and
+images built from the newest code. ADR 0014 section 9 lists what runs, what is
+proven and what is not. `deploy/k3s/README.md` says how to repeat it.
+
 ### K44. MSL-INT and the nightly on K3s (2-3 hours, after K43)
 MSL-INT's harness and the nightly get the K3s target. Done when two
 nightly runs pass on K3s.
