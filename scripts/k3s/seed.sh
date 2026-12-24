@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
+set +x
 # shellcheck source-path=SCRIPTDIR
 . "$(dirname "$0")/../floci/common.sh"
 
