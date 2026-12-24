@@ -1026,8 +1026,9 @@ client); the answers to the sender repeat it.
 - `joinToken`: a compact JWS signed by `realtime` with ES256 and `kid` in
   the header, claims `callId`, `deviceId`, `domainId`, `aud: "calls"`,
   `iat` and `exp` (`iat` + 60 seconds); the keys at `GET
-  /api/v1/realtime/calls/keys`. The key is `YON_REALTIME_CALLS_KEY`, with
-  `YON_REALTIME_CALLS_PREVIOUS` during a rotation (OPERATIONS.md).
+  /api/v1/realtime/calls/keys`. The key is `REALTIME_CALLS_KEY`; during a
+  rotation the setting `realtime.calls.previous` holds the old one
+  (OPERATIONS.md).
 - Limits: 50 people per call; a device may create 10 calls per minute
   (`rate_limited`, MS5041).
 - `realtime` asks `notify` for the call pushes with `POST
@@ -1091,8 +1092,8 @@ Decided 2026-11-14 with G2 and G11:
   ringer cannot fix it), and it is not retried (a late ring is useless).
   The `notify` slice builds the route; until it lands the call fails and
   is logged.
-- **Join token keys.** `realtime` signs with the setting
-  `YON_REALTIME_CALLS_KEY` and keeps `YON_REALTIME_CALLS_PREVIOUS` in the
+- **Join token keys.** `realtime` signs with the key in
+  `REALTIME_CALLS_KEY` and keeps the key of `realtime.calls.previous` in the
   JWKS during a key change (the same format as `identity`'s signing key).
   `GET /api/v1/realtime/calls/keys` is Public (public keys only). The
   claims are as in "calls" below.

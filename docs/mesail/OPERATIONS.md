@@ -218,8 +218,8 @@ these steps is `scripts/floci/blobs.sh` with `deploy/floci/compose.blobs.yaml`.
 
 | Setting | Meaning |
 | --- | --- |
-| `YON_REALTIME_CALLS_KEY` | The P-256 key that signs group call join tokens (base64 of its PKCS #8 DER, one line, from a secret file; make one like `identity`'s signing key). Without it `GET /realtime/calls/keys` and group calls answer `503` (MS5042); two-person calls still work. |
-| `YON_REALTIME_CALLS_PREVIOUS` | Only during a rotation: the key that signed before. Keep it at least 70 seconds after the switch (join tokens live 60 seconds, `calls` caches the keys 10 minutes but fetches again for an unknown key). |
+| `REALTIME_CALLS_KEY` | The P-256 key that signs group call join tokens (base64 of its PKCS #8 DER, one line, from a secret file; make one like `identity`'s signing key). Without it `GET /realtime/calls/keys` and group calls answer `503` (MS5042); two-person calls still work. |
+| `realtime.calls.previous` | Only during a rotation: the key that signed before. No environment variable fills it yet. Keep it at least 70 seconds after the switch (join tokens live 60 seconds, `calls` caches the keys 10 minutes but fetches again for an unknown key). |
 | `realtime.directoryurl` (`YON_REALTIME_DIRECTORYURL`) | `directory` inside the install (default `http://127.0.0.1:8102`); `realtime` asks it who owns a device. |
 | `realtime.notifyurl` (`YON_REALTIME_NOTIFYURL`) | `notify` inside the install (default `http://127.0.0.1:8107`); `realtime` asks it for the "Incoming call" and "Missed call" pushes. |
 
