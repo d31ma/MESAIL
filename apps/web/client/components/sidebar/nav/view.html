@@ -18,6 +18,15 @@
     <w-btn block class="nav-touch-button" prepend-icon="edit" on:click="sidebar.newMessage()">New message</w-btn>
   </div>
 
+  <div class="nav-pages" on:click="notification.reload()">
+    <w-btn variant="text" block class="nav-row" :data-current="shell.page == 'activity'" :aria-current="shell.flag(shell.page == 'activity')" on:click="shell.showPage('activity')">
+      <span class="d-flex w-flex-rest align-center ga-2 w-min-w-0">
+        <w-icon class="row-icon" name="bell" size="small" aria-hidden="true"></w-icon>
+        <span class="row-title w-flex-rest w-min-w-0 overflow-hidden text-no-wrap">Activity</span>
+      </span>
+    </w-btn>
+  </div>
+
   <switch :value="sidebar.state">
     <case :when="'loading'">
       <div class="nav-loading">

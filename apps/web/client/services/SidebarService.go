@@ -78,6 +78,7 @@ func (sidebar *SidebarService) Open(conversationId string) {
 func (sidebar *SidebarService) NewMessage() {
 	sidebar.markCurrent("")
 	sidebar.opened = ConversationOpened{}
+	sidebar.shell.Page = ""
 	sidebar.shell.Pane = sidebar.paneMain()
 	sidebar.shell.Heading = sidebar.newMessageHeading()
 	sidebar.applicationEventPublisher.PublishEvent(SendTarget{}, true)
@@ -225,6 +226,7 @@ func (sidebar *SidebarService) openWhenKnown(row ConversationRow) {
 
 func (sidebar *SidebarService) open(row ConversationRow) {
 	sidebar.markCurrent(row.ConversationId)
+	sidebar.shell.Page = ""
 	sidebar.shell.Pane = sidebar.paneMain()
 	sidebar.shell.Heading = row.Title
 	sidebar.opened = ConversationOpened{
