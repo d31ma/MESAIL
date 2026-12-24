@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix: the reaction picker has dark tiles in dark mode** (MSL-LOOK1). The web app now sets the two secondary container colours in its dark themes; before, the light ones stayed. New gate step "dark tokens"
 - **`scripts/vendor/duvay.sh` writes the DuVay checksums into the app's `manifest.json`** (MSL-LOOK1, MESAIL-58). Before, it only printed them. With `--check` it fails and names the manifest when they differ. New gate step "duvay manifest"
 - **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN15). `kwyckr` to KWYCKR `27416bee` and `kyckr` to KYCKR `1eac0211`, `byckr` to BYCKR `2cf5bb83` and DuVay to `7f27d872`, vendored again for `web` and `web-admin`. Builds are local, from git archives, for macOS and Linux arm64.
 - **One shared part for the message block styles** (MSL-CLEAN2, MESAIL-32). The new `message-blocks` component holds the styles of the message blocks and text spans; the conversation view and the thread pane wrap their blocks in it. The view check now counts the style sheet of such a wrapper inside its tag, and no longer counts a view's own sheet there. `scripts/ci/message-styles_test.sh` fails in the shared gates when a block style is repeated outside the component.
