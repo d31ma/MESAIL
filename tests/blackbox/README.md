@@ -32,6 +32,15 @@ when no other native run uses it:
 `MESAIL_KEYCLOAK_REBUILD=1 scripts/native/run-all.sh`
 (details: `scripts/native/run-all.sh --help`).
 
+The calls server is not behind the router, and neither runner starts it.
+`Calls_test.go` skips unless `MESAIL_CALLS_URL` names a running one, for
+example a port forward to the `calls` Service of a cluster:
+
+    MESAIL_CALLS_URL=http://127.0.0.1:8120 go test -tags blackbox -run TestCalls -v ./...
+
+It needs no person or password: a made-up join token must get `401` MS6502.
+`503` MS6512 means `calls` cannot read the join keys of `realtime`.
+
 Fixtures they expect (ADR 0005: one login per person, one Keycloak realm
 `mesail`, the prefix is the username in every domain). Email crosses
 domains; chat never does.
