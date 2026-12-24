@@ -60,9 +60,14 @@ echo "env smtp=${MESAIL_SMTP_ADDR:-} sink=${MESAIL_RELAY_SINK_ADDR:-}" >> "$FAKE
 echo "fixtures ana=${MESAIL_TOKEN_ANA:+set} operator=${MESAIL_TOKEN_OPERATOR:+set} password=${MESAIL_PASSWORD_ANA:+set} service=${MESAIL_SERVICE_CLIENT_SECRET:+set}" >> "$FAKE_LOG"'
 }
 
+k3s_test_fake_jq() {
+  k3s_test_fake "$1" 'echo "jq $*" >> "$FAKE_LOG"; exec '"$(command -v jq)"' "$@"'
+}
+
 k3s_test_bin() {
   local bin="$1/bin"
   mkdir -p "$bin"
+  k3s_test_fake_jq "$bin/jq"
   k3s_test_fake "$bin/lsof" 'echo "lsof $*" >> "$FAKE_LOG"
 case "$*" in *"$FAKE_HOLDER_PORT"*) if [ -n "$FAKE_HOLDER" ]; then echo "COMMAND PID USER"; echo "$FAKE_HOLDER"; exit 0; fi ;; esac
 exit 1'
@@ -79,7 +84,7 @@ k3s_test_run() {
   FAKE_LOG="$work/log" FAKE_HOLDER="${HOLDER:-}" FAKE_HOLDER_PORT="${HOLDER_PORT:-}" FAKE_READY="${READY:-yes}" \
     FAKE_MAIL="${MAIL:-no}" FAKE_GREETING="${GREETING:-yes}" FAKE_LISTING="${LISTING:-yes}" FAKE_VERIFY="${VERIFY:-200}" \
     FAKE_SECRET="${SECRET-fake-service-value}" MESAIL_K3S_READY_SECONDS=2 MESAIL_K3S_PORT=28080 \
-    MESAIL_K3S_LOGS="$work/logs" PATH="$work/bin:$PATH" timeout 60 bash "$(k3s_test_script)" "$@" > "$work/out" 2>&1
+    MESAIL_K3S_LOGS="$work/logs" PATH="$work/bin:$PATH" timeout 60 env ${TRACE:+SHELLOPTS=xtrace} bash "$(k3s_test_script)" "$@" > "$work/out" 2>&1
   echo "$?"
 }
 
@@ -169,6 +174,18 @@ k3s_test_seed() {
   k3s_test_expect "seeding outside localhost is refused" 1 "$status"
 }
 
+k3s_test_secret_hidden() {
+  local work="$1" status
+  status="$(MESAIL_SERVICE_CLIENT_SECRET=made-up-env-value k3s_test_run "$work" --dry-run --seed)"
+  k3s_test_expect "a dry run with the secret set passes" 0 "$status"
+  k3s_test_expect_absent "the dry run does not show the secret" "made-up-env-value" "$work/out"
+  k3s_test_expect_absent "the dry run writes the secret to no log" "made-up-env-value" "$work/logs"
+
+  status="$(TRACE=yes k3s_test_run "$work" --seed)"
+  k3s_test_expect "a seeding run with tracing asked for passes" 0 "$status"
+  k3s_test_expect_no_values "$work"
+}
+
 k3s_test_dry_run() {
   local work="$1" status
   status="$(k3s_test_run "$work" --dry-run --seed)"
@@ -230,6 +247,7 @@ k3s_test_main() {
   k3s_test_tokens "$work"
   k3s_test_seed "$work"
   k3s_test_dry_run "$work"
+  k3s_test_secret_hidden "$work"
 }
 
 k3s_test_main
