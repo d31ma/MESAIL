@@ -24,13 +24,12 @@ func searchHitCount(t *testing.T, stack Stack, token string, text string) int {
 func TestAcSr2SearchNeverShowsAnotherDomainsMessages(t *testing.T) {
 	stack := NewStack(t)
 	ana := stack.Token(t, "ANA")
-	eve := stack.Token(t, "EVE")
 	text := uniqueClientId("searchable")
 	send(t, stack, ana, toOne("search", text, "bo@example.com", "chat", "member"), http.StatusCreated)
 	stack.Eventually(t, 60*time.Second, "Ana's own search to find her message", func() bool {
-		return searchHitCount(t, stack, ana, text) > 0
+		return searchHitCount(t, stack, stack.Token(t, "ANA"), text) > 0
 	})
-	if hits := searchHitCount(t, stack, eve, text); hits != 0 {
+	if hits := searchHitCount(t, stack, stack.Token(t, "EVE"), text); hits != 0 {
 		t.Fatalf("leaked %d hits to another domain", hits)
 	}
 }

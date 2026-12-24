@@ -13,8 +13,9 @@ import (
 )
 
 type Stack struct {
-	baseUrl string
-	client  *http.Client
+	baseUrl  string
+	client   *http.Client
+	signedIn map[string]*RenewingToken
 }
 
 type Reply struct {
@@ -28,16 +29,21 @@ func NewStack(t *testing.T) Stack {
 	if baseUrl == "" {
 		t.Skip("MESAIL_BASE_URL is not set; blackbox tests need a running Mesail")
 	}
-	return Stack{baseUrl: baseUrl, client: &http.Client{Timeout: 10 * time.Second}}
+	client := &http.Client{Timeout: 10 * time.Second}
+	return Stack{baseUrl: baseUrl, client: client, signedIn: map[string]*RenewingToken{}}
 }
 
 func (stack Stack) Token(t *testing.T, name string) string {
 	t.Helper()
-	token := os.Getenv("MESAIL_TOKEN_" + name)
-	if token == "" {
-		t.Skipf("MESAIL_TOKEN_%s is not set", name)
+	return stack.renewing(t, name).Get(t)
+}
+
+func (stack Stack) renewing(t *testing.T, name string) *RenewingToken {
+	t.Helper()
+	if _, known := stack.signedIn[name]; !known {
+		stack.signedIn[name] = NewRenewingToken(t, stack, name)
 	}
-	return token
+	return stack.signedIn[name]
 }
 
 func (stack Stack) Call(t *testing.T, method string, path string, token string, body any) Reply {

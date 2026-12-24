@@ -108,9 +108,11 @@ JSON. The origin in its client data is `https://<rp id>`;
 (by `ana`) with one passkey labelled `Mac`. `MESAIL_PASSKEY_EXPIRY_TEST`
 (any value) turns on the expired-challenge test, which waits 125 seconds.
 
-Fixture tokens live 60 seconds. A test that waits longer than about 45
-seconds (a removal, a membership change) takes its token from
-`RenewingToken`, which signs in again when the token is 45 seconds old.
+Fixture tokens live 60 seconds, and a whole run lasts longer. So no test
+uses the token the runner made at its start: `stack.Token` signs the person
+in with the fixture password and, like `RenewingToken`, signs in again when
+that token is 45 seconds old. A test that waits asks for the token again
+each time; it keeps no copy across a wait.
 
 The flow tests (`FlowTotp_test.go`, `FlowMailOut_test.go`,
 `FlowNotify_test.go`, `FlowDevicebox_test.go`, `FlowRealtime_test.go`,
