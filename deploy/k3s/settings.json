@@ -1,0 +1,29 @@
+{
+  "attachments": {
+    "attachments": {
+      "adapter": "local",
+      "folder": "/mnt/data/blobs",
+      "link": {
+        "base": "http://127.0.0.1:28080/blobs"
+      }
+    }
+  },
+  "mail-out": {
+    "mailout": {
+      "blobfolder": "/mnt/data/blobs",
+      "relayaddress": "127.0.0.1:12526",
+      "relayrequiretls": "false"
+    }
+  },
+  "mail-in": {
+    "mailin": {
+      "blobs": {
+        "adapter": "local",
+        "folder": "/mnt/data/blobs",
+        "link": {
+          "base": "http://mesail-router.develop.svc.cluster.local:8080/blobs"
+        }
+      }
+    }
+  }
+}

@@ -26,6 +26,7 @@ build_push_test_fakes() {
   mkdir -p "$folder/bin"
   cat > "$folder/bin/docker" << 'FAKE'
 #!/bin/sh
+if [ -n "${FAKE_DOCKER_ARGUMENTS:-}" ]; then printf '%s\n' "$@" >> "$FAKE_DOCKER_ARGUMENTS"; fi
 case "$*" in *" save "*) while [ "$#" -gt 0 ]; do if [ "$1" = --output ]; then echo image > "$2"; fi; shift; done ;; esac
 exit 0
 FAKE
@@ -52,6 +53,58 @@ build_push_test_lines() {
   grep -c '@sha256:' "$1/digests.yaml"
 }
 
+build_push_test_build() {
+  local folder="$1" name="$2"
+  rm -f "$folder/arguments"
+  MESAIL_LOG_DIR="$folder/logs" MESAIL_DOCKER="$folder/bin/docker" MESAIL_INT_TOOLS="" FAKE_DOCKER_ARGUMENTS="$folder/arguments" \
+    bash "$(build_push_test_script)" --no-push "$name" > "$folder/out.log" 2>&1
+  echo "$?"
+}
+
+build_push_test_settings() {
+  build_push_test_build "$1" "$2" > /dev/null
+  sed -n 's/^--build-arg=SETTINGS=//p' "$1/arguments" | jq -cS .
+}
+
+build_push_test_after() {
+  grep -A1 -x -e "$2" "$1/arguments" | tail -1
+}
+
+build_push_test_image_settings() {
+  local folder="$1"
+  build_push_test_expect_equal "attachments gets the K3s blob folder and link base" \
+    '{"attachments":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://127.0.0.1:28080/blobs"}}}' \
+    "$(build_push_test_settings "$folder" attachments)"
+  build_push_test_expect_equal "mail-in gets the K3s blob folder and link base" \
+    '{"mailin":{"blobs":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://mesail-router.develop.svc.cluster.local:8080/blobs"}}}}' \
+    "$(build_push_test_settings "$folder" mail-in)"
+  build_push_test_expect_equal "mail-out gets the K3s blob folder and relay address" \
+    '{"mailout":{"blobfolder":"/mnt/data/blobs","relayaddress":"127.0.0.1:12526","relayrequiretls":"false"}}' \
+    "$(build_push_test_settings "$folder" mail-out)"
+  build_push_test_expect_equal "an app without K3s settings keeps its app settings" \
+    '{"directory":{"developmentseed":"true"}}' "$(build_push_test_settings "$folder" directory)"
+}
+
+build_push_test_floci_settings() {
+  local common
+  common="$(dirname "$(build_push_test_script)")/../floci/common.sh"
+  build_push_test_expect_equal "the Floci link base is unchanged" "http://127.0.0.1:18080/blobs" \
+    "$(bash -c '. "$1"; mesail_image_settings attachments' _ "$common" | jq -r .attachments.link.base)"
+}
+
+build_push_test_relay_sink() {
+  local folder="$1" root
+  root="$(cd "$(dirname "$(build_push_test_script)")/../.." && pwd)"
+  build_push_test_expect_equal "relay-sink is a build name" 1 "$(bash "$(build_push_test_script)" --list | grep -c -x relay-sink)"
+  build_push_test_expect_equal "relay-sink builds" 0 "$(build_push_test_build "$folder" relay-sink)"
+  build_push_test_expect_equal "relay-sink uses its own Dockerfile" "$root/tests/relaysink/Dockerfile" \
+    "$(build_push_test_after "$folder" --file)"
+  build_push_test_expect_equal "relay-sink uses the pinned Go image" \
+    "--build-arg=$(grep '^ARG GOLANG_IMAGE=' "$root/Dockerfile" | sed 's/^ARG //')" \
+    "$(grep '^--build-arg=GOLANG_IMAGE=' "$folder/arguments")"
+  build_push_test_expect_equal "relay-sink has no target" 0 "$(grep -c '^--target' "$folder/arguments")"
+}
+
 build_push_test_main() {
   local folder a b
   folder="$(mktemp -d)"
@@ -72,6 +125,9 @@ build_push_test_main() {
 
   build_push_test_run "$folder" "$a" "$a" > /dev/null
   build_push_test_expect_equal "a moved tag is refused" "1:1" "$(build_push_test_run "$folder" "$b" "$b"):$(build_push_test_lines "$folder")"
+  build_push_test_image_settings "$folder"
+  build_push_test_floci_settings
+  build_push_test_relay_sink "$folder"
   echo "all passed"
 }
 

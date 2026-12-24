@@ -8,10 +8,11 @@ BUILD_PUSH_MIRROR=registry.mesail.local
 BUILD_PUSH_REPOSITORY=mesail
 BUILD_PUSH_SHA_LENGTH=12
 BUILD_PUSH_SINGLE_IMAGES="router:router-web scheduler:scheduler keycloak:mesail-keycloak smtp:smtp calls:calls realtime:realtime"
+BUILD_PUSH_RELAY_SINK=relay-sink
 
 build_push_usage() {
   echo "usage: build-push.sh [--list] [--no-push] [name ...]" >&2
-  echo "  names: the Mesail apps and router, scheduler, keycloak, smtp, calls, realtime (default: all)" >&2
+  echo "  names: the Mesail apps and router, scheduler, keycloak, smtp, calls, realtime, relay-sink (default: all)" >&2
   echo "  MESAIL_ZOT_PUSH=127.0.0.1:15000  MESAIL_ZOT_AUTH=~/.config/mesail/k3s/zot-auth.json" >&2
   echo "  MESAIL_DIGESTS_FILE=<where digests.yaml is written>  MESAIL_DOCKER=docker  MESAIL_SKOPEO=skopeo" >&2
   exit 64
@@ -45,6 +46,7 @@ build_push_names() {
   local entry
   mesail_lambda_services
   for entry in $BUILD_PUSH_SINGLE_IMAGES; do echo "${entry%%:*}"; done
+  echo "$BUILD_PUSH_RELAY_SINK"
 }
 
 build_push_single_target() {
@@ -66,15 +68,31 @@ build_push_int_arguments() {
   echo "--build-arg=INT_BYCKR_SHA256=${MESAIL_INT_BYCKR_SHA256:-}"
 }
 
+build_push_settings_file() {
+  echo "$(mesail_root)/deploy/k3s/settings.json"
+}
+
+build_push_image_settings() {
+  jq -n -c --arg app "$1" --slurpfile stack "$(mesail_stack_file)" --slurpfile k3s "$(build_push_settings_file)" \
+    '($stack[0].appSettings[$app] // {}) * ($k3s[0][$app] // {})'
+}
+
+build_push_relay_sink_arguments() {
+  echo "--file"
+  echo "$(mesail_root)/tests/relaysink/Dockerfile"
+  echo "--build-arg=$(sed -n 's/^ARG \(GOLANG_IMAGE=\)/\1/p' "$(mesail_root)/Dockerfile")"
+}
+
 build_push_app_arguments() {
   echo "--target=container"
   echo "--build-arg=APP=$1"
   echo "--build-arg=BYCKR=$(mesail_service_field "$1" byckr)"
-  echo "--build-arg=SETTINGS=$(mesail_image_settings "$1")"
+  echo "--build-arg=SETTINGS=$(build_push_image_settings "$1")"
 }
 
 build_push_target_arguments() {
   local target
+  if [ "$1" = "$BUILD_PUSH_RELAY_SINK" ]; then build_push_relay_sink_arguments; return; fi
   target="$(build_push_single_target "$1")"
   if [ -n "$target" ]; then echo "--target=$target"; return; fi
   build_push_app_arguments "$1"
