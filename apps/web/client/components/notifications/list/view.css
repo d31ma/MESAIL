@@ -10,11 +10,12 @@
 
 .notify-tabs .w-tabs {
   border-block-end: 0;
-  overflow-x: auto;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   padding-inline: var(--w-space-2);
-  scroll-padding-inline: var(--w-space-2);
-  overscroll-behavior-x: contain;
+}
+
+.notify-read-narrow {
+  align-self: flex-start;
 }
 
 .notify-tabs .w-tab {
