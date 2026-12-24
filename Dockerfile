@@ -186,27 +186,36 @@ ARG USER_ID=10001
 ARG KEYCLOAK_URL=http://keycloak.localhost:18180/idp
 ARG SERVICE_BASE=http://router.localhost:18080
 ARG FORWARDS=18180=keycloak:8080,18080=router:8080
-ENV MESAIL_APP_ROOT=/opt/mesail/realtime \
+ENV MESAIL_APP_ROOT=/tmp/mesail-app \
+    MESAIL_STORED_APP=/opt/mesail/app \
+    MESAIL_STORED_CACHE=/opt/mesail/cache \
+    MESAIL_SOURCE_SETTINGS=/opt/mesail/application.source.json \
     MESAIL_DATA_ROOT=/data/realtime \
     HOME=/tmp TMPDIR=/tmp \
-    MESAIL_CACHE_DIR=/opt/mesail/cache \
+    MESAIL_CACHE_DIR=/tmp/tac-cache \
     GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-buildvcs=false GOCACHE=/tmp/go-build GOPATH=/tmp/go
 RUN useradd --system --no-create-home --home-dir /tmp --uid "${USER_ID}" --user-group mesail \
- && mkdir -p /opt/mesail/realtime /opt/mesail/cache /data \
- && chown "${USER_ID}:${USER_ID}" /opt/mesail/realtime /opt/mesail/cache /data
+ && mkdir -p /opt/mesail /data \
+ && chown "${USER_ID}:${USER_ID}" /opt/mesail /data
 COPY --from=realtime-gateway-build /out/mesail-realtime-gateway /usr/local/bin/mesail-realtime-gateway
 COPY --chmod=755 deploy/lambda/realtime-start.sh /usr/local/bin/mesail-realtime-start
 COPY --chmod=755 deploy/lambda/write-machine-settings.sh /usr/local/lib/mesail/write-machine-settings.sh
 COPY --chmod=755 deploy/lambda/rewrite-config.sh /usr/local/lib/mesail/rewrite-config.sh
 COPY --chmod=755 deploy/lambda/forwards.sh /usr/local/lib/mesail/forwards.sh
-COPY --chown=${USER_ID}:${USER_ID} apps/realtime /opt/mesail/realtime
+COPY --chmod=755 deploy/container/write-container-profile.sh /usr/local/lib/mesail/write-container-profile.sh
+COPY --chown=${USER_ID}:${USER_ID} apps/realtime /tmp/mesail-app
 USER ${USER_ID}:${USER_ID}
 RUN set -eu \
+ && mkdir -p "${MESAIL_CACHE_DIR}" \
  && /usr/local/lib/mesail/write-machine-settings.sh "${MESAIL_CACHE_DIR}" \
- && printf '{ "server": { "hosts": ["realtime"] } }\n' > /opt/mesail/realtime/server/application.container.json \
- && /usr/local/lib/mesail/rewrite-config.sh /opt/mesail/realtime/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" \
- && kwyckr bundle /opt/mesail/realtime \
- && find /tmp -mindepth 1 -delete
+ && printf '{ "server": { "hosts": ["realtime"] } }\n' > /tmp/mesail-app/server/application.container.json \
+ && cp /tmp/mesail-app/server/application.json /opt/mesail/application.source.json \
+ && /usr/local/lib/mesail/rewrite-config.sh /tmp/mesail-app/server/application.json "${KEYCLOAK_URL}" "${SERVICE_BASE}" \
+ && kwyckr bundle /tmp/mesail-app \
+ && mv /tmp/mesail-app /opt/mesail/app \
+ && mv /tmp/tac-cache /opt/mesail/cache \
+ && find /tmp -mindepth 1 -delete \
+ && chmod -R a+rX /opt/mesail
 ENV MESAIL_FORWARDS=${FORWARDS} \
     YON_EGRESS_ENFORCEMENT=proxy \
     MESAIL_REALTIME_LISTEN=0.0.0.0:8116
