@@ -74,7 +74,7 @@
   <switch :value="sessionSettings.step">
     <case :when="'password'">
       <w-dialog open heading-level="2" heading="Change your password" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 action-columns">
           <form method="dialog" class="d-contents" aria-label="Change your password" on:submit="sessionSettings.changePasswordWith($event.target.elements.current.value, $event.target.elements.next.value, $event.target.elements.code.value)">
             <div class="w-col-span-full d-flex flex-column ga-4">
               <logic :if="sessionSettings.problem == 'wrongPassword'">
@@ -101,15 +101,15 @@
                 <input type="hidden" name="code" value="">
               </logic>
             </div>
-            <w-btn variant="flat" class="wide-column-three wide-row-two">Change password</w-btn>
+            <w-btn variant="flat" class="action-column-three action-row-two">Change password</w-btn>
           </form>
-          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
+          <w-btn variant="text" class="action-column-two action-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepPassword'">
       <w-dialog open heading-level="2" heading="Confirm it's you" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 action-columns">
           <form method="dialog" class="d-contents" aria-label="Confirm it's you" on:submit="sessionSettings.setUpTwoStepWith($event.target.elements.current.value, $event.target.elements.code.value)">
             <div class="w-col-span-full d-flex flex-column ga-4">
               <p class="settings-help">Step 1 of 3</p>
@@ -136,15 +136,15 @@
                 <input type="hidden" name="code" value="">
               </logic>
             </div>
-            <w-btn variant="flat" class="wide-column-three wide-row-two">Continue</w-btn>
+            <w-btn variant="flat" class="action-column-three action-row-two">Continue</w-btn>
           </form>
-          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
+          <w-btn variant="text" class="action-column-two action-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepScan'">
       <w-dialog open heading-level="2" heading="Scan this code with your authenticator app" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 action-columns">
           <div class="w-col-span-full d-flex flex-column ga-4">
             <p class="settings-help">Step 2 of 3</p>
             <div class="settings-qr-tile align-self-center pa-3">
@@ -160,14 +160,14 @@
             </div>
             <w-alert type="info">If you lose your phone, ask an admin of {sessionAccount.currentDomain} to reset 2-step sign-in.</w-alert>
           </div>
-          <w-btn variant="text" class="wide-column-two" on:click="sessionSettings.back()">Back</w-btn>
-          <w-btn variant="flat" class="wide-column-three wide-row-two" on:click="sessionSettings.showCode()">Next</w-btn>
+          <w-btn variant="text" class="action-column-two action-row-two" on:click="sessionSettings.back()">Back</w-btn>
+          <w-btn variant="flat" class="action-column-three action-row-two" on:click="sessionSettings.showCode()">Next</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepCode'">
       <w-dialog open heading-level="2" heading="Type the 6-digit code from your app" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 action-columns">
           <form method="dialog" class="d-contents" aria-label="Type the code from your app" on:submit="sessionSettings.confirmTwoStepWith($event.target.elements.code.value)">
             <div class="w-col-span-full d-flex flex-column ga-4">
               <p class="settings-help">Step 3 of 3</p>
@@ -181,15 +181,15 @@
                 <w-alert type="error">We cannot reach sign-in right now. Try again in a minute.</w-alert>
               </logic>
             </div>
-            <w-btn variant="flat" class="wide-column-three wide-row-two">Turn on</w-btn>
+            <w-btn variant="flat" class="action-column-three action-row-two">Turn on</w-btn>
           </form>
-          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.back()">Back</w-btn>
+          <w-btn variant="text" class="action-column-two action-row-two" on:click="sessionSettings.back()">Back</w-btn>
         </div>
       </w-dialog>
     </case>
     <case :when="'twoStepRemove'">
       <w-dialog open heading-level="2" heading="Turn off 2-step sign-in?" max-width="32rem" on:close="sessionSettings.cancel()">
-        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 action-columns">
           <form method="dialog" class="d-contents" aria-label="Turn off 2-step sign-in" on:submit="sessionSettings.removeTwoStepWith($event.target.elements.current.value, $event.target.elements.code.value)">
             <div class="w-col-span-full d-flex flex-column ga-4">
               <w-alert type="warning">Without it, anyone with your password can sign in.</w-alert>
@@ -205,9 +205,9 @@
               <w-text-field autofocus label="Current password" name="current" type="password" autocomplete="current-password"></w-text-field>
               <w-text-field label="2-step code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></w-text-field>
             </div>
-            <w-btn variant="flat" color="danger" class="wide-column-three wide-row-two">Turn off</w-btn>
+            <w-btn variant="flat" color="danger" class="action-column-three action-row-two">Turn off</w-btn>
           </form>
-          <w-btn variant="text" class="wide-column-two wide-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
+          <w-btn variant="text" class="action-column-two action-row-two" on:click="sessionSettings.cancel()">Cancel</w-btn>
         </div>
       </w-dialog>
     </case>

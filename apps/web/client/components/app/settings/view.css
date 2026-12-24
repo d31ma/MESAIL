@@ -97,21 +97,23 @@
   .break-anywhere {
     word-break: break-all;
   }
-  @media (width >= 600px) {
-    .wide-column-two {
+  @media (width >= 360px) {
+    .action-column-two {
       grid-column-start: 2;
     }
-    .wide-column-three {
+    .action-column-three {
       grid-column-start: 3;
     }
-    .wide-row-two {
+    .action-row-two {
       grid-row-start: 2;
     }
+    .action-columns {
+      grid-template-columns: 1fr auto auto;
+    }
+  }
+  @media (width >= 600px) {
     .wide-fixed-width {
       width: calc(var(--spacing, 0.25rem) * 64);
-    }
-    .wide-action-columns {
-      grid-template-columns: 1fr auto auto;
     }
     .wide-row-direction {
       flex-direction: row;

@@ -85,8 +85,17 @@ func (fake *IdentityFake) ServeHTTP(writer http.ResponseWriter, request *http.Re
 	case request.Method == http.MethodDelete && request.URL.Path == sessionPath:
 		writer.WriteHeader(http.StatusNoContent)
 	default:
-		writeJson(writer, http.StatusNotFound, fakeApiError{Code: "not_found", Message: "not found"})
+		fake.otherIdentity(writer, request)
 	}
+}
+
+func (fake *IdentityFake) otherIdentity(writer http.ResponseWriter, request *http.Request) {
+	answer, found := fake.Profile.DataAnswer(request)
+	if !found {
+		writeJson(writer, http.StatusNotFound, fakeApiError{Code: "not_found", Message: "not found"})
+		return
+	}
+	writeJson(writer, http.StatusOK, answer)
 }
 
 func (fake *IdentityFake) signIn(writer http.ResponseWriter, request *http.Request) {
