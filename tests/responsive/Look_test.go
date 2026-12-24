@@ -14,6 +14,13 @@ const (
 	settingsSelector    = `button[aria-label="Settings"]`
 	newMessageButton    = `[...document.querySelectorAll('.new-message button')].find((item) => item.offsetParent)`
 	shownActivity       = `[...document.querySelectorAll('button')].filter((item) => item.textContent.trim() === 'Activity' && item.offsetParent)`
+	shownSearch         = `[...document.querySelectorAll('input[type="search"]')].find((item) => item.getClientRects().length)`
+	searchOpener        = `[...document.querySelectorAll('button')].find((item) => item.getClientRects().length && item.textContent.trim().startsWith('Search'))`
+	browserClearSpot    = `(() => {
+		const input = [...document.querySelectorAll('input[type="search"]')].find((item) => item.getClientRects().length);
+		const box = input.getBoundingClientRect();
+		return {x: box.right - parseFloat(getComputedStyle(input).paddingRight) - 8, y: box.y + box.height / 2};
+	})()`
 	pageTitle           = `document.getElementById('conversation-title').textContent.trim()`
 	placeholderOverflow = `(() => {
 		const input = [...document.querySelectorAll('.composer-row-input')].find((item) => item.offsetParent);
@@ -85,4 +92,32 @@ func TestOneActivityControlOnAPhone(t *testing.T) {
 	if count := measure[int](t, visit, shownActivity+".length"); count != 1 {
 		t.Errorf("%d controls named Activity are shown, want 1", count)
 	}
+}
+
+func TestSearchHasOneClearControl(t *testing.T) {
+	for _, size := range []viewport{{390, 844}, {1280, 800}} {
+		t.Run(fmt.Sprintf("%dpx", size.width), func(t *testing.T) {
+			visit := openSignedIn(t, size)
+			press(t, visit, searchOpener)
+			measure[bool](t, visit, "("+shownSearch+".focus(), true)")
+			pressKey(t, visit, "team")
+			clickAt(t, visit, measure[point](t, visit, browserClearSpot))
+			if value := measure[string](t, visit, shownSearch+".value"); value != "team" {
+				t.Errorf("the search text is %q after a press beside it, want %q", value, "team")
+			}
+		})
+	}
+}
+
+type point struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+func clickAt(t *testing.T, visit *Visit, spot point) {
+	t.Helper()
+	if err := chromedp.Do(visit.context, chromedp.MouseClickXY(spot.X, spot.Y)); err != nil {
+		t.Fatal(err)
+	}
+	pause(visit)
 }
