@@ -37,12 +37,22 @@ case "$1" in
   inspect) echo "sha256:$FAKE_REMOTE_DIGEST" ;;
 esac
 FAKE
-  chmod +x "$folder/bin/docker" "$folder/bin/skopeo"
+  cat > "$folder/bin/curl" << 'FAKE'
+#!/bin/sh
+echo "curl $*" >> "$FAKE_CURL_LOG"
+case "$FAKE_REGISTRY" in
+  up) exit 0 ;;
+  late) [ "$(grep -c . "$FAKE_CURL_LOG")" -gt 3 ] && exit 0 ;;
+esac
+exit 7
+FAKE
+  chmod +x "$folder/bin/docker" "$folder/bin/skopeo" "$folder/bin/curl"
 }
 
 build_push_test_run() {
   local folder="$1" pushed="$2" remote="$3"
-  MESAIL_LOG_DIR="$folder/logs" MESAIL_DIGESTS_FILE="$folder/digests.yaml" MESAIL_DOCKER="$folder/bin/docker" MESAIL_SKOPEO="$folder/bin/skopeo" \
+  : > "$folder/curls"
+  MESAIL_CURL="$folder/bin/curl" FAKE_CURL_LOG="$folder/curls" FAKE_REGISTRY="${REGISTRY:-up}" MESAIL_ZOT_WAIT_SECONDS=3 MESAIL_LOG_DIR="$folder/logs" MESAIL_DIGESTS_FILE="$folder/digests.yaml" MESAIL_DOCKER="$folder/bin/docker" MESAIL_SKOPEO="$folder/bin/skopeo" \
     MESAIL_ZOT_AUTH="$folder/auth.json" FAKE_PUSH_DIGEST="$pushed" FAKE_REMOTE_DIGEST="$remote" \
     bash "$(build_push_test_script)" directory > "$folder/out.log" 2>&1
   echo "$?"
@@ -107,6 +117,19 @@ build_push_test_relay_sink() {
   build_push_test_expect_equal "relay-sink has no target" 0 "$(grep -c '^--target' "$folder/arguments")"
 }
 
+build_push_test_registry_wait() {
+  local folder="$1" digest="$2"
+  rm -f "$folder/digests.yaml"
+  build_push_test_expect_equal "a registry that answers late is waited for" "0:1" \
+    "$(REGISTRY=late build_push_test_run "$folder" "$digest" "$digest"):$(build_push_test_lines "$folder")"
+  build_push_test_expect_equal "the probe asks the registry API" 1 "$(grep -c -m1 'http://127.0.0.1:15000/v2/' "$folder/curls")"
+  rm -f "$folder/digests.yaml"
+  build_push_test_expect_equal "a registry that never answers is refused" "1:0" \
+    "$(REGISTRY=down build_push_test_run "$folder" "$digest" "$digest"):$(build_push_test_lines "$folder")"
+  build_push_test_expect_equal "the refusal names the registry and the limit" 1 \
+    "$(grep -c 'timed out after 3 s waiting for the registry at 127.0.0.1:15000' "$folder/out.log")"
+}
+
 build_push_test_main() {
   local folder a b
   folder="$(mktemp -d)"
@@ -127,6 +150,7 @@ build_push_test_main() {
 
   build_push_test_run "$folder" "$a" "$a" > /dev/null
   build_push_test_expect_equal "a moved tag is refused" "1:1" "$(build_push_test_run "$folder" "$b" "$b"):$(build_push_test_lines "$folder")"
+  build_push_test_registry_wait "$folder" "$a"
   build_push_test_image_settings "$folder"
   build_push_test_floci_settings
   build_push_test_relay_sink "$folder"

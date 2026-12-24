@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A push waits for the registry** (MESAIL-82). `scripts/k3s/build-push.sh` first waits until the registry answers, for 60 seconds (`MESAIL_ZOT_WAIT_SECONDS`), and then stops with an error that names it. `--no-push` does not wait.
 - **The K3s test runner says when a port cannot serve the file tests** (MESAIL-85). The node signs file links for `http://127.0.0.1:28080`, so `scripts/k3s/test.sh` on another port now warns that uploads and downloads cannot pass there.
 - **The web app can attach, download and save files** (MESAIL-77). The composer has an "Attach file" button: a person picks files, sees each name and size, removes one, and sends. A file card in a conversation has a "Download" button that shows a "Save" link, for the sender and for the other people of the chat. The composer says why a file is refused (too large, more than 10 files, content that does not match its type). The bytes go to the path of the signed link on the page's own origin.
 - **Fix: the realtime container reads the call key** (MSL-CALLS1). Before, nothing filled `realtime.calls.key`, so `GET /api/v1/realtime/calls/keys` answered `503` even with `REALTIME_CALLS_KEY` set. When it is set, `realtime-start.sh` now adds the `calls` settings profile; without it, nothing changes. For the K3s dev node, `scripts/k3s/calls.sh` (also run by `scripts/k3s/test.sh --seed`) makes a throwaway key in Secret `mesail-calls`, and `node-folders.sh` makes `realtime.vol`.

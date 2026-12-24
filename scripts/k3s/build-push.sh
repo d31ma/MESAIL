@@ -15,6 +15,7 @@ build_push_usage() {
   echo "  names: the Mesail apps and router, scheduler, keycloak, smtp, calls, realtime, relay-sink (default: all)" >&2
   echo "  MESAIL_ZOT_PUSH=127.0.0.1:15000  MESAIL_ZOT_AUTH=~/.config/mesail/k3s/zot-auth.json" >&2
   echo "  MESAIL_DIGESTS_FILE=<where digests.yaml is written>  MESAIL_DOCKER=docker  MESAIL_SKOPEO=skopeo" >&2
+  echo "  MESAIL_ZOT_WAIT_SECONDS=60  a push first waits this long for the registry to answer" >&2
   exit 64
 }
 
@@ -32,6 +33,17 @@ build_push_commit() {
 
 build_push_endpoint() {
   echo "${MESAIL_ZOT_PUSH:-127.0.0.1:15000}"
+}
+
+build_push_registry_answers() {
+  "${MESAIL_CURL:-curl}" --silent --output /dev/null --max-time 3 "http://$(build_push_endpoint)/v2/" ||
+    "${MESAIL_CURL:-curl}" --silent --output /dev/null --max-time 3 --insecure "https://$(build_push_endpoint)/v2/"
+}
+
+build_push_wait_registry() {
+  if [ "$1" != 1 ]; then return 0; fi
+  mesail_step k3s-registry mesail_wait_for "the registry at $(build_push_endpoint) (MESAIL_ZOT_PUSH; is its port forward up?)" \
+    "${MESAIL_ZOT_WAIT_SECONDS:-60}" build_push_registry_answers
 }
 
 build_push_auth_file() {
@@ -193,6 +205,7 @@ build_push_main() {
     esac
     shift
   done
+  build_push_wait_registry "$push"
   for name in $(build_push_chosen "${names[@]+"${names[@]}"}"); do
     mesail_step "k3s-image-$name" build_push_one "$name" "$push"
   done
