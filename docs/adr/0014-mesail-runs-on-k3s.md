@@ -292,6 +292,102 @@ The development node is never exposed to the internet or the LAN:
 | Floci | none | keeps running beside K3s until K45 | today's blackbox suite stays green until K3s passes the same suite |
 | Data area | ATLAS `/Volumes/MESAIL` (NFS) | the ext4 data disk on HANGAR | tests never use ATLAS |
 
+## 9. State of the develop cluster on 24 December 2026
+
+This section records facts. It does not change a decision above, except where
+it says that the cluster differs. The cluster is PaaS `develop` at
+`24e439b2`. It holds test data only.
+
+### What runs
+
+Every Mesail server part has a Deployment: 19 in total.
+
+| Deployment | Needs (besides Keycloak and the router) |
+| --- | --- |
+| `mesail-router` | the `web` and `admin` screens in its image; the blob volume; the link secret |
+| `mesail-keycloak` | its own volume; client secrets |
+| `mesail-identity` | client secrets, a session key and a signing key; no volume |
+| `mesail-directory`, `mesail-channels`, `mesail-messaging`, `mesail-devicebox`, `mesail-notify` | its own volume; client secrets |
+| `mesail-search` | its own volume |
+| `mesail-attachments` | its own volume; the blob volume; the link secret |
+| `mesail-mail-in` | its own volume; the blob volume; client secret; link secret |
+| `mesail-mail-out` | its own volume; the blob volume; client secret; the test DKIM private keys; the mail sink |
+| `mesail-relay-sink` (test only) | the test DKIM public records; no volume |
+| `mesail-smtp` | the blob volume; client secret; `mail-in` |
+| `mesail-realtime` | its own volume; client secret; gateway secret; the call signing key |
+| `mesail-calls` | the public call keys from `realtime`; no volume and no secret |
+| `mesail-scheduler`, `mesail-scheduler-fast`, `mesail-scheduler-daily` | the scheduler client secret |
+
+There are 12 volumes: one each for Keycloak, directory, channels, messaging,
+devicebox, attachments, notify, search, mail-in, mail-out and realtime, and
+one shared blob volume. `scripts/k3s/node-folders.sh` makes their folders.
+
+| Secret or ConfigMap | Made by |
+| --- | --- |
+| Secret `mesail` (client secrets, session, signing, link and gateway keys) | PaaS `apps/k3s-pilot/mesail_secrets.py` |
+| Secret `mesail-calls` | `scripts/k3s/calls.sh`, or the same PaaS tool |
+| Secret `mesail-dkim` and ConfigMap `mesail-relay-sink-dkim` (test keys) | `scripts/k3s/dkim.sh` |
+
+A difference from section 5: the blob volume is mounted at `/mnt/data/blobs`
+in the router, `attachments`, `mail-in` and `mail-out`. In the last three it
+sits inside the `/mnt/data` mount. Only the SMTP edge mounts it at `/blobs`.
+
+### What is proven
+
+- **The whole black-box suite** ran once on the cluster with the tests of
+  Mesail `0fe1088e`: 188 tests, 183 passed, 0 failed, 5 skipped. The skips:
+
+| Skipped test | Reason |
+| --- | --- |
+| `TestCallsAMadeUpJoinTokenIsRefused` | no runner sets `MESAIL_CALLS_URL` |
+| `TestFlowMailOutToAnOutsideAddressIsDeferredWithoutARelay` | it is for a stack without a mail sink; this cluster has one |
+| `TestAcId16ExpiredChallengeIsRefused` | it waits 125 s and needs `MESAIL_PASSKEY_EXPIRY_TEST` |
+| `TestK6ASmallDomainIsGoneSoonWhileABigOneIsRemovedInMinutes` | needs `MESAIL_K3_MEMBERS` |
+| `TestK3SignInStaysQuickWhileADomainWithManyMembersIsRemoved` | needs `MESAIL_K3_MEMBERS` |
+
+- **In a browser** (headless, 390 px and 1280 px, light and dark): a message
+  appears in a second window without a reload; an email shows in a
+  conversation; a second person sees a shared file; a notification appears in
+  Activity; search finds a message, and finds nothing for a person of another
+  domain. The image on the cluster has no Activity entry on wide screens, so
+  Activity was checked on the narrow layout.
+- **Test mail is signed.** The mail sink checked the DKIM signature of a test
+  mail from `mail-out`, and it passed.
+- **No mail leaves the cluster.** `mail-out` sends outside mail only to the
+  mail sink, and direct delivery is off. A probe from `mail-out` to the
+  internet (ports 443 and 25) was closed. `mail-in` could not reach the
+  internet either. The sink has no probe (its image has no shell); its
+  network policy allows no way out.
+- **The SMTP port is closed to others.** The Service is `ClusterIP`, with no
+  node port and no external address. No pod may connect to it. On the Mac it
+  is reachable only on `127.0.0.1`, through the forward of the test runner.
+
+### What is not there or not proven
+
+- **No real call works.** The calls server runs with its signalling port only.
+  The media port (UDP 8121) is not reachable, there is no TURN relay, and
+  there are no call screens and no call client. AC-CL is not met.
+- The calls black-box test is skipped by every runner.
+- **The images are older than the code.** They were built from six commits,
+  from `30340137` (router, identity, Keycloak) to `d2ee0b26`. So the cluster
+  does not have the newest web screens (for example "Attach file" and
+  "Download", and a tap on a notification that opens its conversation), and
+  its calls health route does not yet report unreadable keys. This stays true
+  until new images are deployed.
+- The web image on the cluster is older than the buttons for upload and
+  download. So nobody has uploaded or downloaded a file in a browser there.
+- Browser push is off.
+- No restart test: nobody checked that data is still there after a pod or the
+  VM restarts.
+- That only the router can reach `notify`, `search` and `realtime` is checked
+  by tests of the policy files, not by a live probe.
+- No test ran on a phone. No Linux or Windows test lane ran for these proofs.
+- The steps in `deploy/k3s/README.md` were not run from an empty node in one
+  go. The pieces were added one by one.
+- Faults seen in the browser and not fixed: the sender's own copy of an email
+  to another hosted domain says "Could not verify the sender"; the router's
+  content security policy blocks two inline scripts of the web runtime.
+
 ## Consequences
 
 - The kestrel deploy (K46) uses the same K3s version, settings, registry,

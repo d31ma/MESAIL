@@ -90,6 +90,89 @@ before the VM stops.
 2. `scripts/k3s/install-node.sh`: installs K3s, Zot and Flux's controllers (no source) in the running dev host.
 3. `scripts/k3s/node-check.sh --probe-image <image with byckr>`: K3s ready, Zot answers, a test image pushed with skopeo and pulled by digest, the FYLO root probe, Flux, and memory and disk numbers.
 
+## Deploy the apps and run the tests
+
+What runs on the cluster, and what is proven, is in
+[ADR 0014 section 9](../../docs/adr/0014-mesail-runs-on-k3s.md).
+
+Do the node steps of "Order" first. Then do these steps in order. Commands that
+name `apps/k3s-pilot` run in a clean PaaS checkout at its `develop` tip. All
+other commands run in this repository. `sudo` here is inside the VM only.
+
+1. Start the dev host:
+
+```bash
+mesail-devhost up
+```
+
+2. Make the data folders:
+
+```bash
+mesail-devhost exec sudo bash -s < scripts/k3s/node-folders.sh
+```
+
+3. Make the Secrets. An existing one is kept. First the app secrets (in PaaS):
+
+```bash
+python3 apps/k3s-pilot/mesail_secrets.py --execute
+```
+
+4. Then the test DKIM keys and the test call key:
+
+```bash
+scripts/k3s/dkim.sh
+```
+
+```bash
+scripts/k3s/calls.sh
+```
+
+5. Build and push the images (only when the code changed). Then write each new
+   digest and the Mesail commit into the Deployment files in PaaS `develop`.
+   A change to an app setting needs a new image.
+
+```bash
+scripts/k3s/build-push.sh
+```
+
+6. Apply the volumes and network policies (in PaaS). Flux then deploys the apps.
+
+```bash
+python3 apps/k3s-pilot/develop_operator.py --file develop-mesail.json --file develop-mesail-files.json --file develop-mesail-search.json --file develop-mesail-mail.json --file develop-mesail-live.json --execute
+```
+
+7. The first time, add the test domains and test people:
+
+```bash
+scripts/k3s/test.sh --seed
+```
+
+8. Run the whole black-box suite:
+
+```bash
+MESAIL_K3S_TESTS='.' GOFLAGS=-timeout=60m MESAIL_K3S_LIFETIME_SECONDS=3600 scripts/k3s/test.sh --tokens
+```
+
+9. Stop the dev host:
+
+```bash
+mesail-devhost down
+```
+
+### Three rules
+
+- **Port 28080.** The apps sign file links for `http://127.0.0.1:28080`. Tests
+  that upload or download a file pass only on that port. Keep
+  `MESAIL_K3S_PORT` at its default. A browser must also use exactly
+  `http://127.0.0.1:28080`, or live updates are refused.
+- **Tokens.** A sign-in token lives 60 seconds. Each test signs its person in
+  itself and again when the token gets old. It needs the passwords that
+  `--tokens` puts into the environment. A new test must ask for the token at
+  each use and must not keep one.
+- **Long runs.** The port forward ends after `MESAIL_K3S_LIFETIME_SECONDS`
+  (900 by default), and `go test` has its own time limit. Raise both, as in
+  step 8.
+
 ## What lives here and what lives in PaaS
 
 This folder is the node layer only: K3s in the dev host, `registries.yaml`, the image disk's use, Zot,
@@ -158,7 +241,7 @@ adds `paas-pusher`; `scripts/k3s/zot-scope-check.sh` proves each user's scope (i
 | `Dockerfile` target `container` | one Yon app per image (`--build-arg APP=<app>`), user 10001, port 8080, no Lambda adapter. At run time `deploy/container/start.sh` needs `MESAIL_KEYCLOAK_URL` and `MESAIL_SERVICE_BASE`, rewrites the app's `application.json` (a development stack may also set `MESAIL_DNS_RESOLVER` for domain checks), writes the `container` profile (`MESAIL_DATA_ROOT`, for example `/mnt/data/<app>`) and starts the pair on `0.0.0.0` |
 | `Dockerfile` target `router-web` | the router image plus the `web` and `admin` bundles in `/srv/static`, with `MESAIL_ROUTER_STATIC_FOLDERS` set |
 | other targets | `scheduler`, `mesail-keycloak`, `smtp`, `calls`, `realtime` are built as they are (they already run as containers) |
-| `scripts/k3s/build-push.sh [--list] [--no-push] [name ...]` | builds in the dev host's Docker (`mesail-docker` root job), saves, `skopeo copy` to `127.0.0.1:15000/mesail/<name>:<sha12>-<name>` with the 0600 auth file `~/.config/mesail/k3s/zot-auth.json` (made by `install-node.sh`), reads the digest back from Zot, refuses a mismatch and a tag that was pushed before with another digest, and writes `digests.yaml` (`MESAIL_DIGESTS_FILE`) with `registry.mesail.local/mesail/<name>@sha256:...` lines for PaaS `env/develop/pins.yaml` |
+| `scripts/k3s/build-push.sh [--list] [--no-push] [name ...]` | builds in the dev host's Docker (`mesail-docker` root job), saves, `skopeo copy` to `127.0.0.1:15000/mesail/<name>:<sha12>-<name>` with the 0600 auth file `~/.config/mesail/k3s/zot-auth.json` (made by `install-node.sh`), reads the digest back from Zot, refuses a mismatch and a tag that was pushed before with another digest, and writes `digests.yaml` (`MESAIL_DIGESTS_FILE`) with `registry.mesail.local/mesail/<name>@sha256:...` lines for the Deployment files in PaaS `develop` |
 | `scripts/k3s/check-digests.sh <file or folder>...` | exits 1 on any `image:` that is not `name@sha256:<64 hex>` and on any kustomize `newTag` |
 
 Manifests (K43, in PaaS `develop`) name `registry.mesail.local/mesail/<name>@sha256:<digest>`, never a tag.
