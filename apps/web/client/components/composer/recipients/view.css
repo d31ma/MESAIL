@@ -293,7 +293,7 @@
 
 @media (max-width: 767px) {
   .composer-row-label {
-    width: 2.5rem;
+    width: 2rem;
   }
 
   .composer-chip-name {
