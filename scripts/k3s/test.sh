@@ -2,6 +2,8 @@
 # shellcheck source-path=SCRIPTDIR
 set -uo pipefail
 set +x
+# shellcheck source-path=SCRIPTDIR
+. "$(dirname "$0")/guest.sh"
 
 usage() {
   cat << 'TEXT'
@@ -19,7 +21,8 @@ on 127.0.0.1 only. The Mesail dev host must be running (ask mesail-devhost for t
 --tokens: reads the service client secret that the dev tool generated (Secret mesail on the node) into the
 environment, without printing or writing it, signs in the fixture people of deploy/floci/stack.json and passes their
 tokens and passwords to the tests.
---seed: as --tokens, and before the sign-in seeds the node with scripts/k3s/seed.sh (verifies both domains).
+--seed: as --tokens, and before the sign-in makes the test DKIM keys with scripts/k3s/dkim.sh and seeds the node with
+scripts/k3s/seed.sh (verifies both domains).
 --dry-run: prints the steps of this call and starts nothing.
 --no-tunnel: the dev host's own forward of that port is used (no ssh tunnel, no guest port-forward is started,
 so no mail forward either); the port must then be held by the dev host (limactl or ssh).
@@ -43,14 +46,6 @@ root_folder() {
 
 port() {
   echo "${MESAIL_K3S_PORT:-28080}"
-}
-
-namespace() {
-  echo "${MESAIL_K3S_NAMESPACE:-develop}"
-}
-
-lima_folder() {
-  echo "${LIMA_HOME:-/Volumes/HANGAR/mesail/lima}/mesail"
 }
 
 mail_variable() {
@@ -200,8 +195,13 @@ read_service_secret() {
   export MESAIL_SERVICE_CLIENT_SECRET
 }
 
+make_dkim_keys() {
+  "$(root_folder)/scripts/k3s/dkim.sh" || fail "the test DKIM keys were not made"
+}
+
 seed_node() {
   if [ "$SEED" = 0 ]; then return 0; fi
+  make_dkim_keys
   MESAIL_LOG_DIR="$(log_folder)" "$(root_folder)/scripts/k3s/seed.sh" "$(base_url)" || fail "the node was not seeded"
 }
 
@@ -243,6 +243,7 @@ plan_forwards() {
 
 plan_seed() {
   if [ "$SEED" = 0 ]; then return 0; fi
+  echo "would make the test DKIM keys, if the node has none: scripts/k3s/dkim.sh"
   echo "would seed the node: scripts/k3s/seed.sh $(base_url)"
 }
 

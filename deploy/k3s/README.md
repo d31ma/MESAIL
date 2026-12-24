@@ -162,3 +162,22 @@ adds `paas-pusher`; `scripts/k3s/zot-scope-check.sh` proves each user's scope (i
 | `scripts/k3s/check-digests.sh <file or folder>...` | exits 1 on any `image:` that is not `name@sha256:<64 hex>` and on any kustomize `newTag` |
 
 Manifests (K43, in PaaS `develop`) name `registry.mesail.local/mesail/<name>@sha256:<digest>`, never a tag.
+
+## Test DKIM keys (MESAIL-72)
+
+Mail-out signs every message of a hosted domain and defers the message when it has no key. `scripts/k3s/dkim.sh`
+makes the keys on the dev node, for this local test cluster only. `scripts/k3s/test.sh --seed` runs it; run it
+by hand before the first start of mail-out and the mail sink.
+
+| Object (namespace `develop`) | Holds | Read by |
+| --- | --- | --- |
+| Secret `mesail-dkim` | `MESAIL_SECRET_DKIM_EXAMPLE_COM_MESAIL`, `MESAIL_SECRET_DKIM_EXAMPLE_ORG_MESAIL`: throwaway Ed25519 private keys (PEM) | mail-out, with `envFrom` |
+| ConfigMap `mesail-relay-sink-dkim` | `RELAY_SINK_DKIM_RECORDS`: JSON from `<selector>._domainkey.<domain>` to the public record | the mail sink |
+
+- The private keys go from `openssl` to `kubectl apply` over ssh on standard input. No file, no command line and
+  no output of the script holds them.
+- When both objects are on the node they are kept. When one is missing, both are made again: then restart
+  mail-out and the sink, which read them at start.
+- To make new keys, delete both objects and run the script again.
+- The domains are `hostedDomains` of `deploy/floci/stack.json`. The selector and the variable prefix come from the
+  directory and mail-out settings, through `scripts/floci/dkim.sh`, which the Floci deploy uses too.

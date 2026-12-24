@@ -2,6 +2,8 @@
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR
 . "$(dirname "$0")/common.sh"
+# shellcheck source-path=SCRIPTDIR
+. "$(dirname "$0")/dkim.sh"
 
 role_name() {
   echo "$(mesail_stack .functionPrefix)lambda"
@@ -82,23 +84,8 @@ environment_lines() {
   lambda_environment "$service"
 }
 
-dkim_selector() {
-  jq -r '.directory.dkimselector // "mesail"' "$(mesail_root)/apps/directory/server/application.json"
-}
-
-dkim_variable() {
-  local domain="$1" prefix
-  prefix="$(jq -r '.mailout.secretprefix' "$(mesail_root)/apps/mail-out/server/application.json")"
-  echo "${prefix}DKIM_${domain}_$(dkim_selector)" | tr '[:lower:]' '[:upper:]' | tr -c '[:upper:][:digit:]_\n' '_'
-}
-
 dkim_records_dir() {
   echo "$(mesail_log_dir)/dkim-records"
-}
-
-dkim_public_record() {
-  local file="$1"
-  printf 'v=DKIM1; k=ed25519; p=%s' "$(openssl pkey -in "$file" -pubout -outform DER | tail -c 32 | base64)"
 }
 
 dkim_key() {
@@ -106,7 +93,7 @@ dkim_key() {
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-dkim.XXXXXX")"
   chmod 600 "$file"
   openssl genpkey -algorithm ed25519 -out "$file" 2> /dev/null
-  dkim_public_record "$file" > "$(dkim_records_dir)/$(dkim_selector)._domainkey.$domain"
+  dkim_public_record < "$file" > "$(dkim_records_dir)/$(dkim_selector)._domainkey.$domain"
   jq -n --arg name "$(dkim_variable "$domain")" --rawfile key "$file" '{($name): $key}'
   rm -f "$file"
 }
