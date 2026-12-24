@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The calls health route says when the join keys cannot be read** (MESAIL-83). `GET /api/v1/calls/health` answers `503` (MS6512) while `calls` holds no keys. A new `GET /api/v1/calls/live` answers `200` while the process runs; a liveness probe must use it.
 - **The docs name the call key by its real variable** (MESAIL-79): `REALTIME_CALLS_KEY`, not `YON_REALTIME_CALLS_KEY`.
 - **A push waits for the registry** (MESAIL-82). `scripts/k3s/build-push.sh` first waits until the registry answers, for 60 seconds (`MESAIL_ZOT_WAIT_SECONDS`), and then stops with an error that names it. `--no-push` does not wait.
 - **The K3s test runner says when a port cannot serve the file tests** (MESAIL-85). The node signs file links for `http://127.0.0.1:28080`, so `scripts/k3s/test.sh` on another port now warns that uploads and downloads cannot pass there.

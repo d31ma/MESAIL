@@ -30,6 +30,30 @@ func (book *KeyBook) Key(keyId string) (oidc.JsonWebKey, error) {
 	return book.found(keyId)
 }
 
+func (book *KeyBook) Readable() error {
+	book.lock.Lock()
+	defer book.lock.Unlock()
+	book.refreshWhileEmpty()
+	return book.emptyProblem()
+}
+
+func (book *KeyBook) refreshWhileEmpty() {
+	if book.needsFirstKeys() {
+		book.fetch()
+	}
+}
+
+func (book *KeyBook) needsFirstKeys() bool {
+	return book.retryAllowed() && book.fetchedAt.IsZero()
+}
+
+func (book *KeyBook) emptyProblem() error {
+	if book.fetchedAt.IsZero() {
+		return failures.Problems{}.KeysUnavailable()
+	}
+	return nil
+}
+
 func (book *KeyBook) refreshFor(keyId string) {
 	if book.needsFetch(keyId) {
 		book.fetch()

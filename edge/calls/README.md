@@ -19,7 +19,8 @@ MS6500 to MS6512 in `docs/mesail/ERRORS.md`.
 | `POST /api/v1/calls/{callId}/offer` with `CallOffer{sdp}` | unexpired | `200 CallAnswer{sdp}` |
 | `POST /api/v1/calls/{callId}/candidates` with `CallCandidates{candidates[]}` (1 to 20 `RTCIceCandidateInit`) | may be expired while the device is in the call | `204` |
 | `POST /api/v1/calls/{callId}/leave` | may be expired while the device is in the call | `204` |
-| `GET /api/v1/calls/health` | none | `200 Health{service, status}` |
+| `GET /api/v1/calls/health` | none | `200 Health{service, status}`; `503` MS6512 while no join keys are held |
+| `GET /api/v1/calls/live` | none | `200 Health{service, status}` |
 
 The join token is a compact JWS from `realtime` (slice G11): ES256, `kid`
 in the header, claims `callId`, `deviceId`, `domainId`, `iat`, `exp` and
@@ -27,6 +28,11 @@ in the header, claims `callId`, `deviceId`, `domainId`, `iat`, `exp` and
 (`MESAIL_CALLS_KEYS_URL`), keeps them 10 minutes, and asks again at most
 every 10 seconds when a token names an unknown key. Until G11 lands, the
 tests sign tokens with `fakerealtime.JoinKeys`.
+
+`health` is the readiness answer: without one set of keys `calls` cannot
+check a token. It reads the keys when asked, at most every 10 seconds.
+After the first good read it stays ready, because it keeps the keys it
+has. `live` is the liveness answer and never depends on realtime.
 
 The answer holds all of the server's ICE candidates, all on the one media
 port. The server does not trickle candidates to the device.

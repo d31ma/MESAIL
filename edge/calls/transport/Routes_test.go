@@ -3,6 +3,7 @@ package transport_test
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -53,7 +54,7 @@ func newRouteFixture(t *testing.T) routeFixture {
 	factory := media.NewPeerFactory(media.PeerOptions{IncludeLoopback: true, DisconnectedTimeout: time.Second, FailedTimeout: 2 * time.Second, KeepAliveInterval: time.Second, StartBitrate: 1_000_000}, connection)
 	calls := media.NewCalls(media.NewMemberOpener(factory, admission.SystemClock{}, time.Minute), media.CallContext{Options: media.CallOptions{PlanInterval: 100 * time.Millisecond}, Clock: admission.SystemClock{}, Log: media.NewEventLog(io.Discard)})
 	check := admission.NewJoinTokenCheck(admission.NewKeyBook(staticKeys{set: set}, "http://realtime/keys", admission.SystemClock{}), admission.SystemClock{})
-	server := httptest.NewServer(transport.NewRoutes(desk.NewCallDesk(check, calls)).Handler())
+	server := httptest.NewServer(transport.NewRoutes(desk.NewCallDesk(check, calls), admission.NewKeyBook(staticKeys{set: set}, "http://realtime/keys", admission.SystemClock{})).Handler())
 	t.Cleanup(func() {
 		server.Close()
 		calls.Close()
@@ -116,6 +117,37 @@ func TestHealthAnswers(t *testing.T) {
 	must(t, json.NewDecoder(response.Body).Decode(&health))
 	if response.StatusCode != http.StatusOK || health != (transport.Health{Service: "calls", Status: "ok"}) {
 		t.Fatalf("health %d %+v", response.StatusCode, health)
+	}
+}
+
+type lostKeys struct{}
+
+func (lostKeys) Fetch(url string) (oidc.KeySet, error) {
+	return oidc.KeySet{}, errors.New("realtime is down")
+}
+
+func answered(t *testing.T, server *httptest.Server, path string) (int, string) {
+	t.Helper()
+	response, err := server.Client().Get(server.URL + path)
+	must(t, err)
+	defer response.Body.Close()
+	raw, err := io.ReadAll(response.Body)
+	must(t, err)
+	return response.StatusCode, string(raw)
+}
+
+func TestWithoutKeysHealthIsNotReadyAndTheProcessIsStillLive(t *testing.T) {
+	keys := admission.NewKeyBook(lostKeys{}, "http://realtime/keys", admission.SystemClock{})
+	check := admission.NewJoinTokenCheck(keys, admission.SystemClock{})
+	server := httptest.NewServer(transport.NewRoutes(desk.NewCallDesk(check, nil), keys).Handler())
+	t.Cleanup(server.Close)
+	status, body := answered(t, server, "/api/v1/calls/health")
+	if status != http.StatusServiceUnavailable || !strings.Contains(body, "MS6512") {
+		t.Fatalf("health %d %s", status, body)
+	}
+	status, body = answered(t, server, "/api/v1/calls/live")
+	if status != http.StatusOK || !strings.Contains(body, `"status":"ok"`) {
+		t.Fatalf("live %d %s", status, body)
 	}
 }
 

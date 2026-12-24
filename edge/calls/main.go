@@ -32,7 +32,8 @@ func (program Program) Run() error {
 	defer connection.Close()
 	events := media.NewEventLog(os.Stderr)
 	calls := program.calls(settings, connection, events)
-	server := &http.Server{Addr: settings.HttpAddress, Handler: transport.NewRoutes(program.desk(settings, calls)).Handler(), ReadHeaderTimeout: program.headerTimeout()}
+	keys := program.keys(settings)
+	server := &http.Server{Addr: settings.HttpAddress, Handler: transport.NewRoutes(program.desk(keys, calls), keys).Handler(), ReadHeaderTimeout: program.headerTimeout()}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	failures := make(chan error, 1)
@@ -57,9 +58,12 @@ func (program Program) calls(settings startup.Settings, connection net.PacketCon
 	return media.NewCalls(opener, media.CallContext{Options: media.CallOptions{PlanInterval: 300 * time.Millisecond}, Clock: admission.SystemClock{}, Log: events})
 }
 
-func (program Program) desk(settings startup.Settings, calls *media.Calls) desk.CallDesk {
+func (program Program) keys(settings startup.Settings) *admission.KeyBook {
 	fetcher := oidc.HttpKeyFetcher{Client: &http.Client{Timeout: program.headerTimeout()}}
-	keys := admission.NewKeyBook(fetcher, settings.KeysUrl, admission.SystemClock{})
+	return admission.NewKeyBook(fetcher, settings.KeysUrl, admission.SystemClock{})
+}
+
+func (Program) desk(keys admission.KeyLookup, calls *media.Calls) desk.CallDesk {
 	return desk.NewCallDesk(admission.NewJoinTokenCheck(keys, admission.SystemClock{}), calls)
 }
 

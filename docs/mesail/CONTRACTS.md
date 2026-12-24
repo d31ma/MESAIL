@@ -1140,7 +1140,8 @@ device.
 | `POST /api/v1/calls/{callId}/offer` | a valid `joinToken` for this call (header `X-Mesail-Join`) | `CallOffer{sdp}` | `200 CallAnswer{sdp}`; `401` bad or expired token; `409 call_full` with 50 people |
 | `POST /api/v1/calls/{callId}/candidates` | the same token | `CallCandidates{candidates[]}` | `204` |
 | `POST /api/v1/calls/{callId}/leave` | the same token | - | `204` |
-| `GET /api/v1/calls/health` | Public | - | `200 Health` |
+| `GET /api/v1/calls/health` | Public | - | `200 Health`; `503` (MS6512) while `calls` holds no join keys |
+| `GET /api/v1/calls/live` | Public | - | `200 Health` while the process runs |
 
 - Media on ONE public UDP port shared by every call (OPERATIONS.md), with
   the TURN relay as the fallback (ADR 0011).

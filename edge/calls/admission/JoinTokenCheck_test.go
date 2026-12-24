@@ -209,6 +209,28 @@ func TestKeyBookReportsUnavailableKeysAndKeepsOldKeys(t *testing.T) {
 	}
 }
 
+func TestKeyBookIsReadableOnlyOnceItHasReadTheKeys(t *testing.T) {
+	clock := &fixedClock{now: time.Unix(1_800_000_000, 0)}
+	fetcher := &countingFetcher{err: errors.New("realtime is down")}
+	book := admission.NewKeyBook(fetcher, "http://realtime/keys", clock)
+	if before := number(book.Readable()); before != 6512 {
+		t.Fatalf("without keys %d", before)
+	}
+	if again := number(book.Readable()); again != 6512 || fetcher.calls != 1 {
+		t.Fatalf("within the retry interval %d after %d fetches", again, fetcher.calls)
+	}
+	clock.now = clock.now.Add(10 * time.Second)
+	fetcher.err = nil
+	if err := book.Readable(); err != nil {
+		t.Fatalf("once the keys are read %v", err)
+	}
+	clock.now = clock.now.Add(time.Hour)
+	fetcher.err = errors.New("realtime is down again")
+	if err := book.Readable(); err != nil || fetcher.calls != 2 {
+		t.Fatalf("with older keys in hand %v after %d fetches", err, fetcher.calls)
+	}
+}
+
 func TestKeyBookReadsTheFakeRealtimeOverHttp(t *testing.T) {
 	keys := newKeys(t)
 	server := httptest.NewServer(keys)

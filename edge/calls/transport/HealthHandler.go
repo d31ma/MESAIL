@@ -1,9 +1,15 @@
 package transport
 
-import "net/http"
+import (
+	"net/http"
 
-type HealthHandler struct{}
+	"mesail.dev/edge/calls/admission"
+)
 
-func (HealthHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
-	Replies{}.Json(writer, Health{Service: "calls", Status: "ok"}, nil)
+type HealthHandler struct {
+	keys admission.KeyReadiness
+}
+
+func (handler HealthHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
+	Replies{}.Json(writer, Health{Service: "calls", Status: "ok"}, handler.keys.Readable())
 }
