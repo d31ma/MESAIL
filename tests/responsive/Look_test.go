@@ -3,6 +3,7 @@
 package responsive
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/chromedp/chromedp"
@@ -12,6 +13,8 @@ const (
 	readableColumnWidth = 200
 	settingsSelector    = `button[aria-label="Settings"]`
 	newMessageButton    = `[...document.querySelectorAll('.new-message button')].find((item) => item.offsetParent)`
+	shownActivity       = `[...document.querySelectorAll('button')].filter((item) => item.textContent.trim() === 'Activity' && item.offsetParent)`
+	pageTitle           = `document.getElementById('conversation-title').textContent.trim()`
 	placeholderOverflow = `(() => {
 		const input = [...document.querySelectorAll('.composer-row-input')].find((item) => item.offsetParent);
 		const style = getComputedStyle(input, '::placeholder');
@@ -55,5 +58,31 @@ func TestRecipientPlaceholderFits(t *testing.T) {
 	press(t, visit, newMessageButton)
 	if over := evaluate[int](t, visit, placeholderOverflow); over > 0 {
 		t.Errorf("the recipient placeholder is cut off by %dpx", over)
+	}
+}
+
+func TestActivityOpensFromTheSidebar(t *testing.T) {
+	for _, size := range []viewport{{768, 1024}, {1280, 800}} {
+		t.Run(fmt.Sprintf("%dpx", size.width), func(t *testing.T) {
+			visit := openSignedIn(t, size)
+			if count := measure[int](t, visit, shownActivity+".length"); count != 1 {
+				t.Fatalf("%d controls named Activity are shown, want 1", count)
+			}
+			press(t, visit, shownActivity+"[0]")
+			if title := measure[string](t, visit, pageTitle); title != "Activity" {
+				t.Errorf("the page is %q after Activity, want Activity", title)
+			}
+			press(t, visit, newMessageButton)
+			if title := measure[string](t, visit, pageTitle); title == "Activity" {
+				t.Error("New message does not leave the Activity page")
+			}
+		})
+	}
+}
+
+func TestOneActivityControlOnAPhone(t *testing.T) {
+	visit := openSignedIn(t, viewport{390, 844})
+	if count := measure[int](t, visit, shownActivity+".length"); count != 1 {
+		t.Errorf("%d controls named Activity are shown, want 1", count)
 	}
 }

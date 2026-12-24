@@ -8,6 +8,16 @@
   line-height: var(--ms-line-body);
 }
 
+.nav-pages {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nav-pages {
+    display: block;
+  }
+}
+
 .live-notice:empty {
   display: none;
 }
