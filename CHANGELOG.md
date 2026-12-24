@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips of 2026-12-24** (MSL-REPIN16). `kwyckr` to KWYCKR `990e71ec`, `kyckr` to KYCKR `7b6d5ece` and DuVay to `94b9c8d9`, vendored again for `web` and `web-admin`. `byckr` stays at BYCKR `2cf5bb83`, which is still the tip. The `kwyckr` and `kyckr` builds are macOS arm64 only: their Linux arm64 checksums in the lock are zeros, so a Linux install refuses them.
 - **Fix: the reaction picker has dark tiles in dark mode** (MSL-LOOK1). The web app now sets the two secondary container colours in its dark themes; before, the light ones stayed. New gate step "dark tokens"
 - **`scripts/vendor/duvay.sh` writes the DuVay checksums into the app's `manifest.json`** (MSL-LOOK1, MESAIL-58). Before, it only printed them. With `--check` it fails and names the manifest when they differ. New gate step "duvay manifest"
 - **Tool pins move to the develop tips of 2026-12-23** (MSL-REPIN15). `kwyckr` to KWYCKR `27416bee` and `kyckr` to KYCKR `1eac0211`, `byckr` to BYCKR `2cf5bb83` and DuVay to `7f27d872`, vendored again for `web` and `web-admin`. Builds are local, from git archives, for macOS and Linux arm64.

@@ -5,7 +5,7 @@
   "source": {
     "repository": "https://github.com/d31ma/DUVAY",
     "release": "develop",
-    "commit": "7f27d872eba258251574088ff897f6874604482e"
+    "commit": "94b9c8d90c6b51902f62bff3ef8ccc40308fce52"
   },
   "components": [
     "base",
@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-23T21:56:06Z"
+    "builtAt": "2026-12-24T05:40:48Z"
   },
   "inputs": {
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba",
@@ -276,7 +276,7 @@
     "src/components/tab.js": "2a9279dff5db202c6dbffc2d0fd31c1e082c9d1f136f0b62fd3077b34ea9fe6a",
     "src/components/table-context.js": "8186cf3c481565300850268c0e475f8d4a32a6ba1beb6148d78b3b4dc3edf490",
     "src/components/table.js": "c8dd5224d0bfcfce2863885c2f6cba73dad949af8605225b738eaafc0fd731fb",
-    "src/components/tables.css": "076a0491cde2076bcdab8000c20eed477026586c71d7f2b6926de070891e16ec",
+    "src/components/tables.css": "379b47e16d0be9f50c1dad69cb0d805c0f2942ae81edd1ddb40a2718070bb385",
     "src/components/tabs.css": "d14e7aad486aa88d99be072f982a0a2e1d3d55cc6ffef3b8ddefdc8b667e0129",
     "src/components/tabs.js": "c0f24ef4c371da53b089b2dad7fd0c6bb9e201ad67ad59f9780d2c5b597365ad",
     "src/components/text-field.js": "bf229d4d22a294f152b5e1b6439907f300ac7a7d0568c69675d2c998b3f59e46",
@@ -302,7 +302,7 @@
   },
   "outputs": {
     "duvay-mesail.js": "93ef8532b557188e03343a002717fb77a8979d909fa06cc7d70a6cf4d920d2ad",
-    "duvay-mesail.css": "07755f42edc93d9bb60c30bfb56e871395ce97f994b85af3a030d0ae693dba18",
+    "duvay-mesail.css": "a4c71f70c7bcdc9fd8151e23e857fb517f64a7ec680651422a9c90a624d29126",
     "duvay-layout.css": "b7d62db5c78b125ecba84276d9201bcfdd1d3d10d71995f6848d4220f8b8ecc2",
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba"
   }
