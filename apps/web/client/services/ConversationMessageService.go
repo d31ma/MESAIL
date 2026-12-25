@@ -24,6 +24,10 @@ func (service *ConversationMessageService) Find(messages []Message, messageId st
 	return service.messageAt(messages, service.indexOf(messages, messageId))
 }
 
+func (service *ConversationMessageService) Position(messages []Message, messageId string) int {
+	return service.indexOf(messages, messageId)
+}
+
 func (service *ConversationMessageService) Newest(messages []Message) string {
 	return service.firstId(messages)
 }

@@ -22,6 +22,7 @@ func (service *ConversationViewService) Views(messages []Message, context Conver
 	ordered := service.oldestFirst(messages)
 	views := service.viewsOf(ordered, context)
 	service.placeInTimeline(views, ordered, context.UnreadCount)
+	service.markLatestDelivery(views)
 	return views
 }
 
@@ -96,6 +97,7 @@ func (service *ConversationViewService) basics(message Message, context Conversa
 		AuthorInitials: service.initials(name),
 		AuthorAddress:  message.Author.Address,
 		Outside:        message.Author.Kind != service.memberKind(),
+		ShowAddress:    service.allTrue(message.Author.Kind != service.memberKind(), message.Author.DisplayName != ""),
 		Mine:           strings.EqualFold(message.Author.Address, context.MyAddress),
 		Time:           service.times.Time(message.CreatedAt, context.TimeZone),
 		DateTime:       message.CreatedAt,
@@ -404,4 +406,19 @@ func (service *ConversationViewService) pickNumber(first bool, chosen int, other
 
 func (service *ConversationViewService) allTrue(conditions ...bool) bool {
 	return !slices.Contains(conditions, false)
+}
+
+func (service *ConversationViewService) markLatestDelivery(views []MessageView) {
+	latest := -1
+	for index := range views {
+		latest = service.pickNumber(views[index].ShowDelivery, index, latest)
+	}
+	service.markDeliveryAt(views, latest)
+}
+
+func (service *ConversationViewService) markDeliveryAt(views []MessageView, index int) {
+	if index < 0 {
+		return
+	}
+	views[index].LatestDelivery = true
 }

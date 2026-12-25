@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A quieter conversation** (MESAIL-89). The "New" line stays where it was when the conversation opened. A person without a display name is shown once. "Delivery details" shows under the newest sent message, on a message you point at or open the actions of, and whenever delivery is not all right.
 - **A tap on a search hit or a notification goes to its message** (MESAIL-91). The conversation loads older messages if needed (up to 10 pages), then scrolls to the message and marks it. A hit on a reply inside a thread still opens only the conversation.
 - **Your own sent email no longer says "Could not verify the sender"** (MESAIL-87). A message of yours that carries no check results never came in from outside. Mail that arrived and failed the checks keeps the warning.
 - **A thread shows its files and a reply can attach files** (MESAIL-90). The thread pane lists each file with "Download", and "Attach file" follows the composer's limits and error texts.

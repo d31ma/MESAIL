@@ -64,7 +64,7 @@
                 <logic :if="!message.grouped">
                   <div class="d-flex flex-wrap align-baseline gc-2 w-min-w-0">
                     <span class="author">{message.authorName}</span>
-                    <logic :if="message.outside"><span class="author-address">{message.authorAddress}</span></logic>
+                    <logic :if="message.showAddress"><span class="author-address">{message.authorAddress}</span></logic>
                     <logic :if="message.email.isEmail"><span class="email-chip">Email</span></logic>
                     <time class="message-time" :datetime="message.dateTime">{message.time}</time>
                   </div>
@@ -224,7 +224,7 @@
                   </logic>
 
                   <logic :if="message.showDelivery">
-                    <div class="delivery flex-wrap gc-3 gr-1 w-min-w-0">
+                    <div class="delivery flex-wrap gc-3 gr-1 w-min-w-0" :data-latest="message.latestDelivery" :data-tone="message.deliverySummary.tone">
                       <span class="delivery-status d-flex align-center ga-1 w-min-w-0" :data-tone="message.deliverySummary.tone"><logic :if="message.deliverySummary.tone == 'ok'"><w-icon name="check" size="small" aria-hidden="true"></w-icon></logic><logic :if="message.deliverySummary.tone == 'info'"><w-icon name="clock" size="small" aria-hidden="true"></w-icon></logic><logic :if="message.deliverySummary.tone == 'warning'"><w-icon name="refresh" size="small" aria-hidden="true"></w-icon></logic><logic :if="message.deliverySummary.tone == 'danger'"><w-icon name="alert" size="small" aria-hidden="true"></w-icon></logic><span class="status-label">{message.deliverySummary.statusLabel}</span></span>
                       <details class="delivery-details w-min-w-0">
                         <summary class="delivery-summary align-center ga-1"><w-icon name="info" size="small" aria-hidden="true"></w-icon><span class="summary-text">Delivery details</span></summary>

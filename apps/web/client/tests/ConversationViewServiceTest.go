@@ -537,3 +537,26 @@ func (test *ConversationViewServiceTest) TestAnEmailUnderMyAddressThatFailedTheC
 func (test *ConversationViewServiceTest) TestAMessageHasAFocusName() {
 	Assert.Equals("message-m1", (&ConversationViewService{}).FocusName("m1"))
 }
+
+func (test *ConversationViewServiceTest) TestAnOutsidePersonWithoutANameIsShownOnce() {
+	message := test.message("m1", "zoe@example.org", "2026-11-10T14:00:00Z")
+	message.Author.Kind = "external"
+	Assert.IsTrue(!test.one(message).ShowAddress)
+	message.Author.DisplayName = "Zoe Kay"
+	Assert.IsTrue(test.one(message).ShowAddress)
+}
+
+func (test *ConversationViewServiceTest) TestTheNewestDeliveredMessageIsMarkedAsTheLatestDelivery() {
+	older := test.mine("m1", "2026-11-10T14:00:00Z")
+	older.Deliveries = []DeliveryStatus{{Recipient: "bo@example.com", Channel: "chat", State: "delivered"}}
+	newer := test.mine("m2", "2026-11-10T14:01:00Z")
+	newer.Deliveries = older.Deliveries
+	views := test.views(test.context(), newer, older)
+	Assert.IsTrue(!views[0].LatestDelivery)
+	Assert.IsTrue(views[1].LatestDelivery)
+}
+
+func (test *ConversationViewServiceTest) TestTheNewLineCanBeAnchoredOnAMessage() {
+	messages := []Message{{Id: "m2"}, {Id: "m1"}}
+	Assert.Equals(1, (&ConversationMessageService{}).Position(messages, "m1"))
+}

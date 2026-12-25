@@ -36,6 +36,7 @@ type ConversationService struct {
 	ShowQuoted     []string
 	raw            []Message
 	unreadCount    int
+	openedNewest   string
 	// @Needs
 	requests *ConversationRequestService
 	// @Needs
@@ -270,6 +271,7 @@ func (service *ConversationService) showWhenStill(opened ConversationOpened, pag
 
 func (service *ConversationService) show(page MessagePage, failure error) {
 	service.raw = service.messageList.Combine(page.Items, nil)
+	service.openedNewest = service.messageList.Newest(service.raw)
 	service.NextCursor = page.NextCursor
 	service.HasOlder = page.NextCursor != ""
 	service.Problem = service.problemOf(failure, service.loadFailed())
@@ -425,7 +427,7 @@ func (service *ConversationService) rebuild() {
 		MyAddress:      service.requests.MyAddress(),
 		DomainId:       service.DomainId,
 		Section:        service.Section,
-		UnreadCount:    service.unreadCount,
+		UnreadCount:    service.unreadNow(),
 		NowMs:          now,
 		TimeZone:       zone,
 		AllowedSenders: service.AllowedSenders[service.DomainId],
@@ -477,6 +479,7 @@ func (service *ConversationService) reset() {
 	service.ShowQuoted = []string{}
 	service.raw = []Message{}
 	service.unreadCount = 0
+	service.openedNewest = ""
 }
 
 func (service *ConversationService) stateIdle() string {
@@ -564,4 +567,11 @@ func (service *ConversationService) holds(messageId string) bool {
 
 func (service *ConversationService) mostPagesSought() int {
 	return 10
+}
+
+func (service *ConversationService) unreadNow() int {
+	if service.unreadCount == 0 {
+		return 0
+	}
+	return service.unreadCount + max(service.messageList.Position(service.raw, service.openedNewest), 0)
 }

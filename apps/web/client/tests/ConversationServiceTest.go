@@ -431,3 +431,24 @@ func (test *ConversationServiceTest) TestAChosenNotificationMovesToItsMessage() 
 	service.Opened(ConversationOpened{DomainId: "example.com", ConversationId: "cnv_general", Title: "general", Section: "channels"})
 	Assert.Equals("m-2", service.FocusedId)
 }
+
+func (test *ConversationServiceTest) TestTheNewLineStaysWhereItWasWhenAMessageArrives() {
+	service := test.general()
+	arrived := ConversationTestSetup{}.chat("m-4", "bo", "Bo Lee", "2026-11-10T14:09:00Z", "One more")
+	service.merge(MessagePage{Items: []Message{arrived}})
+	Assert.IsTrue(service.Messages[2].NewDivider)
+	Assert.IsTrue(!service.Messages[3].NewDivider)
+}
+
+func (test *ConversationServiceTest) TestNoNewLineAppearsAboveAMessageThatArrivesInAReadConversation() {
+	service := test.build()
+	service.Opened(ConversationOpened{DomainId: "example.com", ConversationId: "cnv_general", Title: "general", Section: "channels"})
+	arrived := ConversationTestSetup{}.chat("m-4", "bo", "Bo Lee", "2026-11-10T14:09:00Z", "One more")
+	service.merge(MessagePage{Items: []Message{arrived}})
+	Assert.IsTrue(!service.Messages[3].NewDivider)
+}
+
+func (test *ConversationServiceTest) TestOnlyTheNewestSentMessageKeepsItsDeliveryDetailsInView() {
+	service := test.general()
+	Assert.IsTrue(!service.Messages[0].LatestDelivery)
+}
