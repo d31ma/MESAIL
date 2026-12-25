@@ -194,3 +194,9 @@ func (test *ComposerUploadServiceTest) TestAnEmptyMessageCannotBeSent() {
 func (test *ComposerUploadServiceTest) TestAFailedDownloadSaysWhatToDo() {
 	Assert.Equals("We could not get the file. Try again.", (&ConversationRequestService{}).DownloadFailedText())
 }
+
+func (test *ComposerUploadServiceTest) TestSendingAnUnknownFileChangesNothing() {
+	uploads := test.picked("plan.pdf")
+	uploads.Send("", "other.pdf")
+	Assert.Equals(1, len(uploads.In("")))
+}

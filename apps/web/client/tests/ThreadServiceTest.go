@@ -337,3 +337,17 @@ func (test *ThreadServiceTest) TestAFileOfAReplyCanBeDownloaded() {
 	Assert.Equals("a1", thread.DownloadId)
 	Assert.Equals("http://127.0.0.1/blobs/a1", thread.DownloadUrl)
 }
+
+func (test *ThreadServiceTest) TestAChooserThatDoesNotOpenInTheThreadShowsAProblem() {
+	BrowserFakes{}.Answer("files", "pick", nil)
+	thread := test.opened("root-1")
+	thread.Attach()
+	thread.CallFailed(BrowserCallFailed{Api: "files", Call: "pick"})
+	Assert.IsTrue(thread.ProblemText != "")
+}
+
+func (test *ThreadServiceTest) TestARetriedFileStaysInTheReply() {
+	thread := test.attached("plan.pdf")
+	thread.RetryUpload("plan.pdf")
+	Assert.Equals("plan.pdf", thread.Uploads[0].FileName)
+}
