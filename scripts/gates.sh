@@ -563,6 +563,7 @@ shared_gates() {
   run_step "floci capture before retry" "$folder/floci-capture.log" "$root/scripts/floci/capture_test.sh" || status=1
   run_step "integration harness" "$folder/int-harness.log" "$root/scripts/int/run_test.sh" || status=1
   run_step "k3s node installer" "$folder/k3s-install-node.log" "$root/scripts/k3s/install-node_test.sh" || status=1
+  run_step "native calls key" "$folder/native-calls.log" "$root/scripts/native/calls_test.sh" || status=1
   run_step "k3s test runner" "$folder/k3s-test.log" "$root/scripts/k3s/test_test.sh" || status=1
   run_step "k3s dkim keys" "$folder/k3s-dkim.log" "$root/scripts/k3s/dkim_test.sh" || status=1
   run_step "k3s call key" "$folder/k3s-calls.log" "$root/scripts/k3s/calls_test.sh" || status=1

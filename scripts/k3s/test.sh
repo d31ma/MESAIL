@@ -16,7 +16,8 @@ on 127.0.0.1 only. The Mesail dev host must be running (ask mesail-devhost for t
   3. waits, with a bound, for /_router/ready;
   4. forwards the SMTP edge (svc/mesail-smtp, port 22525 on the Mac) and the relay sink list (svc/mesail-relay-sink,
      port 12580) the same way, and sets MESAIL_SMTP_ADDR and MESAIL_RELAY_SINK_ADDR. A Service that is not on the node
-     is named in the output, its variable is not set and its tests skip;
+     is named in the output, its variable is not set and its tests skip. The calls server (svc/mesail-calls,
+     port 18120) is forwarded the same way and sets MESAIL_CALLS_URL;
   5. runs the blackbox tests named by MESAIL_K3S_TESTS (default ^TestK3s) with MESAIL_BASE_URL set to the forward.
 --tokens: reads the service client secret that the dev tool generated (Secret mesail on the node) into the
 environment, without printing or writing it, signs in the fixture people of deploy/floci/stack.json and passes their
@@ -29,7 +30,8 @@ so no mail forward either); the port must then be held by the dev host (limactl 
 --base-url: use any forward you made yourself (no port check, no tunnel); 127.0.0.1 only.
 Settings: MESAIL_K3S_PORT (28080), MESAIL_K3S_READY_SECONDS (120), MESAIL_K3S_LIFETIME_SECONDS (900),
 MESAIL_K3S_NAMESPACE (develop), MESAIL_K3S_TESTS, MESAIL_K3S_LOGS, MESAIL_K3S_SMTP_PORT (22525),
-MESAIL_K3S_SINK_PORT (12580). A long run needs a longer lifetime and GOFLAGS=-timeout=60m.
+MESAIL_K3S_SINK_PORT (12580),
+MESAIL_K3S_CALLS_PORT (18120). A long run needs a longer lifetime and GOFLAGS=-timeout=60m.
 File links are signed for the address in deploy/k3s/settings.json; on another port the run says so and goes on.
 Only --seed changes data on the node. The Floci runner (scripts/int/floci.sh) is not used or changed.
 TEXT
@@ -75,6 +77,18 @@ mail_service_port() {
     smtp) echo 25 ;;
     sink) echo 8025 ;;
   esac
+}
+
+calls_port() {
+  echo "${MESAIL_K3S_CALLS_PORT:-18120}"
+}
+
+calls_url() {
+  echo "http://127.0.0.1:$(calls_port)"
+}
+
+calls_answers() {
+  curl --fail --silent --output /dev/null --max-time 3 "$(calls_url)/api/v1/calls/live"
 }
 
 smtp_answers() {
@@ -169,10 +183,10 @@ log_folder() {
   echo "$LOG_FOLDER"
 }
 
-mail_service_on_node() {
+service_on_node() {
   local found
-  found="$(guest "sudo k3s kubectl -n $(namespace) get service $(mail_service "$1") --ignore-not-found -o name")" \
-    || fail "could not ask the node for Service $(mail_service "$1") (see $(log_folder)/tunnel.log)"
+  found="$(guest "sudo k3s kubectl -n $(namespace) get service $1 --ignore-not-found -o name")" \
+    || fail "could not ask the node for Service $1 (see $(log_folder)/tunnel.log)"
   [ -n "$found" ]
 }
 
@@ -192,14 +206,34 @@ skip_mail_forward() {
 }
 
 forward_mail() {
-  if mail_service_on_node "$1"; then open_mail_forward "$1"; return; fi
+  if service_on_node "$(mail_service "$1")"; then open_mail_forward "$1"; return; fi
   skip_mail_forward "$1"
+}
+
+open_calls_forward() {
+  check_port_free "$(calls_port)"
+  start_forward "$(calls_port)" mesail-calls 8120
+  wait_for "no calls server on 127.0.0.1:$(calls_port)" calls_answers
+  MESAIL_CALLS_URL="$(calls_url)"
+  export MESAIL_CALLS_URL
+  echo "MESAIL_CALLS_URL=$MESAIL_CALLS_URL"
+}
+
+skip_calls_forward() {
+  unset MESAIL_CALLS_URL
+  echo "Service mesail-calls is not on the node, so MESAIL_CALLS_URL is not set and its test skips"
+}
+
+forward_calls() {
+  if service_on_node mesail-calls; then open_calls_forward; return; fi
+  skip_calls_forward
 }
 
 forward_mail_services() {
   if [ -n "$BASE_URL" ] || [ "$TUNNEL" = 0 ]; then return 0; fi
   forward_mail smtp
   forward_mail sink
+  forward_calls
 }
 
 read_service_secret() {
@@ -251,12 +285,17 @@ plan_mail_forward() {
   echo "would forward 127.0.0.1:$(mail_port "$1") -> svc/$(mail_service "$1"):$(mail_service_port "$1"), if that Service is on the node, and set $(mail_variable "$1")"
 }
 
+plan_calls_forward() {
+  echo "would forward 127.0.0.1:$(calls_port) -> svc/mesail-calls:8120, if that Service is on the node, and set MESAIL_CALLS_URL"
+}
+
 plan_forwards() {
   if [ -n "$BASE_URL" ]; then echo "would use the forward at $BASE_URL"; return; fi
   if [ "$TUNNEL" = 0 ]; then echo "would use the dev host forward of port $(port)"; return; fi
   echo "would forward 127.0.0.1:$(port) -> svc/mesail-router:8080 (namespace $(namespace))"
   plan_mail_forward smtp
   plan_mail_forward sink
+  plan_calls_forward
 }
 
 plan_seed() {

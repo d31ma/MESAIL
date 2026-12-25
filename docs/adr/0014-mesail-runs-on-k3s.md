@@ -339,7 +339,7 @@ sits inside the `/mnt/data` mount. Only the SMTP edge mounts it at `/blobs`.
 
 | Skipped test | Reason |
 | --- | --- |
-| `TestCallsAMadeUpJoinTokenIsRefused` | no runner sets `MESAIL_CALLS_URL` |
+| `TestCallsAMadeUpJoinTokenIsRefused` | no runner set `MESAIL_CALLS_URL` in that run; `scripts/k3s/test.sh` sets it since MESAIL-92 |
 | `TestFlowMailOutToAnOutsideAddressIsDeferredWithoutARelay` | it is for a stack without a mail sink; this cluster has one |
 | `TestAcId16ExpiredChallengeIsRefused` | it waits 125 s and needs `MESAIL_PASSKEY_EXPIRY_TEST` |
 | `TestK6ASmallDomainIsGoneSoonWhileABigOneIsRemovedInMinutes` | needs `MESAIL_K3_MEMBERS` |
