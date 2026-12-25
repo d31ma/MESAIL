@@ -516,3 +516,20 @@ func (test *ConversationViewServiceTest) TestTheViewNamesTheMessageAndItsActions
 	Assert.Equals("Ana Ruiz, 14:05", view.TimeLabel)
 	Assert.Equals("actions-m1", view.ActionsId)
 }
+
+func (test *ConversationViewServiceTest) sentByMe(results MessageAuthResults) Message {
+	message := test.mine("m1", "2026-11-10T08:47:00Z")
+	message.Email = &MessageEmailSummary{Subject: "Hello", From: "Ana Ruiz <ana@example.com>", To: []string{"carol@partner.org"}, AuthResults: results}
+	return message
+}
+
+func (test *ConversationViewServiceTest) TestMyOwnSentEmailHasNoSenderCheck() {
+	email := test.one(test.sentByMe(MessageAuthResults{})).Email
+	Assert.Equals("", email.SenderCheck)
+	Assert.Equals("", email.SenderCheckLabel)
+}
+
+func (test *ConversationViewServiceTest) TestAnEmailUnderMyAddressThatFailedTheChecksIsAWarning() {
+	email := test.one(test.sentByMe(MessageAuthResults{SenderPolicy: "fail", SignatureCheck: "none", DomainPolicy: "fail"})).Email
+	Assert.Equals("warning", email.SenderCheck)
+}

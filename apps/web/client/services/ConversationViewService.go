@@ -120,7 +120,7 @@ func (service *ConversationViewService) addBody(view *MessageView, message Messa
 	view.ShowQuoted = slices.Contains(context.ShowQuoted, message.MessageId)
 	view.QuotedLabel = service.quotedLabel(view.ShowQuoted)
 	view.MentionsMe = service.mentions(visible.Blocks, context.MyAddress)
-	view.Email = service.emailView(message, visible.Blocks, len(view.QuotedBlocks) > 0, context.AllowedSenders)
+	view.Email = service.emailView(message, visible.Blocks, len(view.QuotedBlocks) > 0, context)
 }
 
 func (service *ConversationViewService) quotedLabel(showQuoted bool) string {
@@ -234,12 +234,12 @@ func (service *ConversationViewService) blockText(block Block) string {
 	return text
 }
 
-func (service *ConversationViewService) emailView(message Message, blocks []Block, hasQuoted bool, allowedSenders []string) MessageEmailView {
+func (service *ConversationViewService) emailView(message Message, blocks []Block, hasQuoted bool, context ConversationViewContext) MessageEmailView {
 	summary := service.summaryOf(message)
 	sender := service.senderAddress(summary.From)
-	allowed := slices.Contains(service.lowercased(allowedSenders), sender)
+	allowed := slices.Contains(service.lowercased(context.AllowedSenders), sender)
 	blocked := service.blockedCount(len(service.withoutEmpty(service.remoteUrls(blocks))), allowed)
-	check := service.senderCheck(message, summary)
+	check := service.senderCheck(message, summary, context)
 	card := MessageEmailView{
 		IsEmail:          true,
 		Subject:          summary.Subject,
@@ -318,8 +318,19 @@ func (service *ConversationViewService) blockedCount(count int, allowed bool) in
 	return count
 }
 
-func (service *ConversationViewService) senderCheck(message Message, summary MessageEmailSummary) string {
+func (service *ConversationViewService) senderCheck(message Message, summary MessageEmailSummary, context ConversationViewContext) string {
+	if service.neverArrived(message, summary, context.MyAddress) {
+		return ""
+	}
 	return cmp.Or(service.handoffWhen(summary), service.verifiedWhen(summary), service.warningCheck())
+}
+
+func (service *ConversationViewService) neverArrived(message Message, summary MessageEmailSummary, myAddress string) bool {
+	return service.allTrue(
+		strings.EqualFold(message.Author.Address, myAddress),
+		summary.AuthResults == MessageAuthResults{},
+		!summary.Suspicious,
+	)
 }
 
 func (service *ConversationViewService) warningCheck() string {
