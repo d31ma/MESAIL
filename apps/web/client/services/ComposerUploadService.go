@@ -39,7 +39,7 @@ func (uploads *ComposerUploadService) Send(place string, fileName string) {
 }
 
 func (uploads *ComposerUploadService) Finish(place string, finished UploadFinished) {
-	uploads.finishBytes(place, uploads.OfFile(finished.Id), int(finished.Status))
+	uploads.finishBytes(uploads.ofFileIn(place, finished.Id), int(finished.Status))
 }
 
 func (uploads *ComposerUploadService) Discard(place string, fileName string) {
@@ -48,11 +48,7 @@ func (uploads *ComposerUploadService) Discard(place string, fileName string) {
 }
 
 func (uploads *ComposerUploadService) In(place string) []UploadItem {
-	items := []UploadItem{}
-	for _, item := range uploads.ofPlace(place) {
-		items = append(items, uploads.described(item))
-	}
-	return items
+	return uploads.describedEach(uploads.ofPlace(place))
 }
 
 func (uploads *ComposerUploadService) Blocker(place string, body string) string {
@@ -107,11 +103,11 @@ func (uploads *ComposerUploadService) itemOf(picked UploadPicked) UploadItem {
 func (uploads *ComposerUploadService) limitProblem(place string, size int64) string {
 	switch {
 	case uploads.accepted(place) >= uploads.mostFiles():
-		return "tooManyFiles"
+		return uploads.tooManyFilesProblem()
 	case size > uploads.fileLimit():
-		return "fileTooLarge"
+		return uploads.fileTooLargeProblem()
 	case uploads.usedBytes(place)+size > uploads.messageLimit():
-		return "messageTooLarge"
+		return uploads.messageTooLargeProblem()
 	}
 	return ""
 }
@@ -205,7 +201,7 @@ func (uploads *ComposerUploadService) refusalOf(failure error) string {
 }
 
 func (uploads *ComposerUploadService) refusals() map[int]string {
-	return map[int]string{400: "notAccepted", 413: "serverTooLarge"}
+	return map[int]string{400: uploads.notAcceptedProblem(), 413: uploads.serverTooLargeProblem()}
 }
 
 func (uploads *ComposerUploadService) pathOf(signedLink string) string {
@@ -258,6 +254,17 @@ func (uploads *ComposerUploadService) ofPlace(place string) []UploadItem {
 func (uploads *ComposerUploadService) indexOfFile(fileId string) int {
 	return slices.IndexFunc(uploads.Items, func(item UploadItem) bool {
 		return item.FileId == fileId
+	})
+}
+
+func (uploads *ComposerUploadService) ofFileIn(place string, fileId string) UploadItem {
+	return uploads.itemAt(uploads.indexOfFileIn(place, fileId))
+}
+
+func (uploads *ComposerUploadService) indexOfFileIn(place string, fileId string) int {
+	wanted := [2]string{place, fileId}
+	return slices.IndexFunc(uploads.Items, func(item UploadItem) bool {
+		return [2]string{item.Place, item.FileId} == wanted
 	})
 }
 
@@ -391,9 +398,9 @@ func (uploads *ComposerUploadService) failWhen(failed bool, attachmentId string)
 	}
 }
 
-func (uploads *ComposerUploadService) finishBytes(place string, item UploadItem, status int) {
+func (uploads *ComposerUploadService) finishBytes(item UploadItem, status int) {
 	switch {
-	case item.FileId == "" || item.Place != place:
+	case item.FileId == "":
 		return
 	case status != uploads.storedStatus():
 		uploads.Fail(item.AttachmentId)
@@ -441,6 +448,14 @@ func (uploads *ComposerUploadService) threadPlace() string {
 	return "thread"
 }
 
+func (uploads *ComposerUploadService) describedEach(items []UploadItem) []UploadItem {
+	described := []UploadItem{}
+	for _, item := range items {
+		described = append(described, uploads.described(item))
+	}
+	return described
+}
+
 func (uploads *ComposerUploadService) described(item UploadItem) UploadItem {
 	item.ProblemText = uploads.sentence(item.FileName, cmp.Or(uploads.endings(item)[item.Problem], uploads.failedEndings()[item.State]))
 	return item
@@ -455,12 +470,12 @@ func (uploads *ComposerUploadService) sentence(fileName string, ending string) s
 
 func (uploads *ComposerUploadService) endings(item UploadItem) map[string]string {
 	return map[string]string{
-		"fileTooLarge":    " is " + item.SizeText + ". Files can be up to 25 MB.",
-		"tooManyFiles":    " does not fit: a message can carry at most 10 files.",
-		"serverTooLarge":  " is larger than this server accepts.",
-		"notAccepted":     " was not accepted. Check its name and type.",
-		uploads.blocked(): " was refused: its content does not match its type.",
-		"messageTooLarge": " does not fit: a message can carry up to 50 MB.",
+		uploads.fileTooLargeProblem():    " is " + item.SizeText + ". Files can be up to 25 MB.",
+		uploads.tooManyFilesProblem():    " does not fit: a message can carry at most 10 files.",
+		uploads.serverTooLargeProblem():  " is larger than this server accepts.",
+		uploads.notAcceptedProblem():     " was not accepted. Check its name and type.",
+		uploads.blocked():                " was refused: its content does not match its type.",
+		uploads.messageTooLargeProblem(): " does not fit: a message can carry up to 50 MB.",
 	}
 }
 
@@ -487,4 +502,24 @@ func (uploads *ComposerUploadService) needsWorking(place string) string {
 		return ""
 	}
 	return "fixAttachments"
+}
+
+func (uploads *ComposerUploadService) fileTooLargeProblem() string {
+	return "fileTooLarge"
+}
+
+func (uploads *ComposerUploadService) messageTooLargeProblem() string {
+	return "messageTooLarge"
+}
+
+func (uploads *ComposerUploadService) notAcceptedProblem() string {
+	return "notAccepted"
+}
+
+func (uploads *ComposerUploadService) serverTooLargeProblem() string {
+	return "serverTooLarge"
+}
+
+func (uploads *ComposerUploadService) tooManyFilesProblem() string {
+	return "tooManyFiles"
 }

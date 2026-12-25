@@ -329,6 +329,10 @@ func (service *ConversationViewService) senderCheck(message Message, summary Mes
 	if service.neverArrived(message, summary, context.MyAddress) {
 		return ""
 	}
+	return service.arrivedCheck(summary)
+}
+
+func (service *ConversationViewService) arrivedCheck(summary MessageEmailSummary) string {
 	return cmp.Or(service.handoffWhen(summary), service.verifiedWhen(summary), service.warningCheck())
 }
 
