@@ -66,8 +66,13 @@ prepare_app() {
 }
 
 yon_profiles() {
-  if [ -n "${REALTIME_CALLS_KEY:-}" ]; then echo container,runtime,secrets,calls; return; fi
-  echo container,runtime,secrets
+  if [ -z "${REALTIME_CALLS_KEY:-}" ]; then echo container,runtime,secrets; return; fi
+  echo "container,runtime,secrets,$(call_profiles)"
+}
+
+call_profiles() {
+  if [ -n "${REALTIME_CALLS_PREVIOUS:-}" ]; then echo calls,rotation; return; fi
+  echo calls
 }
 
 start_yon() {

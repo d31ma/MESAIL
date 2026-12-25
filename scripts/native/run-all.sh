@@ -182,8 +182,13 @@ base_profiles() {
   echo native
 }
 
+call_profiles() {
+  if has_secret "$1" REALTIME_CALLS_PREVIOUS; then echo calls,rotation; return; fi
+  echo calls
+}
+
 profile_list() {
-  if has_secret "$1" REALTIME_CALLS_KEY; then echo "$(base_profiles "$1"),calls"; return; fi
+  if has_secret "$1" REALTIME_CALLS_KEY; then echo "$(base_profiles "$1"),$(call_profiles "$1")"; return; fi
   base_profiles "$1"
 }
 

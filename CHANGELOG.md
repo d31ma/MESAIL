@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A call key can be rotated** (MESAIL-80). `REALTIME_CALLS_PREVIOUS` now fills `realtime.calls.previous` (profile `rotation`), so tokens signed with the key before stay accepted.
 - **The test runners start and reach the calls server** (MESAIL-92). The native run makes a test call key, starts `calls` and sets `MESAIL_CALLS_URL`; `scripts/k3s/test.sh` forwards Service `mesail-calls` port 8120 and sets it.
 - **The web runtime's inline scripts run under the router's policy** (MESAIL-88). `mesail-router csp-hashes <folder>` lists the hash of every inline script of the built pages; the image build and both runners call it, and the router adds those hashes to `script-src`. No `'unsafe-inline'`.
 - **The records say what runs on the K3s develop cluster** (MSL-K3S61, MESAIL-70). ADR 0014 section 9 lists the apps, what each needs, what is proven and what is not. `deploy/k3s/README.md` gives the commands to repeat it, and `docs/mesail/SLICES.md` has the K43 status. No code changes.

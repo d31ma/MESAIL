@@ -41,7 +41,7 @@ make_stored() {
 start_realtime() {
   rm -rf "$folder/run"
   sed "s#/usr/local/lib/mesail#$folder/lib#g" "$(repository)/deploy/lambda/realtime-start.sh" > "$folder/start.sh"
-  env -u MESAIL_KEYCLOAK_URL -u MESAIL_SERVICE_BASE -u REALTIME_CALLS_KEY "$@" PATH="$folder/bin:$PATH" \
+  env -u MESAIL_KEYCLOAK_URL -u MESAIL_SERVICE_BASE -u REALTIME_CALLS_KEY -u REALTIME_CALLS_PREVIOUS "$@" PATH="$folder/bin:$PATH" \
     MESAIL_REALTIME_GATEWAY_SECRET=test-value MESAIL_REALTIME_LISTEN=127.0.0.1:1 \
     MESAIL_STORED_APP="$folder/stored/app" MESAIL_STORED_CACHE="$folder/stored/cache" \
     MESAIL_SOURCE_SETTINGS="$folder/stored/source.json" \
@@ -106,6 +106,16 @@ check_call_key_start() {
   echo "ok   a set call key adds the calls profile, an empty one does not"
 }
 
+check_rotation_start() {
+  start_realtime REALTIME_CALLS_KEY=test-call-value REALTIME_CALLS_PREVIOUS=test-old-value
+  [ "$(pair_profiles)" = container,runtime,secrets,calls,rotation ] || fail "rotation: profiles are $(pair_profiles)"
+  if grep -r -q -F test-old-value "$folder/output" "$folder/pair-arguments" "$folder/run"; then fail "rotation: the value was written or printed"; fi
+  start_realtime REALTIME_CALLS_PREVIOUS=test-old-value
+  [ "$(pair_profiles)" = container,runtime,secrets ] || fail "previous key alone: profiles are $(pair_profiles)"
+  [ "$(jq -c . "$(repository)/apps/realtime/server/application.rotation.json")" = '{"realtime":{"calls":{"previous":"${REALTIME_CALLS_PREVIOUS}"}}}' ] || fail "rotation: the profile"
+  echo "ok   the key that signed before is read during a rotation"
+}
+
 check_image() {
   for part in MESAIL_APP_ROOT=/tmp/mesail-app MESAIL_STORED_APP=/opt/mesail/app MESAIL_STORED_CACHE=/opt/mesail/cache \
     MESAIL_SOURCE_SETTINGS=/opt/mesail/application.source.json /usr/local/lib/mesail/write-container-profile.sh; do
@@ -123,6 +133,7 @@ main() {
   check_cluster_start
   check_one_address
   check_call_key_start
+  check_rotation_start
   check_image
 }
 

@@ -43,6 +43,8 @@ calls_test_profiles() {
   calls_test_expect "without a key there is no calls profile" native "$(profile_list realtime)"
   echo REALTIME_CALLS_KEY=made-up > "$(secrets_file realtime)"
   calls_test_expect "a call key adds the calls profile" native,calls "$(profile_list realtime)"
+  echo REALTIME_CALLS_PREVIOUS=made-up >> "$(secrets_file realtime)"
+  calls_test_expect "a previous key adds the rotation profile" native,calls,rotation "$(profile_list realtime)"
 }
 
 calls_test_main() {
