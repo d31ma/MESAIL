@@ -327,3 +327,11 @@ func (test *SidebarServiceTest) TestAChosenNotificationWithoutAConversationChang
 	Assert.Equals("", sidebar.CurrentId)
 	Assert.Equals("", sidebar.shell.Pane)
 }
+
+func (test *SidebarServiceTest) TestAChosenSearchHitOpensItsConversation() {
+	sidebar := test.loaded()
+	sidebar.shell.Page = "search"
+	sidebar.HitChosen(SearchHitOpenRequested{ConversationId: "cnv_carol", MessageId: "m-1"})
+	Assert.Equals("cnv_carol", sidebar.CurrentId)
+	Assert.Equals("", sidebar.shell.Page)
+}

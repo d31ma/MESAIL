@@ -533,3 +533,7 @@ func (test *ConversationViewServiceTest) TestAnEmailUnderMyAddressThatFailedTheC
 	email := test.one(test.sentByMe(MessageAuthResults{SenderPolicy: "fail", SignatureCheck: "none", DomainPolicy: "fail"})).Email
 	Assert.Equals("warning", email.SenderCheck)
 }
+
+func (test *ConversationViewServiceTest) TestAMessageHasAFocusName() {
+	Assert.Equals("message-m1", (&ConversationViewService{}).FocusName("m1"))
+}

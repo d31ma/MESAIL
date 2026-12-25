@@ -50,7 +50,7 @@
               <div class="new-divider" role="separator" aria-label="New messages"><span class="new-label" aria-hidden="true">New</span></div>
             </logic>
 
-            <article class="message position-relative gc-3 w-min-w-0 rounded-md" :aria-label="message.timeLabel" :data-grouped="message.grouped" :data-mention="message.mentionsMe" :data-deleted="message.deleted" :data-editing="message.editing" :data-actions-open="conversation.actionsForId == message.messageId">
+            <article class="message position-relative gc-3 w-min-w-0 rounded-md" :aria-label="message.timeLabel" tabindex="-1" :data-focus="message.focusName" :data-grouped="message.grouped" :data-mention="message.mentionsMe" :data-deleted="message.deleted" :data-editing="message.editing" :data-actions-open="conversation.actionsForId == message.messageId">
               <div class="d-flex justify-center">
                 <logic :if="!message.grouped">
                   <w-avatar class="message-avatar" size="small" :initials="message.authorInitials" :data-outside="message.outside" aria-hidden="true"></w-avatar>

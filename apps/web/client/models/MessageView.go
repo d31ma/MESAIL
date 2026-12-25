@@ -33,4 +33,5 @@ type MessageView struct {
 	ActionsLabel    string            `json:"actionsLabel"`
 	ActionsId       string            `json:"actionsId"`
 	TimeLabel       string            `json:"timeLabel"`
+	FocusName       string            `json:"focusName"`
 }

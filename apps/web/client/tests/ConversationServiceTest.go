@@ -14,6 +14,7 @@ func (test *ConversationServiceTest) build() *ConversationService {
 			deliveries:  &ConversationDeliveryService{},
 		},
 		shellAnnounce: &ShellAnnounceService{},
+		focus:         Focus{},
 	}
 	service.Start()
 	return service
@@ -397,4 +398,36 @@ func (test *ConversationServiceTest) TestSentInTheOpenConversationReloadsIt() {
 	service.Sent(SendCompleted{ConversationId: "cnv_general", MessageId: "m-3"})
 	Assert.Equals("ready", service.State)
 	Assert.Equals(3, len(service.Messages))
+}
+
+func (test *ConversationServiceTest) sought(messageId string) *ConversationService {
+	BrowserFakes{}.Answer("focus", "move", nil)
+	service := test.build()
+	service.HitChosen(SearchHitOpenRequested{ConversationId: "cnv_general", MessageId: messageId})
+	service.Opened(ConversationOpened{DomainId: "example.com", ConversationId: "cnv_general", Title: "general", Section: "channels"})
+	return service
+}
+
+func (test *ConversationServiceTest) TestASearchHitMovesToItsMessage() {
+	service := test.sought("m-1")
+	Assert.Equals("m-1", service.FocusedId)
+	Assert.Equals("message-m-1", service.Messages[0].FocusName)
+}
+
+func (test *ConversationServiceTest) TestASearchHitLoadsOlderMessagesUntilItFindsItsOwn() {
+	service := test.sought("m-0")
+	Assert.Equals("m-0", service.FocusedId)
+	Assert.Equals(4, len(service.Messages))
+}
+
+func (test *ConversationServiceTest) TestASearchHitThatIsNotThereMovesNowhere() {
+	Assert.Equals("", test.sought("m-404").FocusedId)
+}
+
+func (test *ConversationServiceTest) TestAChosenNotificationMovesToItsMessage() {
+	BrowserFakes{}.Answer("focus", "move", nil)
+	service := test.build()
+	service.NotificationChosen(NotificationOpenRequested{ConversationId: "cnv_general", MessageId: "m-2"})
+	service.Opened(ConversationOpened{DomainId: "example.com", ConversationId: "cnv_general", Title: "general", Section: "channels"})
+	Assert.Equals("m-2", service.FocusedId)
 }

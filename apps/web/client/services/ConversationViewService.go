@@ -25,6 +25,10 @@ func (service *ConversationViewService) Views(messages []Message, context Conver
 	return views
 }
 
+func (service *ConversationViewService) FocusName(messageId string) string {
+	return "message-" + messageId
+}
+
 func (service *ConversationViewService) oldestFirst(messages []Message) []Message {
 	ordered := slices.Clone(messages)
 	slices.Reverse(ordered)
@@ -157,6 +161,7 @@ func (service *ConversationViewService) addActions(view *MessageView, message Me
 	view.CanDelete = service.allTrue(view.Mine, !view.Deleted)
 	view.ActionsLabel = "Actions for the message from " + view.AuthorName + " at " + view.Time
 	view.ActionsId = "actions-" + view.MessageId
+	view.FocusName = service.FocusName(view.MessageId)
 	view.TimeLabel = view.AuthorName + service.listSeparator() + view.Time
 }
 

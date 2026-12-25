@@ -79,6 +79,12 @@ func (sidebar *SidebarService) NotificationChosen(requested NotificationOpenRequ
 	sidebar.announceRefresh()
 }
 
+// @OnEvent
+// @InBackground
+func (sidebar *SidebarService) HitChosen(requested SearchHitOpenRequested) {
+	sidebar.NotificationChosen(NotificationOpenRequested(requested))
+}
+
 func (sidebar *SidebarService) isNotListed(conversationId string) bool {
 	return sidebar.rowOf(conversationId).ConversationId != conversationId
 }

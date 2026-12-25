@@ -29,6 +29,8 @@ type ConversationService struct {
 	PickerForId     string
 	ReactionChoices []MessageReaction
 	ActionsForId    string
+	FocusedId       string
+	wanted          SearchHitOpenRequested
 	// @LocalState
 	AllowedSenders map[string][]string
 	ShowQuoted     []string
@@ -43,7 +45,9 @@ type ConversationService struct {
 	// @Needs
 	shellAnnounce *ShellAnnounceService
 	// @Needs
-	clock                     Clock
+	clock Clock
+	// @Needs
+	focus                     Focus
 	applicationEventPublisher ApplicationEventPublisher
 }
 
@@ -84,6 +88,16 @@ func (service *ConversationService) Sent(completed SendCompleted) {
 func (service *ConversationService) Live(event RealtimeEvent) {
 	service.refreshWhenRelevant(event)
 	service.announceRefresh()
+}
+
+// @OnEvent
+func (service *ConversationService) HitChosen(requested SearchHitOpenRequested) {
+	service.wanted = requested
+}
+
+// @OnEvent
+func (service *ConversationService) NotificationChosen(requested NotificationOpenRequested) {
+	service.wanted = SearchHitOpenRequested(requested)
 }
 
 func (service *ConversationService) Retry() {
@@ -262,6 +276,7 @@ func (service *ConversationService) show(page MessagePage, failure error) {
 	service.State = cmp.Or(service.errorWhen(failure), service.emptyWhen(len(service.raw)), service.stateReady())
 	service.rebuild()
 	service.readyWhenLoaded(failure)
+	service.moveWhenWanted()
 }
 
 func (service *ConversationService) stateReady() string {
@@ -458,6 +473,7 @@ func (service *ConversationService) reset() {
 	service.OriginalUrl = ""
 	service.DownloadId = ""
 	service.DownloadUrl = ""
+	service.FocusedId = ""
 	service.ShowQuoted = []string{}
 	service.raw = []Message{}
 	service.unreadCount = 0
@@ -506,4 +522,46 @@ func (service *ConversationService) liveTypes() []string {
 
 func (service *ConversationService) announceRefresh() {
 	service.applicationEventPublisher.PublishEvent(ConversationRefreshed{Source: "conversation"}, true)
+}
+
+func (service *ConversationService) moveWhenWanted() {
+	if service.wanted.ConversationId != service.ConversationId {
+		return
+	}
+	service.moveTo(service.wanted.MessageId)
+	service.wanted = SearchHitOpenRequested{}
+}
+
+func (service *ConversationService) moveTo(messageId string) {
+	service.loadUntil(messageId)
+	service.focusWhenShown(messageId)
+}
+
+func (service *ConversationService) loadUntil(messageId string) {
+	for range service.mostPagesSought() {
+		service.olderWhenMissing(messageId)
+	}
+}
+
+func (service *ConversationService) olderWhenMissing(messageId string) {
+	if service.holds(messageId) || !service.HasOlder {
+		return
+	}
+	service.LoadOlder()
+}
+
+func (service *ConversationService) focusWhenShown(messageId string) {
+	if !service.holds(messageId) {
+		return
+	}
+	service.FocusedId = messageId
+	_ = service.focus.Move(service.views.FocusName(messageId))
+}
+
+func (service *ConversationService) holds(messageId string) bool {
+	return service.messageList.Find(service.raw, messageId).MessageId != ""
+}
+
+func (service *ConversationService) mostPagesSought() int {
+	return 10
 }
