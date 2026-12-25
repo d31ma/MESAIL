@@ -45,6 +45,7 @@ services:
       MESAIL_REALTIME_GATEWAY_SECRET: ${MESAIL_REALTIME_GATEWAY_SECRET:?run scripts/floci/run-all.sh}
       MESAIL_REALTIME_ORIGINS: ${MESAIL_PUBLIC_URL:-http://127.0.0.1:18080}
       SERVICE_CLIENT_SECRET: ${MESAIL_SERVICE_CLIENT_SECRET:?run scripts/floci/run-all.sh}
+      REALTIME_CALLS_KEY: ${MESAIL_REALTIME_CALLS_KEY:?run scripts/floci/run-all.sh}
     volumes:
       - realtime-data:/data
     networks: [backend]

@@ -47,6 +47,11 @@ calls_test_profiles() {
   calls_test_expect "a previous key adds the rotation profile" native,calls,rotation "$(profile_list realtime)"
 }
 
+calls_test_floci() {
+  calls_test_expect "the Floci realtime container gets the test call key" 1 \
+    "$(sed -n '/^  realtime:$/,/^  router:$/p' "$(mesail_root)/docker-compose.yml" | grep -c -F 'REALTIME_CALLS_KEY: ${MESAIL_REALTIME_CALLS_KEY:?')"
+}
+
 calls_test_main() {
   calls_test_load_runner
   CALLS_TEST_WORK="$(mktemp -d "${TMPDIR:-/tmp}/mesail-calls-test.XXXXXX")"
@@ -54,6 +59,7 @@ calls_test_main() {
   export TMPDIR="$CALLS_TEST_WORK"
   calls_test_secrets
   calls_test_profiles
+  calls_test_floci
 }
 
 calls_test_main
