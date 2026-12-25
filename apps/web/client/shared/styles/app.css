@@ -719,3 +719,12 @@ html[w-theme="high-contrast"] {
     width: calc(var(--spacing, 0.25rem) * 12);
   }
 }
+
+.composer-attach-problem.own-line {
+  order: 1;
+}
+
+.composer-attach[data-state="refused"] .composer-attach-name {
+  flex: 1 1 4rem;
+  min-width: 0;
+}
