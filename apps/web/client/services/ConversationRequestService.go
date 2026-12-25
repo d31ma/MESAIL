@@ -130,3 +130,7 @@ func (service *ConversationRequestService) skipRead(conversationId string, messa
 func (service *ConversationRequestService) pageSize() int {
 	return 50
 }
+
+func (service *ConversationRequestService) DownloadFailedText() string {
+	return "We could not get the file. Try again."
+}

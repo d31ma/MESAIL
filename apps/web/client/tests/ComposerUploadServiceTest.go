@@ -35,14 +35,14 @@ func (test *ComposerUploadServiceTest) TestPickRefusesAFileOverTheMessageLimit()
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "b.pdf", Size: test.megabytes(20)})
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "c.pdf", Size: test.megabytes(20)})
 	Assert.Equals("messageTooLarge", uploads.Items[2].Problem)
-	Assert.Equals("40.0 MB of 50.0 MB used", uploads.UsedText())
+	Assert.Equals("40.0 MB of 50.0 MB used", uploads.UsedText(""))
 }
 
 func (test *ComposerUploadServiceTest) TestPickMarksAFailedCreate() {
 	uploads := test.uploads()
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "broken.pdf", Size: 10})
 	Assert.Equals("failed", uploads.Items[0].State)
-	Assert.Equals(1, uploads.CountInState("failed"))
+	Assert.Equals(1, uploads.CountInState("", "failed"))
 }
 
 func (test *ComposerUploadServiceTest) TestCompleteMakesTheFileReady() {
@@ -50,20 +50,20 @@ func (test *ComposerUploadServiceTest) TestCompleteMakesTheFileReady() {
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "plan.pdf", Size: 10})
 	uploads.Complete("att-plan.pdf")
 	Assert.Equals("ready", uploads.Items[0].State)
-	Assert.Equals([]string{"att-plan.pdf"}, uploads.AttachmentIds())
+	Assert.Equals([]string{"att-plan.pdf"}, uploads.AttachmentIds(""))
 }
 
 func (test *ComposerUploadServiceTest) TestAttachmentIdsLeaveOutUnfinishedFiles() {
 	uploads := test.uploads()
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "plan.pdf", Size: 10})
-	Assert.Equals(0, len(uploads.AttachmentIds()))
+	Assert.Equals(0, len(uploads.AttachmentIds("")))
 }
 
 func (test *ComposerUploadServiceTest) TestRetryCreatesTheUploadAgain() {
 	uploads := test.uploads()
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "plan.pdf", Size: 10})
 	uploads.Items[0].State = "failed"
-	uploads.Retry("plan.pdf")
+	uploads.Retry("", "plan.pdf")
 	Assert.Equals(1, len(uploads.Items))
 	Assert.Equals("uploading", uploads.Items[0].State)
 }
@@ -71,15 +71,15 @@ func (test *ComposerUploadServiceTest) TestRetryCreatesTheUploadAgain() {
 func (test *ComposerUploadServiceTest) TestRemoveDropsTheFile() {
 	uploads := test.uploads()
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "plan.pdf", Size: 10})
-	uploads.Remove("plan.pdf")
+	uploads.Remove("", "plan.pdf")
 	Assert.Equals(0, len(uploads.Items))
 }
 
 func (test *ComposerUploadServiceTest) TestClearDropsEveryFile() {
 	uploads := test.uploads()
 	uploads.Pick(UploadPicked{FileId: "f1", FileName: "plan.pdf", Size: 10})
-	uploads.Clear()
-	Assert.Equals("0.0 MB of 50.0 MB used", uploads.UsedText())
+	uploads.Clear("")
+	Assert.Equals("0.0 MB of 50.0 MB used", uploads.UsedText(""))
 }
 
 func (test *ComposerUploadServiceTest) picked(fileName string) *ComposerUploadService {
@@ -129,7 +129,7 @@ func (test *ComposerUploadServiceTest) TestCompleteRefusesABlockedFile() {
 	uploads.Complete("att-page.html")
 	Assert.Equals("refused", uploads.Items[0].State)
 	Assert.Equals("blocked", uploads.Items[0].Problem)
-	Assert.Equals(0, len(uploads.AttachmentIds()))
+	Assert.Equals(0, len(uploads.AttachmentIds("")))
 }
 
 func (test *ComposerUploadServiceTest) TestFailMarksTheFile() {
@@ -146,4 +146,51 @@ func (test *ComposerUploadServiceTest) TestAnUnfinishedUploadIsFoundByItsFile() 
 
 func (test *ComposerUploadServiceTest) TestASmallFileShowsItsSizeInKilobytes() {
 	Assert.Equals("1 KB", test.picked("plan.pdf").Items[0].SizeText)
+}
+
+func (test *ComposerUploadServiceTest) TestEachPlaceHasItsOwnListAndLimits() {
+	uploads := test.pickedEach([]string{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j"})
+	uploads.Pick(UploadPicked{FileId: "r1", FileName: "reply.pdf", Size: 10, Place: "thread"})
+	Assert.Equals(1, len(uploads.In("thread")))
+	Assert.Equals("", uploads.In("thread")[0].Problem)
+	Assert.Equals(10, len(uploads.In("")))
+}
+
+func (test *ComposerUploadServiceTest) TestARefusedFileSaysWhy() {
+	uploads := test.uploads()
+	uploads.Pick(UploadPicked{FileId: "f1", FileName: "video.mov", Size: test.megabytes(26)})
+	Assert.Equals("video.mov is 26.0 MB. Files can be up to 25 MB.", uploads.In("")[0].ProblemText)
+}
+
+func (test *ComposerUploadServiceTest) TestAFailedFileSaysWhy() {
+	Assert.Equals("broken.pdf did not finish uploading.", test.picked("broken.pdf").In("")[0].ProblemText)
+}
+
+func (test *ComposerUploadServiceTest) TestAFileChosenForAPlaceIsTakenThere() {
+	BrowserFakes{}.Answer("files", "pick", nil)
+	uploads := test.uploads()
+	uploads.Choose("thread")
+	uploads.Take("thread", FilePicked{Id: "f1", Name: "plan.pdf", Media: "application/pdf", Size: 10, Sha256: "abc"})
+	Assert.Equals(1, len(uploads.In("thread")))
+}
+
+func (test *ComposerUploadServiceTest) TestAFileTheStoreRefusedIsFailed() {
+	uploads := test.picked("plan.pdf")
+	uploads.Finish("", UploadFinished{Id: "f-plan.pdf", Status: 500})
+	Assert.Equals(1, uploads.CountInState("", "failed"))
+}
+
+func (test *ComposerUploadServiceTest) TestADiscardedFileLeavesItsPlace() {
+	BrowserFakes{}.Answer("files", "release", nil)
+	uploads := test.picked("plan.pdf")
+	uploads.Discard("", "plan.pdf")
+	Assert.Equals(0, len(uploads.In("")))
+}
+
+func (test *ComposerUploadServiceTest) TestAnEmptyMessageCannotBeSent() {
+	Assert.Equals("emptyMessage", test.uploads().Blocker("", " "))
+}
+
+func (test *ComposerUploadServiceTest) TestAFailedDownloadSaysWhatToDo() {
+	Assert.Equals("We could not get the file. Try again.", (&ConversationRequestService{}).DownloadFailedText())
 }

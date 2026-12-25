@@ -21,7 +21,7 @@ func (test *ThreadServiceTest) rows() *ThreadRowService {
 func (test *ThreadServiceTest) threadWith(remote *ThreadRemoteService) *ThreadService {
 	shell := &ShellService{accounts: &SessionAccountService{}}
 	shell.Start()
-	return &ThreadService{shell: shell, announce: &ShellAnnounceService{}, remote: remote, rows: test.rows()}
+	return &ThreadService{shell: shell, announce: &ShellAnnounceService{}, remote: remote, rows: test.rows(), uploads: ComposerTestSetup{}.Uploads(test.behaviors), problems: &ComposerProblemService{}, requests: test.requests()}
 }
 
 func (test *ThreadServiceTest) thread() *ThreadService {
@@ -264,4 +264,72 @@ func (test *ThreadServiceTest) TestSendAfterTheSessionEndedShowsTheSessionMessag
 	Assert.Equals("session", thread.SendStatus)
 	Assert.Equals("offline", thread.FailedDraft)
 	Assert.Equals("Reply not sent", thread.announce.Message)
+}
+
+func (test *ThreadServiceTest) attached(fileName string) *ThreadService {
+	thread := test.opened("root-1")
+	BrowserFakes{}.Answer("files", "pick", nil)
+	BrowserFakes{}.Answer("files", "upload", "upload-1")
+	BrowserFakes{}.Answer("files", "release", nil)
+	thread.Attach()
+	thread.FileChosen(FilePicked{Id: "f1", Name: fileName, Size: 10})
+	return thread
+}
+
+func (test *ThreadServiceTest) TestAPickedFileIsListedInTheThreadOnly() {
+	thread := test.attached("plan.pdf")
+	Assert.Equals("plan.pdf", thread.Uploads[0].FileName)
+	Assert.Equals(0, len(thread.uploads.In("")))
+}
+
+func (test *ThreadServiceTest) TestAPickForTheComposerDoesNotReachTheThread() {
+	thread := test.opened("root-1")
+	thread.FileChosen(FilePicked{Id: "f1", Name: "plan.pdf", Size: 10})
+	Assert.Equals(0, len(thread.Uploads))
+}
+
+func (test *ThreadServiceTest) TestAReplyWaitsForItsFiles() {
+	thread := test.attached("plan.pdf")
+	thread.ReplyWith("Here it is", false)
+	Assert.Equals("Wait until every file finishes uploading, then send again.", thread.ProblemText)
+	Assert.Equals(2, len(thread.Replies))
+}
+
+func (test *ThreadServiceTest) TestAReplyCarriesAReadyFileWithoutText() {
+	thread := test.attached("plan.pdf")
+	thread.Uploaded(UploadFinished{Id: "f1", Status: 200})
+	thread.ReplyWith("", false)
+	Assert.Equals("att-plan.pdf", thread.Replies[2].Attachments[0].AttachmentId)
+	Assert.Equals(0, len(thread.Uploads))
+}
+
+func (test *ThreadServiceTest) TestARemovedFileLeavesTheThread() {
+	thread := test.attached("plan.pdf")
+	thread.RemoveUpload("plan.pdf")
+	Assert.Equals(0, len(thread.Uploads))
+}
+
+func (test *ThreadServiceTest) TestAnotherThreadStartsWithoutFiles() {
+	thread := test.attached("plan.pdf")
+	thread.OpenMessage("conv-1", "root-2")
+	Assert.Equals(0, len(thread.Uploads))
+}
+
+func (test *ThreadServiceTest) TestTheTypedReplyIsKept() {
+	thread := test.opened("root-1")
+	thread.KeepDraft("half a reply")
+	Assert.Equals("half a reply", thread.FailedDraft)
+}
+
+func (test *ThreadServiceTest) requests() *ConversationRequestService {
+	requests := (&ConversationServiceTest{behaviors: test.behaviors}).requests()
+	BrowserFakes{}.Answer("clock", "now", 1000)
+	return requests
+}
+
+func (test *ThreadServiceTest) TestAFileOfAReplyCanBeDownloaded() {
+	thread := test.opened("root-1")
+	thread.Download("a1")
+	Assert.Equals("a1", thread.DownloadId)
+	Assert.Equals("http://127.0.0.1/blobs/a1", thread.DownloadUrl)
 }

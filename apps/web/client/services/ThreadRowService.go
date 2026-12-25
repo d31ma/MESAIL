@@ -11,24 +11,27 @@ type ThreadRowService struct {
 	times *ConversationTimeService
 	// @Needs
 	reactions *ConversationReactionService
+	// @Needs
+	attachments *ConversationAttachmentService
 }
 
 func (rows *ThreadRowService) Row(message Message) ThreadRow {
 	name := rows.nameOf(message.Author)
 	clock := rows.times.Time(message.CreatedAt, rows.zone())
 	return ThreadRow{
-		MessageId:  message.MessageId,
-		Initials:   rows.initialsOf(name),
-		AuthorName: name,
-		Time:       clock,
-		DateTime:   message.CreatedAt,
-		Body:       message.Body,
-		Blocks:     message.Blocks,
-		Truncated:  message.Truncated,
-		Edited:     message.EditedAt != "",
-		Deleted:    message.DeletedAt != "",
-		Reactions:  rows.reactions.Reactions(message.Reactions, message.MyReactions),
-		Label:      rows.labelOf(name, clock),
+		MessageId:   message.MessageId,
+		Initials:    rows.initialsOf(name),
+		AuthorName:  name,
+		Time:        clock,
+		DateTime:    message.CreatedAt,
+		Body:        message.Body,
+		Blocks:      message.Blocks,
+		Truncated:   message.Truncated,
+		Edited:      message.EditedAt != "",
+		Deleted:     message.DeletedAt != "",
+		Reactions:   rows.reactions.Reactions(message.Reactions, message.MyReactions),
+		Label:       rows.labelOf(name, clock),
+		Attachments: rows.filesOf(message),
 	}
 }
 
@@ -118,4 +121,11 @@ func (rows *ThreadRowService) separator() string {
 func (rows *ThreadRowService) zone() string {
 	zone, _ := rows.clock.TimeZone()
 	return zone
+}
+
+func (rows *ThreadRowService) filesOf(message Message) []AttachmentCard {
+	if message.DeletedAt != "" {
+		return []AttachmentCard{}
+	}
+	return rows.attachments.Cards(message.Attachments)
 }

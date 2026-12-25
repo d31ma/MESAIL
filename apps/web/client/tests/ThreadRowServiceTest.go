@@ -5,7 +5,7 @@ type ThreadRowServiceTest struct {
 
 func (test *ThreadRowServiceTest) rows() *ThreadRowService {
 	BrowserFakes{}.Answer("clock", "timeZone", "UTC")
-	return &ThreadRowService{times: &ConversationTimeService{}, reactions: &ConversationReactionService{}}
+	return &ThreadRowService{times: &ConversationTimeService{}, reactions: &ConversationReactionService{}, attachments: &ConversationAttachmentService{}}
 }
 
 func (test *ThreadRowServiceTest) message() Message {
@@ -116,4 +116,10 @@ func (test *ThreadRowServiceTest) TestPendingRowShowsMyNameAndText() {
 	Assert.Equals("Ana Ruiz", row.Label)
 	Assert.Equals("Ana Ruiz, sending", row.SendingLabel)
 	Assert.Equals("Ana Ruiz, not sent", row.NotSentLabel)
+}
+
+func (test *ThreadRowServiceTest) TestRowShowsTheFilesOfAMessage() {
+	message := test.message()
+	message.Attachments = []AttachmentRef{{AttachmentId: "att-1", FileName: "plan.pdf", MediaType: "application/pdf", Size: 2048}}
+	Assert.Equals("PDF · 2 KB", test.rows().Row(message).Attachments[0].Details)
 }

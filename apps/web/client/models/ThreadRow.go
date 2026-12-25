@@ -14,4 +14,5 @@ type ThreadRow struct {
 	IsRoot       bool              `json:"isRoot"`
 	SendingLabel string            `json:"sendingLabel"`
 	NotSentLabel string            `json:"notSentLabel"`
+	Attachments  []AttachmentCard  `json:"attachments"`
 }

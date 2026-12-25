@@ -9,28 +9,11 @@
           <logic :if="upload.state == 'uploading'">
             <w-progress-linear class="composer-attach-progress progress-width" indeterminate :aria-label="upload.uploadingLabel"></w-progress-linear>
           </logic>
-          <switch :value="upload.problem">
-            <case :when="'fileTooLarge'">
-              <span class="composer-attach-problem own-line" role="alert">{upload.fileName} is {upload.sizeText}. Files can be up to 25 MB.</span>
-            </case>
-            <case :when="'tooManyFiles'">
-              <span class="composer-attach-problem own-line" role="alert">{upload.fileName} does not fit: a message can carry at most 10 files.</span>
-            </case>
-            <case :when="'serverTooLarge'">
-              <span class="composer-attach-problem own-line" role="alert">{upload.fileName} is larger than this server accepts.</span>
-            </case>
-            <case :when="'notAccepted'">
-              <span class="composer-attach-problem own-line" role="alert">{upload.fileName} was not accepted. Check its name and type.</span>
-            </case>
-            <case :when="'blocked'">
-              <span class="composer-attach-problem own-line" role="alert">{upload.fileName} was refused: its content does not match its type.</span>
-            </case>
-            <case :when="'messageTooLarge'">
-              <span class="composer-attach-problem own-line" role="alert">{upload.fileName} does not fit: a message can carry up to 50 MB.</span>
-            </case>
-          </switch>
+          <logic :if="upload.state == 'refused'">
+            <span class="composer-attach-problem own-line" role="alert">{upload.problemText}</span>
+          </logic>
           <logic :if="upload.state == 'failed'">
-            <span class="composer-attach-problem" role="alert">{upload.fileName} did not finish uploading.</span>
+            <span class="composer-attach-problem" role="alert">{upload.problemText}</span>
             <button type="button" class="composer-attach-action px-2" :aria-label="upload.retryLabel" on:click="composer.retryUpload(upload.fileName)">Retry</button>
           </logic>
           <button type="button" class="composer-attach-remove d-inline-flex align-center justify-center" :aria-label="upload.removeLabel" on:click="composer.removeUpload(upload.fileName)">

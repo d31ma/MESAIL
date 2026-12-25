@@ -12,4 +12,6 @@ type UploadItem struct {
 	UploadingLabel string `json:"uploadingLabel"`
 	RetryLabel     string `json:"retryLabel"`
 	RemoveLabel    string `json:"removeLabel"`
+	Place          string `json:"place"`
+	ProblemText    string `json:"problemText"`
 }

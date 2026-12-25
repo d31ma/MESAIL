@@ -35,9 +35,7 @@ type ComposerService struct {
 	// @Needs
 	problems *ComposerProblemService
 	// @Needs
-	uploads *ComposerUploadService
-	// @Needs
-	files                     Files
+	uploads                   *ComposerUploadService
 	applicationEventPublisher ApplicationEventPublisher
 }
 
@@ -58,15 +56,14 @@ func (composer *ComposerService) Open(target SendTarget) {
 
 // @OnEvent
 func (composer *ComposerService) FileChosen(picked FilePicked) {
-	composer.uploads.Pick(UploadPicked{FileId: picked.Id, FileName: picked.Name, MediaType: picked.Media, Size: int64(picked.Size), Sha256: picked.Sha256})
-	composer.sendBytes(picked.Name)
+	composer.uploads.Take(composer.uploads.composerPlace(), picked)
 	composer.refresh()
 	composer.announceRefresh()
 }
 
 // @OnEvent
 func (composer *ComposerService) Uploaded(finished UploadFinished) {
-	composer.finishBytes(composer.uploads.OfFile(finished.Id), int(finished.Status))
+	composer.uploads.Finish(composer.uploads.composerPlace(), finished)
 	composer.refresh()
 	composer.announceRefresh()
 }
@@ -83,7 +80,7 @@ func (composer *ComposerService) CallFailed(failed BrowserCallFailed) {
 }
 
 func (composer *ComposerService) Attach() {
-	composer.Problem = composer.problemOfChooser(composer.files.Pick("", true))
+	composer.Problem = composer.uploads.Choose(composer.uploads.composerPlace())
 	composer.refresh()
 }
 
@@ -144,83 +141,25 @@ func (composer *ComposerService) CloseChanged() {
 }
 
 func (composer *ComposerService) RetryUpload(fileName string) {
-	composer.uploads.Retry(fileName)
-	composer.sendBytes(fileName)
+	composer.uploads.Retry(composer.uploads.composerPlace(), fileName)
+	composer.uploads.Send(composer.uploads.composerPlace(), fileName)
 	composer.refresh()
 }
 
 func (composer *ComposerService) RemoveUpload(fileName string) {
-	composer.release(composer.uploads.Named(fileName).FileId)
-	composer.uploads.Remove(fileName)
+	composer.uploads.Discard(composer.uploads.composerPlace(), fileName)
 	composer.refresh()
 }
 
-func (composer *ComposerService) sendBytes(fileName string) {
-	item := composer.uploads.Named(fileName)
-	if item.State != composer.uploads.stateUploading() {
-		return
-	}
-	composer.startBytes(item)
-}
-
-func (composer *ComposerService) startBytes(item UploadItem) {
-	_, failure := composer.files.Upload(item.FileId, "PUT", item.UploadPath, "")
-	composer.failWhen(failure != nil, item.AttachmentId)
-}
-
-func (composer *ComposerService) finishBytes(item UploadItem, status int) {
-	switch {
-	case item.FileId == "":
-		return
-	case status != composer.storedStatus():
-		composer.uploads.Fail(item.AttachmentId)
-		return
-	}
-	composer.complete(item)
-}
-
-func (composer *ComposerService) storedStatus() int {
-	return 200
-}
-
-func (composer *ComposerService) complete(item UploadItem) {
-	composer.uploads.Complete(item.AttachmentId)
-	composer.releaseWhenReady(composer.uploads.OfFile(item.FileId))
-}
-
-func (composer *ComposerService) releaseWhenReady(item UploadItem) {
-	if item.State != composer.uploads.stateReady() {
-		return
-	}
-	composer.release(item.FileId)
-}
-
-func (composer *ComposerService) release(fileId string) {
-	_ = composer.files.Release(fileId)
-}
-
-func (composer *ComposerService) failWhen(failed bool, attachmentId string) {
-	if failed {
-		composer.uploads.Fail(attachmentId)
-	}
-}
-
 func (composer *ComposerService) problemOfCall(api string) string {
-	if api != "files" {
+	if api != "files" || composer.uploads.Asked != composer.uploads.composerPlace() {
 		return composer.Problem
 	}
 	return composer.problemAttachFailed()
 }
 
-func (composer *ComposerService) problemOfChooser(failure error) string {
-	if failure != nil {
-		return composer.problemAttachFailed()
-	}
-	return ""
-}
-
 func (composer *ComposerService) problemAttachFailed() string {
-	return "attachFailed"
+	return composer.uploads.attachFailed()
 }
 
 func (composer *ComposerService) announceRefresh() {
@@ -234,8 +173,8 @@ func (composer *ComposerService) refresh() {
 	composer.ShowCc = composer.rowShown(composer.ShowCc, composer.Cc)
 	composer.ShowBlindCopy = composer.rowShown(composer.ShowBlindCopy, composer.BlindCopy)
 	composer.Rows = composer.rows()
-	composer.Uploads = composer.uploads.Items
-	composer.UploadsUsed = composer.uploads.UsedText()
+	composer.Uploads = composer.uploads.In(composer.uploads.composerPlace())
+	composer.UploadsUsed = composer.uploads.UsedText(composer.uploads.composerPlace())
 	composer.Summary = composer.recipients.Summary()
 	composer.SendLabel = composer.recipients.SendLabel()
 	composer.EmailMode = composer.emailMode()
@@ -319,9 +258,7 @@ func (composer *ComposerService) checks() []string {
 		composer.needsValidRecipients(),
 		composer.needsResolvedRecipients(),
 		composer.needsSubject(composer.recipients.EmailMode()),
-		composer.needsContent(),
-		composer.needsFinishedUploads(),
-		composer.needsWorkingUploads(),
+		composer.uploads.Blocker(composer.uploads.composerPlace(), composer.Body),
 	}
 }
 
@@ -368,27 +305,6 @@ func (composer *ComposerService) needsSubject(emailMode bool) string {
 	return composer.problemSubjectMissing()
 }
 
-func (composer *ComposerService) needsContent() string {
-	if strings.TrimSpace(composer.Body) != "" || len(composer.uploads.AttachmentIds()) > 0 {
-		return ""
-	}
-	return "emptyMessage"
-}
-
-func (composer *ComposerService) needsFinishedUploads() string {
-	if composer.uploads.CountInState("uploading") == 0 {
-		return ""
-	}
-	return "waitForUploads"
-}
-
-func (composer *ComposerService) needsWorkingUploads() string {
-	if composer.uploads.CountInState("failed")+composer.uploads.CountInState("refused") == 0 {
-		return ""
-	}
-	return "fixAttachments"
-}
-
 func (composer *ComposerService) deliverWhenClear(request SendRequest) {
 	if composer.Problem != "" {
 		return
@@ -407,7 +323,7 @@ func (composer *ComposerService) request(emailMode bool) SendRequest {
 		ConversationId: composer.Target.ConversationId,
 		ThreadRootId:   composer.Target.ThreadRootId,
 		Body:           strings.TrimSpace(composer.Body),
-		AttachmentIds:  composer.uploads.AttachmentIds(),
+		AttachmentIds:  composer.uploads.AttachmentIds(composer.uploads.composerPlace()),
 		Recipients:     composer.recipients.Choices(),
 		Email:          composer.emailOptions(emailMode),
 	}
@@ -452,7 +368,7 @@ func (composer *ComposerService) clearWhenOtherTarget(target SendTarget) {
 
 func (composer *ComposerService) clear() {
 	composer.recipients.Clear()
-	composer.uploads.Clear()
+	composer.uploads.Clear(composer.uploads.composerPlace())
 	composer.send.Reset(composer.composerName())
 	composer.Body = ""
 	composer.Subject = ""

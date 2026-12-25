@@ -190,12 +190,8 @@ func (service *ConversationService) FetchOriginal(messageId string) {
 
 func (service *ConversationService) Download(attachmentId string) {
 	download, failure := service.requests.Attachment(attachmentId)
-	service.Problem = service.problemOf(failure, service.downloadFailed())
+	service.Problem = service.problemOf(failure, service.requests.DownloadFailedText())
 	service.keepDownload(attachmentId, download, failure)
-}
-
-func (service *ConversationService) downloadFailed() string {
-	return "We could not get the file. Try again."
 }
 
 func (service *ConversationService) keepDownload(attachmentId string, download MessageDownload, failure error) {

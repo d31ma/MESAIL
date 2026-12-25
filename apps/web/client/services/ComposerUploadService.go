@@ -3,22 +3,60 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // @Service
 type ComposerUploadService struct {
 	Items []UploadItem
+	Asked string
 	// @Needs
 	attachments *AttachmentsClient
 	// @Needs
 	auth *ComposerAuthService
+	// @Needs
+	files Files
 }
 
 func (uploads *ComposerUploadService) Pick(picked UploadPicked) {
-	uploads.Items = uploads.withoutFile(picked.FileName)
+	uploads.Items = uploads.withoutFile(picked.Place, picked.FileName)
 	item := uploads.checked(picked)
 	uploads.Items = append(uploads.Items, item)
 	uploads.keep(uploads.createdUnlessRefused(item))
+}
+
+func (uploads *ComposerUploadService) Choose(place string) string {
+	uploads.Asked = place
+	return uploads.chooserProblem(uploads.files.Pick("", true))
+}
+
+func (uploads *ComposerUploadService) Take(place string, picked FilePicked) {
+	uploads.takeWhenAsked(UploadPicked{FileId: picked.Id, FileName: picked.Name, MediaType: picked.Media, Size: int64(picked.Size), Sha256: picked.Sha256, Place: place})
+}
+
+func (uploads *ComposerUploadService) Send(place string, fileName string) {
+	uploads.sendWhenWaiting(uploads.find(place, fileName))
+}
+
+func (uploads *ComposerUploadService) Finish(place string, finished UploadFinished) {
+	uploads.finishBytes(place, uploads.OfFile(finished.Id), int(finished.Status))
+}
+
+func (uploads *ComposerUploadService) Discard(place string, fileName string) {
+	uploads.release(uploads.find(place, fileName).FileId)
+	uploads.Remove(place, fileName)
+}
+
+func (uploads *ComposerUploadService) In(place string) []UploadItem {
+	items := []UploadItem{}
+	for _, item := range uploads.ofPlace(place) {
+		items = append(items, uploads.described(item))
+	}
+	return items
+}
+
+func (uploads *ComposerUploadService) Blocker(place string, body string) string {
+	return cmp.Or(uploads.needsContent(place, body), uploads.needsFinished(place), uploads.needsWorking(place))
 }
 
 func (uploads *ComposerUploadService) Complete(attachmentId string) {
@@ -35,46 +73,44 @@ func (uploads *ComposerUploadService) OfFile(fileId string) UploadItem {
 	return uploads.itemAt(uploads.indexOfFile(fileId))
 }
 
-func (uploads *ComposerUploadService) Named(fileName string) UploadItem {
-	return uploads.find(fileName)
+func (uploads *ComposerUploadService) Retry(place string, fileName string) {
+	item := uploads.find(place, fileName)
+	uploads.Pick(UploadPicked{FileId: item.FileId, FileName: item.FileName, MediaType: item.MediaType, Size: item.Size, Sha256: item.Sha256, Place: item.Place})
 }
 
-func (uploads *ComposerUploadService) Retry(fileName string) {
-	item := uploads.find(fileName)
-	uploads.Pick(UploadPicked{FileId: item.FileId, FileName: item.FileName, MediaType: item.MediaType, Size: item.Size, Sha256: item.Sha256})
+func (uploads *ComposerUploadService) Remove(place string, fileName string) {
+	uploads.Items = uploads.withoutFile(place, fileName)
 }
 
-func (uploads *ComposerUploadService) Remove(fileName string) {
-	uploads.Items = uploads.withoutFile(fileName)
+func (uploads *ComposerUploadService) Clear(place string) {
+	uploads.Items = slices.DeleteFunc(slices.Clone(uploads.Items), func(item UploadItem) bool {
+		return item.Place == place
+	})
 }
 
-func (uploads *ComposerUploadService) Clear() {
-	uploads.Items = []UploadItem{}
+func (uploads *ComposerUploadService) AttachmentIds(place string) []string {
+	return uploads.idsOf(uploads.ofPlace(place))
 }
 
-func (uploads *ComposerUploadService) AttachmentIds() []string {
-	return uploads.idsOf(uploads.Items)
+func (uploads *ComposerUploadService) CountInState(place string, state string) int {
+	return uploads.countState(place, state)
 }
 
-func (uploads *ComposerUploadService) CountInState(state string) int {
-	return uploads.countState(state)
-}
-
-func (uploads *ComposerUploadService) UsedText() string {
-	return uploads.megabytes(uploads.usedBytes()) + " of " + uploads.megabytes(uploads.messageLimit()) + " used"
+func (uploads *ComposerUploadService) UsedText(place string) string {
+	return uploads.megabytes(uploads.usedBytes(place)) + " of " + uploads.megabytes(uploads.messageLimit()) + " used"
 }
 
 func (uploads *ComposerUploadService) itemOf(picked UploadPicked) UploadItem {
-	return UploadItem{FileId: picked.FileId, FileName: picked.FileName, MediaType: cmp.Or(picked.MediaType, uploads.unknownType()), Size: picked.Size, Sha256: picked.Sha256, SizeText: uploads.sizeText(picked.Size), State: uploads.stateUploading(), UploadingLabel: "Uploading " + picked.FileName, RetryLabel: "Retry " + picked.FileName, RemoveLabel: "Remove " + picked.FileName}
+	return UploadItem{Place: picked.Place, FileId: picked.FileId, FileName: picked.FileName, MediaType: cmp.Or(picked.MediaType, uploads.unknownType()), Size: picked.Size, Sha256: picked.Sha256, SizeText: uploads.sizeText(picked.Size), State: uploads.stateUploading(), UploadingLabel: "Uploading " + picked.FileName, RetryLabel: "Retry " + picked.FileName, RemoveLabel: "Remove " + picked.FileName}
 }
 
-func (uploads *ComposerUploadService) limitProblem(size int64, used int64) string {
+func (uploads *ComposerUploadService) limitProblem(place string, size int64) string {
 	switch {
-	case uploads.accepted() >= uploads.mostFiles():
+	case uploads.accepted(place) >= uploads.mostFiles():
 		return "tooManyFiles"
 	case size > uploads.fileLimit():
 		return "fileTooLarge"
-	case used+size > uploads.messageLimit():
+	case uploads.usedBytes(place)+size > uploads.messageLimit():
 		return "messageTooLarge"
 	}
 	return ""
@@ -82,7 +118,7 @@ func (uploads *ComposerUploadService) limitProblem(size int64, used int64) strin
 
 func (uploads *ComposerUploadService) checked(picked UploadPicked) UploadItem {
 	item := uploads.itemOf(picked)
-	item.Problem = uploads.limitProblem(picked.Size, uploads.usedBytes())
+	item.Problem = uploads.limitProblem(picked.Place, picked.Size)
 	item.State = uploads.stateOfCheck(item.Problem)
 	return item
 }
@@ -95,7 +131,7 @@ func (uploads *ComposerUploadService) stateOfCheck(problem string) string {
 }
 
 func (uploads *ComposerUploadService) keep(changed UploadItem) {
-	index := uploads.indexOfName(changed.FileName)
+	index := uploads.indexOfName(changed.Place, changed.FileName)
 	if index < 0 {
 		return
 	}
@@ -197,19 +233,25 @@ func (uploads *ComposerUploadService) stateWhenMatching(item UploadItem, attachm
 	return item
 }
 
-func (uploads *ComposerUploadService) withoutFile(fileName string) []UploadItem {
+func (uploads *ComposerUploadService) withoutFile(place string, fileName string) []UploadItem {
+	return slices.DeleteFunc(slices.Clone(uploads.Items), uploads.named(place, fileName))
+}
+
+func (uploads *ComposerUploadService) find(place string, fileName string) UploadItem {
+	return uploads.itemAt(uploads.indexOfName(place, fileName))
+}
+
+func (uploads *ComposerUploadService) indexOfName(place string, fileName string) int {
+	return slices.IndexFunc(uploads.Items, uploads.named(place, fileName))
+}
+
+func (uploads *ComposerUploadService) named(place string, fileName string) func(UploadItem) bool {
+	return func(item UploadItem) bool { return item.Place == place && item.FileName == fileName }
+}
+
+func (uploads *ComposerUploadService) ofPlace(place string) []UploadItem {
 	return slices.DeleteFunc(slices.Clone(uploads.Items), func(item UploadItem) bool {
-		return item.FileName == fileName
-	})
-}
-
-func (uploads *ComposerUploadService) find(fileName string) UploadItem {
-	return uploads.itemAt(uploads.indexOfName(fileName))
-}
-
-func (uploads *ComposerUploadService) indexOfName(fileName string) int {
-	return slices.IndexFunc(uploads.Items, func(item UploadItem) bool {
-		return item.FileName == fileName
+		return item.Place != place
 	})
 }
 
@@ -219,8 +261,8 @@ func (uploads *ComposerUploadService) indexOfFile(fileId string) int {
 	})
 }
 
-func (uploads *ComposerUploadService) accepted() int {
-	return len(uploads.Items) - uploads.countState(uploads.stateRefused())
+func (uploads *ComposerUploadService) accepted(place string) int {
+	return len(uploads.ofPlace(place)) - uploads.countState(place, uploads.stateRefused())
 }
 
 func (uploads *ComposerUploadService) itemAt(index int) UploadItem {
@@ -245,9 +287,9 @@ func (uploads *ComposerUploadService) appendReady(ids []string, item UploadItem)
 	return append(ids, item.AttachmentId)
 }
 
-func (uploads *ComposerUploadService) countState(state string) int {
+func (uploads *ComposerUploadService) countState(place string, state string) int {
 	count := 0
-	for _, item := range uploads.Items {
+	for _, item := range uploads.ofPlace(place) {
 		count += uploads.oneWhen(item.State == state)
 	}
 	return count
@@ -260,9 +302,9 @@ func (uploads *ComposerUploadService) oneWhen(wanted bool) int {
 	return 0
 }
 
-func (uploads *ComposerUploadService) usedBytes() int64 {
+func (uploads *ComposerUploadService) usedBytes(place string) int64 {
 	used := int64(0)
-	for _, item := range uploads.Items {
+	for _, item := range uploads.ofPlace(place) {
 		used += item.Size * int64(uploads.oneWhen(item.State != uploads.stateRefused()))
 	}
 	return used
@@ -321,4 +363,128 @@ func (uploads *ComposerUploadService) stateReady() string {
 
 func (uploads *ComposerUploadService) stateRefused() string {
 	return "refused"
+}
+
+func (uploads *ComposerUploadService) takeWhenAsked(picked UploadPicked) {
+	if uploads.Asked != picked.Place {
+		return
+	}
+	uploads.Pick(picked)
+	uploads.Send(picked.Place, picked.FileName)
+}
+
+func (uploads *ComposerUploadService) sendWhenWaiting(item UploadItem) {
+	if item.State != uploads.stateUploading() {
+		return
+	}
+	uploads.startBytes(item)
+}
+
+func (uploads *ComposerUploadService) startBytes(item UploadItem) {
+	_, failure := uploads.files.Upload(item.FileId, "PUT", item.UploadPath, "")
+	uploads.failWhen(failure != nil, item.AttachmentId)
+}
+
+func (uploads *ComposerUploadService) failWhen(failed bool, attachmentId string) {
+	if failed {
+		uploads.Fail(attachmentId)
+	}
+}
+
+func (uploads *ComposerUploadService) finishBytes(place string, item UploadItem, status int) {
+	switch {
+	case item.FileId == "" || item.Place != place:
+		return
+	case status != uploads.storedStatus():
+		uploads.Fail(item.AttachmentId)
+		return
+	}
+	uploads.complete(item)
+}
+
+func (uploads *ComposerUploadService) complete(item UploadItem) {
+	uploads.Complete(item.AttachmentId)
+	uploads.releaseWhenReady(uploads.OfFile(item.FileId))
+}
+
+func (uploads *ComposerUploadService) releaseWhenReady(item UploadItem) {
+	if item.State != uploads.stateReady() {
+		return
+	}
+	uploads.release(item.FileId)
+}
+
+func (uploads *ComposerUploadService) release(fileId string) {
+	_ = uploads.files.Release(fileId)
+}
+
+func (uploads *ComposerUploadService) storedStatus() int {
+	return 200
+}
+
+func (uploads *ComposerUploadService) chooserProblem(failure error) string {
+	if failure != nil {
+		return uploads.attachFailed()
+	}
+	return ""
+}
+
+func (uploads *ComposerUploadService) attachFailed() string {
+	return "attachFailed"
+}
+
+func (uploads *ComposerUploadService) composerPlace() string {
+	return ""
+}
+
+func (uploads *ComposerUploadService) threadPlace() string {
+	return "thread"
+}
+
+func (uploads *ComposerUploadService) described(item UploadItem) UploadItem {
+	item.ProblemText = uploads.sentence(item.FileName, cmp.Or(uploads.endings(item)[item.Problem], uploads.failedEndings()[item.State]))
+	return item
+}
+
+func (uploads *ComposerUploadService) sentence(fileName string, ending string) string {
+	if ending == "" {
+		return ""
+	}
+	return fileName + ending
+}
+
+func (uploads *ComposerUploadService) endings(item UploadItem) map[string]string {
+	return map[string]string{
+		"fileTooLarge":    " is " + item.SizeText + ". Files can be up to 25 MB.",
+		"tooManyFiles":    " does not fit: a message can carry at most 10 files.",
+		"serverTooLarge":  " is larger than this server accepts.",
+		"notAccepted":     " was not accepted. Check its name and type.",
+		uploads.blocked(): " was refused: its content does not match its type.",
+		"messageTooLarge": " does not fit: a message can carry up to 50 MB.",
+	}
+}
+
+func (uploads *ComposerUploadService) failedEndings() map[string]string {
+	return map[string]string{uploads.stateFailed(): " did not finish uploading."}
+}
+
+func (uploads *ComposerUploadService) needsContent(place string, body string) string {
+	if strings.TrimSpace(body) != "" || len(uploads.AttachmentIds(place)) > 0 {
+		return ""
+	}
+	return "emptyMessage"
+}
+
+func (uploads *ComposerUploadService) needsFinished(place string) string {
+	if uploads.countState(place, uploads.stateUploading()) == 0 {
+		return ""
+	}
+	return "waitForUploads"
+}
+
+func (uploads *ComposerUploadService) needsWorking(place string) string {
+	if uploads.countState(place, uploads.stateFailed())+uploads.countState(place, uploads.stateRefused()) == 0 {
+		return ""
+	}
+	return "fixAttachments"
 }

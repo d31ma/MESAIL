@@ -128,12 +128,12 @@ func (setup ComposerTestSetup) Sender(behaviors *BehaviorContext) *ComposerSendS
 }
 
 func (setup ComposerTestSetup) Uploads(behaviors *BehaviorContext) *ComposerUploadService {
-	return &ComposerUploadService{attachments: NewAttachmentsClientWith(behaviors), auth: setup.Auth(behaviors)}
+	return &ComposerUploadService{attachments: NewAttachmentsClientWith(behaviors), auth: setup.Auth(behaviors), files: Files{}}
 }
 
 func (setup ComposerTestSetup) Composer(behaviors *BehaviorContext) *ComposerService {
 	BrowserFakes{}.Answer("secureRandom", "uuid", "id-1")
-	composer := &ComposerService{recipients: setup.Recipients(behaviors), send: setup.Sender(behaviors), problems: &ComposerProblemService{}, uploads: setup.Uploads(behaviors), files: Files{}}
+	composer := &ComposerService{recipients: setup.Recipients(behaviors), send: setup.Sender(behaviors), problems: &ComposerProblemService{}, uploads: setup.Uploads(behaviors)}
 	composer.Start()
 	return composer
 }

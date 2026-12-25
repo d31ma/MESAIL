@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A thread shows its files and a reply can attach files** (MESAIL-90). The thread pane lists each file with "Download", and "Attach file" follows the composer's limits and error texts.
 - **The records say what runs on the K3s develop cluster** (MSL-K3S61, MESAIL-70). ADR 0014 section 9 lists the apps, what each needs, what is proven and what is not. `deploy/k3s/README.md` gives the commands to repeat it, and `docs/mesail/SLICES.md` has the K43 status. No code changes.
 - **A tap on a notification opens its conversation.** Before, the notification was marked as read and nothing else happened.
 - **A first black-box test for calls** (MESAIL-84). A made-up join token must get `401` MS6502. It runs when `MESAIL_CALLS_URL` names a calls server.

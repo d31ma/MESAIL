@@ -14,12 +14,17 @@ func (setup ThreadTestSetup) Configure(execution *BehaviorExecution) (*BehaviorC
 	configuration.Http["messaging"] = setup
 	configuration.Http["thread"] = setup
 	configuration.Http["ThreadClient"] = setup
+	configuration.Http["attachments"] = setup
+	configuration.Http["AttachmentsClient"] = setup
 	return configuration, nil
 }
 
 func (setup ThreadTestSetup) Exchange(request *BehaviorHttpRequest, execution *BehaviorExecution) (BehaviorValue, error) {
 	if request.Method+" "+request.Path == "POST /api/v1/identity/session/refresh" {
 		return setup.refresh(request)
+	}
+	if request.Method+" "+request.Path == "POST /api/v1/identity/session" {
+		return ComposerTestSetup{}.session("access-1"), nil
 	}
 	if !setup.known(fmt.Sprint(request.Headers["Authorization"])) {
 		return nil, errors.New("unauthenticated")
@@ -31,8 +36,12 @@ func (setup ThreadTestSetup) Exchange(request *BehaviorHttpRequest, execution *B
 		return setup.root(), nil
 	case "POST /api/v1/messaging/messages":
 		return setup.send(request)
+	case "GET /api/v1/attachments/a1":
+		return MessageDownload{Url: "http://127.0.0.1/blobs/a1"}, nil
+	case "POST /api/v1/attachments":
+		return ComposerTestSetup{}.createUpload(request)
 	}
-	return nil, errors.New("no fake answer for " + request.Method + " " + request.Path)
+	return ComposerTestSetup{}.completeUpload(request)
 }
 
 func (setup ThreadTestSetup) known(authorization string) bool {
@@ -81,6 +90,14 @@ func (setup ThreadTestSetup) send(request *BehaviorHttpRequest) (BehaviorValue, 
 		return nil, errors.New("offline")
 	}
 	author := Author{Kind: "member", Address: "ana@example.com", DisplayName: "Ana Ruiz"}
-	message := Message{MessageId: "msg-" + body.ClientMessageId, ConversationId: body.ConversationId, ThreadRootId: body.ThreadRootId, AlsoToConversation: body.AlsoToConversation, Author: author, Body: body.Body, CreatedAt: "2026-11-10T09:40:00Z"}
+	message := Message{MessageId: "msg-" + body.ClientMessageId, ConversationId: body.ConversationId, ThreadRootId: body.ThreadRootId, AlsoToConversation: body.AlsoToConversation, Author: author, Body: body.Body, Attachments: setup.attached(body.AttachmentIds), CreatedAt: "2026-11-10T09:40:00Z"}
 	return ThreadSendResult{Message: message, Deliveries: []DeliveryStatus{}}, nil
+}
+
+func (setup ThreadTestSetup) attached(attachmentIds []string) []AttachmentRef {
+	attachments := []AttachmentRef{}
+	for _, attachmentId := range attachmentIds {
+		attachments = append(attachments, AttachmentRef{AttachmentId: attachmentId, FileName: attachmentId})
+	}
+	return attachments
 }
