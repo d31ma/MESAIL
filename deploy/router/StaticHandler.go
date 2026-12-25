@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"net/http"
+	"strings"
 )
 
 type StaticHandler struct {
@@ -12,7 +13,24 @@ type StaticHandler struct {
 }
 
 func (handler StaticHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
-	handler.Security.Apply(handler.reply(request)).Send(writer)
+	reply := handler.reply(request)
+	handler.securityFor(request, reply).Apply(reply).Send(writer)
+}
+
+func (handler StaticHandler) securityFor(request *http.Request, reply Reply) SecurityHeaders {
+	if !handler.isPage(reply) {
+		return handler.Security
+	}
+	return handler.withScripts(request)
+}
+
+func (StaticHandler) isPage(reply Reply) bool {
+	return strings.HasPrefix(reply.Header.Get("Content-Type"), "text/html")
+}
+
+func (handler StaticHandler) withScripts(request *http.Request) SecurityHeaders {
+	list, _ := handler.Storage.Get(request.Context(), handler.Paths.HashList(request.URL.Path))
+	return SecurityHeaders{ScriptSources: ScriptHashList{}.Sources(list.Body)}
 }
 
 func (handler StaticHandler) reply(request *http.Request) Reply {

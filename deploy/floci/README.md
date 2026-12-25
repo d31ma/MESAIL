@@ -410,7 +410,11 @@ Limits at the router:
   `mail-in` for it (EVENTS.md section 4, item 4).
 
 Static replies carry `Content-Security-Policy`, `X-Content-Type-Options`,
-`X-Frame-Options` and `Referrer-Policy`.
+`X-Frame-Options` and `Referrer-Policy`. A page's `script-src` also names the
+hash of each inline script that was built: `mesail-router csp-hashes
+<dist/web>` writes `csp-script-hashes.txt` next to the pages (the image build,
+`deploy.sh` and the native runner call it). Pages built without that step keep
+the strict policy, and their inline scripts are blocked.
 
 ### Keycloak, secrets and people
 

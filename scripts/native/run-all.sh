@@ -373,10 +373,15 @@ start_app() {
   echo "$app: kyckr and kwyckr started on port $port (pid $!, log app-$app.log)"
 }
 
+hash_inline_scripts() {
+  (cd "$(mesail_root)/deploy/router" && GOFLAGS="${GOFLAGS:-} -buildvcs=false" go run . csp-hashes "$1")
+}
+
 bundle_static_app() {
   local app="$1" prefix="$2"
   copy_app "$app"
   if "$(kwyckr_binary)" bundle "$(run_folder)/apps/$app" --target web; then
+    hash_inline_scripts "$(run_folder)/apps/$app/dist/web"
     echo "$prefix=$(run_folder)/apps/$app/dist/web" >> "$(run_folder)/static"
     return 0
   fi
