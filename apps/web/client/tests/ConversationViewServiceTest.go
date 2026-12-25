@@ -548,7 +548,7 @@ func (test *ConversationViewServiceTest) TestAnOutsidePersonWithoutANameIsShownO
 
 func (test *ConversationViewServiceTest) TestTheNewestDeliveredMessageIsMarkedAsTheLatestDelivery() {
 	older := test.mine("m1", "2026-11-10T14:00:00Z")
-	older.Deliveries = []DeliveryStatus{{Recipient: "bo@example.com", Channel: "chat", State: "delivered"}}
+	older.Deliveries = []DeliveryStatus{{Recipient: "bo@example.com", Channel: "chat", Status: "delivered"}}
 	newer := test.mine("m2", "2026-11-10T14:01:00Z")
 	newer.Deliveries = older.Deliveries
 	views := test.views(test.context(), newer, older)
@@ -557,6 +557,6 @@ func (test *ConversationViewServiceTest) TestTheNewestDeliveredMessageIsMarkedAs
 }
 
 func (test *ConversationViewServiceTest) TestTheNewLineCanBeAnchoredOnAMessage() {
-	messages := []Message{{Id: "m2"}, {Id: "m1"}}
+	messages := []Message{{MessageId: "m2"}, {MessageId: "m1"}}
 	Assert.Equals(1, (&ConversationMessageService{}).Position(messages, "m1"))
 }

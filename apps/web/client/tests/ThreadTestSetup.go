@@ -23,9 +23,6 @@ func (setup ThreadTestSetup) Exchange(request *BehaviorHttpRequest, execution *B
 	if request.Method+" "+request.Path == "POST /api/v1/identity/session/refresh" {
 		return setup.refresh(request)
 	}
-	if request.Method+" "+request.Path == "POST /api/v1/identity/session" {
-		return ComposerTestSetup{}.session("access-1"), nil
-	}
 	if !setup.known(fmt.Sprint(request.Headers["Authorization"])) {
 		return nil, errors.New("unauthenticated")
 	}
@@ -39,9 +36,15 @@ func (setup ThreadTestSetup) Exchange(request *BehaviorHttpRequest, execution *B
 	case "GET /api/v1/attachments/a1":
 		return MessageDownload{Url: "http://127.0.0.1/blobs/a1"}, nil
 	case "POST /api/v1/attachments":
-		return ComposerTestSetup{}.createUpload(request)
+		return setup.upload(), nil
+	case "POST /api/v1/attachments/att-plan.pdf/complete":
+		return UploadComplete{AttachmentId: "att-plan.pdf", State: "ready"}, nil
 	}
-	return ComposerTestSetup{}.completeUpload(request)
+	return nil, errors.New("no fake answer for " + request.Method + " " + request.Path)
+}
+
+func (setup ThreadTestSetup) upload() Upload {
+	return Upload{AttachmentId: "att-plan.pdf", UploadUrl: "http://127.0.0.1:28080/blobs/d1/plan.pdf?signature=x", ExpiresAt: "2026-11-11T00:00:00Z"}
 }
 
 func (setup ThreadTestSetup) known(authorization string) bool {

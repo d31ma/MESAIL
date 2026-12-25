@@ -21,7 +21,7 @@ func (test *ThreadServiceTest) rows() *ThreadRowService {
 func (test *ThreadServiceTest) threadWith(remote *ThreadRemoteService) *ThreadService {
 	shell := &ShellService{accounts: &SessionAccountService{}}
 	shell.Start()
-	return &ThreadService{shell: shell, announce: &ShellAnnounceService{}, remote: remote, rows: test.rows(), uploads: ComposerTestSetup{}.Uploads(test.behaviors), problems: &ComposerProblemService{}, requests: test.requests()}
+	return &ThreadService{shell: shell, announce: &ShellAnnounceService{}, remote: remote, rows: test.rows(), uploads: test.uploads(remote), problems: &ComposerProblemService{}, requests: test.requests(remote)}
 }
 
 func (test *ThreadServiceTest) thread() *ThreadService {
@@ -321,10 +321,14 @@ func (test *ThreadServiceTest) TestTheTypedReplyIsKept() {
 	Assert.Equals("half a reply", thread.FailedDraft)
 }
 
-func (test *ThreadServiceTest) requests() *ConversationRequestService {
-	requests := (&ConversationServiceTest{behaviors: test.behaviors}).requests()
-	BrowserFakes{}.Answer("clock", "now", 1000)
-	return requests
+func (test *ThreadServiceTest) requests(remote *ThreadRemoteService) *ConversationRequestService {
+	token := &ConversationTokenService{session: remote.session, accounts: remote.accounts}
+	return &ConversationRequestService{attachments: NewAttachmentsClientWith(test.behaviors), token: token}
+}
+
+func (test *ThreadServiceTest) uploads(remote *ThreadRemoteService) *ComposerUploadService {
+	auth := &ComposerAuthService{session: remote.session, accounts: remote.accounts}
+	return &ComposerUploadService{attachments: NewAttachmentsClientWith(test.behaviors), auth: auth, files: Files{}}
 }
 
 func (test *ThreadServiceTest) TestAFileOfAReplyCanBeDownloaded() {
