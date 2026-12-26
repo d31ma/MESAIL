@@ -9,7 +9,7 @@ tool_lock_test_byckr_commit() {
 }
 
 tool_lock_test_kwyckr_commit() {
-  echo a9a61629cfc07b41223a090ed8014d1835ebd8f6
+  echo 43bf40f9d1c2d00c4c976aca71e68c5b5ff249d8
 }
 
 tool_lock_test_kwyckr_linux_commit() {
@@ -17,7 +17,7 @@ tool_lock_test_kwyckr_linux_commit() {
 }
 
 tool_lock_test_kyckr_commit() {
-  echo 53a9356d362c761d03cd92a154e9a3f375fb5b75
+  echo 95b353306d5734de05cc454fc04b5c6a707ba1d1
 }
 
 tool_lock_test_kyckr_linux_commit() {
