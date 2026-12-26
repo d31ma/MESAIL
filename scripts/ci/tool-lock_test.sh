@@ -9,10 +9,18 @@ tool_lock_test_byckr_commit() {
 }
 
 tool_lock_test_kwyckr_commit() {
+  echo a9a61629cfc07b41223a090ed8014d1835ebd8f6
+}
+
+tool_lock_test_kwyckr_linux_commit() {
   echo 990e71eca5acbf7a258b10f6bebc980ab2c66156
 }
 
 tool_lock_test_kyckr_commit() {
+  echo 53a9356d362c761d03cd92a154e9a3f375fb5b75
+}
+
+tool_lock_test_kyckr_linux_commit() {
   echo 7b6d5ecef6ff44c52fff62c1448d38af26d4d10d
 }
 
@@ -28,9 +36,11 @@ tool_lock_test_engine_variable() {
 }
 
 tool_lock_test_engine_commit() {
-  case "$1" in
-    kwyckr) tool_lock_test_kwyckr_commit ;;
-    kyckr) tool_lock_test_kyckr_commit ;;
+  case "$1 $2" in
+    "kwyckr macos-arm64") tool_lock_test_kwyckr_commit ;;
+    "kyckr macos-arm64") tool_lock_test_kyckr_commit ;;
+    "kwyckr linux-arm64") tool_lock_test_kwyckr_linux_commit ;;
+    "kyckr linux-arm64") tool_lock_test_kyckr_linux_commit ;;
   esac
 }
 
@@ -189,8 +199,8 @@ tool_lock_test_byckr_pins_the_gated_commit() {
 
 tool_lock_test_engine_checksum() {
   case "$1 $2" in
-    "kwyckr macos-arm64") echo 46f0df3a9ed60bf12d28f4f06494ca28d9fe3629b4b6e9bdcf6dbe8576af6cb3 ;;
-    "kyckr macos-arm64") echo 44993b95054f603594d61aff894903dab37709137e0249ed814c9c917055a6fc ;;
+    "kwyckr macos-arm64") echo 36e605e68f26dbd3dd47f27787b5bd3d24d3724f96eea631eead58b4901e3be8 ;;
+    "kyckr macos-arm64") echo 7195940e1ae01b0493ab67ae8a73e55748d0e88ead79a09b5192c36154084267 ;;
     "kwyckr linux-arm64") echo 79f382c7cb01b530751a91ff6430911672d1ad8b15d7076c577c45d6cdee05b1 ;;
     "kyckr linux-arm64") echo f237dc5a647321b8620f15ab56d6f6e944accb73b5c30f8b337f9a956ba1cf78 ;;
   esac
@@ -200,7 +210,7 @@ tool_lock_test_engine_is_a_pinned_build() {
   local tool="$1" platform="$2" entry
   entry="$(tool_lock_entry "$tool" "$platform")" || tool_lock_test_fail "a $tool entry for $platform" "missing"
   tool_lock_test_expect_equal "$tool version is the first word the build prints" "26.46.02" "$(tool_lock_version "$tool")"
-  tool_lock_test_expect_equal "the $tool $platform url names its own develop build" 'file://${'"$(tool_lock_test_engine_variable "$tool")"'}'"/$(tool_lock_test_engine_commit "$tool")/$platform/$tool" "$(echo "$entry" | awk '{ print $4 }')"
+  tool_lock_test_expect_equal "the $tool $platform url names its own develop build" 'file://${'"$(tool_lock_test_engine_variable "$tool")"'}'"/$(tool_lock_test_engine_commit "$tool" "$platform")/$platform/$tool" "$(echo "$entry" | awk '{ print $4 }')"
   tool_lock_test_expect_equal "the $tool $platform checksum" "$(tool_lock_test_engine_checksum "$tool" "$platform")" "$(echo "$entry" | awk '{ print $5 }')"
   tool_lock_test_expect_equal "the $tool $platform entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
 }

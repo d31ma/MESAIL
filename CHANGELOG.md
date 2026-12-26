@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips of 2026-12-25** (MSL-REPIN17). On macOS arm64, `kwyckr` moves to KWYCKR `a9a61629` and `kyckr` to KYCKR `53a9356d`; both hold YCKR `ebbb54b2`. Linux arm64 stays on KWYCKR `990e71ec` and KYCKR `7b6d5ece` until those builds exist. `byckr` stays at BYCKR `2cf5bb83`.
 - **A refused file keeps its remove button on the first line on a phone** (MESAIL-93).
 - **A quieter conversation** (MESAIL-89). The "New" line stays where it was when the conversation opened. A person without a display name is shown once. "Delivery details" shows under the newest sent message, on a message you point at or open the actions of, and whenever delivery is not all right.
 - **A tap on a search hit or a notification goes to its message** (MESAIL-91). The conversation loads older messages if needed (up to 10 pages), then scrolls to the message and marks it. A hit on a reply inside a thread still opens only the conversation.
