@@ -185,10 +185,15 @@ ensure_bucket() {
   mesail_aws s3api create-bucket --bucket "$bucket"
 }
 
+hash_inline_scripts() {
+  (cd "$(mesail_root)/deploy/router" && GOFLAGS="${GOFLAGS:-} -buildvcs=false" go run . csp-hashes "$1")
+}
+
 upload_static_app() {
   local app="$1" prefix="$2" folder
   folder="$(mesail_root)/apps/$app/dist/web"
   if [ ! -d "$folder" ]; then echo "warning: no bundle at $folder, so $app is not served"; return 0; fi
+  hash_inline_scripts "$folder"
   mesail_aws s3 sync --delete "$folder" "s3://$(mesail_stack .staticBucket)/$prefix/"
 }
 

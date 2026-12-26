@@ -11,7 +11,8 @@ Usage: scripts/native/run-all.sh [--up | --down] [app ...]
 
 Starts every Yon app (or the named ones) with `kyckr serve` and `kwyckr start`
 (scripts/start-pair.sh) on this Mac, the Tac
-apps as static files, and the Mesail router on one origin, then runs the
+apps as static files, the Mesail router on one origin and the calls server
+(MESAIL_CALLS_URL, with a test call key made for the run), then runs the
 blackbox tests in tests/blackbox against it and stops everything. The tests
 run one at a time (in file order), and the fixture people sign in again
 before a test whenever their tokens are 30 s old or more (tokens last 60 s;
@@ -172,9 +173,23 @@ write_profile() {
   add_secrets "$app"
 }
 
-profile_list() {
+has_secret() {
+  grep -qs "^$2=." "$(secrets_file "$1")" "$(run_folder)/apps/$1/.env"
+}
+
+base_profiles() {
   if [ -f "$(run_folder)/apps/$1/server/application.secrets.json" ]; then echo "native,secrets"; return; fi
   echo native
+}
+
+call_profiles() {
+  if has_secret "$1" REALTIME_CALLS_PREVIOUS; then echo calls,rotation; return; fi
+  echo calls
+}
+
+profile_list() {
+  if has_secret "$1" REALTIME_CALLS_KEY; then echo "$(base_profiles "$1"),$(call_profiles "$1")"; return; fi
+  base_profiles "$1"
 }
 
 router_base() {
@@ -309,6 +324,29 @@ start_gateway() {
   echo "realtime gateway on 127.0.0.1:$(gateway_port public), management 127.0.0.1:$(gateway_port manage) (pid $!)"
 }
 
+calls_port() {
+  cat "$(run_folder)/calls-$1-port"
+}
+
+calls_url() {
+  echo "http://127.0.0.1:$(calls_port http)"
+}
+
+calls_answers() {
+  curl --fail --silent "$(calls_url)/api/v1/calls/live" > /dev/null
+}
+
+start_calls() {
+  if [ -z "$(realtime_upstream)" ]; then echo "realtime is not running; no calls server"; return 0; fi
+  (cd "$(mesail_root)/edge/calls" && GOFLAGS="${GOFLAGS:-} -mod=vendor -buildvcs=false" go build -o "$(run_folder)/calls" .)
+  MESAIL_CALLS_KEYS_URL="$(router_base)/api/v1/realtime/calls/keys" MESAIL_CALLS_LISTEN="127.0.0.1:$(calls_port http)" \
+    MESAIL_CALLS_MEDIA_LISTEN="127.0.0.1:$(calls_port media)" "$(run_folder)/calls" > "$(mesail_log_dir)/calls.log" 2>&1 &
+  echo "$!" >> "$(run_folder)/pids"
+  echo "export MESAIL_CALLS_URL=$(calls_url)" >> "$(run_folder)/env"
+  echo "calls on $(calls_url) (pid $!)"
+  mesail_wait_for calls 30 calls_answers
+}
+
 passthrough_routes() {
   local own="" public
   if [ -n "$(realtime_upstream)" ]; then
@@ -373,10 +411,15 @@ start_app() {
   echo "$app: kyckr and kwyckr started on port $port (pid $!, log app-$app.log)"
 }
 
+hash_inline_scripts() {
+  (cd "$(mesail_root)/deploy/router" && GOFLAGS="${GOFLAGS:-} -buildvcs=false" go run . csp-hashes "$1")
+}
+
 bundle_static_app() {
   local app="$1" prefix="$2"
   copy_app "$app"
   if "$(kwyckr_binary)" bundle "$(run_folder)/apps/$app" --target web; then
+    hash_inline_scripts "$(run_folder)/apps/$app/dist/web"
     echo "$prefix=$(run_folder)/apps/$app/dist/web" >> "$(run_folder)/static"
     return 0
   fi
@@ -474,6 +517,8 @@ start_all() {
   free_port > "$(run_folder)/router-port"
   free_port > "$(run_folder)/gateway-public-port"
   free_port > "$(run_folder)/gateway-manage-port"
+  free_port > "$(run_folder)/calls-http-port"
+  free_port > "$(run_folder)/calls-media-port"
   use_secrets
   reset_data
   mesail_step dkim-keys make_dkim_keys
@@ -489,6 +534,7 @@ start_all() {
   mesail_step start-gateway start_gateway
   mesail_step start-router start_router
   mesail_step wait-services wait_for_services
+  mesail_step start-calls start_calls
   finish_keycloak
   cat "$(run_folder)/env"
 }

@@ -282,4 +282,5 @@ RUN set -eu \
 FROM router AS router-web
 COPY --from=web-bundles --chown=10001:10001 /out/web /srv/static/web
 COPY --from=web-bundles --chown=10001:10001 /out/admin /srv/static/admin
+RUN ["/mesail-router", "csp-hashes", "/srv/static/web", "/srv/static/admin"]
 ENV MESAIL_ROUTER_STATIC_FOLDERS=web=/srv/static/web,admin=/srv/static/admin

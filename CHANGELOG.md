@@ -7,6 +7,10 @@
 - **A tap on a search hit or a notification goes to its message** (MESAIL-91). The conversation loads older messages if needed (up to 10 pages), then scrolls to the message and marks it. A hit on a reply inside a thread still opens only the conversation.
 - **Your own sent email no longer says "Could not verify the sender"** (MESAIL-87). A message of yours that carries no check results never came in from outside. Mail that arrived and failed the checks keeps the warning.
 - **A thread shows its files and a reply can attach files** (MESAIL-90). The thread pane lists each file with "Download", and "Attach file" follows the composer's limits and error texts.
+- **Floci sets a test call key** (MESAIL-81), so group calls no longer answer `503` there. The repository has no AWS deploy (ADR 0007), so nothing changed for one.
+- **A call key can be rotated** (MESAIL-80). `REALTIME_CALLS_PREVIOUS` now fills `realtime.calls.previous` (profile `rotation`), so tokens signed with the key before stay accepted.
+- **The test runners start and reach the calls server** (MESAIL-92). The native run makes a test call key, starts `calls` and sets `MESAIL_CALLS_URL`; `scripts/k3s/test.sh` forwards Service `mesail-calls` port 8120 and sets it.
+- **The web runtime's inline scripts run under the router's policy** (MESAIL-88). `mesail-router csp-hashes <folder>` lists the hash of every inline script of the built pages; the image build and both runners call it, and the router adds those hashes to `script-src`. No `'unsafe-inline'`.
 - **The records say what runs on the K3s develop cluster** (MSL-K3S61, MESAIL-70). ADR 0014 section 9 lists the apps, what each needs, what is proven and what is not. `deploy/k3s/README.md` gives the commands to repeat it, and `docs/mesail/SLICES.md` has the K43 status. No code changes.
 - **A tap on a notification opens its conversation.** Before, the notification was marked as read and nothing else happened.
 - **A first black-box test for calls** (MESAIL-84). A made-up join token must get `401` MS6502. It runs when `MESAIL_CALLS_URL` names a calls server.

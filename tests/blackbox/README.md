@@ -32,9 +32,10 @@ when no other native run uses it:
 `MESAIL_KEYCLOAK_REBUILD=1 scripts/native/run-all.sh`
 (details: `scripts/native/run-all.sh --help`).
 
-The calls server is not behind the router, and neither runner starts it.
-`Calls_test.go` skips unless `MESAIL_CALLS_URL` names a running one, for
-example a port forward to the `calls` Service of a cluster:
+The calls server is not behind the router. `scripts/native/run-all.sh`
+starts it, and `scripts/k3s/test.sh` forwards the `mesail-calls` Service;
+both set `MESAIL_CALLS_URL`. `Calls_test.go` skips without it. By hand, point
+it at any running one:
 
     MESAIL_CALLS_URL=http://127.0.0.1:8120 go test -tags blackbox -run TestCalls -v ./...
 

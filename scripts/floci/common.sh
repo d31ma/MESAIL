@@ -138,7 +138,7 @@ mesail_load_compose_settings() {
 
 mesail_app_uses() {
   local folder="$1" name="$2"
-  grep -qsF -e "\${$name}" "$folder/server/application.secrets.json"
+  grep -qsF -e "\${$name}" "$folder/server/application.secrets.json" "$folder/server/application.calls.json"
 }
 
 mesail_app_secrets() {

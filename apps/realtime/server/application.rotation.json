@@ -1,0 +1,7 @@
+{
+  "realtime": {
+    "calls": {
+      "previous": "${REALTIME_CALLS_PREVIOUS}"
+    }
+  }
+}

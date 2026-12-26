@@ -42,6 +42,7 @@ case "$url" in
   */api/v1/directory/*) printf "200 time=0.01s" ;;
   smtp://*) [ "$FAKE_GREETING" = yes ] || exit 28 ;;
   */messages) [ "$FAKE_LISTING" = yes ] || exit 7 ;;
+  */api/v1/calls/live) [ "$FAKE_CALLS" = yes ] || exit 7 ;;
 esac'
 }
 
@@ -60,6 +61,7 @@ esac'
 k3s_test_fake_go() {
   k3s_test_fake "$1" 'echo "go base=$MESAIL_BASE_URL $*" >> "$FAKE_LOG"
 echo "env smtp=${MESAIL_SMTP_ADDR:-} sink=${MESAIL_RELAY_SINK_ADDR:-}" >> "$FAKE_LOG"
+echo "env calls=${MESAIL_CALLS_URL:-};" >> "$FAKE_LOG"
 echo "fixtures ana=${MESAIL_TOKEN_ANA:+set} operator=${MESAIL_TOKEN_OPERATOR:+set} password=${MESAIL_PASSWORD_ANA:+set} service=${MESAIL_SERVICE_CLIENT_SECRET:+set}" >> "$FAKE_LOG"'
 }
 
@@ -85,7 +87,7 @@ k3s_test_run() {
   : > "$work/log"
   rm -rf "$work/logs"
   FAKE_LOG="$work/log" FAKE_HOLDER="${HOLDER:-}" FAKE_HOLDER_PORT="${HOLDER_PORT:-}" FAKE_READY="${READY:-yes}" \
-    FAKE_MAIL="${MAIL:-no}" FAKE_GREETING="${GREETING:-yes}" FAKE_LISTING="${LISTING:-yes}" FAKE_VERIFY="${VERIFY:-200}" \
+    FAKE_MAIL="${MAIL:-no}" FAKE_GREETING="${GREETING:-yes}" FAKE_LISTING="${LISTING:-yes}" FAKE_CALLS="${CALLS:-yes}" FAKE_VERIFY="${VERIFY:-200}" \
     FAKE_SECRET="${SECRET-fake-service-value}" MESAIL_K3S_READY_SECONDS=2 MESAIL_K3S_PORT=28080 \
     MESAIL_K3S_LOGS="$work/logs" PATH="$work/bin:$PATH" timeout 60 env ${TRACE:+SHELLOPTS=xtrace} bash "$(k3s_test_script)" "$@" > "$work/out" 2>&1
   echo "$?"
@@ -136,6 +138,26 @@ k3s_test_mail() {
 
   status="$(MAIL=yes HOLDER='ssh 77 peregrine' k3s_test_run "$work" --no-tunnel)"
   k3s_test_expect "no-tunnel makes no mail forward" 0 "$(grep -c '^ssh' "$work/log")"
+}
+
+k3s_test_calls() {
+  local work="$1" status
+  status="$(MAIL=yes k3s_test_run "$work")"
+  k3s_test_expect "a node with the calls server runs the tests" 0 "$status"
+  k3s_test_expect_contains "the tests get the calls address" "env calls=http://127.0.0.1:18120;" "$work/log"
+  k3s_test_expect_contains "the calls forward targets the calls Service" "svc/mesail-calls 18120:8120" "$work/log"
+
+  status="$(MESAIL_CALLS_URL=http://127.0.0.1:1 k3s_test_run "$work")"
+  k3s_test_expect "a node without the calls server still runs the tests" 0 "$status"
+  k3s_test_expect_contains "no stale calls address reaches the tests" "env calls=;" "$work/log"
+  k3s_test_expect_contains "it says the calls Service is missing" "Service mesail-calls is not on the node" "$work/out"
+
+  status="$(MAIL=yes CALLS=no k3s_test_run "$work")"
+  k3s_test_expect "a calls forward without an answer fails the run" 1 "$status"
+  k3s_test_expect_contains "it says the calls server is silent" "no calls server on 127.0.0.1:18120 within 2 s" "$work/out"
+
+  status="$(k3s_test_run "$work" --dry-run)"
+  k3s_test_expect_contains "a dry run lists the calls forward" "127.0.0.1:18120 -> svc/mesail-calls:8120" "$work/out"
 }
 
 k3s_test_tokens() {
@@ -220,7 +242,7 @@ k3s_test_main() {
   local work status
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-k3s-test.XXXXXX")"
   K3S_TEST_WORK="$work"
-  unset MESAIL_SMTP_ADDR MESAIL_RELAY_SINK_ADDR MESAIL_SERVICE_CLIENT_SECRET MESAIL_LOG_DIR \
+  unset MESAIL_SMTP_ADDR MESAIL_RELAY_SINK_ADDR MESAIL_CALLS_URL MESAIL_SERVICE_CLIENT_SECRET MESAIL_LOG_DIR \
     MESAIL_TOKEN_ANA MESAIL_TOKEN_OPERATOR MESAIL_PASSWORD_ANA
   trap 'rm -rf "$K3S_TEST_WORK"' EXIT
   k3s_test_bin "$work"
@@ -264,6 +286,7 @@ k3s_test_main() {
 
   k3s_test_file_port "$work"
   k3s_test_mail "$work"
+  k3s_test_calls "$work"
   k3s_test_tokens "$work"
   k3s_test_seed "$work"
   k3s_test_dry_run "$work"

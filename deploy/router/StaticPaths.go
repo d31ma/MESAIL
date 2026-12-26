@@ -33,6 +33,11 @@ func (paths StaticPaths) Index(requestPath string) string {
 	return prefix + "/" + paths.index()
 }
 
+func (paths StaticPaths) HashList(requestPath string) string {
+	prefix, _ := paths.split(requestPath)
+	return prefix + "/" + ScriptHashList{}.Name()
+}
+
 func (StaticPaths) PageLike(requestPath string, accept string) bool {
 	return path.Ext(requestPath) == "" || strings.Contains(accept, "text/html")
 }

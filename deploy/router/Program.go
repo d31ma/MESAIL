@@ -12,10 +12,35 @@ import (
 )
 
 type Program struct {
+	Arguments []string
 }
 
 func (program Program) Run() int {
-	return program.exitCode(program.run())
+	return program.exitCode(program.dispatch())
+}
+
+func (program Program) dispatch() error {
+	if program.writesHashes() {
+		return program.writeHashes()
+	}
+	return program.run()
+}
+
+func (program Program) writesHashes() bool {
+	return len(program.Arguments) > 1 && program.Arguments[0] == program.hashCommand()
+}
+
+func (Program) hashCommand() string {
+	return "csp-hashes"
+}
+
+func (program Program) writeHashes() error {
+	for _, folder := range program.Arguments[1:] {
+		if err := (ScriptHashList{}).Write(folder); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (program Program) run() error {
