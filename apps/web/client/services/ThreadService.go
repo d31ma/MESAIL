@@ -19,11 +19,6 @@ type ThreadService struct {
 	SendStatus         string
 	Pending            ThreadRow
 	AlsoToConversation bool
-	Uploads            []UploadItem
-	UploadsUsed        string
-	ProblemText        string
-	DownloadId         string
-	DownloadUrl        string
 	pendingFiles       []string
 	root               Message
 	messages           []Message
@@ -40,12 +35,7 @@ type ThreadService struct {
 	// @Needs
 	rows *ThreadRowService
 	// @Needs
-	uploads *ComposerUploadService
-	// @Needs
-	problems *ComposerProblemService
-	// @Needs
-	requests                  *ConversationRequestService
-	applicationEventPublisher ApplicationEventPublisher
+	files *ThreadFileService
 }
 
 // @OnEvent
@@ -95,72 +85,8 @@ func (thread *ThreadService) OpenMessage(conversationId string, messageId string
 	thread.load()
 }
 
-func (thread *ThreadService) Attach() {
-	thread.ProblemText = thread.problems.Text(thread.uploads.Choose(thread.uploads.threadPlace()))
-}
-
-// @OnEvent
-func (thread *ThreadService) FileChosen(picked FilePicked) {
-	thread.uploads.Take(thread.uploads.threadPlace(), picked)
-	thread.showUploads()
-	thread.announceUploads()
-}
-
-// @OnEvent
-func (thread *ThreadService) Uploaded(finished UploadFinished) {
-	thread.uploads.Finish(thread.uploads.threadPlace(), finished)
-	thread.showUploads()
-	thread.announceUploads()
-}
-
-// @OnEvent
-func (thread *ThreadService) CallFailed(failed BrowserCallFailed) {
-	thread.showCallProblem(failed.Api)
-}
-
-func (thread *ThreadService) RetryUpload(fileName string) {
-	thread.uploads.Retry(thread.uploads.threadPlace(), fileName)
-	thread.uploads.Send(thread.uploads.threadPlace(), fileName)
-	thread.showUploads()
-}
-
-func (thread *ThreadService) RemoveUpload(fileName string) {
-	thread.uploads.Discard(thread.uploads.threadPlace(), fileName)
-	thread.showUploads()
-}
-
 func (thread *ThreadService) KeepDraft(text string) {
 	thread.FailedDraft = text
-}
-
-func (thread *ThreadService) Download(attachmentId string) {
-	download, failure := thread.requests.Attachment(attachmentId)
-	thread.keepDownload(attachmentId, download, failure)
-}
-
-func (thread *ThreadService) showCallProblem(api string) {
-	if api != "files" || thread.uploads.Asked != thread.uploads.threadPlace() {
-		return
-	}
-	thread.ProblemText = thread.problems.Text(thread.uploads.attachFailed())
-}
-
-func (thread *ThreadService) keepDownload(attachmentId string, download MessageDownload, failure error) {
-	if failure != nil {
-		thread.ProblemText = thread.requests.DownloadFailedText()
-		return
-	}
-	thread.DownloadId = attachmentId
-	thread.DownloadUrl = download.Url
-}
-
-func (thread *ThreadService) showUploads() {
-	thread.Uploads = thread.uploads.In(thread.uploads.threadPlace())
-	thread.UploadsUsed = thread.uploads.UsedText(thread.uploads.threadPlace())
-}
-
-func (thread *ThreadService) announceUploads() {
-	thread.applicationEventPublisher.PublishEvent(ComposerRefreshed{Source: "thread"}, true)
 }
 
 func (thread *ThreadService) load() {
@@ -193,12 +119,8 @@ func (thread *ThreadService) reset(conversationId string, rootId string) {
 	thread.pendingBody = ""
 	thread.pendingAlso = false
 	thread.AlsoToConversation = false
-	thread.uploads.Clear(thread.uploads.threadPlace())
 	thread.pendingFiles = nil
-	thread.ProblemText = ""
-	thread.DownloadId = ""
-	thread.DownloadUrl = ""
-	thread.showUploads()
+	thread.files.Reset()
 }
 
 func (thread *ThreadService) refreshWhenOpen(conversationId string) {
@@ -238,7 +160,7 @@ func (thread *ThreadService) showMessages() {
 }
 
 func (thread *ThreadService) forgetPendingWhenChanged() {
-	if strings.TrimSpace(thread.draft) == thread.pendingBody && slices.Equal(thread.pendingFiles, thread.uploads.AttachmentIds(thread.uploads.threadPlace())) {
+	if strings.TrimSpace(thread.draft) == thread.pendingBody && slices.Equal(thread.pendingFiles, thread.files.AttachmentIds()) {
 		return
 	}
 	thread.pendingId = ""
@@ -256,12 +178,7 @@ func (thread *ThreadService) prepareReply(text string, alsoToConversation bool) 
 	thread.draft = text
 	thread.AlsoToConversation = alsoToConversation
 	thread.forgetPendingWhenChanged()
-	thread.sendWhen(thread.sendAllowed())
-}
-
-func (thread *ThreadService) sendAllowed() bool {
-	thread.ProblemText = thread.problems.Text(thread.uploads.Blocker(thread.uploads.threadPlace(), thread.draft))
-	return thread.ProblemText == ""
+	thread.sendWhen(thread.files.AllowsReply(thread.draft))
 }
 
 func (thread *ThreadService) sendWhen(allowed bool) {
@@ -274,7 +191,7 @@ func (thread *ThreadService) sendWhen(allowed bool) {
 func (thread *ThreadService) startSend() {
 	thread.pendingBody = strings.TrimSpace(thread.draft)
 	thread.pendingAlso = thread.AlsoToConversation
-	thread.pendingFiles = thread.uploads.AttachmentIds(thread.uploads.threadPlace())
+	thread.pendingFiles = thread.files.AttachmentIds()
 	thread.pendingId = thread.idForPending()
 	thread.sendPending()
 }
@@ -337,8 +254,7 @@ func (thread *ThreadService) keepWhenSent(message Message, failure error) {
 	thread.pendingAlso = false
 	thread.AlsoToConversation = false
 	thread.Pending = ThreadRow{}
-	thread.uploads.Clear(thread.uploads.threadPlace())
-	thread.showUploads()
+	thread.files.Clear()
 	thread.showMessages()
 }
 

@@ -199,3 +199,8 @@
     }
   }
 }
+
+.ms-reply-problem {
+  font-size: var(--ms-text-meta);
+  color: var(--w-error);
+}

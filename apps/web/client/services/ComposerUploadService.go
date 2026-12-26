@@ -18,7 +18,7 @@ type ComposerUploadService struct {
 	files Files
 }
 
-func (uploads *ComposerUploadService) Pick(picked UploadPicked) {
+func (uploads *ComposerUploadService) pick(picked UploadPicked) {
 	uploads.Items = uploads.withoutFile(picked.Place, picked.FileName)
 	item := uploads.checked(picked)
 	uploads.Items = append(uploads.Items, item)
@@ -55,23 +55,23 @@ func (uploads *ComposerUploadService) Blocker(place string, body string) string 
 	return cmp.Or(uploads.needsContent(place, body), uploads.needsFinished(place), uploads.needsWorking(place))
 }
 
-func (uploads *ComposerUploadService) Complete(attachmentId string) {
+func (uploads *ComposerUploadService) confirm(attachmentId string) {
 	authorization, failure := uploads.auth.Authorization()
 	completed, failure := uploads.completeUnlessFailed(authorization, attachmentId, failure)
 	uploads.Items = uploads.withState(attachmentId, uploads.stateAfter(completed, failure), uploads.problemAfter(completed))
 }
 
-func (uploads *ComposerUploadService) Fail(attachmentId string) {
+func (uploads *ComposerUploadService) fail(attachmentId string) {
 	uploads.Items = uploads.withState(attachmentId, uploads.stateFailed(), "")
 }
 
-func (uploads *ComposerUploadService) OfFile(fileId string) UploadItem {
+func (uploads *ComposerUploadService) ofFile(fileId string) UploadItem {
 	return uploads.itemAt(uploads.indexOfFile(fileId))
 }
 
 func (uploads *ComposerUploadService) Retry(place string, fileName string) {
 	item := uploads.find(place, fileName)
-	uploads.Pick(UploadPicked{FileId: item.FileId, FileName: item.FileName, MediaType: item.MediaType, Size: item.Size, Sha256: item.Sha256, Place: item.Place})
+	uploads.pick(UploadPicked{FileId: item.FileId, FileName: item.FileName, MediaType: item.MediaType, Size: item.Size, Sha256: item.Sha256, Place: item.Place})
 }
 
 func (uploads *ComposerUploadService) Remove(place string, fileName string) {
@@ -376,7 +376,7 @@ func (uploads *ComposerUploadService) takeWhenAsked(picked UploadPicked) {
 	if uploads.Asked != picked.Place {
 		return
 	}
-	uploads.Pick(picked)
+	uploads.pick(picked)
 	uploads.Send(picked.Place, picked.FileName)
 }
 
@@ -394,7 +394,7 @@ func (uploads *ComposerUploadService) startBytes(item UploadItem) {
 
 func (uploads *ComposerUploadService) failWhen(failed bool, attachmentId string) {
 	if failed {
-		uploads.Fail(attachmentId)
+		uploads.fail(attachmentId)
 	}
 }
 
@@ -403,15 +403,15 @@ func (uploads *ComposerUploadService) finishBytes(item UploadItem, status int) {
 	case item.FileId == "":
 		return
 	case status != uploads.storedStatus():
-		uploads.Fail(item.AttachmentId)
+		uploads.fail(item.AttachmentId)
 		return
 	}
 	uploads.complete(item)
 }
 
 func (uploads *ComposerUploadService) complete(item UploadItem) {
-	uploads.Complete(item.AttachmentId)
-	uploads.releaseWhenReady(uploads.OfFile(item.FileId))
+	uploads.confirm(item.AttachmentId)
+	uploads.releaseWhenReady(uploads.ofFile(item.FileId))
 }
 
 func (uploads *ComposerUploadService) releaseWhenReady(item UploadItem) {

@@ -90,15 +90,17 @@
                 </logic>
               </logic>
               <logic :if="row.attachments && row.attachments.length > 0">
-                <ul class="attachments mt-1 d-flex flex-wrap ga-2 pa-0" aria-label="Attachments">
-                  <loop :for="file of row.attachments">
-                    <li class="file-card d-flex align-center ga-2 w-min-w-0 mw-100">
-                      <w-icon class="file-icon" name="file" aria-hidden="true"></w-icon>
-                      <span class="d-flex flex-column w-min-w-0"><span class="font-weight-semibold">{file.fileName}</span><logic :if="file.details != ''"><span class="file-size">{file.details}</span></logic><logic :if="thread.downloadId == file.attachmentId && thread.downloadUrl != ''"><a class="file-save" :href="thread.downloadUrl" :download="file.fileName">{file.saveLabel}</a></logic></span>
-                      <w-btn class="file-download ms-auto" variant="text" size="small" type="button" :aria-label="file.downloadLabel" on:click="thread.download(file.attachmentId)">Download</w-btn>
-                    </li>
-                  </loop>
-                </ul>
+                <message-files>
+                  <ul class="attachments mt-1 d-flex flex-wrap ga-2 pa-0" aria-label="Attachments">
+                    <loop :for="file of row.attachments">
+                      <li class="file-card d-flex align-center ga-2 w-min-w-0 mw-100">
+                        <w-icon class="file-icon" name="file" aria-hidden="true"></w-icon>
+                        <span class="d-flex flex-column w-min-w-0"><span class="font-weight-semibold">{file.fileName}</span><logic :if="file.details != ''"><span class="file-size">{file.details}</span></logic><logic :if="threadFile.downloadId == file.attachmentId && threadFile.downloadUrl != ''"><a class="file-save" :href="threadFile.downloadUrl" :download="file.fileName">{file.saveLabel}</a></logic></span>
+                        <w-btn class="file-download ms-auto" variant="text" size="small" type="button" :aria-label="file.downloadLabel" on:click="threadFile.download(file.attachmentId)">Download</w-btn>
+                      </li>
+                    </loop>
+                  </ul>
+                </message-files>
               </logic>
               <logic :if="row.reactions && row.reactions.length > 0">
                 <ul class="reactions mt-1 d-flex flex-wrap align-center ga-1" aria-label="Reactions">
@@ -157,13 +159,15 @@
           </logic>
           <w-textarea label="Reply in thread" name="reply" rows="1" auto-grow no-resize placeholder="Reply…" class="thread-reply-field d-block w-min-w-0" :value="thread.failedDraft" on:input="thread.keepDraft($event.target.value)"></w-textarea>
           <thread-attachments />
-          <logic :if="thread.problemText != ''">
-            <p class="ms-reply-problem ma-0" role="alert">{thread.problemText}</p>
+          <logic :if="threadFile.problemText != ''">
+            <p class="ms-reply-problem ma-0" role="alert">{threadFile.problemText}</p>
           </logic>
           <div class="d-flex flex-wrap align-center ga-2">
             <w-checkbox label="Also send to the conversation" name="also" density="compact" class="w-min-w-0 thread-touch" :checked="thread.alsoToConversation"></w-checkbox>
-            <w-btn variant="text" type="button" class="thread-touch ms-auto" on:click="thread.attach()">
-              <svg class="composer-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5L12.5 2.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8L14.5 6.3" /></svg>
+            <w-btn variant="text" type="button" class="thread-touch ms-auto" on:click="threadFile.attach()">
+              <message-files>
+                <svg class="composer-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5L12.5 2.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8L14.5 6.3" /></svg>
+              </message-files>
               <span>Attach file</span>
             </w-btn>
             <w-btn variant="filled" prepend-icon="send" class="reply-send" :loading="thread.sendStatus == 'sending'">Send</w-btn>

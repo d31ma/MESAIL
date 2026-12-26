@@ -104,3 +104,29 @@ func (setup ThreadTestSetup) attached(attachmentIds []string) []AttachmentRef {
 	}
 	return attachments
 }
+
+func (setup ThreadTestSetup) Remote(behaviors *BehaviorContext, expiresAtMs float64, sessionKey string) *ThreadRemoteService {
+	BrowserFakes{}.Answer("clock", "now", 1000)
+	BrowserFakes{}.Answer("secureRandom", "uuid", "uuid-1")
+	tokens := &SessionTokenService{identity: NewIdentityClientWith(behaviors), key: sessionKey, tokens: SessionTokens{AccessToken: "access-1", ExpiresAtMs: expiresAtMs}}
+	accounts := &SessionAccountService{}
+	accounts.Apply(Session{Me: Me{Username: "ana", MemberId: "m-1", DomainId: "example.com", DisplayName: "Ana Ruiz", PrimaryAddress: "ana@example.com", Roles: []string{}}, Domains: []DomainChoice{{DomainId: "example.com", Default: true}}})
+	session := &SessionService{tokens: tokens, accounts: accounts, problems: &SessionProblemService{}, Step: "signedIn"}
+	return &ThreadRemoteService{client: NewThreadClientWith(behaviors), session: session, accounts: accounts}
+}
+
+func (setup ThreadTestSetup) Files(behaviors *BehaviorContext, remote *ThreadRemoteService) *ThreadFileService {
+	token := &ConversationTokenService{session: remote.session, accounts: remote.accounts}
+	requests := &ConversationRequestService{attachments: NewAttachmentsClientWith(behaviors), token: token}
+	auth := &ComposerAuthService{session: remote.session, accounts: remote.accounts}
+	uploads := &ComposerUploadService{attachments: NewAttachmentsClientWith(behaviors), auth: auth, files: Files{}}
+	return &ThreadFileService{uploads: uploads, problems: &ComposerProblemService{}, requests: requests}
+}
+
+func (setup ThreadTestSetup) Attach(files *ThreadFileService, fileName string) {
+	BrowserFakes{}.Answer("files", "pick", nil)
+	BrowserFakes{}.Answer("files", "upload", "upload-1")
+	BrowserFakes{}.Answer("files", "release", nil)
+	files.Attach()
+	files.FileChosen(FilePicked{Id: "f1", Name: fileName, Size: 10})
+}

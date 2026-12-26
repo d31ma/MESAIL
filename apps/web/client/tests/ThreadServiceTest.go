@@ -3,16 +3,6 @@ type ThreadServiceTest struct {
 	behaviors *BehaviorContext
 }
 
-func (test *ThreadServiceTest) remote(expiresAtMs float64, sessionKey string) *ThreadRemoteService {
-	BrowserFakes{}.Answer("clock", "now", 1000)
-	BrowserFakes{}.Answer("secureRandom", "uuid", "uuid-1")
-	tokens := &SessionTokenService{identity: NewIdentityClientWith(test.behaviors), key: sessionKey, tokens: SessionTokens{AccessToken: "access-1", ExpiresAtMs: expiresAtMs}}
-	accounts := &SessionAccountService{}
-	accounts.Apply(Session{Me: Me{Username: "ana", MemberId: "m-1", DomainId: "example.com", DisplayName: "Ana Ruiz", PrimaryAddress: "ana@example.com", Roles: []string{}}, Domains: []DomainChoice{{DomainId: "example.com", Default: true}}})
-	session := &SessionService{tokens: tokens, accounts: accounts, problems: &SessionProblemService{}, Step: "signedIn"}
-	return &ThreadRemoteService{client: NewThreadClientWith(test.behaviors), session: session, accounts: accounts}
-}
-
 func (test *ThreadServiceTest) rows() *ThreadRowService {
 	BrowserFakes{}.Answer("clock", "timeZone", "UTC")
 	return &ThreadRowService{times: &ConversationTimeService{}, reactions: &ConversationReactionService{}}
@@ -21,11 +11,11 @@ func (test *ThreadServiceTest) rows() *ThreadRowService {
 func (test *ThreadServiceTest) threadWith(remote *ThreadRemoteService) *ThreadService {
 	shell := &ShellService{accounts: &SessionAccountService{}}
 	shell.Start()
-	return &ThreadService{shell: shell, announce: &ShellAnnounceService{}, remote: remote, rows: test.rows(), uploads: test.uploads(remote), problems: &ComposerProblemService{}, requests: test.requests(remote)}
+	return &ThreadService{shell: shell, announce: &ShellAnnounceService{}, remote: remote, rows: test.rows(), files: ThreadTestSetup{}.Files(test.behaviors, remote)}
 }
 
 func (test *ThreadServiceTest) thread() *ThreadService {
-	return test.threadWith(test.remote(3600000, "key-1"))
+	return test.threadWith(ThreadTestSetup{}.Remote(test.behaviors, 3600000, "key-1"))
 }
 
 func (test *ThreadServiceTest) opened(rootId string) *ThreadService {
@@ -107,7 +97,7 @@ func (test *ThreadServiceTest) TestOpenMessageFailureShowsTheErrorState() {
 }
 
 func (test *ThreadServiceTest) TestOpenMessageAfterTheSessionEndedShowsTheSessionState() {
-	thread := test.threadWith(test.remote(0, "ended"))
+	thread := test.threadWith(ThreadTestSetup{}.Remote(test.behaviors, 0, "ended"))
 	thread.OpenMessage("conv-1", "root-1")
 	Assert.Equals("session", thread.Status)
 }
@@ -268,86 +258,33 @@ func (test *ThreadServiceTest) TestSendAfterTheSessionEndedShowsTheSessionMessag
 
 func (test *ThreadServiceTest) attached(fileName string) *ThreadService {
 	thread := test.opened("root-1")
-	BrowserFakes{}.Answer("files", "pick", nil)
-	BrowserFakes{}.Answer("files", "upload", "upload-1")
-	BrowserFakes{}.Answer("files", "release", nil)
-	thread.Attach()
-	thread.FileChosen(FilePicked{Id: "f1", Name: fileName, Size: 10})
+	ThreadTestSetup{}.Attach(thread.files, fileName)
 	return thread
-}
-
-func (test *ThreadServiceTest) TestAPickedFileIsListedInTheThreadOnly() {
-	thread := test.attached("plan.pdf")
-	Assert.Equals("plan.pdf", thread.Uploads[0].FileName)
-	Assert.Equals(0, len(thread.uploads.In("")))
-}
-
-func (test *ThreadServiceTest) TestAPickForTheComposerDoesNotReachTheThread() {
-	thread := test.opened("root-1")
-	thread.FileChosen(FilePicked{Id: "f1", Name: "plan.pdf", Size: 10})
-	Assert.Equals(0, len(thread.Uploads))
 }
 
 func (test *ThreadServiceTest) TestAReplyWaitsForItsFiles() {
 	thread := test.attached("plan.pdf")
 	thread.ReplyWith("Here it is", false)
-	Assert.Equals("Wait until every file finishes uploading, then send again.", thread.ProblemText)
+	Assert.Equals("Wait until every file finishes uploading, then send again.", thread.files.ProblemText)
 	Assert.Equals(2, len(thread.Replies))
 }
 
 func (test *ThreadServiceTest) TestAReplyCarriesAReadyFileWithoutText() {
 	thread := test.attached("plan.pdf")
-	thread.Uploaded(UploadFinished{Id: "f1", Status: 200})
+	thread.files.Uploaded(UploadFinished{Id: "f1", Status: 200})
 	thread.ReplyWith("", false)
 	Assert.Equals("att-plan.pdf", thread.Replies[2].Attachments[0].AttachmentId)
-	Assert.Equals(0, len(thread.Uploads))
-}
-
-func (test *ThreadServiceTest) TestARemovedFileLeavesTheThread() {
-	thread := test.attached("plan.pdf")
-	thread.RemoveUpload("plan.pdf")
-	Assert.Equals(0, len(thread.Uploads))
+	Assert.Equals(0, len(thread.files.Uploads))
 }
 
 func (test *ThreadServiceTest) TestAnotherThreadStartsWithoutFiles() {
 	thread := test.attached("plan.pdf")
 	thread.OpenMessage("conv-1", "root-2")
-	Assert.Equals(0, len(thread.Uploads))
+	Assert.Equals(0, len(thread.files.Uploads))
 }
 
 func (test *ThreadServiceTest) TestTheTypedReplyIsKept() {
 	thread := test.opened("root-1")
 	thread.KeepDraft("half a reply")
 	Assert.Equals("half a reply", thread.FailedDraft)
-}
-
-func (test *ThreadServiceTest) requests(remote *ThreadRemoteService) *ConversationRequestService {
-	token := &ConversationTokenService{session: remote.session, accounts: remote.accounts}
-	return &ConversationRequestService{attachments: NewAttachmentsClientWith(test.behaviors), token: token}
-}
-
-func (test *ThreadServiceTest) uploads(remote *ThreadRemoteService) *ComposerUploadService {
-	auth := &ComposerAuthService{session: remote.session, accounts: remote.accounts}
-	return &ComposerUploadService{attachments: NewAttachmentsClientWith(test.behaviors), auth: auth, files: Files{}}
-}
-
-func (test *ThreadServiceTest) TestAFileOfAReplyCanBeDownloaded() {
-	thread := test.opened("root-1")
-	thread.Download("a1")
-	Assert.Equals("a1", thread.DownloadId)
-	Assert.Equals("http://127.0.0.1/blobs/a1", thread.DownloadUrl)
-}
-
-func (test *ThreadServiceTest) TestAChooserThatDoesNotOpenInTheThreadShowsAProblem() {
-	BrowserFakes{}.Answer("files", "pick", nil)
-	thread := test.opened("root-1")
-	thread.Attach()
-	thread.CallFailed(BrowserCallFailed{Api: "files", Call: "pick"})
-	Assert.IsTrue(thread.ProblemText != "")
-}
-
-func (test *ThreadServiceTest) TestARetriedFileStaysInTheReply() {
-	thread := test.attached("plan.pdf")
-	thread.RetryUpload("plan.pdf")
-	Assert.Equals("plan.pdf", thread.Uploads[0].FileName)
 }

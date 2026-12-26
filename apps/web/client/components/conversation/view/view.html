@@ -188,15 +188,17 @@
                     </logic>
 
                     <logic :if="message.attachments && message.attachments.length > 0">
-                      <ul class="attachments d-flex flex-wrap ga-2" aria-label="Attachments">
-                        <loop :for="file of message.attachments">
-                          <li class="file-card d-flex align-center ga-2 w-min-w-0 mw-100">
-                            <w-icon class="file-icon" name="file" aria-hidden="true"></w-icon>
-                            <span class="d-flex flex-column w-min-w-0"><span class="font-weight-semibold">{file.fileName}</span><logic :if="file.details != ''"><span class="file-size">{file.details}</span></logic><logic :if="conversation.downloadId == file.attachmentId && conversation.downloadUrl != ''"><a class="file-save" :href="conversation.downloadUrl" :download="file.fileName">{file.saveLabel}</a></logic></span>
-                            <w-btn class="file-download ms-auto" variant="text" size="small" type="button" :aria-label="file.downloadLabel" on:click="conversation.download(file.attachmentId)">Download</w-btn>
-                          </li>
-                        </loop>
-                      </ul>
+                      <message-files>
+                        <ul class="attachments d-flex flex-wrap ga-2" aria-label="Attachments">
+                          <loop :for="file of message.attachments">
+                            <li class="file-card d-flex align-center ga-2 w-min-w-0 mw-100">
+                              <w-icon class="file-icon" name="file" aria-hidden="true"></w-icon>
+                              <span class="d-flex flex-column w-min-w-0"><span class="font-weight-semibold">{file.fileName}</span><logic :if="file.details != ''"><span class="file-size">{file.details}</span></logic><logic :if="conversation.downloadId == file.attachmentId && conversation.downloadUrl != ''"><a class="file-save" :href="conversation.downloadUrl" :download="file.fileName">{file.saveLabel}</a></logic></span>
+                              <w-btn class="file-download ms-auto" variant="text" size="small" type="button" :aria-label="file.downloadLabel" on:click="conversation.download(file.attachmentId)">Download</w-btn>
+                            </li>
+                          </loop>
+                        </ul>
+                      </message-files>
                     </logic>
                   </div>
 

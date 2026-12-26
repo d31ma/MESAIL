@@ -295,7 +295,7 @@ func (test *ComposerServiceTest) TestRetrySendsTheSameFileAgain() {
 
 func (test *ComposerServiceTest) TestARedrawShowsTheCurrentFiles() {
 	composer := test.filePicked("plan.pdf")
-	composer.uploads.Fail("att-plan.pdf")
+	composer.uploads.Finish("", UploadFinished{Id: "f1", Status: 403})
 	composer.Redrawn(ComposerRefreshed{Source: "composer"})
 	Assert.Equals("failed", composer.Uploads[0].State)
 }
