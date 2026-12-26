@@ -3,7 +3,7 @@ set -euo pipefail
 
 duvay_repository() { echo "https://github.com/d31ma/DUVAY"; }
 pinned_release() { echo "develop"; }
-pinned_commit() { echo "94b9c8d90c6b51902f62bff3ef8ccc40308fce52"; }
+pinned_commit() { echo "2056587f35810758f7d0f3598b659683795b3e59"; }
 duvay_version() { echo "26.46.03"; }
 duvay_commit() { echo "${MESAIL_DUVAY_COMMIT:-$(pinned_commit)}"; }
 package_name() { echo "@d31ma/duvay"; }

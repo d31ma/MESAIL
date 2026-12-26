@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Tool pins move to the develop tips of 2026-12-26** (MSL-REPIN18). On macOS arm64, `kwyckr` moves to KWYCKR `43bf40f9` and `kyckr` to KYCKR `95b35330`. DuVay moves to `2056587f`, vendored again for `web` and `web-admin`. `byckr` stays at BYCKR `2cf5bb83`. Linux arm64 stays on KWYCKR `990e71ec` and KYCKR `7b6d5ece`, so a Linux image still uses the old tools.
 - **The web client follows the rules of the new `kwyckr`** (MSL-REPIN17). A thread reply's files move to `ThreadFileService`, the upload service keeps its inner methods private, and the file list and file card styles move from the shared style sheet into the new `message-files` component.
 - **Tool pins move to the develop tips of 2026-12-25** (MSL-REPIN17). On macOS arm64, `kwyckr` moves to KWYCKR `a9a61629` and `kyckr` to KYCKR `53a9356d`; both hold YCKR `ebbb54b2`. Linux arm64 stays on KWYCKR `990e71ec` and KYCKR `7b6d5ece` until those builds exist. `byckr` stays at BYCKR `2cf5bb83`.
 - **A refused file keeps its remove button on the first line on a phone** (MESAIL-93).

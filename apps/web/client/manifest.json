@@ -23,7 +23,7 @@
         "package": "@d31ma/duvay",
         "version": "26.46.03",
         "license": "MIT",
-        "sha256": "a4c71f70c7bcdc9fd8151e23e857fb517f64a7ec680651422a9c90a624d29126"
+        "sha256": "cc9225e62f927f3ae8a00097f3dedf981f470d5ecd1609fbf19da641d093c7c3"
       }
     },
     "scripts": [
@@ -34,7 +34,7 @@
         "package": "@d31ma/duvay",
         "version": "26.46.03",
         "license": "MIT",
-        "sha256": "93ef8532b557188e03343a002717fb77a8979d909fa06cc7d70a6cf4d920d2ad"
+        "sha256": "656832363ad6783c3e55e9a7886a836e808c95b47df23979799804e2e24b4d71"
       }
     },
     "browserApis": [
