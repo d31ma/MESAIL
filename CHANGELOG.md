@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Linux tool pins catch up** (MSL-LINUX9, MESAIL-104). On Linux arm64, `kwyckr` moves to KWYCKR `43bf40f9` and `kyckr` to KYCKR `95b35330`, the commits macOS arm64 already uses.
 - **Attachments has the address of messaging in `application.json`** (MESAIL-76). A test checks that each setting the attachments code reads has a source.
 - **A search hit on a thread reply opens its thread, with the reply loaded** (MESAIL-94). The search hit also reaches a conversation that was not open yet. Keyboard focus does not move to the reply yet: `kwyckr` refuses a focus move from this app.
 - **Three fixes on a phone** (MESAIL-96). A failed upload keeps Retry and remove on the first line. A hidden "Delivery details" control takes no tap. In a thread, Send stays beside Attach file.
