@@ -29,6 +29,8 @@ func (setup ConversationTestSetup) Exchange(request *BehaviorHttpRequest, execut
 		return MessagePage{Items: []Message{setup.EmailMessage()}, NextCursor: ""}, nil
 	case "GET /api/v1/messaging/conversations/cnv_empty/messages":
 		return MessagePage{Items: []Message{}, NextCursor: ""}, nil
+	case "GET /api/v1/messaging/messages/reply-1":
+		return Message{MessageId: "reply-1", ConversationId: "cnv_general", ThreadRootId: "m-1"}, nil
 	case "PATCH /api/v1/messaging/messages/m-2":
 		return setup.edited(), nil
 	case "DELETE /api/v1/messaging/messages/m-2",

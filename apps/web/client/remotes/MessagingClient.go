@@ -22,6 +22,14 @@ type MessagingClient interface {
 		limit int,
 	) (MessagePage, error)
 
+	// @GetRequest("/messages/{messageId}")
+	Message(
+		// @PathVariable("messageId")
+		messageId string,
+		// @RequestHeader("Authorization")
+		authorization string,
+	) (Message, error)
+
 	// @PatchRequest("/messages/{messageId}")
 	Edit(
 		// @PathVariable("messageId")

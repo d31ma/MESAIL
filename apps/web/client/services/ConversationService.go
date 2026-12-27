@@ -31,6 +31,7 @@ type ConversationService struct {
 	ActionsForId    string
 	FocusedId       string
 	wanted          SearchHitOpenRequested
+	ThreadWanted    ThreadReplyChosen
 	// @LocalState
 	AllowedSenders map[string][]string
 	ShowQuoted     []string
@@ -99,6 +100,11 @@ func (service *ConversationService) HitChosen(requested SearchHitOpenRequested) 
 // @OnEvent
 func (service *ConversationService) NotificationChosen(requested NotificationOpenRequested) {
 	service.wanted = SearchHitOpenRequested(requested)
+}
+
+// @OnEvent
+func (service *ConversationService) ReplyShown(shown ThreadReplyShown) {
+	_ = service.focus.Move(shown.FocusName)
 }
 
 func (service *ConversationService) Retry() {
@@ -536,6 +542,32 @@ func (service *ConversationService) moveWhenWanted() {
 }
 
 func (service *ConversationService) moveTo(messageId string) {
+	service.moveToTarget(service.target(messageId))
+}
+
+func (service *ConversationService) target(messageId string) Message {
+	if service.holds(messageId) {
+		return service.messageList.Find(service.raw, messageId)
+	}
+	message, _ := service.requests.Message(messageId)
+	message.MessageId = messageId
+	return message
+}
+
+func (service *ConversationService) moveToTarget(target Message) {
+	if target.ThreadRootId != "" {
+		service.openThreadOf(target)
+		return
+	}
+	service.showInConversation(target.MessageId)
+}
+
+func (service *ConversationService) openThreadOf(reply Message) {
+	service.ThreadWanted = ThreadReplyChosen{ConversationId: service.ConversationId, RootId: reply.ThreadRootId, MessageId: reply.MessageId}
+	service.applicationEventPublisher.PublishEvent(service.ThreadWanted, false)
+}
+
+func (service *ConversationService) showInConversation(messageId string) {
 	service.loadUntil(messageId)
 	service.focusWhenShown(messageId)
 }

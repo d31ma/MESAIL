@@ -424,6 +424,19 @@ func (test *ConversationServiceTest) TestASearchHitThatIsNotThereMovesNowhere() 
 	Assert.Equals("", test.sought("m-404").FocusedId)
 }
 
+func (test *ConversationServiceTest) TestASearchHitOnAThreadReplyAsksForItsThread() {
+	service := test.sought("reply-1")
+	Assert.Equals(ThreadReplyChosen{ConversationId: "cnv_general", RootId: "m-1", MessageId: "reply-1"}, service.ThreadWanted)
+	Assert.Equals(3, len(service.Messages))
+}
+
+func (test *ConversationServiceTest) TestAShownThreadReplyIsFocused() {
+	BrowserFakes{}.Answer("focus", "move", nil)
+	service := test.build()
+	service.ReplyShown(ThreadReplyShown{FocusName: "reply-reply-1"})
+	Assert.Equals("", service.FocusedId)
+}
+
 func (test *ConversationServiceTest) TestAChosenNotificationMovesToItsMessage() {
 	BrowserFakes{}.Answer("focus", "move", nil)
 	service := test.build()

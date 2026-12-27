@@ -16,6 +16,10 @@ func (service *ConversationRequestService) OlderPage(conversationId string, curs
 	return service.page(conversationId, cursor)
 }
 
+func (service *ConversationRequestService) Message(messageId string) (Message, error) {
+	return service.message(messageId)
+}
+
 func (service *ConversationRequestService) Edit(messageId string, body string) (Message, error) {
 	return service.edit(messageId, body)
 }
@@ -56,6 +60,16 @@ func (service *ConversationRequestService) page(conversationId string, cursor st
 		return failure
 	})
 	return page, failure
+}
+
+func (service *ConversationRequestService) message(messageId string) (Message, error) {
+	message := Message{}
+	failure := service.token.WithRenewal(func(authorization string) error {
+		answer, failure := service.messaging.Message(messageId, authorization)
+		message = answer
+		return failure
+	})
+	return message, failure
 }
 
 func (service *ConversationRequestService) edit(messageId string, body string) (Message, error) {

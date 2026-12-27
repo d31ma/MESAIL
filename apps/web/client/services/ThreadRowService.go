@@ -20,6 +20,7 @@ func (rows *ThreadRowService) Row(message Message) ThreadRow {
 	clock := rows.times.Time(message.CreatedAt, rows.zone())
 	return ThreadRow{
 		MessageId:   message.MessageId,
+		FocusName:   rows.FocusName(message.MessageId),
 		Initials:    rows.initialsOf(name),
 		AuthorName:  name,
 		Time:        clock,
@@ -33,6 +34,10 @@ func (rows *ThreadRowService) Row(message Message) ThreadRow {
 		Label:       rows.labelOf(name, clock),
 		Attachments: rows.filesOf(message),
 	}
+}
+
+func (rows *ThreadRowService) FocusName(messageId string) string {
+	return "reply-" + messageId
 }
 
 func (rows *ThreadRowService) Timeline(root Message, messages []Message) []ThreadRow {

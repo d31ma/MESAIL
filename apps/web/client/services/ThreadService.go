@@ -85,8 +85,36 @@ func (thread *ThreadService) OpenMessage(conversationId string, messageId string
 	thread.load()
 }
 
+// @OnEvent
+func (thread *ThreadService) ReplyChosen(chosen ThreadReplyChosen) ThreadReplyShown {
+	thread.OpenMessage(chosen.ConversationId, chosen.RootId)
+	thread.loadUntil(chosen.MessageId)
+	return ThreadReplyShown{FocusName: thread.rows.FocusName(chosen.MessageId)}
+}
+
 func (thread *ThreadService) KeepDraft(text string) {
 	thread.FailedDraft = text
+}
+
+func (thread *ThreadService) loadUntil(messageId string) {
+	for range thread.mostPagesSought() {
+		thread.olderWhenMissing(messageId)
+	}
+}
+
+func (thread *ThreadService) olderWhenMissing(messageId string) {
+	if thread.holds(messageId) || thread.NextCursor == "" {
+		return
+	}
+	thread.ShowOlder()
+}
+
+func (thread *ThreadService) holds(messageId string) bool {
+	return slices.ContainsFunc(thread.messages, func(message Message) bool { return message.MessageId == messageId })
+}
+
+func (thread *ThreadService) mostPagesSought() int {
+	return 10
 }
 
 func (thread *ThreadService) load() {
