@@ -48,11 +48,10 @@ func (test *ThreadServiceTest) TestOpenMessageOpensTheThreadColumn() {
 
 func (test *ThreadServiceTest) TestAChosenReplyOpensItsThreadAtThatReply() {
 	thread := test.thread()
-	shown := thread.ReplyChosen(ThreadReplyChosen{ConversationId: "conv-1", RootId: "root-1", MessageId: "reply-1"})
+	thread.ReplyChosen(ThreadReplyChosen{ConversationId: "conv-1", RootId: "root-1", MessageId: "reply-1"})
 	Assert.IsTrue(thread.shell.ThreadOpen)
 	Assert.Equals("root-1", thread.RootId)
-	Assert.Equals("reply-reply-1", shown.FocusName)
-	Assert.Equals("reply-reply-1", thread.Replies[0].FocusName)
+	Assert.Equals("reply-1", thread.Replies[0].MessageId)
 }
 
 func (test *ThreadServiceTest) TestOpenMessageShowsRepliesOldestFirst() {

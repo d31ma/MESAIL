@@ -430,13 +430,6 @@ func (test *ConversationServiceTest) TestASearchHitOnAThreadReplyAsksForItsThrea
 	Assert.Equals(3, len(service.Messages))
 }
 
-func (test *ConversationServiceTest) TestAShownThreadReplyIsFocused() {
-	BrowserFakes{}.Answer("focus", "move", nil)
-	service := test.build()
-	service.ReplyShown(ThreadReplyShown{FocusName: "reply-reply-1"})
-	Assert.Equals("", service.FocusedId)
-}
-
 func (test *ConversationServiceTest) TestAChosenNotificationMovesToItsMessage() {
 	BrowserFakes{}.Answer("focus", "move", nil)
 	service := test.build()

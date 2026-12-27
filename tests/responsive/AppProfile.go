@@ -142,7 +142,11 @@ func (profile AppProfile) RolesFor(domain string) []string {
 }
 
 func (profile AppProfile) DataAnswer(request *http.Request) (any, bool) {
-	answer, found := profile.DataAnswers[request.Method+" "+strings.TrimSuffix(request.URL.Path, "/")]
+	route := request.Method + " " + strings.TrimSuffix(request.URL.Path, "/")
+	if answer, found := profile.DataAnswers[route+"?threadRootId="+request.URL.Query().Get("threadRootId")]; found {
+		return answer, true
+	}
+	answer, found := profile.DataAnswers[route]
 	return answer, found
 }
 

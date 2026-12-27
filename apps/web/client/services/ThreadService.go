@@ -86,10 +86,9 @@ func (thread *ThreadService) OpenMessage(conversationId string, messageId string
 }
 
 // @OnEvent
-func (thread *ThreadService) ReplyChosen(chosen ThreadReplyChosen) ThreadReplyShown {
+func (thread *ThreadService) ReplyChosen(chosen ThreadReplyChosen) {
 	thread.OpenMessage(chosen.ConversationId, chosen.RootId)
 	thread.loadUntil(chosen.MessageId)
-	return ThreadReplyShown{FocusName: thread.rows.FocusName(chosen.MessageId)}
 }
 
 func (thread *ThreadService) KeepDraft(text string) {

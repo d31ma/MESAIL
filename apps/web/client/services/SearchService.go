@@ -81,7 +81,7 @@ func (search *SearchService) ClearRecent() {
 
 func (search *SearchService) Open(row SearchHitRow) {
 	opened := SearchHitOpenRequested{ConversationId: row.ConversationId, MessageId: row.MessageId}
-	search.applicationEventPublisher.PublishEvent(opened, false)
+	search.applicationEventPublisher.PublishEvent(opened, true)
 	search.PaletteOpen = false
 }
 

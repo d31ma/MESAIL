@@ -48,7 +48,7 @@
     <case :when="'ready'">
       <div class="thread-log w-flex-rest w-min-w-0 py-4" role="log" aria-label="Thread replies">
         <loop :for="row of thread.timeline">
-          <article class="ms-msg position-relative d-grid gc-3 rounded-md" :aria-label="row.label" tabindex="-1" :data-focus="row.focusName">
+          <article class="ms-msg position-relative d-grid gc-3" :aria-label="row.label">
             <w-avatar :text="row.initials" size="36" alt=""></w-avatar>
             <div class="w-min-w-0">
               <div class="ms-msg__meta d-flex flex-wrap align-baseline">

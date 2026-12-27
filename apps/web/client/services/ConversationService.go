@@ -92,7 +92,7 @@ func (service *ConversationService) Live(event RealtimeEvent) {
 	service.announceRefresh()
 }
 
-// @OnEvent
+// @OnEvent({"replay":true})
 func (service *ConversationService) HitChosen(requested SearchHitOpenRequested) {
 	service.wanted = requested
 }
@@ -100,11 +100,6 @@ func (service *ConversationService) HitChosen(requested SearchHitOpenRequested) 
 // @OnEvent
 func (service *ConversationService) NotificationChosen(requested NotificationOpenRequested) {
 	service.wanted = SearchHitOpenRequested(requested)
-}
-
-// @OnEvent
-func (service *ConversationService) ReplyShown(shown ThreadReplyShown) {
-	_ = service.focus.Move(shown.FocusName)
 }
 
 func (service *ConversationService) Retry() {

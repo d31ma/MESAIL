@@ -1,6 +1,5 @@
 type ThreadRow struct {
 	MessageId    string            `json:"messageId"`
-	FocusName    string            `json:"focusName"`
 	Initials     string            `json:"initials"`
 	AuthorName   string            `json:"authorName"`
 	Time         string            `json:"time"`
