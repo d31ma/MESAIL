@@ -647,3 +647,7 @@
 .message:not(:hover):not(:focus-within):not([data-actions-open]) .delivery:not([data-latest])[data-tone="ok"] .delivery-details:not([open]) {
   opacity: 0;
 }
+
+.message:not(:hover):not(:focus-within):not([data-actions-open]) .delivery:not([data-latest])[data-tone="ok"] .delivery-details:not([open]) .delivery-summary {
+  pointer-events: none;
+}

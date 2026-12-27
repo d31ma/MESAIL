@@ -14,7 +14,7 @@
               <span class="composer-attach-problem own-line" role="alert">{upload.problemText}</span>
             </logic>
             <logic :if="upload.state == 'failed'">
-              <span class="composer-attach-problem" role="alert">{upload.problemText}</span>
+              <span class="composer-attach-problem own-line" role="alert">{upload.problemText}</span>
               <button type="button" class="composer-attach-action px-2" :aria-label="upload.retryLabel" on:click="threadFile.retryUpload(upload.fileName)">Retry</button>
             </logic>
             <button type="button" class="composer-attach-remove d-inline-flex align-center justify-center" :aria-label="upload.removeLabel" on:click="threadFile.removeUpload(upload.fileName)">

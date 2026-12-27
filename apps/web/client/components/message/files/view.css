@@ -148,6 +148,7 @@
   order: 1;
 }
 
+.composer-attach[data-state="failed"] .composer-attach-name,
 .composer-attach[data-state="refused"] .composer-attach-name {
   flex: 1 1 4rem;
   min-width: 0;

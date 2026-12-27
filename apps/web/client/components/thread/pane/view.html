@@ -164,13 +164,15 @@
           </logic>
           <div class="d-flex flex-wrap align-center ga-2">
             <w-checkbox label="Also send to the conversation" name="also" density="compact" class="w-min-w-0 thread-touch" :checked="thread.alsoToConversation"></w-checkbox>
-            <w-btn variant="text" type="button" class="thread-touch ms-auto" on:click="threadFile.attach()">
-              <message-files>
-                <svg class="composer-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5L12.5 2.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8L14.5 6.3" /></svg>
-              </message-files>
-              <span>Attach file</span>
-            </w-btn>
-            <w-btn variant="filled" prepend-icon="send" class="reply-send" :loading="thread.sendStatus == 'sending'">Send</w-btn>
+            <div class="d-flex align-center ga-2 ms-auto">
+              <w-btn variant="text" type="button" class="thread-touch" on:click="threadFile.attach()">
+                <message-files>
+                  <svg class="composer-icon w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5L12.5 2.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8L14.5 6.3" /></svg>
+                </message-files>
+                <span>Attach file</span>
+              </w-btn>
+              <w-btn variant="filled" prepend-icon="send" class="reply-send" :loading="thread.sendStatus == 'sending'">Send</w-btn>
+            </div>
           </div>
         </form>
       </div>
