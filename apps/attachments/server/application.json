@@ -17,6 +17,7 @@
     ]
   },
   "attachments": {
+    "messaging": "http://127.0.0.1:8104",
     "link": {
       "seconds": 300
     },
