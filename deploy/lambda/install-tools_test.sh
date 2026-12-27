@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+set -uo pipefail
+
+install_tools_test_root() {
+  cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd
+}
+
+install_tools_test_fail() {
+  echo "FAIL $1: $2" >&2
+  exit 1
+}
+
+install_tools_test_run() {
+  local work="$1" lock="$2"
+  shift 2
+  sh -c 'set -eu
+    eval "$(sed "/^main \"\\\$@\"\$/d" "$1")"
+    work="$2" lock="$3"
+    shift 3
+    tools_lock_file() { echo "$lock"; }
+    int_tools_folder() { echo "$work/int-tools"; }
+    tools_bin_folder() { echo "$work/bin"; }
+    "$@"' sh "$(install_tools_test_root)/deploy/lambda/install-tools.sh" "$work" "$lock" "$@"
+}
+
+install_tools_test_passes() {
+  local name="$1" text="$2" output
+  shift 2
+  output="$(install_tools_test_run "$@" 2>&1)" || install_tools_test_fail "$name" "$output"
+  [[ "$output" == *"$text"* ]] || install_tools_test_fail "$name" "'$text' not in '$output'"
+  echo "ok   $name"
+}
+
+install_tools_test_refuses() {
+  local name="$1" text="$2" output
+  shift 2
+  if output="$(install_tools_test_run "$@" 2>&1)"; then install_tools_test_fail "$name" "expected a failure, got '$output'"; fi
+  [[ "$output" == *"$text"* ]] || install_tools_test_fail "$name" "'$text' not in '$output'"
+  echo "ok   $name"
+}
+
+install_tools_test_sha256() {
+  shasum -a 256 "$1" | awk '{ print $1 }'
+}
+
+install_tools_test_commit() {
+  echo 0123456789abcdef0123456789abcdef01234567
+}
+
+install_tools_test_fake_tool() {
+  local file="$1" text="$2"
+  printf '#!/bin/sh\necho "%s"\n' "$text" > "$file"
+  chmod 755 "$file"
+}
+
+install_tools_test_work() {
+  local work="$1"
+  mkdir -p "$work/int-tools" "$work/bin"
+  install_tools_test_fake_tool "$work/int-tools/kwyckr" "26.46.02 (0123456789ab)"
+  install_tools_test_fake_tool "$work/int-tools/kyckr" "26.46.02 (0123456789ab)"
+  install_tools_test_fake_tool "$work/int-tools/byckr" "26.45.07"
+}
+
+install_tools_test_line() {
+  local work="$1" tool="$2" version="$3" file="$4" checksum="$5"
+  echo "$tool $version linux-arm64 file://\${BUILDS}/$(install_tools_test_commit)/linux-arm64/$file $checksum -"
+}
+
+install_tools_test_lock() {
+  local work="$1" tool version
+  for tool in kwyckr kyckr byckr; do
+    version=26.46.02
+    [ "$tool" = byckr ] && version=26.45.07
+    install_tools_test_line "$work" "$tool" "$version" "$tool" "$(install_tools_test_sha256 "$work/int-tools/$tool")"
+  done
+}
+
+install_tools_test_accepts_the_locked_files() {
+  local work="$1"
+  install_tools_test_lock "$work" > "$work/tools.lock"
+  install_tools_test_passes "the image takes the locked kwyckr and kyckr files" "pinned kyckr from tools.lock" "$work" "$work/tools.lock" install_engines arm64
+  install_tools_test_passes "the image takes the locked byckr file" "pinned byckr from tools.lock" "$work" "$work/tools.lock" install_byckr arm64
+  install_tools_test_passes "the installed tools print the locked commit and version" "kyckr 26.46.02 (0123456789ab)" "$work" "$work/tools.lock" check_engine_versions arm64
+  install_tools_test_passes "the installed byckr prints the locked version" "byckr 26.45.07" "$work" "$work/tools.lock" check_byckr_version arm64
+}
+
+install_tools_test_refuses_a_changed_lock() {
+  local work="$1" zero=0000000000000000000000000000000000000000000000000000000000000000
+  install_tools_test_lock "$work" | sed "s/^\(kwyckr .*\) [0-9a-f]\{64\} -\$/\1 $zero -/" > "$work/checksum.lock"
+  install_tools_test_refuses "a file that does not match the locked checksum is refused" "FAILED" "$work" "$work/checksum.lock" install_engines arm64
+  install_tools_test_lock "$work" | sed 's|/linux-arm64/kyckr |/linux-arm64/kyckr-renamed |' > "$work/name.lock"
+  install_tools_test_refuses "the file name comes from the lock" "no file kyckr-renamed" "$work" "$work/name.lock" install_engines arm64
+  install_tools_test_lock "$work" | sed 's|/0123456789abcdef|/fedcba9876543210|' > "$work/commit.lock"
+  install_tools_test_refuses "a tool of another commit is refused" "must print 26.46.02 (fedcba987654)" "$work" "$work/commit.lock" check_engine_versions arm64
+  install_tools_test_refuses "a platform the lock does not name is refused" "tools.lock has no kwyckr for linux-x64" "$work" "$work/tools.lock" install_engines amd64
+}
+
+install_tools_test_integration_build() {
+  local work="$1" checksum
+  install_tools_test_lock "$work" > "$work/tools.lock"
+  checksum="$(install_tools_test_sha256 "$work/int-tools/kwyckr")"
+  install_tools_test_passes "a given checksum is an integration build" "local kwyckr for an integration run (not the pin)" "$work" "$work/tools.lock" install_build kwyckr arm64 "$checksum"
+  install_tools_test_refuses "a wrong given checksum is refused" "FAILED" "$work" "$work/tools.lock" install_build kwyckr arm64 0000000000000000000000000000000000000000000000000000000000000000
+}
+
+install_tools_test_reads_the_repository_lock() {
+  local work="$1" tool lock
+  lock="$(install_tools_test_root)/scripts/ci/tools.lock"
+  for tool in kwyckr kyckr byckr; do
+    install_tools_test_refuses "another $tool file does not pass the repository lock" "FAILED" "$work" "$lock" install_build "$tool" arm64 ""
+  done
+}
+
+install_tools_test_saved_build() {
+  local work="$1" tool="$2" builds="$3" lock url
+  lock="$(install_tools_test_root)/scripts/ci/tools.lock"
+  if [ -z "$builds" ]; then echo "skip the saved $tool build: its builds folder is not set"; return 0; fi
+  url="$(awk -v tool="$tool" '$1 == tool && $3 == "linux-arm64" { print $4 }' "$lock")"
+  cp "$builds/${url#*\}/}" "$work/int-tools/$tool" || install_tools_test_fail "the saved $tool build" "not found below $builds"
+  install_tools_test_passes "the saved linux-arm64 $tool build matches the lock" "$tool: OK" "$work" "$lock" install_build "$tool" arm64 ""
+}
+
+install_tools_test_image_holds_the_lock() {
+  local root
+  root="$(install_tools_test_root)"
+  grep -q -x 'COPY scripts/ci/tools.lock /usr/local/lib/mesail/tools.lock' "$root/Dockerfile" || install_tools_test_fail "the image copies the lock" "no COPY line"
+  echo "ok   the image copies the lock"
+  grep -q -x '!scripts/ci/tools.lock' "$root/.dockerignore" || install_tools_test_fail "the build context holds the lock" "not in .dockerignore"
+  echo "ok   the build context holds the lock"
+  if grep -qE '^ARG (INT_)?(KWYCKR|KYCKR|BYCKR)_[A-Z0-9_]*=.+' "$root/Dockerfile"; then install_tools_test_fail "the Dockerfile holds no second pin" "an ARG has a value"; fi
+  echo "ok   the Dockerfile holds no second pin"
+}
+
+install_tools_test_main() {
+  local work
+  work="$(mktemp -d)"
+  install_tools_test_work "$work"
+  install_tools_test_reads_the_repository_lock "$work"
+  install_tools_test_accepts_the_locked_files "$work"
+  install_tools_test_refuses_a_changed_lock "$work"
+  install_tools_test_integration_build "$work"
+  install_tools_test_saved_build "$work" kwyckr "${MESAIL_KWYCKR_BUILDS:-}"
+  install_tools_test_saved_build "$work" kyckr "${MESAIL_KYCKR_BUILDS:-}"
+  install_tools_test_image_holds_the_lock
+  rm -rf "$work"
+  echo "install-tools: all checks passed"
+}
+
+install_tools_test_main

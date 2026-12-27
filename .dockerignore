@@ -2,6 +2,7 @@
 !apps/
 !deploy/
 !scripts/start-pair.sh
+!scripts/ci/tools.lock
 !kit/
 !edge/realtime/
 !edge/calls/

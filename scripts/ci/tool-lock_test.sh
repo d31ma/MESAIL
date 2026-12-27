@@ -109,11 +109,8 @@ tool_lock_test_repository_file() {
 }
 
 tool_lock_test_defaults_follow_the_lock() {
-  local dockerfile version
-  dockerfile="$(tool_lock_test_repository_file Dockerfile)"
+  local version
   version="$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "the Dockerfile names the pinned byckr version" "ARG BYCKR_VERSION=$version" "$(grep '^ARG BYCKR_VERSION=' "$dockerfile")"
-  tool_lock_test_expect_equal "the Dockerfile names the pinned linux-arm64 checksum" "ARG BYCKR_SHA256_ARM64=$(tool_lock_field byckr linux-arm64 5)" "$(grep '^ARG BYCKR_SHA256_ARM64=' "$dockerfile")"
   tool_lock_test_expect_equal "the native run looks in the pinned byckr folder" 1 "$(grep -c "Tools/byckr-$version}" "$(tool_lock_test_repository_file scripts/native/run-all.sh)")"
   tool_lock_test_defaults_for_engines
   tool_lock_test_expect_equal "the devicebox test looks in the pinned byckr folder" 1 "$(grep -c "\"byckr-$version\"" "$(tool_lock_test_repository_file apps/devicebox/server/packages/devicebox/fyloStorage_test.go)")"

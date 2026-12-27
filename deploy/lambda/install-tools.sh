@@ -24,57 +24,104 @@ install_go() {
   rm /tmp/go.tar.gz
 }
 
-install_local() {
-  name="$1" expected="$2"
-  [ -f "/tmp/int-tools/$name" ] || { echo "no file $name in the int-tools context (MESAIL_INT_TOOLS must be a folder that holds it)" >&2; return 1; }
-  echo "=== local $name for an integration run (not the pin)"
-  echo "$expected  /tmp/int-tools/$name" | sha256sum --check --strict
-  install -m 755 "/tmp/int-tools/$name" "/usr/local/bin/$name"
+tools_lock_file() { echo /usr/local/lib/mesail/tools.lock; }
+int_tools_folder() { echo /tmp/int-tools; }
+tools_bin_folder() { echo /usr/local/bin; }
+
+lock_platform() {
+  case "$1" in
+    arm64) echo linux-arm64 ;;
+    amd64) echo linux-x64 ;;
+    *) echo "unsupported architecture: $1" >&2; return 1 ;;
+  esac
 }
 
-install_engine() {
-  name="$1" expected="$2" variable="$3"
-  if [ -n "$expected" ]; then install_local "$name" "$expected"; return; fi
-  echo "no $name build is pinned for linux: give a $name develop build (kwyckr from KWYCKR, kyckr from KYCKR) in the int-tools context ($variable and MESAIL_$variable)" >&2
-  return 1
+lock_field() {
+  platform="$(lock_platform "$2")" || return 1
+  value="$(awk -v tool="$1" -v platform="$platform" -v column="$3" '$1 == tool && $3 == platform { print $column }' "$(tools_lock_file)")"
+  [ -n "$value" ] || { echo "tools.lock has no $1 for $platform" >&2; return 1; }
+  echo "$value"
+}
+
+lock_file_name() {
+  url="$(lock_field "$1" "$2" 4)" || return 1
+  echo "${url##*/}"
+}
+
+lock_commit() {
+  url="$(lock_field "$1" "$2" 4)" || return 1
+  folder="${url%/*/*}"
+  echo "${folder##*/}"
+}
+
+install_file() {
+  file="$(int_tools_folder)/$1"
+  [ -f "$file" ] || { echo "no file $1 in the int-tools context (MESAIL_INT_TOOLS must be a folder that holds it)" >&2; return 1; }
+  echo "$2  $file" | sha256sum -c -
+  install -m 755 "$file" "$(tools_bin_folder)/$3"
+}
+
+install_pinned_build() {
+  pinned_file="$(lock_file_name "$1" "$2")" || return 1
+  pinned_checksum="$(lock_field "$1" "$2" 5)" || return 1
+  echo "=== pinned $1 from tools.lock"
+  install_file "$pinned_file" "$pinned_checksum" "$1"
+}
+
+install_build() {
+  if [ -z "$3" ]; then install_pinned_build "$1" "$2"; return; fi
+  echo "=== local $1 for an integration run (not the pin)"
+  install_file "$1" "$3" "$1"
 }
 
 install_engines() {
-  install_engine kwyckr "${INT_KWYCKR_SHA256:-}" INT_KWYCKR_SHA256
-  install_engine kyckr "${INT_KYCKR_SHA256:-}" INT_KYCKR_SHA256
+  install_build kwyckr "$1" "${INT_KWYCKR_SHA256:-}"
+  install_build kyckr "$1" "${INT_KYCKR_SHA256:-}"
 }
 
 install_byckr() {
-  architecture="$1"
-  if [ -n "${INT_BYCKR_SHA256:-}" ]; then install_local byckr "$INT_BYCKR_SHA256"; return; fi
-  expected="$(checksum_for "$architecture" "$BYCKR_SHA256_ARM64" "$BYCKR_SHA256_AMD64")"
-  [ -n "$expected" ] || { echo "no BYCKR build is pinned for $architecture" >&2; return 1; }
-  install_local byckr "$expected"
+  install_build byckr "$1" "${INT_BYCKR_SHA256:-}"
+}
+
+require_pinned_version() {
+  version="$(lock_field "$1" "$2" 2)" || return 1
+  commit="$(lock_commit "$1" "$2")" || return 1
+  expected="$version ($(printf '%.12s' "$commit"))"
+  [ "$3" = "$expected" ] || { echo "$1 must print $expected as tools.lock says, found $3" >&2; return 1; }
+  echo "$1 $3"
+}
+
+check_engine_version() {
+  printed="$("$(tools_bin_folder)/$1" --version)" || return 1
+  if [ -n "$3" ]; then echo "$1 $printed (integration build)"; return; fi
+  require_pinned_version "$1" "$2" "$printed"
 }
 
 check_engine_versions() {
-  echo "kwyckr $(kwyckr --version) (integration build)"
-  echo "kyckr $(kyckr --version) (integration build)"
+  check_engine_version kwyckr "$1" "${INT_KWYCKR_SHA256:-}"
+  check_engine_version kyckr "$1" "${INT_KYCKR_SHA256:-}"
 }
 
 check_byckr_version() {
-  if [ -n "${INT_BYCKR_SHA256:-}" ]; then echo "byckr $(byckr --version) (integration build)"; return; fi
-  byckr --version | grep -F "$BYCKR_VERSION"
+  printed="$("$(tools_bin_folder)/byckr" --version)" || return 1
+  if [ -n "${INT_BYCKR_SHA256:-}" ]; then echo "byckr $printed (integration build)"; return; fi
+  version="$(lock_field byckr "$1" 2)" || return 1
+  echo "byckr $printed" | grep -F "$version"
 }
 
 check_versions() {
   /usr/local/go/bin/go version | grep -F "go${GO_VERSION} "
-  check_engine_versions
-  check_byckr_version
-  rm -rf /tmp/int-tools
+  check_engine_versions "$1"
+  check_byckr_version "$1"
+  rm -rf "$(int_tools_folder)"
 }
 
 main() {
   architecture="$(dpkg --print-architecture)"
   install_go "$architecture"
-  install_engines
+  install_engines "$architecture"
   install_byckr "$architecture"
-  check_versions
+  check_versions "$architecture"
 }
 
 main "$@"
