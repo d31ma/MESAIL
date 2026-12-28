@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **An integration image carries a mark** (MSL-ITEMS11). Every image that holds the pinned tools, or files they built, has the label `org.mesail.int-build`: `1` for an integration build, `0` for a release build. Nothing refuses a push of a marked image yet.
 - **`gates.sh --plan` and `--list-apps` remove nothing from the Go cache** (MSL-ITEMS10, MESAIL-108).
 - **The lock tests remove their work folder when a case fails** (MSL-ITEMS10, MESAIL-111). A new gate step, `test work folders`, checks it.
 - **The gates compare the Dockerfile's Go pin with `tools.lock`** (MSL-ITEMS10, MESAIL-110). The Go version, both Go checksums and the Go image tag must match the lock, and `tool-lock_test.sh` is now a step of `gates.sh`.

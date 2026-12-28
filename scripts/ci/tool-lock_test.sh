@@ -147,6 +147,25 @@ tool_lock_test_engine_build_arguments_agree() {
   tool_lock_test_expect_equal "no build argument is still named INT_TY_SHA256" 0 "$(cd "$root" && grep -r -l --exclude=tool-lock_test.sh -F INT_TY_SHA256 Dockerfile deploy scripts | wc -l | tr -d ' ')"
 }
 
+tool_lock_test_unmarked_stages() {
+  awk -v mark='LABEL org.mesail.int-build="${INT_BUILD:-0}"' '
+    $1 == "FROM" { stage = $NF; holds[stage] = holds[$2]; declared[stage] = declared[$2]; marked[stage] = marked[$2]; names[++count] = stage }
+    $1 == "ARG" && $2 ~ /^INT_BUILD=?$/ { declared[stage] = 1 }
+    $1 == "&&" && $2 ~ /\/install-tools\.sh$/ { holds[stage] = 1 }
+    $1 == "COPY" && $2 ~ /^--from=/ && holds[substr($2, 8)] && / \/out\// { holds[stage] = 1 }
+    $0 == mark { marked[stage] = declared[stage] }
+    END { for (i = 1; i <= count; i++) if (holds[names[i]] && !marked[names[i]]) print names[i] }
+  ' "$1" | tr '\n' ' '
+}
+
+tool_lock_test_integration_images_are_marked() {
+  local work="$1" file
+  file="$(tool_lock_test_repository_file Dockerfile)"
+  tool_lock_test_expect_equal "every image with the pinned tools carries the integration mark" "" "$(tool_lock_test_unmarked_stages "$file")"
+  grep -v -F 'LABEL org.mesail.int-build' "$file" > "$work/Dockerfile.unmarked"
+  tool_lock_test_expect_equal "a Dockerfile without the mark is noticed in every such image" "lambda-tools lambda realtime container web-bundles router-web " "$(tool_lock_test_unmarked_stages "$work/Dockerfile.unmarked")"
+}
+
 tool_lock_test_start_pair_is_in_the_image() {
   tool_lock_test_expect_equal "the Docker build context holds scripts/start-pair.sh" 1 "$(tool_lock_test_names_in '!scripts/start-pair.sh' .dockerignore)"
   tool_lock_test_expect_equal "the Dockerfile copies scripts/start-pair.sh" 1 "$(tool_lock_test_names_in 'COPY --chmod=755 scripts/start-pair.sh /usr/local/lib/mesail/start-pair.sh' Dockerfile)"
@@ -429,6 +448,7 @@ tool_lock_test_main() {
   tool_lock_test_byckr_version_and_checksums
   tool_lock_test_defaults_follow_the_lock
   tool_lock_test_engine_build_arguments_agree
+  tool_lock_test_integration_images_are_marked "$work"
   tool_lock_test_start_pair_is_in_the_image
   tool_lock_test_native_pair_path_is_made_before_the_folder_changes
   tool_lock_test_runs_in_the_gates

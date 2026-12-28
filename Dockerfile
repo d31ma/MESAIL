@@ -78,6 +78,7 @@ COPY --chmod=755 deploy/lambda/fylo-start-snapshot.sh /usr/local/lib/mesail/fylo
 COPY --chmod=755 deploy/lambda/install-fylo-trace.sh /usr/local/lib/mesail/install-fylo-trace.sh
 RUN /usr/local/lib/mesail/install-fylo-trace.sh "${MESAIL_BYCKR_TRACE}"
 ENV MESAIL_BYCKR_TRACE=${MESAIL_BYCKR_TRACE}
+LABEL org.mesail.int-build="${INT_BUILD:-0}"
 
 FROM lambda-tools AS lambda
 ARG APP
@@ -279,6 +280,8 @@ RUN set -eu \
  && chmod -R a+rX /out
 
 FROM router AS router-web
+ARG INT_BUILD=
+LABEL org.mesail.int-build="${INT_BUILD:-0}"
 COPY --from=web-bundles --chown=10001:10001 /out/web /srv/static/web
 COPY --from=web-bundles --chown=10001:10001 /out/admin /srv/static/admin
 RUN ["/mesail-router", "csp-hashes", "/srv/static/web", "/srv/static/admin"]
