@@ -54,12 +54,20 @@ install_tools_test_fake_tool() {
   chmod 755 "$file"
 }
 
+install_tools_test_release_names() {
+  local folder="$1" tool
+  for tool in kwyckr kyckr byckr; do
+    cp "$folder/$tool" "$folder/$tool-linux-arm64"
+  done
+}
+
 install_tools_test_work() {
   local work="$1"
   mkdir -p "$work/int-tools" "$work/bin"
   install_tools_test_fake_tool "$work/int-tools/kwyckr" "26.46.02 (0123456789ab)"
   install_tools_test_fake_tool "$work/int-tools/kyckr" "26.46.02 (0123456789ab)"
   install_tools_test_fake_tool "$work/int-tools/byckr" "26.45.07"
+  install_tools_test_release_names "$work/int-tools"
 }
 
 install_tools_test_line() {
@@ -120,7 +128,6 @@ install_tools_test_refuses_test_checksums() {
 install_tools_test_release_line() {
   local work="$1" tool="$2" version="$3" repository
   repository="$(echo "$tool" | tr '[:lower:]' '[:upper:]')"
-  cp "$work/int-tools/$tool" "$work/int-tools/$tool-linux-arm64"
   echo "$tool $version linux-arm64 https://github.com/d31ma/$repository/releases/download/v$version/$tool-linux-arm64 $(install_tools_test_sha256 "$work/int-tools/$tool") -"
 }
 
@@ -170,6 +177,7 @@ install_tools_test_saved_build() {
   lock="$(install_tools_test_root)/scripts/ci/tools.lock"
   if [ -z "$builds" ]; then echo "skip the saved $tool build: its builds folder is not set"; return 0; fi
   url="$(awk -v tool="$tool" '$1 == tool && $3 == "linux-arm64" { print $4 }' "$lock")"
+  if [[ "$url" != file://* ]]; then echo "skip the saved $tool build: tools.lock names a release"; return 0; fi
   cp "$builds/${url#*\}/}" "$work/int-tools/$tool" || install_tools_test_fail "the saved $tool build" "not found below $builds"
   install_tools_test_passes "the saved linux-arm64 $tool build matches the lock" "$tool: OK" "$work" "$lock" install_build "$tool" arm64 ""
 }
