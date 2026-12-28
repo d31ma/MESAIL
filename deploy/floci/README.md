@@ -190,7 +190,8 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   (none has a Linux release: all come in the `int-tools` build context, `MESAIL_INT_TOOLS`). The image
   build takes their linux-arm64 file names, checksums and commits from `scripts/ci/tools.lock`. An
   integration run may use another build: it gives that build's checksum in `INT_KWYCKR_SHA256`,
-  `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256`. The Go toolchain stays in the image because `kyckr serve` builds handlers with it.
+  `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256`, and marks the build with `INT_BUILD=1` (`MESAIL_INT_BUILD=1` for the scripts);
+  without it a given checksum stops the build. The Go toolchain stays in the image because `kyckr serve` builds handlers with it.
 - The AWS Lambda Web Adapter 0.9.1 as a Lambda extension
   (`/opt/extensions/lambda-adapter`). It forwards each invocation to
   the app's `kwyckr start` on `127.0.0.1:8080` (`start-pair.sh` starts it together with its `kyckr serve` backend) and waits for

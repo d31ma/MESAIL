@@ -116,7 +116,19 @@ check_versions() {
   rm -rf "$(int_tools_folder)"
 }
 
+refuse_test_checksum() {
+  [ -z "$2" ] || { echo "$1 is set in a release image build: the image must take tools.lock (only an integration build, INT_BUILD=1, may set it)" >&2; return 1; }
+}
+
+refuse_test_checksums() {
+  if [ "${INT_BUILD:-}" = 1 ]; then return 0; fi
+  refuse_test_checksum INT_KWYCKR_SHA256 "${INT_KWYCKR_SHA256:-}"
+  refuse_test_checksum INT_KYCKR_SHA256 "${INT_KYCKR_SHA256:-}"
+  refuse_test_checksum INT_BYCKR_SHA256 "${INT_BYCKR_SHA256:-}"
+}
+
 main() {
+  refuse_test_checksums
   architecture="$(dpkg --print-architecture)"
   install_go "$architecture"
   install_engines "$architecture"

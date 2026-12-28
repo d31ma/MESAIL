@@ -205,7 +205,9 @@ The node check needs an image with `byckr`. Build the Dockerfile's `lambda-tools
 and `byckr`) on the dev host's Docker, in the mesail-docker root. None of them has a Linux release, so give the
 linux builds in the `int-tools` context: a folder that holds files named `kwyckr`, `kyckr` and `byckr`. The build
 checks them against `scripts/ci/tools.lock`. For a build other than the pin, also pass its checksum as the
-`INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256` build argument:
+`INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256` build argument, and `INT_BUILD=1`. Without
+`INT_BUILD=1` the build is a release image build and stops when one of those checksums is set. The scripts pass
+`INT_BUILD` from `MESAIL_INT_BUILD`:
 
 ```bash
 eval "$(mesail-devhost env)"

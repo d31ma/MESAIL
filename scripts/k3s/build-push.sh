@@ -75,6 +75,7 @@ build_push_local_tag() {
 build_push_int_arguments() {
   if [ -z "${MESAIL_INT_TOOLS:-}" ]; then return 0; fi
   echo "--build-context=int-tools=$MESAIL_INT_TOOLS"
+  echo "--build-arg=INT_BUILD=${MESAIL_INT_BUILD:-}"
   echo "--build-arg=INT_KWYCKR_SHA256=${MESAIL_INT_KWYCKR_SHA256:-}"
   echo "--build-arg=INT_KYCKR_SHA256=${MESAIL_INT_KYCKR_SHA256:-}"
   echo "--build-arg=INT_BYCKR_SHA256=${MESAIL_INT_BYCKR_SHA256:-}"

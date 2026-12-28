@@ -140,6 +140,10 @@ tool_lock_test_engine_build_arguments_agree() {
     done
     tool_lock_test_expect_equal "scripts/int/run.sh sets MESAIL_$name" 1 "$(tool_lock_test_names_in "MESAIL_$name" scripts/int/run.sh)"
   done
+  for file in Dockerfile deploy/lambda/install-tools.sh scripts/floci/build.sh scripts/k3s/build-push.sh; do
+    tool_lock_test_expect_equal "$file names INT_BUILD" 1 "$(tool_lock_test_names_in INT_BUILD "$file")"
+  done
+  tool_lock_test_expect_equal "scripts/int/run.sh marks its image build as an integration build" 1 "$(tool_lock_test_names_in 'MESAIL_INT_BUILD=1' scripts/int/run.sh)"
   tool_lock_test_expect_equal "no build argument is still named INT_TY_SHA256" 0 "$(cd "$root" && grep -r -l --exclude=tool-lock_test.sh -F INT_TY_SHA256 Dockerfile deploy scripts | wc -l | tr -d ' ')"
 }
 

@@ -281,7 +281,7 @@ use_builds() {
 
 use_linux_builds() {
   [ -n "${KWYCKR_LINUX:-}${KYCKR_LINUX:-}${BYCKR_LINUX:-}" ] || return 0
-  export MESAIL_INT_TOOLS="$RUN_LOGS/tools/linux"
+  export MESAIL_INT_TOOLS="$RUN_LOGS/tools/linux" MESAIL_INT_BUILD=1
   export MESAIL_INT_KWYCKR_SHA256="${KWYCKR_LINUX_SHA256:-}" MESAIL_INT_KYCKR_SHA256="${KYCKR_LINUX_SHA256:-}"
   export MESAIL_INT_BYCKR_SHA256="${BYCKR_LINUX_SHA256:-}"
 }

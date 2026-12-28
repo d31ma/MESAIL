@@ -104,6 +104,19 @@ install_tools_test_integration_build() {
   install_tools_test_refuses "a wrong given checksum is refused" "FAILED" "$work" "$work/tools.lock" install_build kwyckr arm64 0000000000000000000000000000000000000000000000000000000000000000
 }
 
+install_tools_test_refuses_test_checksums() {
+  local work="$1" tool name
+  for tool in KWYCKR KYCKR BYCKR; do
+    name="INT_${tool}_SHA256"
+    export "$name=0000000000000000000000000000000000000000000000000000000000000000"
+    install_tools_test_refuses "a release image build refuses $name" "$name is set in a release image build" "$work" "$work/tools.lock" main
+    export INT_BUILD=1
+    install_tools_test_passes "an integration build may set $name" "" "$work" "$work/tools.lock" refuse_test_checksums
+    unset "$name" INT_BUILD
+  done
+  install_tools_test_passes "a release image build with no test checksum goes on" "" "$work" "$work/tools.lock" refuse_test_checksums
+}
+
 install_tools_test_reads_the_repository_lock() {
   local work="$1" tool lock
   lock="$(install_tools_test_root)/scripts/ci/tools.lock"
@@ -140,6 +153,7 @@ install_tools_test_main() {
   install_tools_test_accepts_the_locked_files "$work"
   install_tools_test_refuses_a_changed_lock "$work"
   install_tools_test_integration_build "$work"
+  install_tools_test_refuses_test_checksums "$work"
   install_tools_test_saved_build "$work" kwyckr "${MESAIL_KWYCKR_BUILDS:-}"
   install_tools_test_saved_build "$work" kyckr "${MESAIL_KYCKR_BUILDS:-}"
   install_tools_test_image_holds_the_lock
