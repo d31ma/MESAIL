@@ -719,7 +719,7 @@ usage() {
   echo "  MESAIL_REQUIRE_TOOLCHAINS  the gates set it to 1, and export the byckr they checked as MESAIL_BYCKR;" >&2
   echo "                  with it a package test that finds no byckr binary fails instead of skipping" >&2
   echo "  MESAIL_GOCACHE  the Go build cache (default on macOS: ~/Library/Caches/go-build-mesail," >&2
-  echo "                  a local disk (on this Mac a link to HANGAR), not the ANVIL NFS link of ~/Library/Caches/go-build)" >&2
+  echo "                  not the cache of other Go work in ~/Library/Caches/go-build; a link to a missing disk uses the fallback)" >&2
   echo "                  Go runs with -trimpath, so worktrees share cache entries; an unusable cache" >&2
   echo "                  folder, or one that does not answer within MESAIL_GO_CACHE_PROBE_SECONDS (10)," >&2
   echo "                  falls back to \$TMPDIR/go-build-mesail-fallback; under" >&2
