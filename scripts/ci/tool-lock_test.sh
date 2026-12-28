@@ -259,9 +259,15 @@ tool_lock_test_asks_for_the_right_folder() {
   done
 }
 
+tool_lock_test_byckr_install_needs_its_folder() {
+  local work="$1"
+  if ! tool_lock_test_has_entry byckr; then echo "skip the byckr install checks: no byckr entry for $(tool_lock_platform)"; return 0; fi
+  tool_lock_test_expect_failure "byckr install says which folder is missing" "$(tool_lock_test_byckr_message)" tool_lock_test_install_with MESAIL_BYCKR_BUILDS unset "$work/install-byckr-unset" byckr
+}
+
 tool_lock_test_install_needs_the_builds_folders() {
   local work="$1" tool
-  tool_lock_test_expect_failure "byckr install says which folder is missing" "$(tool_lock_test_byckr_message)" tool_lock_test_install_with MESAIL_BYCKR_BUILDS unset "$work/install-byckr-unset" byckr
+  tool_lock_test_byckr_install_needs_its_folder "$work"
   for tool in kwyckr kyckr; do
     if ! tool_lock_test_has_entry "$tool"; then echo "skip the $tool install checks: no $tool entry for $(tool_lock_platform)"; continue; fi
     tool_lock_test_expect_failure "$tool install says which folder is missing" "$(tool_lock_test_engine_message "$tool")" tool_lock_test_install_with "$(tool_lock_test_engine_variable "$tool")" unset "$work/install-$tool-unset" "$tool"
