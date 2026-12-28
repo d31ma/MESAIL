@@ -726,7 +726,7 @@ usage() {
   echo "                  MESAIL_GOCACHE_MIN_FREE_GB (35) GiB free, entries unused for over 1 hour" >&2
   echo "                  are removed before the run; over MESAIL_GOCACHE_MAX_GB (10) GiB, the same," >&2
   echo "                  then entries unused for over 10 minutes if it is still over (never a full" >&2
-  echo "                  clean: other sessions share the cache)" >&2
+  echo "                  clean: other sessions share the cache). --plan and --list-apps remove nothing" >&2
   return 2
 }
 
@@ -759,9 +759,18 @@ run_gates() {
   return "$status"
 }
 
+only_reads() {
+  has_flag --plan "$@" || has_flag --list-apps "$@"
+}
+
+prepare_go_cache() {
+  if only_reads "$@"; then mesail_read_local_go_cache; return; fi
+  mesail_use_local_go_cache
+}
+
 main() {
   local root folder selection status
-  mesail_use_local_go_cache
+  prepare_go_cache "$@"
   if has_unknown_option "$@"; then usage; return; fi
   root="$(repository_root)"
   if has_flag --list-apps "$@"; then list_apps "$root"; return; fi

@@ -64,6 +64,17 @@ go_cache_test_stuck_folder() {
   go_cache_test_expect_at_most "a stuck folder does not hold the run" 3 "$((finished - started))"
 }
 
+go_cache_test_old_entry_stays() {
+  local work="$1" option="$2" entry
+  entry="$work/read-only$option/00/old-entry-a"
+  mkdir -p "$(dirname "$entry")"
+  echo cached > "$entry"
+  touch -t 202001010000 "$entry"
+  MESAIL_GOCACHE="$work/read-only$option" MESAIL_GOCACHE_MAX_GB=0 MESAIL_GATES_ALL=1 TMPDIR="$work/tmp" \
+    bash "$(cd "$(dirname "$0")" && pwd)/gates.sh" "$option" > "$work/read-only.out" 2>&1 || go_cache_test_fail "gates.sh $option" "$(cat "$work/read-only.out")"
+  go_cache_test_expect_equal "gates.sh $option trims no Go cache entry" present "$([ -f "$entry" ] && echo present || echo removed)"
+}
+
 go_cache_test_main() {
   local work
   export MESAIL_GOCACHE_MIN_FREE_GB=0
@@ -72,6 +83,8 @@ go_cache_test_main() {
   go_cache_test_usable_folder "$work"
   go_cache_test_unusable_folder "$work"
   go_cache_test_stuck_folder "$work"
+  go_cache_test_old_entry_stays "$work" --plan
+  go_cache_test_old_entry_stays "$work" --list-apps
   rm -rf "$work"
   echo "go-cache: all checks passed"
 }

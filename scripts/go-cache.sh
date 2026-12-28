@@ -92,12 +92,26 @@ mesail_add_trimpath() {
   export GOFLAGS="${GOFLAGS:+$GOFLAGS }-trimpath"
 }
 
-mesail_use_local_go_cache() {
+mesail_local_go_cache_folder() {
   local folder
   folder="${MESAIL_GOCACHE:-$(mesail_default_go_cache)}"
   if [ -z "$folder" ]; then return 0; fi
-  folder="$(mesail_choose_go_cache "$folder")"
-  mesail_trim_go_cache "$folder"
+  mesail_choose_go_cache "$folder"
+}
+
+mesail_export_go_cache() {
+  if [ -z "$1" ]; then return 0; fi
   mesail_add_trimpath
-  export GOCACHE="$folder"
+  export GOCACHE="$1"
+}
+
+mesail_read_local_go_cache() {
+  mesail_export_go_cache "$(mesail_local_go_cache_folder)"
+}
+
+mesail_use_local_go_cache() {
+  local folder
+  folder="$(mesail_local_go_cache_folder)"
+  if [ -n "$folder" ]; then mesail_trim_go_cache "$folder"; fi
+  mesail_export_go_cache "$folder"
 }
