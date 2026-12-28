@@ -54,6 +54,33 @@ lock_commit() {
   echo "${folder##*/}"
 }
 
+release_folder() {
+  repository="$(echo "$1" | tr '[:lower:]' '[:upper:]')"
+  echo "https://github.com/d31ma/$repository/releases/download/"
+}
+
+is_release_address() {
+  case "$2" in "$(release_folder "$1")"*) return 0 ;; esac
+  return 1
+}
+
+require_checksum() {
+  echo "$2" | grep -q -E '^[0-9a-f]{64}$' || { echo "tools.lock has no sha256 for $1" >&2; return 1; }
+}
+
+require_address() {
+  case "$2" in file://*) return 0 ;; esac
+  is_release_address "$1" "$2" && return 0
+  echo "tools.lock address is not allowed for $1: $2" >&2
+  return 1
+}
+
+require_lock_line() {
+  checksum="$(lock_field "$1" "$2" 5)" || return 1
+  address="$(lock_field "$1" "$2" 4)" || return 1
+  require_checksum "$1" "$checksum" && require_address "$1" "$address"
+}
+
 install_file() {
   file="$(int_tools_folder)/$1"
   [ -f "$file" ] || { echo "no file $1 in the int-tools context (MESAIL_INT_TOOLS must be a folder that holds it)" >&2; return 1; }
@@ -62,6 +89,7 @@ install_file() {
 }
 
 install_pinned_build() {
+  require_lock_line "$1" "$2" || return 1
   pinned_file="$(lock_file_name "$1" "$2")" || return 1
   pinned_checksum="$(lock_field "$1" "$2" 5)" || return 1
   echo "=== pinned $1 from tools.lock"
@@ -83,12 +111,26 @@ install_byckr() {
   install_build byckr "$1" "${INT_BYCKR_SHA256:-}"
 }
 
-require_pinned_version() {
+require_printed() {
+  [ "$3" = "$2" ] || { echo "$1 must print $2 as tools.lock says, found $4" >&2; return 1; }
+  echo "$1 $4"
+}
+
+require_build_version() {
   version="$(lock_field "$1" "$2" 2)" || return 1
   commit="$(lock_commit "$1" "$2")" || return 1
-  expected="$version ($(printf '%.12s' "$commit"))"
-  [ "$3" = "$expected" ] || { echo "$1 must print $expected as tools.lock says, found $3" >&2; return 1; }
-  echo "$1 $3"
+  require_printed "$1" "$version ($(printf '%.12s' "$commit"))" "$3" "$3"
+}
+
+require_release_version() {
+  version="$(lock_field "$1" "$2" 2)" || return 1
+  require_printed "$1" "$version" "${3%% *}" "$3"
+}
+
+require_pinned_version() {
+  address="$(lock_field "$1" "$2" 4)" || return 1
+  if is_release_address "$1" "$address"; then require_release_version "$1" "$2" "$3"; return; fi
+  require_build_version "$1" "$2" "$3"
 }
 
 check_engine_version() {

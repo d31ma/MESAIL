@@ -117,6 +117,45 @@ install_tools_test_refuses_test_checksums() {
   install_tools_test_passes "a release image build with no test checksum goes on" "" "$work" "$work/tools.lock" refuse_test_checksums
 }
 
+install_tools_test_release_line() {
+  local work="$1" tool="$2" version="$3" repository
+  repository="$(echo "$tool" | tr '[:lower:]' '[:upper:]')"
+  cp "$work/int-tools/$tool" "$work/int-tools/$tool-linux-arm64"
+  echo "$tool $version linux-arm64 https://github.com/d31ma/$repository/releases/download/v$version/$tool-linux-arm64 $(install_tools_test_sha256 "$work/int-tools/$tool") -"
+}
+
+install_tools_test_release_lock() {
+  local work="$1"
+  install_tools_test_release_line "$work" kwyckr 26.46.02
+  install_tools_test_release_line "$work" kyckr 26.46.02
+  install_tools_test_release_line "$work" byckr 26.45.07
+}
+
+install_tools_test_accepts_release_lines() {
+  local work="$1"
+  install_tools_test_release_lock "$work" > "$work/release.lock"
+  install_tools_test_passes "the image takes the released kwyckr and kyckr files" "pinned kyckr from tools.lock" "$work" "$work/release.lock" install_engines arm64
+  install_tools_test_passes "the image takes the released byckr file" "pinned byckr from tools.lock" "$work" "$work/release.lock" install_byckr arm64
+  install_tools_test_passes "a released tool is checked by its version" "kyckr 26.46.02 (0123456789ab)" "$work" "$work/release.lock" check_engine_versions arm64
+  sed 's/ 26\.46\.02 / 26.46.03 /' "$work/release.lock" > "$work/version.lock"
+  install_tools_test_refuses "a released tool of another version is refused" "must print 26.46.03" "$work" "$work/version.lock" check_engine_versions arm64
+}
+
+install_tools_test_refuses_a_release_change() {
+  local work="$1" name="$2" change="$3" text="$4"
+  install_tools_test_release_lock "$work" | sed "$change" > "$work/changed.lock"
+  install_tools_test_refuses "$name is refused" "$text" "$work" "$work/changed.lock" install_engines arm64
+}
+
+install_tools_test_refuses_release_lines() {
+  local work="$1" address="tools.lock address is not allowed for kwyckr"
+  install_tools_test_refuses_a_release_change "$work" "a bad checksum" 's/ [0-9a-f]\{64\} -$/ 0000000000000000000000000000000000000000000000000000000000000000 -/' "FAILED"
+  install_tools_test_refuses_a_release_change "$work" "a missing checksum" 's/ [0-9a-f]\{64\} -$/  -/' "tools.lock has no sha256 for kwyckr"
+  install_tools_test_refuses_a_release_change "$work" "another host" 's|//github\.com/|//example.com/|' "$address"
+  install_tools_test_refuses_a_release_change "$work" "plain http" 's|https:|http:|' "$address"
+  install_tools_test_refuses_a_release_change "$work" "another owner" 's|/d31ma/|/someone/|' "$address"
+}
+
 install_tools_test_reads_the_repository_lock() {
   local work="$1" tool lock
   lock="$(install_tools_test_root)/scripts/ci/tools.lock"
@@ -154,6 +193,8 @@ install_tools_test_main() {
   install_tools_test_reads_the_repository_lock "$work"
   install_tools_test_accepts_the_locked_files "$work"
   install_tools_test_refuses_a_changed_lock "$work"
+  install_tools_test_accepts_release_lines "$work"
+  install_tools_test_refuses_release_lines "$work"
   install_tools_test_integration_build "$work"
   install_tools_test_refuses_test_checksums "$work"
   install_tools_test_saved_build "$work" kwyckr "${MESAIL_KWYCKR_BUILDS:-}"

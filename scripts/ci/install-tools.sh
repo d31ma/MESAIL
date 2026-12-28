@@ -56,6 +56,7 @@ install_tool() {
   entry="$(tool_lock_entry "$tool" "$platform")" || return 1
   read -r _ version _ _ sha binary_folder <<< "$entry"
   url="$(tool_lock_url "$tool" "$platform")" || return 1
+  tool_lock_check_address "$tool" "$platform" "$url" "$sha" || return 1
   echo "=== install $tool $version for $platform" >&2
   archive="$(cached_download "$url" "$sha" "$(download_folder "$destination")")" || return 1
   unpack "$tool" "$archive" "$destination" "$binary_folder" "$url"

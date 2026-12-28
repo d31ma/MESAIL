@@ -80,7 +80,8 @@ filesystem, or on a disk image whose file is on the system disk. Set
 To install the pinned tools with
 `scripts/ci/install-tools.sh <folder> byckr kwyckr kyckr`, set `MESAIL_BYCKR_BUILDS`,
 `MESAIL_KWYCKR_BUILDS` and `MESAIL_KYCKR_BUILDS` to the
-folders that hold the builds.
+folders that hold the builds. A lock line may name a GitHub release address of the
+tool's own repository instead. Such a line needs no folder.
 
 ## Documents
 

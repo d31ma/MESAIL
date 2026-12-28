@@ -4,6 +4,8 @@ set -euo pipefail
 . "$(dirname "$0")/../floci/common.sh"
 # shellcheck source-path=SCRIPTDIR
 . "$(dirname "$0")/keycloak.sh"
+# shellcheck source-path=SCRIPTDIR/../ci
+. "$(dirname "$0")/../ci/tool-lock.sh"
 
 usage() {
   cat << 'TEXT'
@@ -62,11 +64,11 @@ TEXT
 }
 
 kwyckr_binary() {
-  echo "${MESAIL_KWYCKR:-$HOME/Developer/Tools/kwyckr-26.46.02/kwyckr}"
+  echo "${MESAIL_KWYCKR:-$HOME/Developer/Tools/kwyckr-$(tool_lock_version kwyckr)/kwyckr}"
 }
 
 kyckr_binary() {
-  echo "${MESAIL_KYCKR:-$HOME/Developer/Tools/kyckr-26.46.02/kyckr}"
+  echo "${MESAIL_KYCKR:-$HOME/Developer/Tools/kyckr-$(tool_lock_version kyckr)/kyckr}"
 }
 
 engine_path() {
@@ -74,7 +76,7 @@ engine_path() {
 }
 
 byckr_folder() {
-  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-26.45.07}"
+  echo "${MESAIL_BYCKR_DIR:-$HOME/Developer/Tools/byckr-$(tool_lock_version byckr)}"
 }
 
 atlas_image() {

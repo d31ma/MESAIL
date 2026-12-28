@@ -4,16 +4,36 @@ set -uo pipefail
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
 
-tool_lock_test_byckr_commit() {
-  echo 2cf5bb8300e354ae76af2fbcccd81278bd73b791
+tool_lock_test_commit() {
+  echo 0123456789abcdef0123456789abcdef01234567
 }
 
-tool_lock_test_kwyckr_commit() {
-  echo 43bf40f9d1c2d00c4c976aca71e68c5b5ff249d8
+tool_lock_test_checksum() {
+  echo 0000000000000000000000000000000000000000000000000000000000000000
 }
 
-tool_lock_test_kyckr_commit() {
-  echo 95b353306d5734de05cc454fc04b5c6a707ba1d1
+tool_lock_test_build_line() {
+  local tool="$1" platform="$2" variable
+  variable="MESAIL_$(echo "$tool" | tr '[:lower:]' '[:upper:]')_BUILDS"
+  echo "$tool 1.0.0 $platform file://\${$variable}/$(tool_lock_test_commit)/$platform/$tool $(tool_lock_test_checksum) -"
+}
+
+tool_lock_test_installer() {
+  local folder="$1" source_folder
+  source_folder="$(cd "$(dirname "$0")" && pwd)"
+  mkdir -p "$folder"
+  cp "$source_folder/tool-lock.sh" "$source_folder/install-tools.sh" "$folder/"
+}
+
+tool_lock_test_build_installer() {
+  local work="$1" tool platform
+  tool_lock_test_installer "$work/build-lock"
+  for tool in kwyckr kyckr byckr; do
+    for platform in macos-arm64 linux-arm64; do
+      tool_lock_test_build_line "$tool" "$platform"
+    done
+  done > "$work/build-lock/tools.lock"
+  grep "^go " "$(tool_lock_file)" >> "$work/build-lock/tools.lock"
 }
 
 tool_lock_test_kyckr_message() {
@@ -24,13 +44,6 @@ tool_lock_test_engine_variable() {
   case "$1" in
     kwyckr) echo MESAIL_KWYCKR_BUILDS ;;
     kyckr) echo MESAIL_KYCKR_BUILDS ;;
-  esac
-}
-
-tool_lock_test_engine_commit() {
-  case "$1" in
-    kwyckr) tool_lock_test_kwyckr_commit ;;
-    kyckr) tool_lock_test_kyckr_commit ;;
   esac
 }
 
@@ -80,6 +93,7 @@ tool_lock_test_url_with() {
   (
     unset MESAIL_BYCKR_BUILDS MESAIL_KWYCKR_BUILDS MESAIL_KYCKR_BUILDS
     tool_lock_test_set_folder "$variable" "$folder"
+    tool_lock_file() { echo "$TOOL_LOCK_TEST_WORK/build-lock/tools.lock"; }
     tool_lock_url "$tool" "$platform"
   )
 }
@@ -89,7 +103,7 @@ tool_lock_test_install_with() {
   (
     unset MESAIL_BYCKR_BUILDS MESAIL_KWYCKR_BUILDS MESAIL_KYCKR_BUILDS
     tool_lock_test_set_folder "$variable" "$folder"
-    "$(cd "$(dirname "$0")" && pwd)/install-tools.sh" "$destination" "$tool"
+    "$TOOL_LOCK_TEST_WORK/build-lock/install-tools.sh" "$destination" "$tool"
   )
 }
 
@@ -97,32 +111,25 @@ tool_lock_test_has_entry() {
   tool_lock_entry "$1" "$(tool_lock_platform)" > /dev/null 2>&1
 }
 
-tool_lock_test_byckr_version_and_checksums() {
-  tool_lock_test_expect_equal "byckr version" "26.45.07" "$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "byckr macos-arm64 checksum" "71d08f17131ed826125b2941d6f85703b09069b0be0bae494f9243bc6704487f" "$(tool_lock_field byckr macos-arm64 5)"
-  tool_lock_test_expect_equal "byckr linux-arm64 checksum" "d4548cb8be2fffdd7a97cfed041c99350f1f5c118bb5b8c97700ea8d8aec9151" "$(tool_lock_field byckr linux-arm64 5)"
-  tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
-}
-
 tool_lock_test_repository_file() {
   echo "$(cd "$(dirname "$0")/../.." && pwd)/$1"
 }
 
-tool_lock_test_defaults_follow_the_lock() {
-  local version
-  version="$(tool_lock_version byckr)"
-  tool_lock_test_expect_equal "the native run looks in the pinned byckr folder" 1 "$(grep -c "Tools/byckr-$version}" "$(tool_lock_test_repository_file scripts/native/run-all.sh)")"
-  tool_lock_test_defaults_for_engines
-  tool_lock_test_expect_equal "the devicebox test looks in the pinned byckr folder" 1 "$(grep -c "\"byckr-$version\"" "$(tool_lock_test_repository_file apps/devicebox/server/packages/devicebox/fyloStorage_test.go)")"
+tool_lock_test_default_folder() {
+  local tool="$1" file="$2" text="$3"
+  tool_lock_test_expect_equal "$file takes the $tool folder from the lock" 1 "$(grep -c -F -- "$text" "$(tool_lock_test_repository_file "$file")")"
 }
 
-tool_lock_test_defaults_for_engines() {
-  local tool version
-  for tool in kwyckr kyckr; do
-    version="$(tool_lock_version "$tool")"
-    tool_lock_test_expect_equal "the native run looks in the pinned $tool folder" 1 "$(grep -c "Tools/$tool-$version/$tool}" "$(tool_lock_test_repository_file scripts/native/run-all.sh)")"
+tool_lock_test_defaults_follow_the_lock() {
+  local file
+  tool_lock_test_default_folder kwyckr scripts/native/run-all.sh 'Tools/kwyckr-$(tool_lock_version kwyckr)/kwyckr}'
+  tool_lock_test_default_folder kyckr scripts/native/run-all.sh 'Tools/kyckr-$(tool_lock_version kyckr)/kyckr}'
+  tool_lock_test_default_folder byckr scripts/native/run-all.sh 'Tools/byckr-$(tool_lock_version byckr)}'
+  tool_lock_test_default_folder kwyckr scripts/floci/run-all.sh 'Tools/kwyckr-$(tool_lock_version kwyckr)/kwyckr"'
+  tool_lock_test_default_folder byckr apps/devicebox/server/packages/devicebox/fyloStorage_test.go '"byckr-"+lockedVersion(t, "byckr")'
+  for file in scripts/native/run-all.sh scripts/floci/run-all.sh apps/devicebox/server/packages/devicebox/fyloStorage_test.go; do
+    tool_lock_test_expect_equal "$file holds no tool version" 0 "$(grep -c -E '(kwyckr|kyckr|byckr)-[0-9]+\.' "$(tool_lock_test_repository_file "$file")")"
   done
-  tool_lock_test_expect_equal "the Floci run looks in the pinned kwyckr folder" 1 "$(grep -c "Tools/kwyckr-$(tool_lock_version kwyckr)/kwyckr" "$(tool_lock_test_repository_file scripts/floci/run-all.sh)")"
   tool_lock_test_expect_equal "the integration run asks the lock for the kwyckr version" 1 "$(grep -c 'pinned_version kwyckr' "$(tool_lock_test_repository_file scripts/int/run.sh)")"
 }
 
@@ -198,46 +205,27 @@ tool_lock_test_old_name_is_gone() {
   tool_lock_test_expect_equal "the linux-arm64 tools include kyckr" 1 "$(tool_lock_tools linux-arm64 | grep -c -x kyckr)"
 }
 
-tool_lock_test_byckr_pins_the_gated_commit() {
-  local platform entry
-  for platform in macos-arm64 linux-arm64; do
-    entry="$(tool_lock_entry byckr "$platform")" || tool_lock_test_fail "an entry for $platform" "missing"
-    tool_lock_test_expect_equal "the byckr $platform url names the gated build" 'file://${MESAIL_BYCKR_BUILDS}'"/$(tool_lock_test_byckr_commit)/$platform/byckr" "$(echo "$entry" | awk '{ print $4 }')"
-    tool_lock_test_expect_equal "the byckr $platform entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
-  done
+tool_lock_test_engine_line() {
+  local tool="$1" platform="$2" url checksum variable
+  url="$(tool_lock_field "$tool" "$platform" 4)" || tool_lock_test_fail "a $tool entry for $platform" "missing"
+  checksum="$(tool_lock_field "$tool" "$platform" 5)"
+  variable="MESAIL_$(echo "$tool" | tr '[:lower:]' '[:upper:]')_BUILDS"
+  tool_lock_test_expect_equal "the $tool $platform address and checksum are allowed" "" "$(tool_lock_check_address "$tool" "$platform" "$url" "$checksum" 2>&1)"
+  tool_lock_test_expect_equal "the $tool $platform address is its own build or release" 1 "$(echo "$url" | grep -c -E "^(file://\\\$\{$variable\}/[0-9a-f]{40}/$platform/$tool|https://.*)\$")"
+  tool_lock_test_expect_equal "the $tool $platform entry installs the file as it is" "-" "$(tool_lock_field "$tool" "$platform" 6)"
+  tool_lock_test_expect_equal "the $tool $platform entry has the version of the tool" "$(tool_lock_version "$tool")" "$(tool_lock_field "$tool" "$platform" 2)"
 }
 
-tool_lock_test_engine_checksum() {
-  case "$1 $2" in
-    "kwyckr macos-arm64") echo 45b0c1f1508c6496b8bf246fdde31ae981483065f7ee1a66bb079b89fa4a3b4e ;;
-    "kyckr macos-arm64") echo 0c7fb449a78082d646113c57fcc7cd90a34bd843cb3c7be45ce5b9a0b18aa988 ;;
-    "kwyckr linux-arm64") echo 9afe4b4f3e6fd37e5ff7967f27fcd550df5f08e80a735eb4e6592946301e3c64 ;;
-    "kyckr linux-arm64") echo 1ceba7b8b9797e3e8cfdfb72214d8ba1665a8b569c125b763e8341ee810c8c42 ;;
-  esac
-}
-
-tool_lock_test_engine_is_a_pinned_build() {
-  local tool="$1" platform="$2" entry
-  entry="$(tool_lock_entry "$tool" "$platform")" || tool_lock_test_fail "a $tool entry for $platform" "missing"
-  tool_lock_test_expect_equal "$tool version is the first word the build prints" "26.46.02" "$(tool_lock_version "$tool")"
-  tool_lock_test_expect_equal "the $tool $platform url names its own develop build" 'file://${'"$(tool_lock_test_engine_variable "$tool")"'}'"/$(tool_lock_test_engine_commit "$tool")/$platform/$tool" "$(echo "$entry" | awk '{ print $4 }')"
-  tool_lock_test_expect_equal "the $tool $platform checksum" "$(tool_lock_test_engine_checksum "$tool" "$platform")" "$(echo "$entry" | awk '{ print $5 }')"
-  tool_lock_test_expect_equal "the $tool $platform entry installs the file as it is" "-" "$(echo "$entry" | awk '{ print $6 }')"
-}
-
-tool_lock_test_engines_are_pinned_builds() {
+tool_lock_test_engine_lines() {
   local tool platform
-  for tool in kwyckr kyckr; do
+  for tool in kwyckr kyckr byckr; do
     for platform in macos-arm64 linux-arm64; do
-      tool_lock_test_engine_is_a_pinned_build "$tool" "$platform"
+      tool_lock_test_engine_line "$tool" "$platform"
     done
   done
-}
-
-tool_lock_test_kyckr_is_not_the_kwyckr_build() {
-  tool_lock_test_expect_equal "no kyckr entry names the KWYCKR build" 0 "$(awk '$1 == "kyckr"' "$(tool_lock_file)" | grep -c "$(tool_lock_test_kwyckr_commit)")"
-  tool_lock_test_expect_equal "no kyckr entry uses MESAIL_KWYCKR_BUILDS" 0 "$(awk '$1 == "kyckr"' "$(tool_lock_file)" | grep -c MESAIL_KWYCKR_BUILDS)"
-  tool_lock_test_expect_equal "no kwyckr entry uses MESAIL_KYCKR_BUILDS" 0 "$(awk '$1 == "kwyckr"' "$(tool_lock_file)" | grep -c MESAIL_KYCKR_BUILDS)"
+  tool_lock_test_expect_equal "the earlier byckr build is not named in the lock" 0 "$(grep -c '48461b9' "$(tool_lock_file)")"
+  tool_lock_test_expect_equal "every engine checksum is used once" 6 "$(awk '$1 ~ /^(kwyckr|kyckr|byckr)$/ { print $5 }' "$(tool_lock_file)" | sort -u | wc -l | tr -d ' ')"
+  tool_lock_test_expect_equal "tools.lock holds no local path" 0 "$(grep -c -E '/(Users|home|Volumes)/' "$(tool_lock_file)")"
 }
 
 tool_lock_test_no_invented_engine_platforms() {
@@ -249,17 +237,12 @@ tool_lock_test_no_invented_engine_platforms() {
   done
 }
 
-tool_lock_test_no_release_url_or_local_path() {
-  tool_lock_test_expect_equal "no TACHYON release url is left" 0 "$(grep -c 'github.com/d31ma/' "$(tool_lock_file)")"
-  tool_lock_test_expect_equal "tools.lock holds no local path" 0 "$(grep -c -E '/(Users|home|Volumes)/' "$(tool_lock_file)")"
-}
-
 tool_lock_test_resolves_the_builds_folders() {
   local work="$1"
-  tool_lock_test_expect_equal "the byckr url uses MESAIL_BYCKR_BUILDS" "file://$work/builds/$(tool_lock_test_byckr_commit)/macos-arm64/byckr" "$(tool_lock_test_url_with MESAIL_BYCKR_BUILDS "$work/builds" byckr macos-arm64)"
-  tool_lock_test_expect_equal "a trailing slash is not doubled" "file://$work/builds/$(tool_lock_test_byckr_commit)/linux-arm64/byckr" "$(tool_lock_test_url_with MESAIL_BYCKR_BUILDS "$work/builds/" byckr linux-arm64)"
-  tool_lock_test_expect_equal "the kwyckr url uses MESAIL_KWYCKR_BUILDS" "file://$work/kwyckr/$(tool_lock_test_kwyckr_commit)/macos-arm64/kwyckr" "$(tool_lock_test_url_with MESAIL_KWYCKR_BUILDS "$work/kwyckr" kwyckr macos-arm64)"
-  tool_lock_test_expect_equal "the kyckr url uses MESAIL_KYCKR_BUILDS" "file://$work/kyckr/$(tool_lock_test_kyckr_commit)/macos-arm64/kyckr" "$(tool_lock_test_url_with MESAIL_KYCKR_BUILDS "$work/kyckr" kyckr macos-arm64)"
+  tool_lock_test_expect_equal "the byckr url uses MESAIL_BYCKR_BUILDS" "file://$work/builds/$(tool_lock_test_commit)/macos-arm64/byckr" "$(tool_lock_test_url_with MESAIL_BYCKR_BUILDS "$work/builds" byckr macos-arm64)"
+  tool_lock_test_expect_equal "a trailing slash is not doubled" "file://$work/builds/$(tool_lock_test_commit)/linux-arm64/byckr" "$(tool_lock_test_url_with MESAIL_BYCKR_BUILDS "$work/builds/" byckr linux-arm64)"
+  tool_lock_test_expect_equal "the kwyckr url uses MESAIL_KWYCKR_BUILDS" "file://$work/kwyckr/$(tool_lock_test_commit)/macos-arm64/kwyckr" "$(tool_lock_test_url_with MESAIL_KWYCKR_BUILDS "$work/kwyckr" kwyckr macos-arm64)"
+  tool_lock_test_expect_equal "the kyckr url uses MESAIL_KYCKR_BUILDS" "file://$work/kyckr/$(tool_lock_test_commit)/macos-arm64/kyckr" "$(tool_lock_test_url_with MESAIL_KYCKR_BUILDS "$work/kyckr" kyckr macos-arm64)"
   tool_lock_test_expect_equal "a released tool url is not changed" "https://go.dev/dl/go1.27.3.linux-arm64.tar.gz" "$(tool_lock_test_url_with MESAIL_KWYCKR_BUILDS unset go linux-arm64)"
 }
 
@@ -304,9 +287,64 @@ tool_lock_test_install_refuses_a_fake() {
 
 tool_lock_test_install_checks_the_checksums() {
   local work="$1"
-  tool_lock_test_install_refuses_a_fake "$work" byckr MESAIL_BYCKR_BUILDS "$(tool_lock_test_byckr_commit)"
-  tool_lock_test_install_refuses_a_fake "$work" kwyckr MESAIL_KWYCKR_BUILDS "$(tool_lock_test_kwyckr_commit)"
-  tool_lock_test_install_refuses_a_fake "$work" kyckr MESAIL_KYCKR_BUILDS "$(tool_lock_test_kyckr_commit)"
+  tool_lock_test_install_refuses_a_fake "$work" byckr MESAIL_BYCKR_BUILDS "$(tool_lock_test_commit)"
+  tool_lock_test_install_refuses_a_fake "$work" kwyckr MESAIL_KWYCKR_BUILDS "$(tool_lock_test_commit)"
+  tool_lock_test_install_refuses_a_fake "$work" kyckr MESAIL_KYCKR_BUILDS "$(tool_lock_test_commit)"
+}
+
+tool_lock_test_release_address() {
+  echo "https://github.com/d31ma/KYCKR/releases/download/v1.0.0/kyckr-$(tool_lock_platform)"
+}
+
+tool_lock_test_fake_download() {
+  local folder="$1"
+  mkdir -p "$folder"
+  printf 'a released kyckr\n' > "$folder/released"
+  printf '#!/bin/sh\necho "$4" >> "%s/asked"\ncp "%s/released" "$6"\n' "$folder" "$folder" > "$folder/curl"
+  chmod 755 "$folder/curl"
+}
+
+tool_lock_test_install_release() {
+  local folder="$1" address="$2" checksum="$3"
+  rm -rf "${folder:?}/installed" "$folder/asked"
+  tool_lock_test_installer "$folder"
+  echo "kyckr 1.0.0 $(tool_lock_platform) $address $checksum -" > "$folder/tools.lock"
+  PATH="$folder:$PATH" MESAIL_CI_CACHE="" "$folder/install-tools.sh" "$folder/installed" kyckr
+}
+
+tool_lock_test_accepts_a_release_line() {
+  local folder="$1/release" checksum output
+  tool_lock_test_fake_download "$folder"
+  checksum="$(tool_lock_sha256 "$folder/released")"
+  output="$(tool_lock_test_install_release "$folder" "$(tool_lock_test_release_address)" "$checksum" 2>&1)" || tool_lock_test_fail "a release line is installed" "$output"
+  tool_lock_test_expect_equal "a release line installs the downloaded file" "a released kyckr" "$(cat "$folder/installed/bin/kyckr")"
+  tool_lock_test_expect_equal "a release line downloads its address" "$(tool_lock_test_release_address)" "$(cat "$folder/asked")"
+  tool_lock_test_expect_failure "a release file with another checksum is refused" "checksum mismatch" tool_lock_test_install_release "$folder" "$(tool_lock_test_release_address)" "$(tool_lock_test_checksum)"
+}
+
+tool_lock_test_refuses_an_address() {
+  local folder="$1" name="$2" address="$3" checksum="$4" text="$5"
+  tool_lock_test_expect_failure "$name is refused" "$text" tool_lock_test_install_release "$folder" "$address" "$checksum"
+  tool_lock_test_expect_equal "$name is not downloaded" no "$([ -e "$folder/asked" ] && echo yes || echo no)"
+}
+
+tool_lock_test_refuses_other_addresses() {
+  local folder="$1/refused" good checksum name address
+  tool_lock_test_fake_download "$folder"
+  checksum="$(tool_lock_sha256 "$folder/released")"
+  good="$(tool_lock_test_release_address)"
+  while read -r name address; do
+    tool_lock_test_refuses_an_address "$folder" "$name" "$address" "$checksum" "tools.lock address is not allowed for kyckr"
+  done << LINES
+another-host ${good/github.com/example.com}
+a-look-alike-host ${good/github.com/github.com.example.com}
+plain-http ${good/https:/http:}
+another-owner ${good/d31ma/someone}
+another-repository ${good/KYCKR/KWYCKR}
+a-file-of-another-tool ${good/%kyckr-$(tool_lock_platform)/kwyckr-$(tool_lock_platform)}
+a-query $good?x=1
+LINES
+  tool_lock_test_refuses_an_address "$folder" "a missing checksum" "$good" "" "tools.lock has no sha256 for kyckr"
 }
 
 tool_lock_test_names_the_fix_for_a_released_binary() {
@@ -318,11 +356,15 @@ tool_lock_test_names_the_fix_for_a_released_binary() {
   tool_lock_test_expect_equal "the $tool refusal names the installer and the override" 1 "$(echo "$output" | grep -c "scripts/ci/install-tools.sh <folder> $tool, or set MESAIL_$(echo "$tool" | tr '[:lower:]' '[:upper:]')")"
 }
 
+tool_lock_test_locked_commit() {
+  tool_lock_field "$1" "$(tool_lock_platform)" 4 2> /dev/null | grep -o -E '/[0-9a-f]{40}/' | tr -d '/'
+}
+
 tool_lock_test_installs_from_a_temp_folder() {
   local work="$1" tool="$2" variable="$3" commit="$4" source_folder="$5" platform file
   platform="$(tool_lock_platform)"
   file="$source_folder/$commit/$platform/$tool"
-  if [ -z "$source_folder" ] || [ ! -f "$file" ] || ! tool_lock_test_has_entry "$tool"; then echo "skip the $tool install check: $variable does not hold the build for $platform"; return 0; fi
+  if [ -z "$source_folder" ] || [ -z "$commit" ] || [ ! -f "$file" ] || ! tool_lock_test_has_entry "$tool"; then echo "skip the $tool install check: $variable does not hold the build for $platform"; return 0; fi
   mkdir -p "$work/real-$tool/$commit/$platform"
   ln -s "$file" "$work/real-$tool/$commit/$platform/$tool"
   tool_lock_test_install_with "$variable" "$work/real-$tool" "$work/install-$tool" "$tool" > "$work/install-$tool.out" 2>&1 || tool_lock_test_fail "install $tool" "$(cat "$work/install-$tool.out")"
@@ -445,7 +487,7 @@ tool_lock_test_main() {
   work="$(mktemp -d "${TMPDIR:-/tmp}/tool-lock-test.XXXXXX")"
   TOOL_LOCK_TEST_WORK="$work"
   trap 'rm -rf "$TOOL_LOCK_TEST_WORK"' EXIT
-  tool_lock_test_byckr_version_and_checksums
+  tool_lock_test_build_installer "$work"
   tool_lock_test_defaults_follow_the_lock
   tool_lock_test_engine_build_arguments_agree
   tool_lock_test_integration_images_are_marked "$work"
@@ -456,11 +498,10 @@ tool_lock_test_main() {
   tool_lock_test_go_drift_is_refused "$work"
   tool_lock_test_no_invented_byckr_platforms
   tool_lock_test_old_name_is_gone
-  tool_lock_test_byckr_pins_the_gated_commit
-  tool_lock_test_engines_are_pinned_builds
-  tool_lock_test_kyckr_is_not_the_kwyckr_build
+  tool_lock_test_engine_lines
+  tool_lock_test_accepts_a_release_line "$work"
+  tool_lock_test_refuses_other_addresses "$work"
   tool_lock_test_no_invented_engine_platforms
-  tool_lock_test_no_release_url_or_local_path
   tool_lock_test_accepts_every_version_form "$work"
   tool_lock_test_reads_the_first_version_word "$work"
   tool_lock_test_refuses_another_version "$work"
@@ -471,9 +512,9 @@ tool_lock_test_main() {
   tool_lock_test_install_checks_the_checksums "$work"
   tool_lock_test_names_the_fix_for_a_released_binary "$work" kwyckr
   tool_lock_test_names_the_fix_for_a_released_binary "$work" kyckr
-  tool_lock_test_installs_from_a_temp_folder "$work" byckr MESAIL_BYCKR_BUILDS "$(tool_lock_test_byckr_commit)" "$byckr_builds"
-  tool_lock_test_installs_from_a_temp_folder "$work" kwyckr MESAIL_KWYCKR_BUILDS "$(tool_lock_test_kwyckr_commit)" "$kwyckr_builds"
-  tool_lock_test_installs_from_a_temp_folder "$work" kyckr MESAIL_KYCKR_BUILDS "$(tool_lock_test_kyckr_commit)" "$kyckr_builds"
+  tool_lock_test_installs_from_a_temp_folder "$work" byckr MESAIL_BYCKR_BUILDS "$(tool_lock_test_locked_commit byckr)" "$byckr_builds"
+  tool_lock_test_installs_from_a_temp_folder "$work" kwyckr MESAIL_KWYCKR_BUILDS "$(tool_lock_test_locked_commit kwyckr)" "$kwyckr_builds"
+  tool_lock_test_installs_from_a_temp_folder "$work" kyckr MESAIL_KYCKR_BUILDS "$(tool_lock_test_locked_commit kyckr)" "$kyckr_builds"
   echo "tool-lock: all checks passed"
 }
 

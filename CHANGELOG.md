@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The tool lock accepts release addresses** (MSL-REL-A8). A line of `kwyckr`, `kyckr` or `byckr` may name an
+  `https://github.com/d31ma/<tool>/releases/download/` address with its sha256, beside a `file://` build. Another
+  host, plain `http://` or a missing checksum is refused. The default tool folders take their versions from the
+  lock. The pins do not change.
 - **Test scripts and the gates remove their work folders** (MSL-ITEMS11). Nine test scripts remove the folder also when a case fails or the script is stopped, and the CRAP step of `gates.sh` removes its folder. The gate step `test work folders` checks each of them.
 - **An integration image carries a mark** (MSL-ITEMS11). Every image that holds the pinned tools, or files they built, has the label `org.mesail.int-build`: `1` for an integration build, `0` for a release build. Nothing refuses a push of a marked image yet.
 - **`gates.sh --plan` and `--list-apps` remove nothing from the Go cache** (MSL-ITEMS10, MESAIL-108).

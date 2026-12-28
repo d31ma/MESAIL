@@ -2,6 +2,8 @@
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR
 . "$(dirname "$0")/common.sh"
+# shellcheck source-path=SCRIPTDIR/../ci
+. "$(dirname "$0")/../ci/tool-lock.sh"
 
 usage() {
   cat << 'TEXT'
@@ -53,7 +55,7 @@ engine_lock() {
 
 kwyckr_binary() {
   if [ -n "${MESAIL_KWYCKR:-}" ]; then echo "$MESAIL_KWYCKR"; return; fi
-  echo "$HOME/Developer/Tools/kwyckr-26.46.02/kwyckr"
+  echo "$HOME/Developer/Tools/kwyckr-$(tool_lock_version kwyckr)/kwyckr"
 }
 
 bundle_static_apps() {

@@ -24,12 +24,30 @@ func fyloBinary(t *testing.T) string {
 	binary := os.Getenv("MESAIL_BYCKR")
 	if binary == "" {
 		home, _ := os.UserHomeDir()
-		binary = filepath.Join(home, "Developer", "Tools", "byckr-26.45.07", "byckr")
+		binary = filepath.Join(home, "Developer", "Tools", "byckr-"+lockedVersion(t, "byckr"), "byckr")
 	}
 	if _, err := os.Stat(binary); err != nil {
 		missingBinary(t, binary)
 	}
 	return binary
+}
+
+func lockedVersion(t *testing.T, tool string) string {
+	t.Helper()
+	lock, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "..", "scripts", "ci", "tools.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return versionIn(string(lock), tool)
+}
+
+func versionIn(lock, tool string) string {
+	for _, line := range strings.Split(lock, "\n") {
+		if fields := strings.Fields(line); len(fields) > 1 && fields[0] == tool {
+			return fields[1]
+		}
+	}
+	return ""
 }
 
 func missingBinary(t *testing.T, binary string) {

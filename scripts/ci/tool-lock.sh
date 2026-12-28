@@ -56,6 +56,38 @@ tool_lock_builds_folder() {
   echo "${folder%/}"
 }
 
+tool_lock_is_engine() {
+  [[ "$1" =~ ^(kwyckr|kyckr|byckr)$ ]]
+}
+
+tool_lock_release_folder() {
+  local repository
+  repository="$(echo "$1" | tr '[:lower:]' '[:upper:]')"
+  echo "https://github.com/d31ma/$repository/releases/download/"
+}
+
+tool_lock_address_allowed() {
+  local tool="$1" platform="$2" url="$3" folder rest
+  [[ "$url" == file://* ]] && return 0
+  folder="$(tool_lock_release_folder "$tool")"
+  rest="${url#"$folder"}"
+  [ "$rest" != "$url" ] && [[ "$rest" =~ ^[^/?#]+/$tool-$platform$ ]]
+}
+
+tool_lock_require_checksum() {
+  [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "tools.lock has no sha256 for $1" >&2; return 1; }
+}
+
+tool_lock_require_address() {
+  tool_lock_address_allowed "$1" "$2" "$3" || { echo "tools.lock address is not allowed for $1: $3" >&2; return 1; }
+}
+
+tool_lock_check_address() {
+  local tool="$1" platform="$2" url="$3" checksum="$4"
+  tool_lock_is_engine "$tool" || return 0
+  tool_lock_require_checksum "$tool" "$checksum" && tool_lock_require_address "$tool" "$platform" "$url"
+}
+
 tool_lock_url() {
   local tool="$1" platform="$2" url name folder placeholder
   url="$(tool_lock_field "$tool" "$platform" 4)" || return 1
@@ -95,7 +127,7 @@ tool_lock_verify() {
 tool_lock_pin_hint() {
   local tool="$1" override
   override="MESAIL_$(echo "$tool" | tr '[:lower:]' '[:upper:]')"
-  echo "the pinned $tool is a build, not a release: install it with scripts/ci/install-tools.sh <folder> $tool, or set $override to your own build (with ${override}_SHA256 for a build other than the pin)" >&2
+  echo "this $tool is not the pinned one: install the pin with scripts/ci/install-tools.sh <folder> $tool, or set $override to your own build (with ${override}_SHA256 for a build other than the pin)" >&2
 }
 
 tool_lock_verify_binary() {
