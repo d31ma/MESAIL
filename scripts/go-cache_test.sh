@@ -2,6 +2,8 @@
 # shellcheck shell=bash
 set -uo pipefail
 # shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")/ci" && pwd)/work-folder.sh"
+# shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/go-cache.sh"
 
 go_cache_test_fail() {
@@ -79,13 +81,13 @@ go_cache_test_main() {
   local work
   export MESAIL_GOCACHE_MIN_FREE_GB=0
   work="$(mktemp -d)"
+  work_folder_remove_on_exit "$work"
   mkdir -p "$work/tmp"
   go_cache_test_usable_folder "$work"
   go_cache_test_unusable_folder "$work"
   go_cache_test_stuck_folder "$work"
   go_cache_test_old_entry_stays "$work" --plan
   go_cache_test_old_entry_stays "$work" --list-apps
-  rm -rf "$work"
   echo "go-cache: all checks passed"
 }
 

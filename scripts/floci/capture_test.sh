@@ -2,6 +2,8 @@
 # shellcheck shell=bash
 # shellcheck source-path=SCRIPTDIR
 set -uo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")/../ci" && pwd)/work-folder.sh"
 
 capture_test_folder() {
   cd "$(dirname "$0")" && pwd
@@ -226,13 +228,13 @@ capture_test_trace_setting() {
 main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-capture-test.XXXXXX")"
+  work_folder_remove_on_exit "$work"
   capture_test_capture_before_retry "$work"
   capture_test_all_fail "$work"
   capture_test_other_error "$work"
   capture_test_native_run "$work"
   capture_test_native_limit "$work"
   capture_test_trace_setting "$work"
-  rm -rf "$work"
   echo "capture_test: all passed"
 }
 

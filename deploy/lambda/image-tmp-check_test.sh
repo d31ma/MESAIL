@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")/../../scripts/ci" && pwd)/work-folder.sh"
 
 image_tmp_test_root() {
   cd "$(dirname "$0")/../.." && pwd
@@ -52,7 +54,7 @@ image_tmp_test_dockerfile_removes_dot_entries() {
 
 image_tmp_test_check_result() {
   local name="$1" found="$2" expected="$3" folder code
-  folder="$(mktemp -d)"
+  folder="$(mktemp -d "$WORK_FOLDER/XXXXXX")"
   image_tmp_test_make_docker "$folder"
   image_tmp_test_make_tar "$folder/image.tar" "$found"
   PATH="$folder/bin:$PATH" FAKE_TAR="$folder/image.tar" "$(image_tmp_test_root)/deploy/lambda/image-tmp-check.sh" some-image > "$folder/out" 2>&1
@@ -63,6 +65,7 @@ image_tmp_test_check_result() {
 }
 
 main() {
+  work_folder_remove_on_exit "$(mktemp -d)"
   image_tmp_test_dockerfile_removes_dot_entries
   image_tmp_test_check_result "clean image passes" "-" 0
   image_tmp_test_check_result "root-owned dot folder fails" "tmp/.yckr/config.json" 1

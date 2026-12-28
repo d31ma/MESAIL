@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/work-folder.sh"
 
 checker() { echo "$(cd "$(dirname "$0")" && pwd)/no-tailwind.sh"; }
 
@@ -37,6 +39,7 @@ repository_cases() {
 main() {
   local work
   work="$(mktemp -d)"
+  work_folder_remove_on_exit "$work"
   fixture "$work" '<div class="d-flex flex-wrap ga-2 gap-half mt-1 shrink-across" :class="row.kind"></div>' '.x { gap: 0; }'
   expect pass "DuVay and app classes" "$work"
   fixture "$work" '<div class="d-flex min-w-0"></div>' ''
@@ -50,7 +53,6 @@ main() {
   fixture "$work" '<div></div>' '.x { @apply flex; }'
   expect fail "an apply line" "$work"
   repository_cases "$work"
-  rm -rf "$work"
 }
 
 main

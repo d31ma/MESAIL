@@ -8,6 +8,8 @@ source "$(cd "$(dirname "$0")" && pwd)/go-cache.sh"
 source "$(cd "$(dirname "$0")" && pwd)/fylo-image.sh"
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/ci/shared-tools.sh"
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/ci/work-folder.sh"
 
 repository_root() {
   cd "$(dirname "$0")/.." && pwd
@@ -209,9 +211,12 @@ module_gates() {
 }
 
 crap_from_tool() {
-  local root="$1" profile="$2" module="$3" binary
-  binary="$(mktemp -d)/crap"
-  (cd "$root/tools/crap" && go build -o "$binary" .) && (cd "$module" && "$binary" -profile "$profile" -max 15)
+  local root="$1" profile="$2" module="$3" folder
+  (
+    folder="$(mktemp -d)" || exit 1
+    work_folder_remove_on_exit "$folder"
+    (cd "$root/tools/crap" && go build -o "$folder/crap" .) && (cd "$module" && "$folder/crap" -profile "$profile" -max 15)
+  )
 }
 
 is_local_package() {

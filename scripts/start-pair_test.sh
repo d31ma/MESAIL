@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 set -uo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")/ci" && pwd)/work-folder.sh"
 
 start_pair_test_script() {
   echo "$(cd "$(dirname "$0")" && pwd)/start-pair.sh"
@@ -65,7 +67,7 @@ EOF
 
 start_pair_test_make_case() {
   local folder
-  folder="$(mktemp -d)"
+  folder="$(mktemp -d "$WORK_FOLDER/XXXXXX")"
   mkdir -p "$folder/bin" "$folder/state" "$folder/app"
   start_pair_test_write_backend "$folder"
   start_pair_test_write_frontend "$folder"
@@ -316,6 +318,7 @@ start_pair_test_shells() {
 
 start_pair_test_main() {
   local shell
+  work_folder_remove_on_exit "$(mktemp -d)"
   for shell in $(start_pair_test_shells); do
     start_pair_test_with_shell "$shell"
   done

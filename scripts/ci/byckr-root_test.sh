@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/work-folder.sh"
 
 byckr_root_test_folder() {
   cd "$(dirname "$0")" && pwd
@@ -62,11 +64,11 @@ byckr_root_test_workflows_keep_the_check() {
 byckr_root_test_main() {
   local work
   work="$(mktemp -d)"
+  work_folder_remove_on_exit "$work"
   byckr_root_test_fake "$work/sudo" "echo \"\$@\" > '$work/sudo.args'"
   byckr_root_test_second_disk "$work"
   byckr_root_test_no_second_disk "$work"
   byckr_root_test_workflows_keep_the_check
-  rm -rf "$work"
   echo "byckr-root: all checks passed"
 }
 

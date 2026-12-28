@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Test scripts and the gates remove their work folders** (MSL-ITEMS11). Nine test scripts remove the folder also when a case fails or the script is stopped, and the CRAP step of `gates.sh` removes its folder. The gate step `test work folders` checks each of them.
 - **An integration image carries a mark** (MSL-ITEMS11). Every image that holds the pinned tools, or files they built, has the label `org.mesail.int-build`: `1` for an integration build, `0` for a release build. Nothing refuses a push of a marked image yet.
 - **`gates.sh --plan` and `--list-apps` remove nothing from the Go cache** (MSL-ITEMS10, MESAIL-108).
 - **The lock tests remove their work folder when a case fails** (MSL-ITEMS10, MESAIL-111). A new gate step, `test work folders`, checks it.

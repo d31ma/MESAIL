@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 set -uo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")/../../scripts/ci" && pwd)/work-folder.sh"
 
 warm_up_test_script() {
   echo "$(cd "$(dirname "$0")" && pwd)/warm-up.sh"
@@ -35,7 +37,7 @@ FAKE
 
 warm_up_test_make_folder() {
   local folder
-  folder="$(mktemp -d)"
+  folder="$(mktemp -d "$WORK_FOLDER/XXXXXX")"
   mkdir -p "$folder/lib" "$folder/state" "$folder/app" "$folder/cache/runtime/handlers-v1" "$folder/cache/runtime/precompression-v1"
   cp "$(warm_up_test_script)" "$folder/lib/warm-up.sh"
   warm_up_test_write_start_pair "$folder"
@@ -86,6 +88,7 @@ warm_up_test_failing_start_pair() {
 }
 
 warm_up_test_main() {
+  work_folder_remove_on_exit "$(mktemp -d)"
   warm_up_test_data_service
   warm_up_test_service_without_data
   warm_up_test_failing_start_pair

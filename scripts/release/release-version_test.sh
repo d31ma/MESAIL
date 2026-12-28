@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 set -uo pipefail
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")/../ci" && pwd)/work-folder.sh"
 
 release_version_test_root() {
   cd "$(dirname "$0")/../.." && pwd
@@ -70,11 +72,11 @@ release_version_test_workflow_computes_the_version() {
   root="$(release_version_test_root)"
   step="$(release_version_test_workflow_step)"
   work="$(mktemp -d)"
+  work_folder_remove_on_exit "$work"
   release_version_test_fake_date "$work"
   output="$(cd "$root" && PATH="$work:$PATH" GITHUB_OUTPUT="$work/output" bash -eo pipefail -c "$step" 2>&1)"
   release_version_test_expect_equal "release.yml writes the version of the UTC date" "version=26.12.03.07" "$(cat "$work/output" 2> /dev/null)"
   release_version_test_expect_equal "release.yml prints the version" "CalVer: 26.12.03.07" "$output"
-  rm -rf "$work"
 }
 
 release_version_test_main() {

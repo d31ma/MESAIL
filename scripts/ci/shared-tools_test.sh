@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 # shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/work-folder.sh"
+# shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/shared-tools.sh"
 
 shared_tools_test_fail() {
@@ -16,7 +18,7 @@ shared_tools_test_expect_equal() {
 
 shared_tools_test_folder_with() {
   local folder tool
-  folder="$(mktemp -d)"
+  folder="$(mktemp -d "$WORK_FOLDER/XXXXXX")"
   for tool in "$@"; do
     printf '#!/bin/sh\n' > "$folder/$tool"
     chmod 755 "$folder/$tool"
@@ -36,6 +38,7 @@ shared_tools_test_case() {
 }
 
 shared_tools_test_main() {
+  work_folder_remove_on_exit "$(mktemp -d)"
   shared_tools_test_case "jq, python3 and node present" 0 "" jq python3 node
   shared_tools_test_case "jq missing" 1 "gates: the shared checks need jq on the PATH; install it first" python3 node
   shared_tools_test_case "python3 missing" 1 "gates: the shared checks need python3 on the PATH; install it first" jq node
