@@ -559,6 +559,7 @@ shared_gates() {
   run_step "start pair" "$folder/start-pair.log" "$root/scripts/start-pair_test.sh" || status=1
   run_step "realtime start" "$folder/realtime-start.log" "$root/deploy/lambda/realtime-start_test.sh" || status=1
   run_step "lambda warm up" "$folder/lambda-warm-up.log" "$root/deploy/lambda/warm-up_test.sh" || status=1
+  run_step "tool lock" "$folder/tool-lock.log" "$root/scripts/ci/tool-lock_test.sh" || status=1
   run_step "image tool pins" "$folder/image-tool-pins.log" "$root/deploy/lambda/install-tools_test.sh" || status=1
   run_step "image tmp check" "$folder/image-tmp-check.log" "$root/deploy/lambda/image-tmp-check_test.sh" || status=1
   run_step "floci capture before retry" "$folder/floci-capture.log" "$root/scripts/floci/capture_test.sh" || status=1

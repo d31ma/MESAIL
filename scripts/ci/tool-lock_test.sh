@@ -369,6 +369,52 @@ tool_lock_test_accepts_an_integration_build() {
   tool_lock_test_expect_equal "a build other than the pin may have another version" "kwyckr $text $work/kwyckr checksum ok (integration build, not the pinned 26.46.02)" "$(tool_lock_test_pin_check "$work" "$checksum" 2>&1)"
 }
 
+tool_lock_test_dockerfile_value() {
+  sed -n "s/^ARG $2=//p" "$1"
+}
+
+tool_lock_test_dockerfile_argument() {
+  local file="$1" name="$2" expected="$3" actual
+  actual="$(tool_lock_test_dockerfile_value "$file" "$name")"
+  [ "$actual" = "$expected" ] || tool_lock_test_fail "the Dockerfile's $name" "tools.lock says '$expected', the Dockerfile says '$actual'"
+  echo "ok   the Dockerfile's $name matches tools.lock"
+}
+
+tool_lock_test_dockerfile_go_image() {
+  local file="$1" expected="golang:$2-" actual
+  actual="$(tool_lock_test_dockerfile_value "$file" GOLANG_IMAGE)"
+  [[ "$actual" == "$expected"* ]] || tool_lock_test_fail "the Dockerfile's GOLANG_IMAGE" "tools.lock says '$expected', the Dockerfile says '$actual'"
+  echo "ok   the Dockerfile's GOLANG_IMAGE matches tools.lock"
+}
+
+tool_lock_test_dockerfile_matches_the_lock() {
+  local file="$1" version
+  version="$(tool_lock_field go linux-arm64 2)"
+  tool_lock_test_expect_equal "both linux Go entries of tools.lock have one version" "$version" "$(tool_lock_field go linux-x64 2)"
+  tool_lock_test_dockerfile_argument "$file" GO_VERSION "$version"
+  tool_lock_test_dockerfile_argument "$file" GO_SHA256_ARM64 "$(tool_lock_field go linux-arm64 5)"
+  tool_lock_test_dockerfile_argument "$file" GO_SHA256_AMD64 "$(tool_lock_field go linux-x64 5)"
+  tool_lock_test_dockerfile_go_image "$file" "$version"
+}
+
+tool_lock_test_changed_dockerfile_is_refused() {
+  local work="$1" name="$2" change="$3"
+  sed "$change" "$(tool_lock_test_repository_file Dockerfile)" > "$work/Dockerfile"
+  tool_lock_test_expect_failure "another $name in the Dockerfile is refused" "the Dockerfile's $name" tool_lock_test_dockerfile_matches_the_lock "$work/Dockerfile"
+}
+
+tool_lock_test_go_drift_is_refused() {
+  local work="$1"
+  tool_lock_test_changed_dockerfile_is_refused "$work" GO_VERSION 's/^ARG GO_VERSION=.*/ARG GO_VERSION=1.0.0/'
+  tool_lock_test_changed_dockerfile_is_refused "$work" GO_SHA256_ARM64 's/^ARG GO_SHA256_ARM64=./ARG GO_SHA256_ARM64=x/'
+  tool_lock_test_changed_dockerfile_is_refused "$work" GO_SHA256_AMD64 's/^ARG GO_SHA256_AMD64=./ARG GO_SHA256_AMD64=x/'
+  tool_lock_test_changed_dockerfile_is_refused "$work" GOLANG_IMAGE 's/^ARG GOLANG_IMAGE=golang:[^-]*/ARG GOLANG_IMAGE=golang:1.0.0/'
+}
+
+tool_lock_test_runs_in_the_gates() {
+  tool_lock_test_expect_equal "gates.sh runs this test" 1 "$(tool_lock_test_names_in '"$root/scripts/ci/tool-lock_test.sh"' scripts/gates.sh)"
+}
+
 tool_lock_test_main() {
   local work byckr_builds="${MESAIL_BYCKR_BUILDS:-}" kwyckr_builds="${MESAIL_KWYCKR_BUILDS:-}" kyckr_builds="${MESAIL_KYCKR_BUILDS:-}"
   work="$(mktemp -d)"
@@ -377,6 +423,9 @@ tool_lock_test_main() {
   tool_lock_test_engine_build_arguments_agree
   tool_lock_test_start_pair_is_in_the_image
   tool_lock_test_native_pair_path_is_made_before_the_folder_changes
+  tool_lock_test_runs_in_the_gates
+  tool_lock_test_dockerfile_matches_the_lock "$(tool_lock_test_repository_file Dockerfile)"
+  tool_lock_test_go_drift_is_refused "$work"
   tool_lock_test_no_invented_byckr_platforms
   tool_lock_test_old_name_is_gone
   tool_lock_test_byckr_pins_the_gated_commit
