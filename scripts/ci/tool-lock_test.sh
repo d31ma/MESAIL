@@ -107,6 +107,14 @@ tool_lock_test_install_with() {
   )
 }
 
+tool_lock_test_install_the_pin() {
+  local variable="$1" folder="$2" destination="$3" tool="$4"
+  (
+    export "$variable=$folder"
+    "$(cd "$(dirname "$0")" && pwd)/install-tools.sh" "$destination" "$tool"
+  )
+}
+
 tool_lock_test_has_entry() {
   tool_lock_entry "$1" "$(tool_lock_platform)" > /dev/null 2>&1
 }
@@ -367,7 +375,7 @@ tool_lock_test_installs_from_a_temp_folder() {
   if [ -z "$source_folder" ] || [ -z "$commit" ] || [ ! -f "$file" ] || ! tool_lock_test_has_entry "$tool"; then echo "skip the $tool install check: $variable does not hold the build for $platform"; return 0; fi
   mkdir -p "$work/real-$tool/$commit/$platform"
   ln -s "$file" "$work/real-$tool/$commit/$platform/$tool"
-  tool_lock_test_install_with "$variable" "$work/real-$tool" "$work/install-$tool" "$tool" > "$work/install-$tool.out" 2>&1 || tool_lock_test_fail "install $tool" "$(cat "$work/install-$tool.out")"
+  tool_lock_test_install_the_pin "$variable" "$work/real-$tool" "$work/install-$tool" "$tool" > "$work/install-$tool.out" 2>&1 || tool_lock_test_fail "install $tool" "$(cat "$work/install-$tool.out")"
   tool_lock_test_expect_equal "the installed $tool prints the locked version" "$(tool_lock_version "$tool")" "$(tool_lock_binary_version "$work/install-$tool/bin/$tool")"
 }
 

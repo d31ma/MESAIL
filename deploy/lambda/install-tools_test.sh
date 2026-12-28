@@ -154,6 +154,7 @@ install_tools_test_refuses_release_lines() {
   install_tools_test_refuses_a_release_change "$work" "another host" 's|//github\.com/|//example.com/|' "$address"
   install_tools_test_refuses_a_release_change "$work" "plain http" 's|https:|http:|' "$address"
   install_tools_test_refuses_a_release_change "$work" "another owner" 's|/d31ma/|/someone/|' "$address"
+  install_tools_test_refuses_a_release_change "$work" "a file of another tool" 's|/kwyckr-linux-arm64 |/kyckr-linux-arm64 |' "$address"
 }
 
 install_tools_test_reads_the_repository_lock() {

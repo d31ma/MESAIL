@@ -68,9 +68,14 @@ require_checksum() {
   echo "$2" | grep -q -E '^[0-9a-f]{64}$' || { echo "tools.lock has no sha256 for $1" >&2; return 1; }
 }
 
+is_release_file() {
+  is_release_address "$1" "$2" || return 1
+  echo "${2#"$(release_folder "$1")"}" | grep -q -E "^[^/?#]+/$1-$3\$"
+}
+
 require_address() {
   case "$2" in file://*) return 0 ;; esac
-  is_release_address "$1" "$2" && return 0
+  is_release_file "$1" "$2" "$3" && return 0
   echo "tools.lock address is not allowed for $1: $2" >&2
   return 1
 }
@@ -78,7 +83,8 @@ require_address() {
 require_lock_line() {
   checksum="$(lock_field "$1" "$2" 5)" || return 1
   address="$(lock_field "$1" "$2" 4)" || return 1
-  require_checksum "$1" "$checksum" && require_address "$1" "$address"
+  platform="$(lock_platform "$2")" || return 1
+  require_checksum "$1" "$checksum" && require_address "$1" "$address" "$platform"
 }
 
 install_file() {
