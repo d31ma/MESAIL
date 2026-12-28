@@ -29,7 +29,7 @@ work_folder_test_stopping_tool() {
 }
 
 work_folder_test_fresh_scratch() {
-  rm -rf "$1/bin" "$1/made" "$1/calls"
+  rm -rf "${1:?}/bin" "${1:?}/made" "${1:?}/calls"
   work_folder_test_fake_mktemp "$1"
 }
 
