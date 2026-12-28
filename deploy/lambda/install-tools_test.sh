@@ -147,7 +147,9 @@ install_tools_test_image_holds_the_lock() {
 
 install_tools_test_main() {
   local work
-  work="$(mktemp -d)"
+  work="$(mktemp -d "${TMPDIR:-/tmp}/install-tools-test.XXXXXX")"
+  INSTALL_TOOLS_TEST_WORK="$work"
+  trap 'rm -rf "$INSTALL_TOOLS_TEST_WORK"' EXIT
   install_tools_test_work "$work"
   install_tools_test_reads_the_repository_lock "$work"
   install_tools_test_accepts_the_locked_files "$work"
@@ -157,7 +159,6 @@ install_tools_test_main() {
   install_tools_test_saved_build "$work" kwyckr "${MESAIL_KWYCKR_BUILDS:-}"
   install_tools_test_saved_build "$work" kyckr "${MESAIL_KYCKR_BUILDS:-}"
   install_tools_test_image_holds_the_lock
-  rm -rf "$work"
   echo "install-tools: all checks passed"
 }
 

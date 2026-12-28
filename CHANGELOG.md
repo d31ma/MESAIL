@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The lock tests remove their work folder when a case fails** (MSL-ITEMS10, MESAIL-111). A new gate step, `test work folders`, checks it.
 - **The gates compare the Dockerfile's Go pin with `tools.lock`** (MSL-ITEMS10, MESAIL-110). The Go version, both Go checksums and the Go image tag must match the lock, and `tool-lock_test.sh` is now a step of `gates.sh`.
 - **A release image build refuses a test checksum** (MSL-ITEMS10, MESAIL-109). `INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256` stops the image build unless it is marked as an integration build with `INT_BUILD=1` (`MESAIL_INT_BUILD=1` for the build scripts).
 - **The Linux image build reads `tools.lock`** (MSL-ITEMS9, MESAIL-107). The image takes the file names, checksums and commits of `kwyckr`, `kyckr` and `byckr` from `scripts/ci/tools.lock`. A file or checksum that does not match stops the build.

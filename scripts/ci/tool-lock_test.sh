@@ -417,7 +417,9 @@ tool_lock_test_runs_in_the_gates() {
 
 tool_lock_test_main() {
   local work byckr_builds="${MESAIL_BYCKR_BUILDS:-}" kwyckr_builds="${MESAIL_KWYCKR_BUILDS:-}" kyckr_builds="${MESAIL_KYCKR_BUILDS:-}"
-  work="$(mktemp -d)"
+  work="$(mktemp -d "${TMPDIR:-/tmp}/tool-lock-test.XXXXXX")"
+  TOOL_LOCK_TEST_WORK="$work"
+  trap 'rm -rf "$TOOL_LOCK_TEST_WORK"' EXIT
   tool_lock_test_byckr_version_and_checksums
   tool_lock_test_defaults_follow_the_lock
   tool_lock_test_engine_build_arguments_agree
@@ -446,7 +448,6 @@ tool_lock_test_main() {
   tool_lock_test_installs_from_a_temp_folder "$work" byckr MESAIL_BYCKR_BUILDS "$(tool_lock_test_byckr_commit)" "$byckr_builds"
   tool_lock_test_installs_from_a_temp_folder "$work" kwyckr MESAIL_KWYCKR_BUILDS "$(tool_lock_test_kwyckr_commit)" "$kwyckr_builds"
   tool_lock_test_installs_from_a_temp_folder "$work" kyckr MESAIL_KYCKR_BUILDS "$(tool_lock_test_kyckr_commit)" "$kyckr_builds"
-  rm -rf "$work"
   echo "tool-lock: all checks passed"
 }
 
