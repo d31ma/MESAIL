@@ -154,7 +154,7 @@ check_byckr_version() {
   printed="$("$(tools_bin_folder)/byckr" --version)" || return 1
   if [ -n "${INT_BYCKR_SHA256:-}" ]; then echo "byckr $printed (integration build)"; return; fi
   version="$(lock_field byckr "$1" 2)" || return 1
-  echo "byckr $printed" | grep -F "$version"
+  require_printed byckr "$version" "$printed" "$printed"
 }
 
 check_versions() {

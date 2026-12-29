@@ -193,6 +193,16 @@ install_tools_test_image_holds_the_lock() {
   echo "ok   the Dockerfile holds no second pin"
 }
 
+install_tools_test_byckr_version_is_exact() {
+  local work="$1" printed
+  install_tools_test_lock "$work" > "$work/tools.lock"
+  mkdir -p "$work/bin"
+  for printed in 26.45.070 126.45.07 26.45.07-develop.8acdfe5; do
+    install_tools_test_fake_tool "$work/bin/byckr" "$printed"
+    install_tools_test_refuses "a byckr that prints $printed is refused" "byckr must print 26.45.07 as tools.lock says, found $printed" "$work" "$work/tools.lock" check_byckr_version arm64
+  done
+}
+
 install_tools_test_main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/install-tools-test.XXXXXX")"
@@ -206,6 +216,7 @@ install_tools_test_main() {
   install_tools_test_refuses_release_lines "$work"
   install_tools_test_integration_build "$work"
   install_tools_test_refuses_test_checksums "$work"
+  install_tools_test_byckr_version_is_exact "$work"
   install_tools_test_saved_build "$work" kwyckr "${MESAIL_KWYCKR_BUILDS:-}"
   install_tools_test_saved_build "$work" kyckr "${MESAIL_KYCKR_BUILDS:-}"
   install_tools_test_image_holds_the_lock

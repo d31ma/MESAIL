@@ -81,6 +81,12 @@ byckr_root_test_workflow_skips_act() {
   byckr_root_test_expect_contains "the app gates set the switch, and not under act" 'if: ${{ !env.ACT }}' "$step"
 }
 
+byckr_root_test_workflow_act_folder() {
+  local step
+  step="$(grep -A 1 -F 'if: ${{ env.ACT }}' "$(byckr_root_test_folder)/../../.github/workflows/ci.yml")"
+  byckr_root_test_expect_contains "under act the byckr roots are in a byckr folder" 'echo "MESAIL_BYCKR_ROOT=$RUNNER_TEMP/byckr" >> "$GITHUB_ENV"' "$step"
+}
+
 byckr_root_test_main() {
   local work
   work="$(mktemp -d)"
@@ -90,6 +96,7 @@ byckr_root_test_main() {
   byckr_root_test_keeps_a_settings_file "$work"
   byckr_root_test_switch_is_in_one_place
   byckr_root_test_workflow_skips_act
+  byckr_root_test_workflow_act_folder
   echo "byckr-root: all checks passed"
 }
 

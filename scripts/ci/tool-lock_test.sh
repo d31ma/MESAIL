@@ -486,6 +486,75 @@ tool_lock_test_go_drift_is_refused() {
   tool_lock_test_changed_dockerfile_is_refused "$work" GOLANG_IMAGE 's/^ARG GOLANG_IMAGE=golang:[^-]*/ARG GOLANG_IMAGE=golang:1.0.0/'
 }
 
+tool_lock_test_write_redirect_server() {
+  cat > "$1/server.py" << 'SERVER'
+import http.server
+import pathlib
+import sys
+
+
+class Redirecting(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/redirect":
+            self.send_response(302)
+            self.send_header("Location", "/released")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"a released kyckr\n")
+
+    def log_message(self, *arguments):
+        pass
+
+
+server = http.server.HTTPServer(("127.0.0.1", 0), Redirecting)
+pathlib.Path(sys.argv[1]).write_text(str(server.server_port))
+server.serve_forever()
+SERVER
+}
+
+tool_lock_test_wait_for_port() {
+  local file="$1" tenths=0
+  while [ ! -s "$file" ]; do
+    [ "$tenths" -lt 100 ] || tool_lock_test_fail "the redirect server starts" "no port after 10 s"
+    sleep 0.1
+    tenths=$((tenths + 1))
+  done
+}
+
+tool_lock_test_fetch() {
+  local folder="$1" url="$2" checksum="$3"
+  # shellcheck disable=SC2016
+  NO_PROXY=127.0.0.1 bash -c 'set -euo pipefail; source "$1"; fetch_verified "$2" "$3" "$4"' \
+    "$folder/fetch" "$folder/install-lib.sh" "$url" "$checksum" "$folder"
+}
+
+tool_lock_test_redirect_cases() {
+  local folder="$1" base checksum output
+  base="http://127.0.0.1:$(cat "$folder/port")"
+  printf 'a released kyckr\n' > "$folder/expected"
+  checksum="$(tool_lock_sha256 "$folder/expected")"
+  output="$(tool_lock_test_fetch "$folder" "$base/released" "$checksum" 2>&1)" || tool_lock_test_fail "the test server answers" "$output"
+  echo "ok   the test server answers"
+  rm -f "${folder:?}/$checksum"
+  tool_lock_test_expect_failure "a redirect to plain http is refused" "curl: (1)" tool_lock_test_fetch "$folder" "$base/redirect" "$checksum"
+}
+
+tool_lock_test_refuses_a_plain_http_redirect() {
+  local folder="$1/redirect"
+  tool_lock_test_installer "$folder"
+  sed '/^main "\$@"$/d' "$folder/install-tools.sh" > "$folder/install-lib.sh"
+  tool_lock_test_write_redirect_server "$folder"
+  (
+    python3 "$folder/server.py" "$folder/port" &
+    # shellcheck disable=SC2064
+    trap "kill $! 2> /dev/null" EXIT
+    tool_lock_test_wait_for_port "$folder/port"
+    tool_lock_test_redirect_cases "$folder"
+  ) || exit 1
+}
+
 tool_lock_test_runs_in_the_gates() {
   tool_lock_test_expect_equal "gates.sh runs this test" 1 "$(tool_lock_test_names_in '"$root/scripts/ci/tool-lock_test.sh"' scripts/gates.sh)"
 }
@@ -509,6 +578,7 @@ tool_lock_test_main() {
   tool_lock_test_engine_lines
   tool_lock_test_accepts_a_release_line "$work"
   tool_lock_test_refuses_other_addresses "$work"
+  tool_lock_test_refuses_a_plain_http_redirect "$work"
   tool_lock_test_no_invented_engine_platforms
   tool_lock_test_accepts_every_version_form "$work"
   tool_lock_test_reads_the_first_version_word "$work"
