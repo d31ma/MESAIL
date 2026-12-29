@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The conversation, the sidebar and two dialogs use DuVay classes for more of their style** (MSL-ITEMS17,
+  MESAIL-31). Seven style rules of our own are gone and others are shorter. The sign-in notice boxes lost two
+  classes that did nothing (MESAIL-132). Nothing looks different.
 - **No thread opens in the wrong conversation** (MSL-ITEMS16, MESAIL-106). When you opened another conversation
   while the app looked a reply up, the thread opened inside that other conversation.
 - **A notification chosen while no conversation is open reaches its message** (MSL-ITEMS16, MESAIL-106). The
