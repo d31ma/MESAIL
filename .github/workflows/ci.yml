@@ -83,8 +83,8 @@ jobs:
           MESAIL_KYCKR_BUILDS: ${{ vars.MESAIL_KYCKR_BUILDS }}
           MESAIL_BYCKR_BUILDS: ${{ vars.MESAIL_BYCKR_BUILDS }}
         run: scripts/ci/install-tools.sh "$RUNNER_TEMP/mesail-tools" kwyckr kyckr byckr go tinygo binaryen bun
-      - name: Install Chromium for the responsive test
-        if: matrix.app == 'web'
+      - name: Install Chromium for the responsive test and the pictures
+        if: matrix.app == 'web' || matrix.app == 'web-admin'
         run: bun x playwright@1.60.0 install --with-deps chromium-headless-shell
       - name: Allow slow handler builds
         run: |

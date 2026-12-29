@@ -179,6 +179,13 @@ motion is turned off, so two runs of the same build make the same files. The mad
 server lists messages newest first, as the real one does. The run fails when the
 "conversation-top" screen does not show the oldest message.
 
+`scripts/gates.sh` runs it in one step for `web` and one for `web-admin`
+(`scripts/ci/pictures.sh`). When `apps/<name>` differs from the branch point, the
+step also builds the app of the branch point and compares the two sets of
+pictures. Different pictures fail the step, which names them and says where they
+are; `scripts/gates.sh --look-changed` accepts them. Both sets are made with the
+tools and the picture code of the branch, so a new tool pin is not compared.
+
 Bundle both apps first. Then, from `tests/responsive`, run this once for each app and
 colour scheme:
 

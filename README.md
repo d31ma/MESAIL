@@ -70,8 +70,11 @@ bash scripts/ci/tool-lock_test.sh        # the tool lock and the pin lines above
 
 `scripts/gates.sh` without arguments checks the apps your change touches, and
 `scripts/gates.sh --all` checks every app. The web app's browser layout tests
-need a Playwright Chromium or `chromium-headless-shell`
-([tests/responsive/README.md](tests/responsive/README.md)).
+and the pictures of `web` and `web-admin` need a Playwright Chromium or
+`chromium-headless-shell`
+([tests/responsive/README.md](tests/responsive/README.md)). When a change gives an
+app a new look, the pictures step fails. Look at the pictures it names, then run
+the gates again with `--look-changed`.
 
 On Linux, `byckr` refuses a data root on the system disk, on a memory
 filesystem, or on a disk image whose file is on the system disk. Set

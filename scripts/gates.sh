@@ -430,6 +430,9 @@ app_gate_steps() {
   if has_responsive_test "$app"; then
     run_step "$name responsive" "$log" responsive_test "$app" || status=1
   fi
+  if has_picture_check "$app"; then
+    picture_step "$app" "$log" || status=1
+  fi
   return "$status"
 }
 
@@ -439,6 +442,20 @@ app_kind_has_client() {
 
 has_responsive_test() {
   [ "$(basename "$1")" = web ]
+}
+
+has_picture_check() {
+  case "$(basename "$1")" in
+    web | web-admin) return 0 ;;
+  esac
+  return 1
+}
+
+picture_step() {
+  local app="$1" log="$2" status=0
+  run_step "$(basename "$app") pictures" "$log" "$(repository_root)/scripts/ci/pictures.sh" "$app" "${log%.log}-pictures" || status=1
+  grep '^pictures: ' "$log"
+  return "$status"
 }
 
 client_checks() {
@@ -558,6 +575,7 @@ shared_gates() {
   run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind.sh" || status=1
   run_step "no tailwind test" "$folder/no-tailwind-test.log" complete_test_file "$root/scripts/ci/no-tailwind_test.sh" || status=1
   run_step "old names" "$folder/old-names.log" complete_test_file "$root/scripts/ci/old-names_test.sh" || status=1
+  run_step "picture compare" "$folder/picture-compare.log" complete_test_file "$root/scripts/ci/pictures_test.sh" || status=1
   run_step "duvay manifest" "$folder/duvay-manifest.log" complete_test_file "$root/scripts/vendor/duvay_test.sh" || status=1
   run_step "dark tokens" "$folder/dark-tokens.log" complete_test_file "$root/scripts/ci/dark-tokens_test.sh" || status=1
   run_step "message styles" "$folder/message-styles.log" complete_test_file "$root/scripts/ci/message-styles_test.sh" || status=1
@@ -684,7 +702,7 @@ has_unknown_option() {
   local argument previous=""
   for argument in "$@"; do
     case "$argument" in
-      --app | --all | --plan | --shared-only | --apps-only | --list-apps) ;;
+      --app | --all | --plan | --shared-only | --apps-only | --list-apps | --look-changed) ;;
       *) [ "$previous" = --app ] || { echo "gates: unknown option $argument" >&2; return 0; } ;;
     esac
     previous="$argument"
@@ -693,7 +711,7 @@ has_unknown_option() {
 }
 
 usage() {
-  echo "usage: scripts/gates.sh [--app <name> | --all] [--shared-only | --apps-only] | --plan | --list-apps" >&2
+  echo "usage: scripts/gates.sh [--app <name> | --all] [--shared-only | --apps-only] [--look-changed] | --plan | --list-apps" >&2
   echo "  the app steps run only for the apps the change touches (tools/gateplan, SLICES K15)," >&2
   echo "  found from the files that differ from origin/develop (committed since the branch point," >&2
   echo "  uncommitted, or new; MESAIL_GATES_BASE names another base), printed first as" >&2
@@ -705,6 +723,9 @@ usage() {
   echo "  shared code (edge, deploy, tests, kit files no app copies) choose no app." >&2
   echo "  --all          every app (also MESAIL_GATES_ALL=1); the nightly full run uses it" >&2
   echo "  --app <name>   exactly that app" >&2
+  echo "  --look-changed the pictures of web or web-admin are meant to differ from the base: list them, do not fail." >&2
+  echo "                 Each of the two apps has a pictures step (scripts/ci/pictures.sh): TestPictures runs, and" >&2
+  echo "                 when apps/<name> differs from the branch point the pictures are compared with the base's" >&2
   echo "  --plan         print the apps the run would choose, and stop" >&2
   echo "  --list-apps    print every app's name (the CI matrix)" >&2
   echo "  --shared-only  needs jq, python3 and node on the PATH (checked first); versions, doctor, gofmt of role files, kit sync, and in every Go module" >&2
@@ -787,6 +808,7 @@ main() {
   if has_unknown_option "$@"; then usage; return; fi
   root="$(repository_root)"
   if has_flag --list-apps "$@"; then list_apps "$root"; return; fi
+  if has_flag --look-changed "$@"; then export MESAIL_LOOK_CHANGED=1; fi
   selection="$(app_selection "$@")"
   if has_flag --plan "$@"; then show_app_plan "$root" "$selection"; return; fi
   folder="$(log_folder)"

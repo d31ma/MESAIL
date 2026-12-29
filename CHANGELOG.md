@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The gates run the picture check** (MSL-ITEMS20). `web` and `web-admin` each have a pictures step. When an
+  app's files changed, its pictures are compared with the pictures of the branch point. A new look fails the step
+  until the run is repeated with `--look-changed`. A new tool pin is not compared.
+- **The retired-names check also sees a name written after "under `"** (MSL-ITEMS20). One old name it found this
+  way in `docs/mesail/SLICES.md` is kept as a quote until it is renamed.
 - **Thirteen admin style rules that styled nothing are gone** (MSL-ITEMS19, MESAIL-31). Nothing looks different.
 - **The top of a conversation is pictured** (MSL-ITEMS19). `TestPictures` scrolled a conversation to the wrong end,
   so its "conversation-top" picture was the same as the plain one. Its made-up server also sent messages oldest
