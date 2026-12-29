@@ -46,10 +46,6 @@
   --w-icon-btn-icon: var(--ms-icon-md);
 }
 
-.thread-title {
-  font-size: var(--w-font-md);
-}
-
 .thread-column {
   border-inline-start: 1px solid var(--w-divider);
   background: var(--w-surface);
