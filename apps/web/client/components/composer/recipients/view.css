@@ -25,11 +25,6 @@
   border-bottom: 1px solid var(--w-divider);
 }
 
-.composer-row-label {
-  color: var(--w-text-subtle);
-  font-size: var(--w-font-base);
-}
-
 .composer-icon {
   width: 1rem;
   height: 1rem;
@@ -84,18 +79,6 @@
   border-color: var(--w-error);
   background: var(--w-error-container);
   color: var(--w-on-error-container);
-}
-
-.composer-chip-menu {
-  position: absolute;
-}
-
-.composer-chip-how {
-  flex-shrink: 0;
-}
-
-.composer-chip-remove {
-  flex-shrink: 0;
 }
 
 .composer-chip-main {

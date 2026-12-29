@@ -2,7 +2,7 @@
   <loop :for="row of composer.rows">
     <div :id="row.rowId" :hidden="!row.shown">
       <div class="composer-row d-flex flex-wrap align-center ga-2 px-3 py-1" role="group" :aria-label="row.label">
-        <span class="composer-row-label label-width flex-shrink-0" aria-hidden="true">{row.label}</span>
+        <span class="composer-row-label label-width flex-shrink-0 w-text-base w-text-subtle" aria-hidden="true">{row.label}</span>
         <loop :for="item of row.recipients">
           <span class="composer-chip d-inline-flex mw-100 align-center" :data-state="item.state" :data-delivery="item.delivery" :data-kind="item.kind">
             <button type="button" class="composer-chip-main d-inline-flex w-min-w-0 align-center mw-100 overflow-hidden" :id="item.chipId">
@@ -15,7 +15,7 @@
                   <w-avatar size="x-small" :text="item.initials"></w-avatar>
                 </logic>
                 <span class="composer-chip-name text-truncate">{item.displayName}</span>
-                <span class="composer-chip-how d-inline-flex align-center ga-1">
+                <span class="composer-chip-how d-inline-flex align-center ga-1 flex-shrink-0">
                   <switch :value="item.state">
                     <case :when="'checking'">
                       <span class="composer-spinner"></span>
@@ -28,7 +28,7 @@
                 </span>
               </span>
             </button>
-            <w-menu class="composer-chip-menu" location="bottom-start" :activator="item.chipId">
+            <w-menu class="composer-chip-menu position-absolute" location="bottom-start" :activator="item.chipId">
               <div class="composer-menu-head d-flex align-center ga-2 px-3 py-2 mb-1" aria-hidden="true">
                 <span class="d-grid w-min-w-0 ga-half">
                   <span class="text-truncate font-weight-semibold">{item.displayName}</span>
@@ -118,7 +118,7 @@
                 <span>Remove {item.displayName}</span>
               </button>
             </w-menu>
-            <button type="button" class="composer-chip-remove d-inline-flex align-center justify-center" :aria-label="item.removeLabel" on:click="composer.remove(item.address, item.role)">
+            <button type="button" class="composer-chip-remove d-inline-flex align-center justify-center flex-shrink-0" :aria-label="item.removeLabel" on:click="composer.remove(item.address, item.role)">
               <svg class="composer-icon composer-icon-small w-flex-none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </span>
