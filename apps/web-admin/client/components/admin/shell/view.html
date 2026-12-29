@@ -2,7 +2,7 @@
   <a class="skip-link position-absolute d-inline-flex align-center rounded-md" href="#admin-content">Skip to admin content</a>
   <p class="w-sr-only" role="status" aria-live="polite">{adminShell.announcement}</p>
   <logic :if="adminSession.step == 'ready'">
-    <div class="admin-app pane-frame d-grid h-screen overflow-hidden w-grid-cols-1 tablet-shell-columns huge-shell-columns widest-shell-columns position-relative" :data-pane="adminShell.pane">
+    <div class="admin-app pane-frame d-grid h-screen overflow-hidden w-grid-cols-1 tablet-shell-columns huge-shell-columns widest-shell-columns position-relative w-bg-surface w-text-default" :data-pane="adminShell.pane">
       <nav class="admin-rail d-none tablet-flex flex-column align-center ga-2 py-3" aria-label="Domains">
         <ul class="d-flex flex-column ga-2">
           <logic :if="adminSession.operator">
@@ -15,7 +15,7 @@
       </nav>
       <aside class="admin-sidebar d-none list-pane-flex tablet-flex flex-column w-min-h-0" aria-label="Admin menu">
         <header class="sidebar-head d-flex align-center ga-2 px-4">
-          <p class="domain-name w-min-w-0 w-flex-rest text-truncate">Mesail admin</p>
+          <p class="w-min-w-0 w-flex-rest text-truncate w-text-md w-font-bold">Mesail admin</p>
         </header>
         <div class="w-flex-rest w-min-h-0 overflow-y-auto px-2 py-3">
           <logic :if="adminSession.switchProblem != ''">
