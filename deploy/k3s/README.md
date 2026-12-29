@@ -206,7 +206,7 @@ and `byckr`) on the dev host's Docker, in the mesail-docker root. None of them h
 linux builds in the `int-tools` context: a folder that holds files named `kwyckr`, `kyckr` and `byckr`. The build
 checks them against `scripts/ci/tools.lock`. For a build other than the pin, also pass its checksum as the
 `INT_KWYCKR_SHA256`, `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256` build argument, and `INT_BUILD=1`. Without
-`INT_BUILD=1` the build is a release image build and stops when one of those checksums is set. Every image that holds these tools, or files they built, carries the label `org.mesail.int-build`: `1` for an integration build, `0` for a release build.
+`INT_BUILD=1` the build is a release image build and stops when one of those checksums is set. Every image that holds these tools, or files they built, carries the label `org.mesail.int-build`: `1` for an integration build, `0` for a release build. `build-push.sh` does not push an image marked `1`, or one whose mark it cannot read.
 The scripts pass
 `INT_BUILD` from `MESAIL_INT_BUILD`:
 

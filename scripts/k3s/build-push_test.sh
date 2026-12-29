@@ -28,10 +28,12 @@ build_push_test_fakes() {
 #!/bin/sh
 if [ -n "${FAKE_DOCKER_ARGUMENTS:-}" ]; then printf '%s\n' "$@" >> "$FAKE_DOCKER_ARGUMENTS"; fi
 case "$*" in *" save "*) while [ "$#" -gt 0 ]; do if [ "$1" = --output ]; then echo image > "$2"; fi; shift; done ;; esac
+case "$*" in *" image inspect "*) [ "${FAKE_INT_MARK:-0}" != unreadable ] || exit 1; echo "${FAKE_INT_MARK:-0}" ;; esac
 exit 0
 FAKE
   cat > "$folder/bin/skopeo" << 'FAKE'
 #!/bin/sh
+echo "$1" >> "${FAKE_SKOPEO_LOG:-/dev/null}"
 case "$1" in
   copy) while [ "$#" -gt 0 ]; do if [ "$1" = --digestfile ]; then echo "sha256:$FAKE_PUSH_DIGEST" > "$2"; fi; shift; done ;;
   inspect) echo "sha256:$FAKE_REMOTE_DIGEST" ;;
@@ -52,7 +54,9 @@ FAKE
 build_push_test_run() {
   local folder="$1" pushed="$2" remote="$3"
   : > "$folder/curls"
-  MESAIL_CURL="$folder/bin/curl" FAKE_CURL_LOG="$folder/curls" FAKE_REGISTRY="${REGISTRY:-up}" MESAIL_ZOT_WAIT_SECONDS=3 MESAIL_LOG_DIR="$folder/logs" MESAIL_DIGESTS_FILE="$folder/digests.yaml" MESAIL_DOCKER="$folder/bin/docker" MESAIL_SKOPEO="$folder/bin/skopeo" \
+  : > "$folder/skopeo-calls"
+  FAKE_INT_MARK="${INT_MARK:-0}" FAKE_SKOPEO_LOG="$folder/skopeo-calls" \
+    MESAIL_CURL="$folder/bin/curl" FAKE_CURL_LOG="$folder/curls" FAKE_REGISTRY="${REGISTRY:-up}" MESAIL_ZOT_WAIT_SECONDS=3 MESAIL_LOG_DIR="$folder/logs" MESAIL_DIGESTS_FILE="$folder/digests.yaml" MESAIL_DOCKER="$folder/bin/docker" MESAIL_SKOPEO="$folder/bin/skopeo" \
     MESAIL_ZOT_AUTH="$folder/auth.json" FAKE_PUSH_DIGEST="$pushed" FAKE_REMOTE_DIGEST="$remote" \
     bash "$(build_push_test_script)" directory > "$folder/out.log" 2>&1
   echo "$?"
@@ -130,6 +134,19 @@ build_push_test_registry_wait() {
     "$(grep -c 'timed out after 3 s waiting for the registry at 127.0.0.1:15000' "$folder/out.log")"
 }
 
+build_push_test_int_mark() {
+  local folder="$1" digest="$2"
+  rm -f "$folder/digests.yaml"
+  build_push_test_expect_equal "an image with the integration mark is refused" "1:0" \
+    "$(INT_MARK=1 build_push_test_run "$folder" "$digest" "$digest"):$(build_push_test_lines "$folder")"
+  build_push_test_expect_equal "nothing of it reaches the registry" 0 "$(grep -c . "$folder/skopeo-calls")"
+  build_push_test_expect_equal "the refusal names the mark" 1 \
+    "$(grep -c 'carries the integration mark org.mesail.int-build=1' "$folder/out.log")"
+  build_push_test_expect_equal "an image whose mark cannot be read is refused" "1:0" \
+    "$(INT_MARK=unreadable build_push_test_run "$folder" "$digest" "$digest"):$(grep -c . "$folder/skopeo-calls")"
+  build_push_test_expect_equal "a marked image still builds without a push" 0 "$(FAKE_INT_MARK=1 build_push_test_build "$folder" directory)"
+}
+
 build_push_test_main() {
   local folder a b
   folder="$(mktemp -d)"
@@ -151,6 +168,7 @@ build_push_test_main() {
   build_push_test_run "$folder" "$a" "$a" > /dev/null
   build_push_test_expect_equal "a moved tag is refused" "1:1" "$(build_push_test_run "$folder" "$b" "$b"):$(build_push_test_lines "$folder")"
   build_push_test_registry_wait "$folder" "$a"
+  build_push_test_int_mark "$folder" "$a"
   build_push_test_image_settings "$folder"
   build_push_test_floci_settings
   build_push_test_relay_sink "$folder"

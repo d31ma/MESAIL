@@ -121,6 +121,18 @@ build_push_build() {
     "${arguments[@]}" --tag "$tag" "$(mesail_root)"
 }
 
+build_push_int_mark() {
+  build_push_docker --context default image inspect --format '{{index .Config.Labels "org.mesail.int-build"}}' "$1"
+}
+
+build_push_refuse_int_image() {
+  local mark
+  mark="$(build_push_int_mark "$1")" || return 1
+  if [ "$mark" != 1 ]; then return 0; fi
+  echo "$1 carries the integration mark org.mesail.int-build=1, so it is not pushed: build it without MESAIL_INT_BUILD" >&2
+  return 1
+}
+
 build_push_save() {
   build_push_docker --context default save --output "$2" "$1"
 }
@@ -176,6 +188,7 @@ build_push_one() {
   local_tag="$(build_push_local_tag "$name" "$tag")"
   build_push_build "$name" "$local_tag"
   if [ "$push" != 1 ]; then echo "built $local_tag (no push)"; return 0; fi
+  build_push_refuse_int_image "$local_tag"
   archive="$(mktemp "${TMPDIR:-/tmp}/mesail-image.XXXXXX")"
   digest_file="$archive.digest"
   build_push_save "$local_tag" "$archive"
