@@ -33,10 +33,6 @@
   line-height: var(--ms-line-tight);
 }
 
-.empty-message {
-  color: var(--w-text-subtle);
-}
-
 .empty-note {
   font-size: var(--w-font-base);
   line-height: var(--ms-line-body);
