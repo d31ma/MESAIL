@@ -187,9 +187,10 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 
 - Ubuntu 24.04, because the FYLO Linux binary needs glibc 2.39.
 - Go 1.27.3, `kwyckr` (a KWYCKR develop build) and `kyckr` (a KYCKR develop build), both printing 26.46.02, and `byckr` 26.45.07
-  (none has a Linux release: all come in the `int-tools` build context, `MESAIL_INT_TOOLS`). The image
-  build takes their linux-arm64 file names, checksums and commits from `scripts/ci/tools.lock`. An
-  integration run may use another build: it gives that build's checksum in `INT_KWYCKR_SHA256`,
+  (none has a Linux release: all come in the `int-tools` build context, `MESAIL_INT_TOOLS`). Name each
+  file in that folder `<tool>-linux-arm64`, the name a release uses: `kwyckr-linux-arm64`,
+  `kyckr-linux-arm64` and `byckr-linux-arm64`. The image build takes their checksums and commits from
+  `scripts/ci/tools.lock`. An integration run may use another build: it gives that build's checksum in `INT_KWYCKR_SHA256`,
   `INT_KYCKR_SHA256` or `INT_BYCKR_SHA256`, and marks the build with `INT_BUILD=1` (`MESAIL_INT_BUILD=1` for the scripts);
   without it a given checksum stops the build. Every image that holds these tools, or files they built, carries the label `org.mesail.int-build`: `1` for an integration build, `0` for a release build. The Go toolchain stays in the image because `kyckr serve` builds handlers with it.
 - The AWS Lambda Web Adapter 0.9.1 as a Lambda extension

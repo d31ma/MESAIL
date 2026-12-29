@@ -82,6 +82,7 @@ int_test_missing_clone() {
   int_test_expect_status "a missing clone fails the run" 1 "$status"
   int_test_expect_contains "a matching hash passes the builds step" "| builds | pass |" "$summary"
   int_test_expect_contains "the worktree step failed" "| worktree | FAIL" "$summary"
+  int_test_expect_contains "the linux kwyckr is staged under its release name" "/tools/linux/kwyckr-linux-arm64: sha256" "$(dirname "$summary")/builds.log"
 }
 
 int_test_byckr_summary() {
@@ -98,6 +99,7 @@ int_test_byckr_summary() {
   int_test_expect_contains "the summary calls the KYCKR pin a version, not a release" "- KYCKR: the pin, version" "$summary"
   int_test_expect_contains "the summary names the BYCKR commit and the linux build" "- BYCKR: commit def456; macOS pin; linux byckr sha256 $hash" "$summary"
   int_test_expect_missing "no byckr copy is left" "$(dirname "$summary")/tools"
+  int_test_expect_contains "the linux byckr is staged under its release name" "/tools/linux/byckr-linux-arm64: sha256 $hash ok" "$(dirname "$summary")/builds.log"
 }
 
 int_test_kyckr_summary() {
@@ -112,6 +114,7 @@ int_test_kyckr_summary() {
   int_test_expect_contains "a matching kyckr hash passes the builds step" "| builds | pass |" "$summary"
   int_test_expect_contains "the summary names the KYCKR commit and the linux build" "- KYCKR: commit ghi789; macOS pin; linux kyckr sha256 $hash" "$summary"
   int_test_expect_missing "no kyckr copy is left" "$(dirname "$summary")/tools"
+  int_test_expect_contains "the linux kyckr is staged under its release name" "/tools/linux/kyckr-linux-arm64: sha256 $hash ok" "$(dirname "$summary")/builds.log"
 }
 
 main() {

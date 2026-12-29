@@ -43,9 +43,9 @@ lock_field() {
   echo "$value"
 }
 
-lock_file_name() {
-  url="$(lock_field "$1" "$2" 4)" || return 1
-  echo "${url##*/}"
+int_file_name() {
+  platform="$(lock_platform "$2")" || return 1
+  echo "$1-$platform"
 }
 
 lock_commit() {
@@ -87,7 +87,7 @@ install_file() {
 
 install_pinned_build() {
   require_lock_line "$1" "$2" || return 1
-  pinned_file="$(lock_file_name "$1" "$2")" || return 1
+  pinned_file="$(int_file_name "$1" "$2")" || return 1
   pinned_checksum="$(lock_field "$1" "$2" 5)" || return 1
   echo "=== pinned $1 from tools.lock"
   install_file "$pinned_file" "$pinned_checksum" "$1"
@@ -96,7 +96,8 @@ install_pinned_build() {
 install_build() {
   if [ -z "$3" ]; then install_pinned_build "$1" "$2"; return; fi
   echo "=== local $1 for an integration run (not the pin)"
-  install_file "$1" "$3" "$1"
+  local_file="$(int_file_name "$1" "$2")" || return 1
+  install_file "$local_file" "$3" "$1"
 }
 
 install_engines() {

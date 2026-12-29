@@ -208,9 +208,9 @@ verify_builds() {
   if [ -n "${KWYCKR_MAC:-}" ]; then verified_copy "$KWYCKR_MAC" "$KWYCKR_MAC_SHA256" "$tools/macos/kwyckr" && mac_version "$tools/macos/kwyckr" || status=1; fi
   if [ -n "${KYCKR_MAC:-}" ]; then verified_copy "$KYCKR_MAC" "$KYCKR_MAC_SHA256" "$tools/macos/kyckr" && mac_version "$tools/macos/kyckr" || status=1; fi
   if [ -n "${BYCKR_MAC:-}" ]; then verified_copy "$BYCKR_MAC" "$BYCKR_MAC_SHA256" "$tools/macos/byckr" && mac_version "$tools/macos/byckr" || status=1; fi
-  if [ -n "${KWYCKR_LINUX:-}" ]; then verified_copy "$KWYCKR_LINUX" "$KWYCKR_LINUX_SHA256" "$tools/linux/kwyckr" || status=1; fi
-  if [ -n "${KYCKR_LINUX:-}" ]; then verified_copy "$KYCKR_LINUX" "$KYCKR_LINUX_SHA256" "$tools/linux/kyckr" || status=1; fi
-  if [ -n "${BYCKR_LINUX:-}" ]; then verified_copy "$BYCKR_LINUX" "$BYCKR_LINUX_SHA256" "$tools/linux/byckr" || status=1; fi
+  if [ -n "${KWYCKR_LINUX:-}" ]; then verified_copy "$KWYCKR_LINUX" "$KWYCKR_LINUX_SHA256" "$tools/linux/kwyckr-linux-arm64" || status=1; fi
+  if [ -n "${KYCKR_LINUX:-}" ]; then verified_copy "$KYCKR_LINUX" "$KYCKR_LINUX_SHA256" "$tools/linux/kyckr-linux-arm64" || status=1; fi
+  if [ -n "${BYCKR_LINUX:-}" ]; then verified_copy "$BYCKR_LINUX" "$BYCKR_LINUX_SHA256" "$tools/linux/byckr-linux-arm64" || status=1; fi
   return "$status"
 }
 
