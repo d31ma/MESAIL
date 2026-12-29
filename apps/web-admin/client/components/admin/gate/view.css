@@ -19,10 +19,6 @@
   line-height: 1.25;
 }
 
-.gate-lead {
-  color: var(--w-text-subtle);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;
@@ -106,10 +102,6 @@
   .w-text-field-control:has(.w-text-field-affix) .w-text-field-field {
     min-height: var(--ms-touch-min);
   }
-}
-
-.gate-brand {
-  color: var(--w-text);
 }
 
 .gate-mark {

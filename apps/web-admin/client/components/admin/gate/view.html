@@ -1,11 +1,11 @@
 <div class="gate d-grid w-min-h-screen align-content-center w-justify-items-center ga-6 px-4 py-8">
-  <p class="gate-brand d-inline-flex align-center ga-2"><span class="gate-mark" aria-hidden="true"></span><span class="gate-name">Mesail</span><span class="gate-tag">Admin</span></p>
+  <p class="d-inline-flex align-center ga-2 w-text-default"><span class="gate-mark" aria-hidden="true"></span><span class="gate-name">Mesail</span><span class="gate-tag">Admin</span></p>
   <main class="gate-card d-grid w-100 auth-width ga-6 pa-4 pa-sm-6" id="admin-content" aria-labelledby="gate-title">
     <switch :value="adminSession.step">
       <case :when="'noRights'">
         <div class="d-grid ga-2">
           <h1 class="gate-title" id="gate-title">You need admin rights</h1>
-          <p class="gate-lead">{adminSession.displayName} is not an admin of any domain and is not an Operator. Ask an admin of your domain, or the Operator of this Mesail install.</p>
+          <p class="w-text-subtle">{adminSession.displayName} is not an admin of any domain and is not an Operator. Ask an admin of your domain, or the Operator of this Mesail install.</p>
         </div>
         <div class="d-grid ga-3">
           <w-btn variant="flat" block size="large" class="gate-main" href="/">Open Mesail</w-btn>
@@ -17,14 +17,14 @@
           <case :when="'noDomain'">
             <div class="d-grid ga-2">
               <h1 class="gate-title" id="gate-title">No domain yet</h1>
-              <p class="gate-lead">Your password is right, but your account is not in any domain yet. An admin adds you to a domain. Then sign in again.</p>
+              <p class="w-text-subtle">Your password is right, but your account is not in any domain yet. An admin adds you to a domain. Then sign in again.</p>
             </div>
             <w-btn variant="flat" block size="large" class="gate-main" on:click="adminSession.changeAddress()">Back to sign-in</w-btn>
           </case>
           <case default>
             <div class="d-grid ga-2">
               <h1 class="gate-title" id="gate-title">Sign in to Mesail admin</h1>
-              <p class="gate-lead">Domain admins and Operators use the same username and password as in Mesail.</p>
+              <p class="w-text-subtle">Domain admins and Operators use the same username and password as in Mesail.</p>
             </div>
             <switch :value="adminSession.problem">
               <case :when="'expired'">
