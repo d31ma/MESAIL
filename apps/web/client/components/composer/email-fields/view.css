@@ -9,14 +9,6 @@
   background: var(--w-error-container);
 }
 
-.composer-field-label {
-  color: var(--w-text-subtle);
-}
-
-.composer-from {
-  color: var(--w-text);
-}
-
 .composer-subject input {
   min-height: 2rem;
   font-size: var(--w-font-base);
