@@ -1,4 +1,4 @@
-<main class="channels main-container d-flex h-100 w-min-h-0 w-min-w-0 flex-column" aria-labelledby="page-title">
+<main class="main-container d-flex h-100 w-min-h-0 w-min-w-0 flex-column w-bg-surface w-text-default" aria-labelledby="page-title">
   <header class="page-head d-flex align-center ga-2">
     <w-icon-btn class="ml-n2 tablet-hidden" icon="arrow-left" aria-label="Back to menu" on:click="adminShell.showMenu()"></w-icon-btn>
     <h1 id="page-title" class="page-title d-flex w-min-w-0 align-center ga-1"><w-icon name="hash" class="icon-sm" aria-hidden="true"></w-icon><span class="text-truncate">Channels</span></h1>
@@ -17,7 +17,7 @@
 
       <form method="dialog" role="search" aria-label="Filter channels" class="d-grid w-grid-cols-1 align-end ga-3 extra-page-side-columns" on:submit="channelList.searchWith($event.target.elements.search.value)">
         <w-text-field type="search" name="search" label="Search" placeholder="Channel name or address" prepend-inner-icon="search" hide-details autocomplete="off" spellcheck="false" :value="channelList.search"></w-text-field>
-        <w-select name="show" label="Show" class="show-select" :value="channelList.show" on:change="channelList.showOnly($event.target.value)">
+        <w-select name="show" label="Show" class="show-select w-min-w-0 d-block" :value="channelList.show" on:change="channelList.showOnly($event.target.value)">
           <w-option value="all">All channels</w-option>
           <w-option value="public">Public</w-option>
           <w-option value="private">Private</w-option>
@@ -68,7 +68,7 @@
                   <logic :if="row.hasAddress">
                     <div class="d-flex w-min-w-0 flex-wrap align-center ga-1"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" data-color="email"><w-icon name="mail" aria-hidden="true"></w-icon>Email</span><span class="address w-min-w-0">{row.emailAddress}</span></div>
                   </logic>
-                  <logic else><span class="subtle">None</span></logic>
+                  <logic else><span class="w-text-subtle">None</span></logic>
                 </td>
                 <td class="w-width-px px-4 py-3 text-right text-no-wrap narrow-page-block narrow-page-full narrow-page-sides-0 narrow-page-top-2 narrow-page-bottom-1 narrow-page-text-start">
                   <div class="d-flex flex-wrap align-center justify-end ga-2 narrow-page-justify-start">
@@ -90,7 +90,7 @@
         <case :when="'empty'">
           <section class="panel px-4 py-8 px-sm-6" aria-labelledby="channels-empty-title">
             <w-empty-state>
-              <w-icon slot="media" name="hash" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+              <w-icon slot="media" name="hash" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
               <h2 slot="title" id="channels-empty-title" class="empty-title">No channels yet</h2>
               <p slot="text">Channels that people in {channelList.domain} create appear here.</p>
             </w-empty-state>
@@ -100,7 +100,7 @@
           <section class="panel px-4 py-8 px-sm-6" aria-labelledby="channels-no-results-title">
             <div role="status">
               <w-empty-state>
-                <w-icon slot="media" name="search" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="search" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" id="channels-no-results-title" class="empty-title">{channelList.noResultsTitle}</h2>
                 <p slot="text">Check the spelling, or clear the search and the filters.</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="outlined" on:click="channelList.clearFilters()">Clear search and filters</w-btn></div>
@@ -112,7 +112,7 @@
           <section class="panel px-4 py-8 px-sm-6" aria-labelledby="channels-error-title">
             <div role="alert">
               <w-empty-state>
-                <w-icon slot="media" name="alert" class="empty-icon icon-xl empty-icon-error" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="alert" class="icon-xl empty-icon-error w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" id="channels-error-title" class="empty-title">Channels could not load</h2>
                 <p slot="text">{channelList.loadProblem}</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="flat" prepend-icon="refresh" on:click="channelList.refresh()">Try again</w-btn></div>
@@ -126,7 +126,7 @@
 
   <logic :if="channelAddress.open">
     <w-dialog open class="sheet-dialog" max-width="32rem" :heading="channelAddress.title" heading-level="2" aria-describedby="channel-address-text" on:close="channelAddress.cancel()">
-      <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+      <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns w-text-default">
         <form method="dialog" class="d-contents" :aria-label="channelAddress.title" on:submit="channelAddress.saveWith($event.target.elements.local.value)">
           <div class="w-col-span-full d-grid ga-4">
             <logic :if="channelAddress.problem != ''">
@@ -158,7 +158,7 @@
 
   <logic :if="channelArchive.open">
     <w-dialog open class="sheet-dialog" max-width="32rem" :heading="channelArchive.title" heading-level="2" aria-describedby="channel-archive-text" on:close="channelArchive.cancel()">
-      <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+      <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns w-text-default">
         <div class="w-col-span-full d-grid ga-4">
           <p id="channel-archive-text">Archived channels are read-only and still searchable. Members can read old messages and files, but nobody can post. You can unarchive it later.</p>
           <p class="meta">{channelArchive.addressNote}</p>

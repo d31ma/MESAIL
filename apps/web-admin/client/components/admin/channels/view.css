@@ -53,17 +53,9 @@
   color: var(--w-text);
 }
 
-.empty-icon {
-  color: var(--w-text-subtle);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;
-  color: var(--w-text-subtle);
-}
-
-.subtle {
   color: var(--w-text-subtle);
 }
 
@@ -243,10 +235,6 @@ ul {
   display: none;
 }
 
-.dialog-text {
-  color: var(--w-text);
-}
-
 @media (max-width: 599px) {
   .sheet-dialog .w-dialog-wrapper {
     align-items: flex-end;
@@ -334,11 +322,6 @@ h1 w-icon,
   --ms-icon-size: 2.5rem;
 }
 
-.channels {
-  background: var(--w-surface);
-  color: var(--w-text);
-}
-
 .data-table tr.is-muted {
   color: var(--w-text-subtle);
 }
@@ -376,11 +359,6 @@ h1 w-icon,
 
 .empty-icon-error {
   color: var(--w-error);
-}
-
-.show-select {
-  display: block;
-  min-width: 0;
 }
 
 .show-select .w-select-field {
