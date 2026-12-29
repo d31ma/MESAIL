@@ -17,10 +17,6 @@
   display: none;
 }
 
-.dialog-text {
-  color: var(--w-text);
-}
-
 .dialog-list {
   padding-inline-start: 1.25rem;
   list-style: disc;
