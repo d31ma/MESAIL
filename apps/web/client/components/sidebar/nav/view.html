@@ -86,10 +86,10 @@
                       <span class="w-sr-only">, has an email address</span>
                     </logic>
                     <logic :if="row.mentionCount > 0">
-                      <w-badge class="row-badge w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
+                      <w-badge class="w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.mentionCount == 0 && row.unreadCount > 0">
-                      <w-badge class="row-badge row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.countLabel"><span class="w-sr-only">, {row.countLabel}</span></logic>
                   </span>
@@ -116,10 +116,10 @@
                     <span class="row-title w-flex-rest w-min-w-0 overflow-hidden text-no-wrap">{row.title}</span>
                     <logic :if="row.archived"><span class="row-meta w-flex-none w-font-normal w-text-subtle">archived</span></logic>
                     <logic :if="row.mentionCount > 0">
-                      <w-badge class="row-badge w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
+                      <w-badge class="w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.mentionCount == 0 && row.unreadCount > 0">
-                      <w-badge class="row-badge row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.countLabel"><span class="w-sr-only">, {row.countLabel}</span></logic>
                   </span>
@@ -147,10 +147,10 @@
                     <span class="email-chip w-flex-none w-text-xs w-font-semibold">Email</span>
                     <logic :if="row.archived"><span class="row-meta w-flex-none w-font-normal w-text-subtle">archived</span></logic>
                     <logic :if="row.mentionCount > 0">
-                      <w-badge class="row-badge w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
+                      <w-badge class="w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.mentionCount == 0 && row.unreadCount > 0">
-                      <w-badge class="row-badge row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.countLabel"><span class="w-sr-only">, {row.countLabel}</span></logic>
                   </span>

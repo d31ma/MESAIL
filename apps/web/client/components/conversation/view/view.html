@@ -63,7 +63,7 @@
               <div class="message-main d-flex flex-column ga-1">
                 <logic :if="!message.grouped">
                   <div class="d-flex flex-wrap align-baseline gc-2 w-min-w-0">
-                    <span class="author w-font-bold w-text-default">{message.authorName}</span>
+                    <span class="w-font-bold w-text-default">{message.authorName}</span>
                     <logic :if="message.showAddress"><span class="author-address">{message.authorAddress}</span></logic>
                     <logic :if="message.email.isEmail"><span class="email-chip w-text-xs w-font-semibold">Email</span></logic>
                     <time class="message-time" :datetime="message.dateTime">{message.time}</time>
