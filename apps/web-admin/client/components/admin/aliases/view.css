@@ -14,10 +14,6 @@
   line-height: 1.4;
 }
 
-.subtle {
-  color: var(--w-text-subtle);
-}
-
 .address {
   font-family: var(--w-font-family-mono);
   font-size: var(--ms-text-meta);
