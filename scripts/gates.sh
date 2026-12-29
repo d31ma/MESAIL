@@ -10,6 +10,8 @@ source "$(cd "$(dirname "$0")" && pwd)/fylo-image.sh"
 source "$(cd "$(dirname "$0")" && pwd)/ci/shared-tools.sh"
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/ci/work-folder.sh"
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/ci/test-file.sh"
 
 repository_root() {
   cd "$(dirname "$0")/.." && pwd
@@ -552,39 +554,40 @@ shared_gates() {
   run_step "doctor" "$folder/doctor.log" kwyckr doctor "$root/apps/web" || status=1
   run_step "gofmt role files" "$folder/gofmt.log" role_files_formatted "$root" || status=1
   run_step "kit sync" "$folder/kit-sync.log" "$root/scripts/kit-sync.sh" --check || status=1
-  run_step "shared tools" "$folder/shared-tools.log" "$root/scripts/ci/shared-tools_test.sh" || status=1
+  run_step "shared tools" "$folder/shared-tools.log" complete_test_file "$root/scripts/ci/shared-tools_test.sh" || status=1
   run_step "no tailwind" "$folder/no-tailwind.log" "$root/scripts/ci/no-tailwind.sh" || status=1
-  run_step "no tailwind test" "$folder/no-tailwind-test.log" "$root/scripts/ci/no-tailwind_test.sh" || status=1
-  run_step "old names" "$folder/old-names.log" "$root/scripts/ci/old-names_test.sh" || status=1
-  run_step "duvay manifest" "$folder/duvay-manifest.log" "$root/scripts/vendor/duvay_test.sh" || status=1
-  run_step "dark tokens" "$folder/dark-tokens.log" "$root/scripts/ci/dark-tokens_test.sh" || status=1
-  run_step "message styles" "$folder/message-styles.log" "$root/scripts/ci/message-styles_test.sh" || status=1
-  run_step "release version" "$folder/release-version.log" "$root/scripts/release/release-version_test.sh" || status=1
-  run_step "byckr CI root" "$folder/byckr-root.log" "$root/scripts/ci/byckr-root_test.sh" || status=1
-  run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1
-  run_step "fylo image attach" "$folder/fylo-image.log" "$root/scripts/fylo-image_test.sh" || status=1
-  run_step "start pair" "$folder/start-pair.log" "$root/scripts/start-pair_test.sh" || status=1
-  run_step "start pair leftovers" "$folder/start-pair-leftovers.log" "$root/scripts/start-pair-leftovers_test.sh" || status=1
-  run_step "temp files" "$folder/temp-files.log" "$root/scripts/ci/temp-files_test.sh" || status=1
-  run_step "realtime start" "$folder/realtime-start.log" "$root/deploy/lambda/realtime-start_test.sh" || status=1
-  run_step "lambda warm up" "$folder/lambda-warm-up.log" "$root/deploy/lambda/warm-up_test.sh" || status=1
-  run_step "tool lock" "$folder/tool-lock.log" "$root/scripts/ci/tool-lock_test.sh" || status=1
-  run_step "runner lock" "$folder/runner-lock.log" "$root/scripts/ci/runner-lock_test.sh" || status=1
-  run_step "test work folders" "$folder/work-folder.log" "$root/scripts/ci/work-folder_test.sh" || status=1
-  run_step "image tool pins" "$folder/image-tool-pins.log" "$root/deploy/lambda/install-tools_test.sh" || status=1
-  run_step "image tmp check" "$folder/image-tmp-check.log" "$root/deploy/lambda/image-tmp-check_test.sh" || status=1
-  run_step "floci capture before retry" "$folder/floci-capture.log" "$root/scripts/floci/capture_test.sh" || status=1
-  run_step "integration harness" "$folder/int-harness.log" "$root/scripts/int/run_test.sh" || status=1
-  run_step "k3s node installer" "$folder/k3s-install-node.log" "$root/scripts/k3s/install-node_test.sh" || status=1
-  run_step "native calls key" "$folder/native-calls.log" "$root/scripts/native/calls_test.sh" || status=1
-  run_step "k3s test runner" "$folder/k3s-test.log" "$root/scripts/k3s/test_test.sh" || status=1
-  run_step "k3s dkim keys" "$folder/k3s-dkim.log" "$root/scripts/k3s/dkim_test.sh" || status=1
-  run_step "k3s call key" "$folder/k3s-calls.log" "$root/scripts/k3s/calls_test.sh" || status=1
-  run_step "k3s node folders" "$folder/k3s-node-folders.log" "$root/scripts/k3s/node-folders_test.sh" || status=1
-  run_step "k3s digest check" "$folder/k3s-check-digests.log" "$root/scripts/k3s/check-digests_test.sh" || status=1
-  run_step "k3s build and push" "$folder/k3s-build-push.log" "$root/scripts/k3s/build-push_test.sh" || status=1
-  run_step "container profile" "$folder/container-profile.log" "$root/deploy/container/write-container-profile_test.sh" || status=1
-  run_step "container start" "$folder/container-start.log" "$root/deploy/container/start_test.sh" || status=1
+  run_step "no tailwind test" "$folder/no-tailwind-test.log" complete_test_file "$root/scripts/ci/no-tailwind_test.sh" || status=1
+  run_step "old names" "$folder/old-names.log" complete_test_file "$root/scripts/ci/old-names_test.sh" || status=1
+  run_step "duvay manifest" "$folder/duvay-manifest.log" complete_test_file "$root/scripts/vendor/duvay_test.sh" || status=1
+  run_step "dark tokens" "$folder/dark-tokens.log" complete_test_file "$root/scripts/ci/dark-tokens_test.sh" || status=1
+  run_step "message styles" "$folder/message-styles.log" complete_test_file "$root/scripts/ci/message-styles_test.sh" || status=1
+  run_step "release version" "$folder/release-version.log" complete_test_file "$root/scripts/release/release-version_test.sh" || status=1
+  run_step "byckr CI root" "$folder/byckr-root.log" complete_test_file "$root/scripts/ci/byckr-root_test.sh" || status=1
+  run_step "go cache probe" "$folder/go-cache.log" complete_test_file "$root/scripts/go-cache_test.sh" || status=1
+  run_step "fylo image attach" "$folder/fylo-image.log" complete_test_file "$root/scripts/fylo-image_test.sh" || status=1
+  run_step "start pair" "$folder/start-pair.log" complete_test_file "$root/scripts/start-pair_test.sh" || status=1
+  run_step "start pair leftovers" "$folder/start-pair-leftovers.log" complete_test_file "$root/scripts/start-pair-leftovers_test.sh" || status=1
+  run_step "temp files" "$folder/temp-files.log" complete_test_file "$root/scripts/ci/temp-files_test.sh" || status=1
+  run_step "realtime start" "$folder/realtime-start.log" complete_test_file "$root/deploy/lambda/realtime-start_test.sh" || status=1
+  run_step "lambda warm up" "$folder/lambda-warm-up.log" complete_test_file "$root/deploy/lambda/warm-up_test.sh" || status=1
+  run_step "tool lock" "$folder/tool-lock.log" complete_test_file "$root/scripts/ci/tool-lock_test.sh" || status=1
+  run_step "runner lock" "$folder/runner-lock.log" complete_test_file "$root/scripts/ci/runner-lock_test.sh" || status=1
+  run_step "test files" "$folder/test-file.log" complete_test_file "$root/scripts/ci/test-file_test.sh" || status=1
+  run_step "test work folders" "$folder/work-folder.log" complete_test_file "$root/scripts/ci/work-folder_test.sh" || status=1
+  run_step "image tool pins" "$folder/image-tool-pins.log" complete_test_file "$root/deploy/lambda/install-tools_test.sh" || status=1
+  run_step "image tmp check" "$folder/image-tmp-check.log" complete_test_file "$root/deploy/lambda/image-tmp-check_test.sh" || status=1
+  run_step "floci capture before retry" "$folder/floci-capture.log" complete_test_file "$root/scripts/floci/capture_test.sh" || status=1
+  run_step "integration harness" "$folder/int-harness.log" complete_test_file "$root/scripts/int/run_test.sh" || status=1
+  run_step "k3s node installer" "$folder/k3s-install-node.log" complete_test_file "$root/scripts/k3s/install-node_test.sh" || status=1
+  run_step "native calls key" "$folder/native-calls.log" complete_test_file "$root/scripts/native/calls_test.sh" || status=1
+  run_step "k3s test runner" "$folder/k3s-test.log" complete_test_file "$root/scripts/k3s/test_test.sh" || status=1
+  run_step "k3s dkim keys" "$folder/k3s-dkim.log" complete_test_file "$root/scripts/k3s/dkim_test.sh" || status=1
+  run_step "k3s call key" "$folder/k3s-calls.log" complete_test_file "$root/scripts/k3s/calls_test.sh" || status=1
+  run_step "k3s node folders" "$folder/k3s-node-folders.log" complete_test_file "$root/scripts/k3s/node-folders_test.sh" || status=1
+  run_step "k3s digest check" "$folder/k3s-check-digests.log" complete_test_file "$root/scripts/k3s/check-digests_test.sh" || status=1
+  run_step "k3s build and push" "$folder/k3s-build-push.log" complete_test_file "$root/scripts/k3s/build-push_test.sh" || status=1
+  run_step "container profile" "$folder/container-profile.log" complete_test_file "$root/deploy/container/write-container-profile_test.sh" || status=1
+  run_step "container start" "$folder/container-start.log" complete_test_file "$root/deploy/container/start_test.sh" || status=1
   module_gates "$root" "$folder" || status=1
   return "$status"
 }
