@@ -53,17 +53,9 @@
   color: var(--w-text);
 }
 
-.empty-icon {
-  color: var(--w-text-subtle);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;
-  color: var(--w-text-subtle);
-}
-
-.subtle {
   color: var(--w-text-subtle);
 }
 
@@ -171,10 +163,6 @@ ul {
 
 .w-dialog-footer:has(> slot:empty) {
   display: none;
-}
-
-.dialog-text {
-  color: var(--w-text);
 }
 
 @media (max-width: 599px) {
@@ -292,11 +280,6 @@ code.mono {
   font-size: var(--w-font-base);
   line-height: 1.43;
   font-weight: var(--w-font-weight-bold);
-}
-
-.record-title {
-  font-size: var(--w-font-md);
-  font-weight: var(--w-font-weight-semibold);
 }
 
 .result {

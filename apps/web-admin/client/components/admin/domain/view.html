@@ -56,14 +56,14 @@
 
           <section class="d-grid ga-3" aria-labelledby="records-title">
             <h2 class="section-title" id="records-title">DNS records to create</h2>
-            <p class="subtle">Add these 4 records at the company that hosts DNS for {domainDns.name}. DNS changes can take up to 48 hours to appear.</p>
+            <p class="w-text-subtle">Add these 4 records at the company that hosts DNS for {domainDns.name}. DNS changes can take up to 48 hours to appear.</p>
             <div class="panel d-grid ga-2 pa-4 pa-sm-6">
               <div class="d-flex flex-wrap align-center gc-4 gr-2">
                 <logic :if="domainDns.checking">
-                  <p class="subtle d-flex w-flex-basis-14 align-center ga-2" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Checking 4 records…</p>
+                  <p class="d-flex w-flex-basis-14 align-center ga-2 w-text-subtle" role="status"><w-progress-circular indeterminate size="16" aria-hidden="true"></w-progress-circular>Checking 4 records…</p>
                 </logic>
                 <logic else>
-                  <p class="subtle d-flex w-flex-basis-14 align-center ga-2" role="status"><w-icon name="clock" class="icon-sm" aria-hidden="true"></w-icon>{domainDns.status}</p>
+                  <p class="d-flex w-flex-basis-14 align-center ga-2 w-text-subtle" role="status"><w-icon name="clock" class="icon-sm" aria-hidden="true"></w-icon>{domainDns.status}</p>
                 </logic>
                 <logic :if="adminSession.operator">
                   <logic :if="domainDns.checking">
@@ -87,7 +87,7 @@
               <section :class="record.cardClass" :aria-labelledby="record.titleId">
                 <div class="panel-head d-flex flex-wrap align-center ga-3 px-4 py-3 px-sm-6">
                   <span class="record-type d-grid w-h-7 w-min-w-13 w-place-items-center px-2 rounded-md" aria-hidden="true">{record.type}</span>
-                  <div class="d-grid w-min-w-0 w-flex-basis-12 ga-half"><h3 :id="record.titleId" class="record-title">{record.title} <span class="w-sr-only">(type {record.type})</span></h3><span class="meta">{record.need}</span></div>
+                  <div class="d-grid w-min-w-0 w-flex-basis-12 ga-half"><h3 :id="record.titleId" class="w-text-md w-font-semibold">{record.title} <span class="w-sr-only">(type {record.type})</span></h3><span class="meta">{record.need}</span></div>
                   <span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" :data-color="record.tagColor" :data-variant="record.tagVariant" aria-hidden="true"><w-icon :name="record.tagIcon"></w-icon>{record.tagText}</span><span class="w-sr-only">{record.tagText}</span></span>
                 </div>
                 <div class="d-grid ga-3 pa-4 pa-sm-6">
@@ -133,7 +133,7 @@
   <logic :if="domainRemove.confirming">
     <logic :if="domainRemove.removing">
       <w-dialog open class="sheet-dialog" max-width="32rem" :heading="domainRemove.heading" heading-level="2" aria-describedby="domain-remove-text" persistent hide-close>
-        <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns w-text-default">
           <div class="w-col-span-full d-grid ga-4">
             <p id="domain-remove-text">This deletes the domain, its channels, its messages and its DKIM keys. Mail to {domainRemove.name} will be refused. This cannot be undone.</p>
             <w-text-field :label="domainRemove.confirmLabel" name="typed" class="mono" readonly :value="domainRemove.typed" autocomplete="off" autocapitalize="none" spellcheck="false"></w-text-field>
@@ -146,7 +146,7 @@
     </logic>
     <logic else>
       <w-dialog open class="sheet-dialog" max-width="32rem" :heading="domainRemove.heading" heading-level="2" aria-describedby="domain-remove-text" on:close="domainRemove.cancel()">
-        <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+        <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns w-text-default">
           <form method="dialog" class="d-contents" aria-label="Remove domain" on:submit="domainRemove.confirmWith($event.target.elements.typed.value)">
             <div class="w-col-span-full d-grid ga-4">
               <p id="domain-remove-text">This deletes the domain, its channels, its messages and its DKIM keys. Mail to {domainRemove.name} will be refused. This cannot be undone.</p>
