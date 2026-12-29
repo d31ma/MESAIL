@@ -1,5 +1,5 @@
 <div class="d-flex w-min-w-0 w-flex-rest">
-  <button type="button" id="domain-menu-trigger" class="domain-trigger domain-name d-flex w-min-w-0 align-center ga-1 px-2 below-tablet-hidden">
+  <button type="button" id="domain-menu-trigger" class="domain-trigger d-flex w-min-w-0 align-center ga-1 px-2 below-tablet-hidden w-text-md w-font-bold">
     <span class="text-truncate">{sessionAccount.currentDomain}</span>
     <w-icon name="chevron-down" class="domain-name-icon"></w-icon>
   </button>
@@ -18,7 +18,7 @@
   </w-menu>
 
   <w-bottom-sheet class="domain-sheet w-min-w-0 tablet-hidden" close-on-content-click on:toggle="shell.toggleDomainMenu()" on:close="shell.closeMenus()">
-    <span slot="activator" class="domain-name d-flex w-min-w-0 align-center ga-1 px-2">
+    <span slot="activator" class="d-flex w-min-w-0 align-center ga-1 px-2 w-text-md w-font-bold">
       <span class="text-truncate">{sessionAccount.currentDomain}</span>
       <w-icon name="chevron-down" class="domain-name-icon"></w-icon>
     </span>

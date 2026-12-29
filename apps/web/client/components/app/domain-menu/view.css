@@ -33,11 +33,6 @@
   outline-offset: var(--w-focus-ring-offset);
 }
 
-.domain-name {
-  font-size: var(--w-font-md);
-  font-weight: var(--w-font-weight-bold);
-}
-
 .domain-name-icon {
   flex: none;
   width: 1rem;
