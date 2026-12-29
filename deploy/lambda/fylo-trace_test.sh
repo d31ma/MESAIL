@@ -55,10 +55,10 @@ real_byckr_running() {
 
 check_kill_leaves_nothing() {
   local pid
-  mkdir -p /tmp/trace-test-root
-  sleep 30 | byckr exec --loop --allow-system-disk --root /tmp/trace-test-root > /dev/null &
+  sleep 30 | byckr exec --request - > /dev/null &
   pid=$!
   sleep 1
+  if ! real_byckr_running; then fail "byckr runs before the kill" "no byckr.real process"; fi
   kill -KILL "$pid"
   wait "$pid" 2> /dev/null
   sleep 1

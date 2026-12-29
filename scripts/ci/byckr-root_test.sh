@@ -71,8 +71,8 @@ byckr_root_test_keeps_a_settings_file() {
 byckr_root_test_switch_is_in_one_place() {
   local root places
   root="$(byckr_root_test_folder)/../.."
-  places="$(git -C "$root" grep -l -E 'allowSystemDisk|allow-system-disk|ALLOW_SYSTEM_DISK' -- . ':!*.md' ':!*_test.sh' ':!*_test.go')"
-  byckr_root_test_expect_equal "outside the tests, only the GitHub machine step turns byckr's disk check off" "scripts/ci/byckr-root.sh" "$places"
+  places="$(git -C "$root" grep -l -E 'allowSystemDisk|allow-system-disk|ALLOW_SYSTEM_DISK' -- . ':!*.md' ':!scripts/ci/byckr-root_test.sh')"
+  byckr_root_test_expect_equal "only the GitHub machine step turns byckr's disk check off, tests included" "scripts/ci/byckr-root.sh" "$places"
 }
 
 byckr_root_test_workflow_skips_act() {
@@ -88,6 +88,20 @@ byckr_root_test_workflow_act_folder() {
   byckr_root_test_expect_contains "under act the byckr roots are in a byckr folder" 'echo "MESAIL_BYCKR_ROOT=$RUNNER_TEMP/byckr" >> "$GITHUB_ENV"' "$step"
 }
 
+# shellcheck disable=SC2016
+byckr_root_test_package_tests_get_a_root() {
+  local app="$1/package/app" gates asked
+  gates="$(byckr_root_test_folder)/../gates.sh"
+  mkdir -p "$app/server/packages"
+  printf '{ "datasource": { "driver": "byckr" } }\n' > "$app/server/application.json"
+  asked="$(env -u MESAIL_BYCKR_ROOT MESAIL_SLICE=asked bash -c 'eval "$(grep -v "^main " "$0")"
+    local_packages() { echo ./devicebox; }
+    crap_from_tool() { :; }
+    go() { if [ "$1" = test ]; then echo "root=${MESAIL_BYCKR_ROOT:-none}"; fi; }
+    local_package_checks "$1" "$1/cover"' "$gates" "$app" | grep '^root=')"
+  byckr_root_test_expect_equal "the package tests of a byckr app get the gates' byckr root" "root=$HOME/Developer/AtlasFylo/mesail/slice-asked" "$asked"
+}
+
 byckr_root_test_main() {
   local work
   work="$(mktemp -d)"
@@ -96,6 +110,7 @@ byckr_root_test_main() {
   byckr_root_test_other_machines "$work"
   byckr_root_test_keeps_a_settings_file "$work"
   byckr_root_test_switch_is_in_one_place
+  byckr_root_test_package_tests_get_a_root "$work"
   byckr_root_test_workflow_skips_act
   byckr_root_test_workflow_act_folder
   echo "byckr-root: all checks passed"

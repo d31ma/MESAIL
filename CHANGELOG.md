@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **No test outside GitHub turns the `byckr` disk check off** (MSL-ITEMS13). The `devicebox` storage tests make
+  their roots below `MESAIL_BYCKR_ROOT`, which the gates now give to the package tests. Run by hand, they need it
+  set to a folder on another disk. The image trace test keeps `byckr` running without a root.
 - **The release address rule is written once** (MSL-ITEMS13). The CI tool download and the image installer
   both read `scripts/ci/release-address.sh`, and the image copies that file.
 - **Small script faults** (MSL-ITEMS12). The CI tool download follows a redirect only to `https`. The image

@@ -52,16 +52,40 @@ func versionIn(lock, tool string) string {
 
 func missingBinary(t *testing.T, binary string) {
 	t.Helper()
-	message := fmt.Sprintf("no byckr binary at %s (set MESAIL_BYCKR)", binary)
+	missingSetup(t, fmt.Sprintf("no byckr binary at %s (set MESAIL_BYCKR)", binary))
+}
+
+func missingSetup(t *testing.T, message string) {
+	t.Helper()
 	if os.Getenv("MESAIL_REQUIRE_TOOLCHAINS") == "1" {
 		t.Fatal(message)
 	}
 	t.Skip(message)
 }
 
+func byckrRootBase(t *testing.T) string {
+	t.Helper()
+	base := os.Getenv("MESAIL_BYCKR_ROOT")
+	if base == "" {
+		missingSetup(t, "no folder for byckr roots on another disk (set MESAIL_BYCKR_ROOT)")
+	}
+	return base
+}
+
+func byckrRoot(t *testing.T) string {
+	t.Helper()
+	folder, err := os.MkdirTemp(byckrRootBase(t), "devicebox-test-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(folder) })
+	return filepath.Join(folder, "root")
+}
+
 func newFyloStorage(t *testing.T) *fyloStorage {
 	t.Helper()
-	command := exec.Command(fyloBinary(t), "exec", "--loop", "--allow-system-disk", "--root", t.TempDir())
+	command := exec.Command(fyloBinary(t), "exec", "--loop", "--root", byckrRoot(t))
+	command.Dir = filepath.Join("..", "..", "..", "..", "..")
 	input, err := command.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

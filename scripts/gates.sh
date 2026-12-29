@@ -237,12 +237,17 @@ has_local_packages() {
   [ -f "$packages/go.mod" ] && [ -n "$(local_packages "$packages")" ]
 }
 
+package_byckr_root() {
+  if uses_byckr "$1"; then fylo_root_base "$(repository_root)"; return; fi
+  echo "${MESAIL_BYCKR_ROOT:-}"
+}
+
 local_package_checks() {
   local app="$1" profile="$2" packages list
   packages="$app/server/packages"
   list="$(local_packages "$packages" | tr '\n' ' ')"
   echo "app-local packages: $list"
-  (cd "$packages" && go vet $list && go test -coverprofile="$profile" $list) && crap_from_tool "$(repository_root)" "$profile" "$packages"
+  (cd "$packages" && go vet $list && MESAIL_BYCKR_ROOT="$(package_byckr_root "$app")" go test -coverprofile="$profile" $list) && crap_from_tool "$(repository_root)" "$profile" "$packages"
 }
 
 app_kind_has_server() {
