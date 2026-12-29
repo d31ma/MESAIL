@@ -37,5 +37,8 @@ accepted 'notes in `tachyon-st2-pin-bump-notes.md`'
 accepted 'the user chose "FYLO folders on ATLAS (Rec.)" for DOMAIN.md "FYLO layout"'
 accepted $'it reports "FYLO operation\n  failed (EROOTLOCKED)" (diagnostic 2160)'
 accepted 'every app'"'"'s `fylo root` step and "fylo image attach"'
+accepted 'it writes `<UTC time> fylo-start pid=<pid> subcommand=<word>` to `fylo-trace-<pid>.log` in `fylo-trace/<container>/`'
 "$folder/old-names.sh" >/dev/null || { "$folder/old-names.sh" || true; exit 1; }
+floci_readme="$folder/../../deploy/floci/README.md"
+"$folder/old-names.sh" "$floci_readme" >/dev/null || { "$folder/old-names.sh" "$floci_readme" || true; exit 1; }
 echo "old-names_test: passed"

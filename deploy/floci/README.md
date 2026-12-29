@@ -1,12 +1,10 @@
 # Mesail on this Mac: native and Floci
 
-The commands in this file that say `ty start` mean `scripts/start-pair.sh <app folder>`, which starts `kyckr serve --production` and `kwyckr start` as a pair. `ty bundle` is `kwyckr bundle`. See "Old names" in the top README.
-
 There are two ways to run the whole of Mesail on this Mac:
 
 | Script | What runs | Who uses it |
 | --- | --- | --- |
-| `scripts/native/run-all.sh` | Every Yon app with `scripts/start-pair.sh` on macOS, the Tac apps as static files, and the router, all native. No VM. | Every slice gate (SLICES.md "Gates"). |
+| `scripts/native/run-all.sh` | Every server app with `scripts/start-pair.sh` on macOS, the client apps as static files, and the router, all native. No VM. | Every slice gate (SLICES.md "Gates"). |
 | `scripts/floci/run-all.sh` | The Lambda images in Floci, the realtime container, Keycloak and the router, in the dev host or Colima. | The integration and release gates (P1, C1). |
 
 ## Native (slice gates)
@@ -14,24 +12,24 @@ There are two ways to run the whole of Mesail on this Mac:
 ```sh
 MESAIL_OWNER=slice-m3 scripts/native/run-all.sh                          # start all, run every blackbox test, stop
 MESAIL_OWNER=slice-m3 MESAIL_TEST_RUN='TestAcMs' scripts/native/run-all.sh
-MESAIL_OWNER=slice-m3 scripts/native/run-all.sh messaging directory      # only these Yon apps
+MESAIL_OWNER=slice-m3 scripts/native/run-all.sh messaging directory      # only these server apps
 MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --up                     # start and keep running
 MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop what --up started
 ```
 
 - It runs as one `caduceus-build` heavy job (`mac-heavy`), unless it already
   runs inside one.
-- Each Yon app is copied to `$TMPDIR/mesail-native/<owner>/apps/<app>`
+- Each server app is copied to `$TMPDIR/mesail-native/<owner>/apps/<app>`
   (your worktree stays clean), given a profile
-  `server/application.native.json` (loopback host, the app's non-secret settings and, for a FYLO owner, a
+  `server/application.native.json` (loopback host, the app's non-secret settings and, for a BYCKR owner, a
   `datasource.url` root at `~/Developer/AtlasFylo/mesail/<owner>/native/<service>`, emptied
   at each start), bundled (`kwyckr bundle`, all apps at once) and started with
   `scripts/start-pair.sh <app folder> --port <free port> --profile native,secrets`. The app's own `.env`
   (secrets only) is copied too; the run's secrets are added to it by their plain names.
-- The Tac apps (`web`, `web-admin`) are bundled with `--target web` and
+- The client apps (`web`, `web-admin`) are bundled with `--target web` and
   served by the router from their `dist/web` folders.
 - The router (`deploy/router`, built with `go build`) runs in native mode:
-  `/api/v1/<service>/` goes to that app's `ty start` port.
+  `/api/v1/<service>/` goes to that app's `start-pair.sh` port.
 - It prints `export MESAIL_BASE_URL=http://127.0.0.1:<port>` (also in
   `$TMPDIR/mesail-native/<owner>/env`).
 - An app that fails to start is a warning: its tests fail, the others run.
@@ -60,7 +58,7 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   and the secret `REALTIME_GATEWAY_SECRET`, and the router sends
   `/api/v1/realtime/socket` and `/stream` to the gateway.
 - Scheduled routes: each app's own `@Schedule` worker triggers its relay and
-  jobs under `ty start`, every 15 to 60 seconds. So that tests do not wait
+  jobs under `start-pair.sh`, every 15 to 60 seconds. So that tests do not wait
   for those intervals, the run also starts `deploy/lambda/scheduler.sh`,
   which calls every route in `stack.json` `schedules` (all ten relay and job
   routes, including `mail-in`'s outbox relay that no worker covers and
@@ -73,7 +71,7 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   the rule; `search` does today) gets no `.env` datasource; in the copy its
   `"/mnt/data/<service>"` becomes this run's root. The Lambda image
   likewise adds no `datasource.url` to such an app.
-- When `attachments` runs, the run makes a blob folder in the FYLO test image
+- When `attachments` runs, the run makes a blob folder in the BYCKR test image
   and a random link secret, writes the properties `attachments.adapter` = `local`,
   `attachments.folder` and `attachments.link.base` (`<router>/blobs`) into its
   native profile and `ATTACHMENTS_LINK_SECRET` into its `.env`, and gives the router the same values.
@@ -83,7 +81,7 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
   - Keycloak 26.8.2 is built once into `~/Developer/Tools/mesail-keycloak`
     (by `deploy/keycloak/dev/build-native-keycloak.sh`, shared by every
     slice) and started for the run on free ports, with its SQLite file in the
-    run's FYLO folder. It imports the one realm `mesail` and its dev people
+    run's BYCKR folder. It imports the one realm `mesail` and its dev people
     (`MESAIL_KEYCLOAK_DEV_USERS=true`; see "People" below), with this run's
     secrets. Its issuer is `http://127.0.0.1:<its port>/idp/realms/mesail`,
     the same URL `identity` uses to reach it.
@@ -104,7 +102,7 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
     (`MESAIL_ROUTER_DEV_DNS_*`, below), reached as `directory.localhost`.
   - `MESAIL_KEYCLOAK=none` skips all of this; then a `MESAIL_TOKENS_FILE` you
     made yourself is loaded if it exists.
-- The FYLO test image must be attached at `~/Developer/AtlasFylo/mesail`;
+- The BYCKR test image must be attached at `~/Developer/AtlasFylo/mesail`;
   the script says how when it is not.
 - A whole run with ten apps takes about 25 seconds once warm.
 - Logs: `~/Library/Logs/local/MESAIL/<owner>/native-<time>/`
@@ -112,7 +110,7 @@ MESAIL_OWNER=slice-m3 scripts/native/run-all.sh --down                   # stop 
 
 ## Floci (integration)
 
-Every Yon app except `realtime` runs as a Lambda container image. On this
+Every server app except `realtime` runs as a Lambda container image. On this
 Mac the images run in [Floci](https://hub.docker.com/r/floci/floci) 2.4.0, an
 emulator of the Lambda, S3 and EFS APIs, next to Keycloak and the Mesail
 router. The same images later run in Floci on kestrel (through PaaS, like
@@ -132,7 +130,7 @@ scripts/floci/run-all.sh identity directory    # build and deploy only these fun
 
 `run-all.sh` takes the locks itself:
 
-1. It bundles the Tac apps (`web`, `web-admin`) with the pinned `kwyckr` as a
+1. It bundles the client apps (`web`, `web-admin`) with the pinned `kwyckr` as a
    `caduceus-build` heavy job. A bundle that fails is a warning: the app's
    pages are not served, and the API tests still run.
 2. It runs `stack.sh` as one job in the `mesail-docker` root. By default
@@ -162,30 +160,30 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 | --- | --- |
 | `MESAIL_OWNER` | Lock owner and log folder (default `floci-run-all`). |
 | `MESAIL_TEST_RUN` | `go test -run` filter for `tests/blackbox`. |
-| `MESAIL_SKIP_STATIC=1` | Skip the Tac bundles and the static upload. |
+| `MESAIL_SKIP_STATIC=1` | Skip the client bundles and the static upload. |
 | `MESAIL_SKIP_BUILD=1` | Reuse the images that are already built. |
-| `MESAIL_WARMUP_SECONDS=<n>` | Before the tests, repeat the directory seed and one sign-in (`ana`) every 15 s until both pass, for up to `<n>` seconds (300 for slice K6's runs). A first FYLO call after a cold start can pass the 5 s store deadline until slice K10; a failure here is that known class, not a test result. Unset: seed once. |
+| `MESAIL_WARMUP_SECONDS=<n>` | Before the tests, repeat the directory seed and one sign-in (`ana`) every 15 s until both pass, for up to `<n>` seconds (300 for slice K6's runs). A first BYCKR call after a cold start can pass the 5 s store deadline until slice K10; a failure here is that known class, not a test result. Unset: seed once. |
 | `MESAIL_VM` | `mesail` (default, the dev host) or `colima`. |
 | `MESAIL_ROUTER_RATE_LIMIT` | The router's sign-ins per minute per address. The Floci scripts and the native runner set 3000 (`stack.json` `routerRateLimit`; `scripts/native/run-all.sh`) when it is not set: the blackbox suite can send over 1000 sign-ins in one minute (slice K20: 1068, 30 router 429s at 1000; the native run with the release kwyckr and kyckr: 1081, 30 router 429s). The `docker-compose.yml` default (1000) and production (10, OPERATIONS.md) do not change. |
 | `MESAIL_SMTP_PORT` | The Mac port of the SMTP edge (default 12525, `stack.json` `smtp.port`). |
-| `MESAIL_BYCKR_TRACE=1` | Build the test images with the fylo trace wrapper and the start snapshot (see "FYLO trace and capture before retry"). Off by default; never for kestrel or production images. |
+| `MESAIL_BYCKR_TRACE=1` | Build the test images with the BYCKR trace wrapper and the start snapshot (see "BYCKR trace and capture before retry"). Off by default; never for kestrel or production images. |
 
 ## The pieces
 
 | Path | What it is |
 | --- | --- |
-| `Dockerfile` target `lambda` | One image per Yon app: `--build-arg APP=<service> --build-arg BYCKR=<true/false>`. |
-| `Dockerfile` target `realtime` | The realtime container: the `realtime` Yon app and the `edge/realtime` gateway (helper stage `realtime-gateway-build`). |
+| `Dockerfile` target `lambda` | One image per server app: `--build-arg APP=<service> --build-arg BYCKR=<true/false>`. |
+| `Dockerfile` target `realtime` | The realtime container: the `realtime` server app and the `edge/realtime` gateway (helper stage `realtime-gateway-build`). |
 | `Dockerfile` target `router` | The public origin (`deploy/router`). |
 | `deploy/lambda/` | Image helpers: tool install with checksums, the Lambda profile, the Lambda start script and the realtime start script (`realtime-start.sh`). |
-| `deploy/floci/stack.json` | The Floci description: functions, memory, timeouts, FYLO owners, containers (`"kind": "container"`), file system, bucket, Keycloak realm and image, secrets, dev settings (`appSettings`), people, domains and schedules. |
+| `deploy/floci/stack.json` | The Floci description: functions, memory, timeouts, BYCKR owners, containers (`"kind": "container"`), file system, bucket, Keycloak realm and image, secrets, dev settings (`appSettings`), people, domains and schedules. |
 | `docker-compose.yml` | Floci, Keycloak, the realtime container, the router and the two schedulers (`scheduler`, `scheduler-daily`) on the network `mesail_floci_backend`. |
 | `deploy/floci/compose.blobs.yaml` | Used by `blobs.sh` only: makes the `blobs` folder in the shared EFS volume and mounts only that folder into the router, with `MESAIL_ROUTER_BLOBS_*`. |
 | `scripts/floci/*.sh` | `build`, `up`, `deploy`, `blobs`, `tokens`, `test`, `down`, `stack`, `run-all`. |
 
 ### Lambda image (`Dockerfile` target `lambda`)
 
-- Ubuntu 24.04, because the FYLO Linux binary needs glibc 2.39.
+- Ubuntu 24.04, because the BYCKR Linux binary needs glibc 2.39.
 - Go 1.27.3, `kwyckr` (a KWYCKR develop build) and `kyckr` (a KYCKR develop build), both printing 26.46.02, and `byckr` 26.45.07
   (none has a Linux release: all come in the `int-tools` build context, `MESAIL_INT_TOOLS`). Name each
   file in that folder `<tool>-linux-arm64`, the name a release uses: `kwyckr-linux-arm64`,
@@ -199,11 +197,11 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   `/api/v1/<service>/health` before the first request.
 - The app is bundled during the build at `/tmp/mesail-app` and stored in
   `/opt/mesail`. Lambda's filesystem is read-only outside `/tmp`, and
-  `ty start` writes beside the app, so the start script copies the app and
+  The tools that `start-pair.sh` starts write beside the app, so the start script copies the app and
   its handler cache back to the same `/tmp` paths at cold start (16 MB each).
 - `kyckr serve --profile lambda,deploy,secrets` selects
   `server/application.lambda.json` (loopback host, `workers.enabled` false and,
-  for a FYLO owner, `datasource.url` = `/mnt/data/<service>`),
+  for a BYCKR owner, `datasource.url` = `/mnt/data/<service>`),
   `server/application.deploy.json` (the non-secret settings of `stack.json`
   `appSettings` and `lambdaSettings`, passed to the image build as the build
   argument `SETTINGS`) and `server/application.secrets.json` (only when the app
@@ -222,14 +220,14 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   not reach them. A listed localhost name is the allowed way: the guard
   connects it to 127.0.0.1. So the image starts `socat` forwarders
   (`deploy/lambda/forwards.sh`, `MESAIL_FORWARDS`, default
-  `18180=keycloak:8080,18080=router:8080`) before `ty start`, and the build
+  `18180=keycloak:8080,18080=router:8080`) before `start-pair.sh`, and the build
   rewrites the config to `http://keycloak.localhost:18180/idp` and
   `http://router.localhost:18080` (build args `KEYCLOAK_URL`, `SERVICE_BASE`,
   `FORWARDS`). Where Keycloak and the API have names the functions can
   reach directly, build with those names and an empty `FORWARDS`.
 - The start script creates `/mnt/data/<service>`, hands it and `/mnt/data`
-  (FYLO writes its owner lease next to the root) to the user
-  `mesail` (uid 10001) and drops root before `ty start` when it runs as root
+  (BYCKR writes its owner lease next to the root) to the user
+  `mesail` (uid 10001) and drops root before `start-pair.sh` when it runs as root
   (Floci).
 
 ### Realtime container (`Dockerfile` target `realtime`)
@@ -241,7 +239,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   `down.sh` make or delete no function for it.
 - One container runs two processes, started by
   `deploy/lambda/realtime-start.sh` as the user `mesail` (uid 10001):
-  1. `ty start` of `apps/realtime` on `0.0.0.0:8106`
+  1. `start-pair.sh` of `apps/realtime` on `0.0.0.0:8106`
      (`--allow-non-loopback`), bundled during the build at
      `/opt/mesail/realtime`.
   2. The gateway `edge/realtime` (built with `go build` in the helper stage
@@ -267,7 +265,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   (`--profile container`, image only) with `"hosts": ["realtime"]`. If the
   container gets another network name, change that list.
 - `YON_EGRESS_ENFORCEMENT=proxy`, as in the Lambda images.
-- The FYLO root is on the named volume `mesail-realtime-data`, mounted at
+- The BYCKR root is on the named volume `mesail-realtime-data`, mounted at
   `/data`. Our scripts never remove it, so data stays between runs (in the
   dev host, Docker volumes live on the VM's data disk,
   `/Volumes/HANGAR/mesail/data/mesail-data.raw` since 2026-11-21; it was on
@@ -279,30 +277,30 @@ Settings (environment, or a `.env` file copied from `.env.example`):
 
 ### Functions (`deploy.sh`)
 
-- One function `mesail-<service>` per Yon app (not for a `"kind":
+- One function `mesail-<service>` per server app (not for a `"kind":
   "container"` entry such as `realtime`), `PackageType=Image`, arm64,
   memory and timeout from `stack.json`.
-- FYLO owners get one EFS access point each on the file system named by
+- BYCKR owners get one EFS access point each on the file system named by
   `stack.json` `fileSystem.creationToken` (`mesail-data-2`), mounted at
   `/mnt/data`, a VPC configuration (Floci needs one; the IDs are
   placeholders), and **reserved concurrency 1**, so only one warm instance
   writes the root (ADR 0004 section 4).
-- FYLO owners have a 60 second timeout (`stack.json`), under the router's
+- BYCKR owners have a 60 second timeout (`stack.json`), under the router's
   70 second upstream timeout: Floci stops and replaces a container at the
   function's timeout.
-- **One live container per FYLO root** (ADR 0004 section 4, SLICES K8):
+- **One live container per BYCKR root** (ADR 0004 section 4, SLICES K8):
   `byckr exec --loop` holds its root's lease until the process exits, so a
   second container of the same function would answer `EROOTLOCKED` ("store
   is not available") on every call. `scripts/floci/writers.sh` keeps one:
-  - before `deploy.sh` updates an existing FYLO function, it stops that
+  - before `deploy.sh` updates an existing BYCKR function, it stops that
     function's running containers (`writers.sh before-redeploy <service>`);
   - while `stack.sh` runs the tests, `writers.sh watch 5` checks every 5
-    seconds for a second container of a FYLO function, stops the older one
+    seconds for a second container of a BYCKR function, stops the older one
     and logs it to `writers.log` in the run's log folder;
   - `writers.sh check` does one check by hand (`eval "$(mesail-devhost env)"`
     first, for the dev host's Docker).
   The guard only stops containers. It never removes a container, a volume or
-  any FYLO data; Floci drops a stopped container from its pool by itself.
+  any BYCKR data; Floci drops a stopped container from its pool by itself.
 - Each access point's client token is `<creationToken>-<service>`: Floci
   keeps client tokens unique across file systems.
 - `mail-out` gets a new test DKIM key (Ed25519) per hosted domain at each
@@ -310,12 +308,12 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   a key, mail-out defers every hosted send before it delivers (the native
   run writes the same keys to a folder).
 - `mail-in` and `mail-out` share one access point (`"fileSystemShare":
-  "mail"` in `stack.json`). Each keeps its own FYLO root
+  "mail"` in `stack.json`). Each keeps its own BYCKR root
   (`/mnt/data/mail-in`, `/mnt/data/mail-out`), and both use the blob folder
   `/mnt/data/blobs`: mail-out writes the signed message there and mail-in
   copies it on the hand-off (`stack.json` `lambdaSettings`, Floci only).
   Without it every email between hosted domains stops at mail-out or mail-in.
-- `attachments` uses the same access point (slice OP7), with its own FYLO
+- `attachments` uses the same access point (slice OP7), with its own BYCKR
   root `/mnt/data/attachments` and the same blob folder:
   `attachments.adapter` = `local`, `attachments.folder` = `/mnt/data/blobs`,
   `attachments.link.base` = `http://127.0.0.1:18080/blobs` (`stack.json`
@@ -336,7 +334,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   mounted at `/blobs` (compose `subpath: blobs`, read-write for uploads),
   `MESAIL_ROUTER_BLOBS_FOLDER=/blobs`, `_BASE`
   `http://127.0.0.1:<router port>/blobs` and `_SECRET` `MESAIL_LINK_SECRET`.
-  The router never sees the FYLO roots in the same volume. When
+  The router never sees the BYCKR roots in the same volume. When
   `attachments` is not deployed, `blobs.sh` does nothing and `/blobs`
   answers 404. The dev host's supervisor repairs only its own project
   `mesail-floci`, so it never re-creates this router. `down.sh` keeps the
@@ -344,7 +342,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   router is gone.
 - In Floci the access point's root directory and user are not applied: each
   access point is its own Docker volume `floci-aws-efs-<id>-<hash>`.
-- **A fresh data set without removing anything.** The FYLO data in the dev
+- **A fresh data set without removing anything.** The BYCKR data in the dev
   host stays between runs. The file system `mesail-data` holds members with
   the random Keycloak subjects of the old per-domain realms, which break
   tests. Since the switch to one realm (L5) the stack uses a new file system,
@@ -363,7 +361,7 @@ One HTTP origin, like FitNest's gateway:
 | --- | --- |
 | `/_router/ready` | The router itself. |
 | `/api/v1/realtime/gateway/...` (and any `MESAIL_ROUTER_BLOCKED` prefix) | Always 404: the realtime gateway's private routes are never public. |
-| `MESAIL_ROUTER_PASSTHROUGH` prefixes | Proxied as they are, with streaming and WebSocket upgrades. When several prefixes match, the longest one wins. They are checked before `/api/v1/<service>/`, so a service reached this way needs no entry in `MESAIL_ROUTER_SERVICES`. In `docker-compose.yml`: `/api/v1/realtime/socket` and `/api/v1/realtime/stream` go to the gateway (`http://realtime:8116`), and every other `/api/v1/realtime/` path goes to the realtime Yon app (`http://realtime:8106`). The gateway's management port 8117 is never routed. |
+| `MESAIL_ROUTER_PASSTHROUGH` prefixes | Proxied as they are, with streaming and WebSocket upgrades. When several prefixes match, the longest one wins. They are checked before `/api/v1/<service>/`, so a service reached this way needs no entry in `MESAIL_ROUTER_SERVICES`. In `docker-compose.yml`: `/api/v1/realtime/socket` and `/api/v1/realtime/stream` go to the gateway (`http://realtime:8116`), and every other `/api/v1/realtime/` path goes to the realtime server app (`http://realtime:8106`). The gateway's management port 8117 is never routed. |
 | `/blobs/<domain>/<name>?<signature>` | `kit/blobs` `LocalHandler` (GET and PUT only) when `MESAIL_ROUTER_BLOBS_FOLDER`, `_BASE` and `_SECRET` (32+ characters) are set: the signed upload and download links of the local blob store. The values match the attachments app's `YON_ATTACHMENTS_FOLDER`, `_LINK_BASE` and `_LINK_SECRET`. Without them, 404. |
 | `/api/v1/<service>/...` | Lambda `mesail-<service>`, invoked with an HTTP API v2.0 event. The event's `host` header is `localhost` (KWYCKR answers only local names) and the original host is in `x-forwarded-host`. Unknown service: 404. Body over 6 MiB: 413. A function error: 502. |
 | `/idp/...` | Keycloak (served under `/idp`), with the original `Host`, only when `MESAIL_ROUTER_KEYCLOAK_URL` is set. Both stacks leave it unset: only the services talk to Keycloak, so `/idp/` answers 404. |
@@ -380,8 +378,8 @@ Limits at the router:
   (`MESAIL_ROUTER_LIMITED_ROUTES`). Over the limit: 429 with `Retry-After`.
   Identity keeps no attempt counter; Keycloak's brute-force detection
   covers each account.
-- **One writer per FYLO root:** in Lambda mode the router sends one request
-  at a time to each FYLO-owning function (`MESAIL_ROUTER_SINGLE_WRITERS`,
+- **One writer per BYCKR root:** in Lambda mode the router sends one request
+  at a time to each BYCKR-owning function (`MESAIL_ROUTER_SINGLE_WRITERS`,
   filled from `stack.json`) and queues the others, so reserved concurrency 1
   never answers 429 to a user. A request keeps its function's place until
   the function answers, even when the caller stops waiting, because the
@@ -397,7 +395,7 @@ Limits at the router:
   starves. A read cannot skip the queue: the function runs one call at a
   time. A caller that stops waiting leaves its queue.
 - **Event pushes never wait:** `POST /api/v1/<service>/events` to a
-  FYLO-owning function that is busy gets 429 `function-busy` `[MS5502]` at
+  BYCKR-owning function that is busy gets 429 `function-busy` `[MS5502]` at
   once, as a throttled Lambda does. The producer's outbox keeps the event and
   the relay schedule sends it again. Without this, drain on write deadlocks:
   a send in `messaging` pushes to `mail-out/events`, mail-out's intake
@@ -448,7 +446,7 @@ base64 line).
 | `MESAIL_IDENTITY_SESSION_KEY` | none | `YON_IDENTITY_SESSION_KEY` (identity) |
 | `MESAIL_IDENTITY_SIGNING_KEY` | none | `YON_IDENTITY_SIGNING_KEY` (identity signs every Mesail token with it) |
 | `MESAIL_LINK_SECRET` | none | `YON_ATTACHMENTS_LINK_SECRET`, `YON_MAILIN_BLOBS_LINK_SECRET` (and the router's `/blobs`) |
-| `MESAIL_REALTIME_GATEWAY_SECRET` | none | The realtime container: the gateway, and the Yon app as `YON_REALTIME_GATEWAY_SECRET` |
+| `MESAIL_REALTIME_GATEWAY_SECRET` | none | The realtime container: the gateway, and the server app as `YON_REALTIME_GATEWAY_SECRET` |
 
 The map is `secrets` in `stack.json`. A service gets a name when its app
 folder mentions it (`YON_NAME` or its dotted form, in `.env.example`, code or
@@ -513,7 +511,7 @@ store-unavailable number of the app (`stack.json` `storeUnavailable`, for
 example `MS1048`), the state is captured BEFORE the first retry (next
 section), once per app per run.
 
-### FYLO trace and capture before retry (slice OP8)
+### BYCKR trace and capture before retry (slice OP8)
 
 Used to find why the first store call on a fresh `directory` takes over
 5 s (MS1048). Plan: `fylo-capture-before-retry.md` in the MESAIL Build
@@ -527,13 +525,13 @@ image is unchanged). Then:
   the real binary is `/usr/local/lib/mesail/byckr.real`. It writes one line
   `<UTC time> fylo-start pid=<pid> subcommand=<word>` (never the arguments
   or the environment) to `/tmp/fylo-trace-<pid>.log` and to
-  `/tmp/fylo-trace-starts.log`, sends only fylo's stderr, with a UTC time
+  `/tmp/fylo-trace-starts.log`, sends only the stderr of `byckr`, with a UTC time
   on each line, to `/tmp/fylo-trace-<pid>.log`, and ends with `exec`, so
-  fylo keeps the wrapper's pid and KYCKR's SIGKILL reaches fylo itself.
+  `byckr` keeps the wrapper's pid and KYCKR's SIGKILL reaches `byckr` itself.
   stdin and stdout are not touched (they carry `exec --loop`). A trace with
-  no end and an MS1048 means KYCKR killed that fylo.
+  no end and an MS1048 means KYCKR killed that `byckr`.
 - The start scripts (`start.sh`, `realtime-start.sh`) run
-  `deploy/lambda/fylo-start-snapshot.sh` BEFORE the app starts (so no fylo
+  `deploy/lambda/fylo-start-snapshot.sh` BEFORE the app starts (so no `byckr`
   of this container runs yet): a read-only tar of the root and its owner
   files `.<root>.fylo-root-owner.lock*` to `/tmp/fylo-root-at-start.tar`,
   and one line (UTC time, bytes, seconds) to `/tmp/fylo-trace-start.log`.
@@ -542,10 +540,10 @@ image is unchanged). Then:
   seen for directory's 12 MB root under Mac memory pressure (2026-11-21).
 - `build.sh` runs `deploy/lambda/fylo-trace_test.sh` in the `directory`
   image (`trace-wrapper-check.log`): same pid, hidden arguments, stderr
-  only to the log, and no fylo left after a SIGKILL.
-- `down.sh` copies each container's start line and fylo start list to
+  only to the log, and no `byckr` left after a SIGKILL.
+- `down.sh` copies each container's start line and BYCKR start list to
   `<log dir>/fylo-trace/<container>/` and prints whether the snapshot came
-  before the first fylo start.
+  before the first BYCKR start.
 
 **Capture before retry** (`scripts/floci/capture.sh <service> <number>`,
 called by the seed retry, or by hand): it saves the state before any retry
@@ -555,7 +553,7 @@ or other call to that app:
    and at once `docker stop` (never `rm`) the app's containers
    `floci-aws-mesail-<service>-<id>`.
 2. Into `<log dir>/capture-<HHMMSS>/`: `containers.txt`; `fylo-trace/<container>/`
-   with the start snapshot, the start line, the fylo start list, every
+   with the start snapshot, the start line, the BYCKR start list, every
    `fylo-trace-<pid>.log` and the container log (`docker cp` from the
    stopped container); `volume.txt` (the app's EFS volume, found as for the
    blob folder); `root-after.tar`, the root and its owner files read through
@@ -574,7 +572,7 @@ or other call to that app:
    answer), and times start plus handshake apart from the failed request's
    store steps in order (`stack.json` `captureSteps`; for `directory`: read
    `local-parts`, write `local-parts`, find in `people`, write `people`),
-   then fylo's stderr. Two guards keep the copy away from the real data,
+   then the stderr of `byckr`. Two guards keep the copy away from the real data,
    whose names are the same: no container that writes or deletes at
    `/mnt/data` mounts the app's volume (the read-only tar mounts it at
    `/source`), and the unpack and the delete steps first check that
@@ -587,7 +585,7 @@ or other call to that app:
    volume).
 4. `docker compose start` the scheduler services again; then the retry.
 
-The tars stay on the Mac until FYLO says they can go (dev test data only).
+The tars stay on the Mac until the BYCKR project says they can go (dev test data only).
 `scripts/floci/capture_test.sh` (run by `scripts/gates.sh`) checks the
 order with a fake MS1048 and fake `docker`, `curl` and `aws`.
 
@@ -650,7 +648,7 @@ it.
 ### Scheduler (Floci)
 
 In Lambda form the scheduler is the only caller of the scheduled routes.
-`ty start` still starts every `@Schedule` worker in a Lambda function (KYCKR
+`kyckr serve` still starts every `@Schedule` worker in a Lambda function (KYCKR
 26.46.02 has no setting to stop them), so the Lambda profile turns them off
 (slice K27): `deploy/lambda/write-profile.sh` writes
 `"workers": {"enabled": false}` into `server/application.lambda.json`, and
@@ -659,7 +657,7 @@ each worker of a Lambda app runs its work through `kit/scheduling`
 returns at once, before any token fetch, HTTP call or store call. (A handler
 cannot read the selected profile itself: it starts with a cleared environment.) Before K27 these workers called their
 routes on the local origin, so each job ran twice and the worker's call
-skipped the router's one-writer gate. Native `ty start`, the tests and the
+skipped the router's one-writer gate. Native `start-pair.sh`, the tests and the
 `container` profile (realtime) keep their workers. The routes that the
 30 s workers called (mail-out's `/jobs/deliver` and `/outbox/relay`,
 notify's `/jobs/run` and `/outbox/relay`) keep 30 s in Lambda form: they
@@ -684,7 +682,7 @@ the tick length minus 10 seconds and half the tick (50 s for 60 s ticks,
 path, the status code and the first 200 characters of the answer, such as
 `{"dropped":2,"more":false}`) and, at the end of each tick, the number of calls
 per route (`calls this tick: <path>=<n> ...`). The next tick starts
-`scheduleSeconds` after the last one started. Under `ty start` the
+`scheduleSeconds` after the last one started. Under `start-pair.sh` the
 scheduler's 10 s ticks repeat for 5 s. When it gets no token (the stack is
 still starting), it tries again after the tick, or after 60 s when the tick
 is longer.
@@ -699,7 +697,7 @@ Its first call comes as soon as `identity` gives a token, then once a day.
 The route drops at most 12 old month collections per call and answers
 `CleanupReport{dropped, more}`; the scheduler calls again while `more` is
 `true` (for up to 86,390 s). It needs an install-wide token: a domain token
-gets `403 [MS1566]`. It has `"native": false`, because under `ty start` the
+gets `403 [MS1566]`. It has `"native": false`, because under `start-pair.sh` the
 messaging worker `changes-cleanup` runs it daily itself (first run 613 s
 after start). The router counts it as a background call (`/jobs/<job>`).
 
@@ -711,7 +709,7 @@ running. Every scheduled outbox sweep stops starting new documents after
 2 seconds (1 second in `directory`) and answers `more: true`, so that wait is
 about 2 seconds. A one-minute rule has no seconds offset, so the scheduler
 needs no start times of its own: the `@Schedule` start times in
-OPERATIONS "Scheduled work" are for `ty start` only.
+OPERATIONS "Scheduled work" are for `start-pair.sh` only.
 
 ## Ports on the Mac (127.0.0.1 only)
 
@@ -725,13 +723,13 @@ OPERATIONS "Scheduled work" are for `ty start` only.
 
 ## Not done yet
 
-- Native app targets of the Tac apps (macOS, Windows, Linux, iOS, Android).
+- Native app targets of the client apps (macOS, Windows, Linux, iOS, Android).
 - EventBridge schedules that call each service's `/outbox/relay` and
   `/jobs/<job>` routes in Lambda form. Until then the `scheduler` and
   `scheduler-daily` containers stand in; a rule made from `stack.json`
   `schedules` should use `rate(1 minute)` for the others and `rate(1 day)`
   for `"daily": true`, and repeat a call while it answers `more: true`.
   Such rules all fire in the same second; the one-call-at-a-time queue per
-  FYLO function and the 2-second sweep budget (slice K16) keep that short.
+  BYCKR function and the 2-second sweep budget (slice K16) keep that short.
 - Event relay schedules (EventBridge) and the realtime WebSocket API.
 - Deployment to kestrel through PaaS.

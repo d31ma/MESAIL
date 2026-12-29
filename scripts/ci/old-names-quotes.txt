@@ -9,3 +9,6 @@
 "fylo root"
 "fylo image attach"
 `fylo root` step
+<UTC time> fylo-start pid=<pid> subcommand=<word>
+`fylo-trace/<container>/`
+`fylo-trace-<pid>.log`
