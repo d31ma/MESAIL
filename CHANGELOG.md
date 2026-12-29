@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **No thread opens in the wrong conversation** (MSL-ITEMS16, MESAIL-106). When you opened another conversation
+  while the app looked a reply up, the thread opened inside that other conversation.
 - **A notification chosen while no conversation is open reaches its message** (MSL-ITEMS16, MESAIL-106). The
   conversation opened, but the message or thread of the notification was lost.
 - **The pictures of the web apps can be taken from the repository** (MSL-ITEMS15, MESAIL-105). `TestPictures` in

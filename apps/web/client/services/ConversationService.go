@@ -537,7 +537,9 @@ func (service *ConversationService) moveWhenWanted() {
 }
 
 func (service *ConversationService) moveTo(messageId string) {
-	service.moveToTarget(service.target(messageId))
+	conversationId := service.ConversationId
+	target := service.target(messageId)
+	service.moveToTarget(conversationId, target)
 }
 
 func (service *ConversationService) target(messageId string) Message {
@@ -549,12 +551,15 @@ func (service *ConversationService) target(messageId string) Message {
 	return message
 }
 
-func (service *ConversationService) moveToTarget(target Message) {
-	if target.ThreadRootId != "" {
-		service.openThreadOf(target)
+func (service *ConversationService) moveToTarget(conversationId string, target Message) {
+	switch {
+	case conversationId != service.ConversationId:
 		return
+	case target.ThreadRootId != "":
+		service.openThreadOf(target)
+	default:
+		service.showInConversation(target.MessageId)
 	}
-	service.showInConversation(target.MessageId)
 }
 
 func (service *ConversationService) openThreadOf(reply Message) {
