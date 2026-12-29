@@ -2,11 +2,6 @@
   background: var(--w-scrim);
 }
 
-.search-sheet {
-  background: var(--w-surface);
-  color: var(--w-text);
-}
-
 .search-divided {
   border-block-end: 1px solid var(--w-divider);
 }

@@ -1,6 +1,6 @@
 <div class="position-fixed inset-0 top-layer d-flex align-stretch justify-center wide-align-start wide-sides wide-top-gap">
   <div class="search-scrim position-absolute inset-0" on:click="search.closePalette()"></div>
-  <div class="search-sheet position-relative d-flex h-100 w-100 flex-column overflow-hidden safe-top safe-bottom wide-height-auto wide-sheet-height wide-sheet-width wide-no-padding" id="search-palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" aria-describedby="palette-scope">
+  <div class="search-sheet position-relative d-flex h-100 w-100 flex-column overflow-hidden safe-top safe-bottom wide-height-auto wide-sheet-height wide-sheet-width wide-no-padding w-bg-surface w-text-default" id="search-palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" aria-describedby="palette-scope">
     <h2 class="w-sr-only" id="palette-title">Search {sessionAccount.currentDomain}</h2>
     <div class="search-divided d-flex w-min-h-13 align-center ga-2 py-2 safe-left safe-right-narrow">
       <w-icon-btn icon="arrow-left" class="w-flex-none wide-hidden" aria-label="Close search" on:click="search.closePalette()"></w-icon-btn>
