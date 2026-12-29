@@ -10,7 +10,7 @@
       <logic :if="peopleList.state == 'forbidden'">
         <div class="panel px-4 py-8 px-sm-6">
           <w-empty-state>
-            <w-icon slot="media" name="lock" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+            <w-icon slot="media" name="lock" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
             <h2 slot="title" class="empty-title">Only Operators see this page</h2>
             <p slot="text">To add a person to a domain, use the Members page of that domain.</p>
           </w-empty-state>
@@ -94,7 +94,7 @@
           <case :when="'empty'">
             <div class="panel px-4 py-8 px-sm-6">
               <w-empty-state>
-                <w-icon slot="media" name="users" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="users" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" class="empty-title">No people yet</h2>
                 <p slot="text">People are created when an admin adds a new username to a domain.</p>
               </w-empty-state>
@@ -103,7 +103,7 @@
           <case :when="'noResults'">
             <div class="panel px-4 py-8 px-sm-6" role="status">
               <w-empty-state>
-                <w-icon slot="media" name="search" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="search" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" class="empty-title">No person matches</h2>
                 <p slot="text">People are created when an admin adds a new username to a domain.</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="outlined" on:click="peopleList.clearSearch()">Clear search and filter</w-btn></div>
@@ -113,7 +113,7 @@
           <case :when="'failed'">
             <div class="panel px-4 py-8 px-sm-6" role="alert">
               <w-empty-state>
-                <w-icon slot="media" name="alert" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="alert" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" class="empty-title">People did not load</h2>
                 <p slot="text">We cannot reach the directory right now. Try again in a minute.</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="flat" prepend-icon="refresh" on:click="peopleList.retry()">Try again</w-btn></div>
