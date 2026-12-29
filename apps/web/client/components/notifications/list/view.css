@@ -14,10 +14,6 @@
   padding-inline: var(--w-space-2);
 }
 
-.notify-read-narrow {
-  align-self: flex-start;
-}
-
 .notify-tabs .w-tab {
   flex: none;
   gap: var(--w-space-2);
@@ -173,10 +169,6 @@
   font-size: var(--ms-text-nav);
   line-height: var(--ms-line-tight);
   overflow-wrap: anywhere;
-}
-
-.notify-place-name {
-  color: var(--w-text);
 }
 
 .notify-row[data-unread="true"] .notify-row-title {

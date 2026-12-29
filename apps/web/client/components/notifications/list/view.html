@@ -11,7 +11,7 @@
       </loop>
     </w-tabs>
     <w-btn variant="text" size="small" prepend-icon="check-double" class="d-none w-flex-none notify-read-wide" on:click="notification.markAllRead()">Mark all as read</w-btn>
-    <w-icon-btn icon="check-double" class="w-flex-none notify-read-narrow" aria-label="Mark all as read" on:click="notification.markAllRead()"></w-icon-btn>
+    <w-icon-btn icon="check-double" class="w-flex-none notify-read-narrow align-self-start" aria-label="Mark all as read" on:click="notification.markAllRead()"></w-icon-btn>
   </div>
 
   <div class="notify-safe-bottom w-min-h-0 w-flex-rest overflow-y-auto" id="activity-panel" role="tabpanel" tabindex="0" :aria-labelledby="notification.tabId">
@@ -58,7 +58,7 @@
                         <time class="notify-meta w-flex-none" :datetime="row.stamp">{row.time}</time>
                       </span>
                       <logic :if="notificationPlace.name(row.conversationId) != ''">
-                        <span class="notify-place w-min-w-0">{notificationPlace.word(row.kind)} <span class="notify-place-name font-weight-semibold">{notificationPlace.name(row.conversationId)}</span></span>
+                        <span class="notify-place w-min-w-0">{notificationPlace.word(row.kind)} <span class="font-weight-semibold w-text-default">{notificationPlace.name(row.conversationId)}</span></span>
                       </logic>
                     </span>
                   </button>
