@@ -26,7 +26,7 @@ func cleanApp(t *testing.T, app string) string {
 	writeClientFile(t, app, "manifest.json", cleanManifest)
 	writeClientFile(t, app, "pages/view.html", "<app-root />")
 	writeClientFile(t, app, "components/app/root/view.html", cleanView)
-	writeClientFile(t, app, "components/app/root/view.css", ".x { content: 'a ? b : c'; }")
+	writeClientFile(t, app, "components/app/root/view.css", "p { content: 'a ? b : c'; }")
 	return app
 }
 

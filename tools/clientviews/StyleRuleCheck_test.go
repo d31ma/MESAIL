@@ -12,10 +12,13 @@ const unstyledView = `<div class="known
 
 const styleRules = `/* .made-up-class {} */ .known, .d-flex:hover { content: ".made-up-class"; }`
 
+const namedInCode = `const names = "known d-flex made-up-class lent own far near"`
+
 func styledApp(t *testing.T, view string) string {
 	t.Helper()
 	app := cleanApp(t, t.TempDir())
 	writeClientFile(t, app, "shared/styles/app.css", styleRules)
+	writeClientFile(t, app, "services/names.go", namedInCode)
 	writeClientFile(t, app, "components/app/root/view.html", view)
 	return app
 }

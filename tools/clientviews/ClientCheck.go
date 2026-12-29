@@ -99,8 +99,17 @@ func (check ClientCheck) allViewProblems(client string, names []string) ([]Probl
 	if err != nil {
 		return nil, err
 	}
-	styleProblems, err := StyleRuleCheck{Client: client}.Problems(names)
-	return append(valueProblems, styleProblems...), err
+	ruleProblems, err := check.ruleProblems(client, names)
+	return append(valueProblems, ruleProblems...), err
+}
+
+func (ClientCheck) ruleProblems(client string, names []string) ([]Problem, error) {
+	missing, err := StyleRuleCheck{Client: client}.Problems(names)
+	if err != nil {
+		return nil, err
+	}
+	unused, err := UnusedRuleCheck{Client: client}.Problems()
+	return append(missing, unused...), err
 }
 
 func (ClientCheck) requirePageFile(pages string, names []string) error {

@@ -31,5 +31,5 @@ func (command Command) print(problems []Problem) {
 	for _, problem := range problems {
 		fmt.Fprintln(command.Output, problem.String())
 	}
-	fmt.Fprintf(command.Output, "clientviews: %d client view problems (SLICES rule 19, or a class without a style rule)\n", len(problems))
+	fmt.Fprintf(command.Output, "clientviews: %d client view problems (SLICES rule 19, or a class and its style rule do not match)\n", len(problems))
 }

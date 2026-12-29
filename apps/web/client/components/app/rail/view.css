@@ -50,10 +50,6 @@
   font-size: var(--ms-icon-md);
 }
 
-.rail-button .w-btn {
-  --w-icon-btn-icon: var(--ms-icon-md);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .domain-tile {
     transition: none;

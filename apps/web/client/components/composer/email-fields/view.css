@@ -17,11 +17,6 @@
   color: var(--w-text);
 }
 
-.composer-field-meta {
-  color: var(--w-text-subtle);
-  font-size: var(--ms-text-meta);
-}
-
 .composer-subject input {
   min-height: 2rem;
   font-size: var(--w-font-base);
