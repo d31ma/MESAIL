@@ -205,6 +205,12 @@ temp_files_test_start_pair() {
     'true' 'PATH="$WORK/fail:$PATH" sh "$WORK/copy/scripts/start-pair-whole.sh" "$WORK/app"'
 }
 
+temp_files_test_app_start() {
+  local work="$1" stubs
+  stubs='address_when_ready() { echo a; }; health_answers() { :; }; start_profile_arguments() { :; }'
+  temp_files_test_both "$work" "the app start log" scripts/gates.sh "$stubs" 'health_answers() { exit 3; }' 'app_starts "$WORK/app"'
+}
+
 temp_files_test_main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/temp-files-test.XXXXXX")" || exit 1
@@ -223,6 +229,7 @@ temp_files_test_main() {
   temp_files_test_image_push "$work"
   temp_files_test_kit "$work"
   temp_files_test_start_pair "$work"
+  temp_files_test_app_start "$work"
   [ ! -s "$work/failures" ] || exit 1
   echo "temp-files: all checks passed"
 }

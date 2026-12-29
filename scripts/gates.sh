@@ -513,30 +513,27 @@ health_answers() {
 }
 
 stop_app() {
-  kill "$1" 2> /dev/null
-  wait "$1" 2> /dev/null
-  trap - EXIT
-  return 0
+  kill "$1" 2> /dev/null || true
+  wait "$1" 2> /dev/null || true
 }
 
 start_profile_arguments() {
   if [ -f "$(test_profile_file "$1")" ]; then echo "--profile test"; fi
 }
 
-app_starts() {
-  local app="$1" log pid code
+app_starts() (
+  app="$1"
   log="$(mktemp)"
   # shellcheck disable=SC2046
   MESAIL_START_TIMEOUT="$(start_wait_seconds)" "$(repository_root)/scripts/start-pair.sh" "$app" --port 0 $(start_profile_arguments "$app") > "$log" 2>&1 &
   pid=$!
-  trap "kill $pid 2> /dev/null" EXIT
+  trap 'stop_app "$pid"; rm -f "$log"' EXIT
   health_answers "$(address_when_ready "$log" "$pid")" "$app"
   code=$?
   stop_app "$pid"
   cat "$log"
-  rm -f "$log"
   return "$code"
-}
+)
 
 existing_app() {
   local app="$1"

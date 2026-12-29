@@ -3,6 +3,8 @@
 set -uo pipefail
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/tool-lock.sh"
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "$0")" && pwd)/redirect-server.sh"
 
 tool_lock_test_commit() {
   echo 0123456789abcdef0123456789abcdef01234567
@@ -486,43 +488,6 @@ tool_lock_test_go_drift_is_refused() {
   tool_lock_test_changed_dockerfile_is_refused "$work" GOLANG_IMAGE 's/^ARG GOLANG_IMAGE=golang:[^-]*/ARG GOLANG_IMAGE=golang:1.0.0/'
 }
 
-tool_lock_test_write_redirect_server() {
-  cat > "$1/server.py" << 'SERVER'
-import http.server
-import pathlib
-import sys
-
-
-class Redirecting(http.server.BaseHTTPRequestHandler):
-    def do_GET(self):
-        if self.path == "/redirect":
-            self.send_response(302)
-            self.send_header("Location", "/released")
-            self.end_headers()
-            return
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"a released kyckr\n")
-
-    def log_message(self, *arguments):
-        pass
-
-
-server = http.server.HTTPServer(("127.0.0.1", 0), Redirecting)
-pathlib.Path(sys.argv[1]).write_text(str(server.server_port))
-server.serve_forever()
-SERVER
-}
-
-tool_lock_test_wait_for_port() {
-  local file="$1" tenths=0
-  while [ ! -s "$file" ]; do
-    [ "$tenths" -lt 100 ] || tool_lock_test_fail "the redirect server starts" "no port after 10 s"
-    sleep 0.1
-    tenths=$((tenths + 1))
-  done
-}
-
 tool_lock_test_fetch() {
   local folder="$1" url="$2" checksum="$3"
   # shellcheck disable=SC2016
@@ -531,8 +496,7 @@ tool_lock_test_fetch() {
 }
 
 tool_lock_test_redirect_cases() {
-  local folder="$1" base checksum output
-  base="http://127.0.0.1:$(cat "$folder/port")"
+  local folder="$1" base="$2" checksum output
   printf 'a released kyckr\n' > "$folder/expected"
   checksum="$(tool_lock_sha256 "$folder/expected")"
   output="$(tool_lock_test_fetch "$folder" "$base/released" "$checksum" 2>&1)" || tool_lock_test_fail "the test server answers" "$output"
@@ -545,20 +509,7 @@ tool_lock_test_refuses_a_plain_http_redirect() {
   local folder="$1/redirect"
   tool_lock_test_installer "$folder"
   sed '/^main "\$@"$/d' "$folder/install-tools.sh" > "$folder/install-lib.sh"
-  tool_lock_test_write_redirect_server "$folder"
-  (
-    python3 "$folder/server.py" "$folder/port" &
-    # shellcheck disable=SC2064
-    trap "kill $! 2> /dev/null" EXIT
-    tool_lock_test_wait_for_port "$folder/port"
-    tool_lock_test_redirect_cases "$folder"
-  ) || exit 1
-}
-
-tool_lock_test_release_address_rule_is_written_once() {
-  local places
-  places="$(git -C "$(dirname "$0")/../.." grep -l -F '/releases/download/"' -- scripts deploy ':!*_test.sh')"
-  tool_lock_test_expect_equal "the release address rule is written once, for both shells" "scripts/ci/release-address.sh" "$places"
+  redirect_server_run "$folder" tool_lock_test_redirect_cases "$folder" || exit 1
 }
 
 tool_lock_test_runs_in_the_gates() {

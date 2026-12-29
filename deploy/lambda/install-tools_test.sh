@@ -2,6 +2,9 @@
 # shellcheck shell=bash
 set -uo pipefail
 
+# shellcheck source=../../scripts/ci/redirect-server.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../scripts/ci" && pwd)/redirect-server.sh"
+
 install_tools_test_root() {
   cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd
 }
@@ -215,6 +218,23 @@ install_tools_test_main_loads_the_rule() {
     eval 'unset -f release_address_folder; dpkg() { echo arm64; }; install_go() { :; }; install_engines() { :; }; install_byckr() { :; }; check_versions() { release_address_folder kyckr; }; main'
 }
 
+install_tools_test_redirect_cases() {
+  local work="$1" base="$2" checksum download
+  printf 'a released kyckr\n' > "$work/redirect/expected"
+  checksum="$(install_tools_test_sha256 "$work/redirect/expected")"
+  download="sha256sum() { cat > /dev/null; }; download_checked"
+  NO_PROXY=127.0.0.1 install_tools_test_passes "the test server answers" "=== download" "$work" "$work/tools.lock" \
+    eval "$download '$base/released' '$checksum' '$work/redirect/direct'"
+  NO_PROXY=127.0.0.1 install_tools_test_refuses "the image build refuses a redirect to plain http" "curl: (1)" "$work" "$work/tools.lock" \
+    eval "$download '$base/redirect' '$checksum' '$work/redirect/redirected'"
+}
+
+install_tools_test_refuses_a_plain_http_redirect() {
+  local work="$1"
+  mkdir -p "$work/redirect"
+  redirect_server_run "$work/redirect" install_tools_test_redirect_cases "$work" || exit 1
+}
+
 install_tools_test_main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/install-tools-test.XXXXXX")"
@@ -233,6 +253,7 @@ install_tools_test_main() {
   install_tools_test_saved_build "$work" kyckr "${MESAIL_KYCKR_BUILDS:-}"
   install_tools_test_image_holds_the_lock
   install_tools_test_main_loads_the_rule "$work"
+  install_tools_test_refuses_a_plain_http_redirect "$work"
   echo "install-tools: all checks passed"
 }
 

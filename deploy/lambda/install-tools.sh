@@ -12,7 +12,7 @@ checksum_for() {
 download_checked() {
   url="$1" expected="$2" target="$3"
   echo "=== download $url"
-  curl --fail --silent --show-error --location --retry 3 "$url" --output "$target"
+  curl --fail --silent --show-error --location --proto-redir =https --retry 3 "$url" --output "$target"
   echo "$expected  $target" | sha256sum --check --strict
 }
 

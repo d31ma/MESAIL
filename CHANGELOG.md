@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Two more script faults** (MSL-ITEMS13). The image installer follows a redirect only to `https`, and the
+  app start check in `gates.sh` removes its log file also when it stops early.
 - **No test outside GitHub turns the `byckr` disk check off** (MSL-ITEMS13). The `devicebox` storage tests make
   their roots below `MESAIL_BYCKR_ROOT`, which the gates now give to the package tests. Run by hand, they need it
   set to a folder on another disk. The image trace test keeps `byckr` running without a root.
