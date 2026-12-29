@@ -78,16 +78,16 @@ retry_seconds() {
   if [ "$(tick_seconds)" -gt 60 ]; then echo 60; else tick_seconds; fi
 }
 
-run_tick() {
+run_tick() (
   token="$(service_token || true)"
   if [ -z "$token" ]; then echo "$(clock) no service token yet; trying again in $(retry_seconds) s"; return 1; fi
   deadline=$(($(now_seconds) + $(repeat_seconds)))
   work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
   : > "$work/calls"
   call_until_done
   report_calls
-  rm -rf "$work"
-}
+)
 
 wait_for_next_tick() {
   left=$(($1 + $2 - $(now_seconds)))

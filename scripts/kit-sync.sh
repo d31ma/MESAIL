@@ -50,19 +50,18 @@ write_app() {
   vendor_modules "$packages_dir"
 }
 
-check_app() {
-  local root="$1" packages_dir="$2" scratch
+check_app() (
+  local root="$1" packages_dir="$2"
   scratch="$(mktemp -d)"
+  trap 'rm -rf "$scratch"' EXIT
   cp -R "$packages_dir/." "$scratch/"
   write_app "$root" "$scratch" > /dev/null
   if ! diff -r "$scratch" "$packages_dir" > /dev/null; then
     echo "kit-sync: ${packages_dir#"$root"/} differs from kit/; run scripts/kit-sync.sh" >&2
     diff -r -q "$scratch" "$packages_dir" >&2 || true
-    rm -rf "$scratch"
     return 1
   fi
-  rm -rf "$scratch"
-}
+)
 
 sync_app() {
   local root="$1" packages_dir="$2" mode="$3"
@@ -90,18 +89,17 @@ vendored_copy_matches() {
   vendor_kit "$module" "$scratch/vendor" && diff -r "$scratch/vendor" "$module/vendor" > /dev/null
 }
 
-check_vendored_module() {
-  local root="$1" module="$2" scratch
+check_vendored_module() (
+  local root="$1" module="$2"
   scratch="$(mktemp -d)"
+  trap 'rm -rf "$scratch"' EXIT
   if vendored_copy_matches "$module" "$scratch"; then
-    rm -rf "$scratch"
     return 0
   fi
   echo "kit-sync: ${module#"$root"/}/vendor is not what go mod vendor makes from kit/; run scripts/kit-sync.sh" >&2
   diff -r -q "$scratch/vendor" "$module/vendor" >&2 || true
-  rm -rf "$scratch"
   return 1
-}
+)
 
 write_vendored_module() {
   local root="$1" module="$2"

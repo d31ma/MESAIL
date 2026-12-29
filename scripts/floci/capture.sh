@@ -146,14 +146,16 @@ save_owner_files() {
   ls -la "$folder/owner-files"
 }
 
-fylo_environment_file() {
-  local service="$1" file name
+fylo_environment_file() (
+  local service="$1" name
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-fylo-env.XXXXXX")"
+  trap 'rm -f "$file"' EXIT
   chmod 600 "$file"
   name="$(app_containers "$service" --all | tail -1)"
   docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$name" | grep '^YCKR_' > "$file" || true
   echo "$file"
-}
+  trap - EXIT
+)
 
 snapshot_label() {
   if [ "$1" = "$2/root-after.tar" ]; then echo "root-after.tar (no start snapshot; state AFTER the slow call)"; return; fi
@@ -185,16 +187,16 @@ prepare_scratch_volume() {
     "$(app_image "$service")" -c "$(marker_script)" marker "$(scratch_volume)"
 }
 
-time_fylo() {
-  local service="$1" source="$2" environment
+time_fylo() (
+  local service="$1" source="$2"
   prepare_scratch_volume "$service" || return 1
   environment="$(fylo_environment_file "$service")"
+  trap 'rm -f "$environment"' EXIT
   docker run --rm -i --network none --user 10001:10001 --env-file "$environment" --volume "$(scratch_volume):/mnt/data" \
     --entrypoint /bin/bash "$(app_image "$service")" \
     -c "$(cat "$(dirname "$0")/capture-timing.sh")" capture-timing "$service" "$(scratch_volume)" \
     "$(jq -c --arg service "$service" '.captureSteps[$service] // []' "$(mesail_stack_file)")" < "$source" || true
-  rm -f "$environment"
-}
+)
 
 write_timing() {
   local service="$1" folder="$2" stamp="$3" source

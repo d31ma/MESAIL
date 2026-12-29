@@ -88,6 +88,7 @@ start_pair_test_start() {
   # shellcheck disable=SC2086
   env PATH="$folder/bin:/usr/bin:/bin" FAKE_STATE="$folder/state" $settings "$shell" "$(start_pair_test_script)" "$@" > "$folder/out" 2>&1 &
   started_pid=$!
+  echo "$started_pid" > "$folder/state/start-pair.pid"
 }
 
 start_pair_test_wait_for_text() {
@@ -316,9 +317,24 @@ start_pair_test_shells() {
   done
 }
 
+start_pair_test_stop_left_behind() {
+  local file pid
+  for file in "$WORK_FOLDER"/*/state/start-pair.pid "$WORK_FOLDER"/*/state/k*.pid; do
+    pid="$(cat "$file" 2> /dev/null)" || continue
+    kill -TERM "$pid" 2> /dev/null || continue
+    start_pair_test_wait_for_exit "$pid" || kill -KILL "$pid" 2> /dev/null
+  done
+}
+
+start_pair_test_clean_up() {
+  start_pair_test_stop_left_behind
+  rm -rf "$WORK_FOLDER"
+}
+
 start_pair_test_main() {
   local shell
   work_folder_remove_on_exit "$(mktemp -d)"
+  trap start_pair_test_clean_up EXIT
   for shell in $(start_pair_test_shells); do
     start_pair_test_with_shell "$shell"
   done

@@ -6,10 +6,13 @@ set -euo pipefail
 load_tokens() {
   local file
   file="$(mktemp)"
+  # shellcheck disable=SC2064
+  trap "rm -f '$file'" EXIT
   "$(dirname "$0")/tokens.sh" > "$file"
   # shellcheck disable=SC1090
   . "$file"
   rm -f "$file"
+  trap - EXIT
   echo "tokens loaded for: $(env | grep -o '^MESAIL_TOKEN_[A-Z]*=.' | cut -d= -f1 | sort | tr '\n' ' ')"
 }
 

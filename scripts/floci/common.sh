@@ -94,15 +94,17 @@ mesail_secret_value() {
   esac
 }
 
-mesail_generate_secrets() {
-  local file name kind
+mesail_generate_secrets() (
+  local name kind
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-secrets.XXXXXX")"
+  trap 'rm -f "$file"' EXIT
   chmod 600 "$file"
   while read -r name kind; do
     echo "$name=$(mesail_secret_value "$kind")" >> "$file"
   done < <(mesail_stack '.generatedSecrets | to_entries[] | "\(.key) \(.value)"')
   echo "$file"
-}
+  trap - EXIT
+)
 
 mesail_load_secrets() {
   if [ -z "${MESAIL_SECRETS_FILE:-}" ]; then echo "MESAIL_SECRETS_FILE is not set" >&2; return 1; fi
@@ -199,15 +201,15 @@ mesail_error_summary() {
     "$answer" 2> /dev/null || echo " answer=not-json"
 }
 
-mesail_directory_call() {
-  local base="$1" token="$2" method="$3" path="$4" body="${5:-}" answer result
+mesail_directory_call() (
+  local base="$1" token="$2" method="$3" path="$4" body="${5:-}" result
   answer="$(mktemp "${TMPDIR:-/tmp}/mesail-answer.XXXXXX")"
+  trap 'rm -f "$answer"' EXIT
   result="$(curl --silent --output "$answer" --write-out '%{http_code} time=%{time_total}s' --request "$method" \
     --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
     ${body:+--data "$body"} "$base/api/v1/directory$path")"
   echo "$result$(mesail_error_summary "$answer" "${result%% *}")"
-  rm -f "$answer"
-}
+)
 
 mesail_add_domain() {
   local base="$1" token="$2" domain="$3"

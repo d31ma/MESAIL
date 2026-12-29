@@ -155,6 +155,7 @@ give_up() {
 main() {
   read_arguments "$@"
   require_engines
+  trap 'rm -f "$key_file" "$backend_log"' EXIT
   make_key_file
   trap 'stopping=1' TERM INT
   start_backend

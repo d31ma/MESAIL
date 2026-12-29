@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Small script faults** (MSL-ITEMS12). The CI tool download follows a redirect only to `https`. The image
+  installer refuses a `byckr` that does not print exactly the locked version. `build-push.sh` does not push an image
+  marked `org.mesail.int-build=1`, or one whose mark it cannot read. The act step keeps its `byckr` roots in a folder
+  named `byckr`.
+- **Scripts clean up when they stop early** (MSL-ITEMS12). The 13 scripts that make temp files remove them with an
+  `EXIT` trap, and a failed case of `start-pair_test.sh` leaves no process behind. New gate steps: `temp files` and
+  `start pair leftovers`.
 - **CI on GitHub lets `byckr` use the system disk** (MSL-REL-A10). The app gates no longer need a second disk at
   `/mnt`. On GitHub's own temporary machines only, `scripts/ci/byckr-root.sh` sets `byckr.allowSystemDisk` in the
   checkout's `application.json`. Everywhere else the script stops and the check stays on.

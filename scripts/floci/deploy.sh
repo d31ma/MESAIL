@@ -88,15 +88,15 @@ dkim_records_dir() {
   echo "$(mesail_log_dir)/dkim-records"
 }
 
-dkim_key() {
-  local domain="$1" file
+dkim_key() (
+  local domain="$1"
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-dkim.XXXXXX")"
+  trap 'rm -f "$file"' EXIT
   chmod 600 "$file"
   openssl genpkey -algorithm ed25519 -out "$file" 2> /dev/null
   dkim_public_record < "$file" > "$(dkim_records_dir)/$(dkim_selector)._domainkey.$domain"
   jq -n --arg name "$(dkim_variable "$domain")" --rawfile key "$file" '{($name): $key}'
-  rm -f "$file"
-}
+)
 
 dkim_keys() {
   local service="$1" domain
@@ -108,18 +108,21 @@ dkim_keys() {
   done
 }
 
-environment_file() {
-  local service="$1" file
+environment_file() (
+  local service="$1"
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-environment.XXXXXX")"
+  trap 'rm -f "$file"' EXIT
   chmod 600 "$file"
   { environment_lines "$service" | jq -R 'split("=") | {(.[0]): (.[1:] | join("="))}'; dkim_keys "$service"; } \
     | jq -s '{Variables: (add // {})}' > "$file"
   echo "$file"
-}
+  trap - EXIT
+)
 
-create_function() {
-  local service="$1" environment
+create_function() (
+  local service="$1"
   environment="$(environment_file "$service")"
+  trap 'rm -f "$environment"' EXIT
   # shellcheck disable=SC2046
   mesail_aws lambda create-function --function-name "$(function_name "$service")" \
     --package-type Image --code "ImageUri=$(image_uri "$service")" --role "$(role_arn)" \
@@ -128,19 +131,18 @@ create_function() {
     --tags project=mesail,service="$service" --environment "file://$environment" \
     $(storage_arguments "$service") \
     --query '{name: FunctionName, state: State}'
-  rm -f "$environment"
-}
+)
 
-update_function() {
-  local service="$1" environment
+update_function() (
+  local service="$1"
   environment="$(environment_file "$service")"
+  trap 'rm -f "$environment"' EXIT
   mesail_aws lambda update-function-code --function-name "$(function_name "$service")" \
     --image-uri "$(image_uri "$service")" --query '{name: FunctionName, state: State}'
   mesail_aws lambda wait function-updated-v2 --function-name "$(function_name "$service")"
   mesail_aws lambda update-function-configuration --function-name "$(function_name "$service")" \
     --environment "file://$environment" --query '{name: FunctionName, state: LastUpdateStatus}'
-  rm -f "$environment"
-}
+)
 
 stop_old_writers() {
   local service="$1"

@@ -81,6 +81,7 @@ byckr_root_test_workflow_skips_act() {
   byckr_root_test_expect_contains "the app gates set the switch, and not under act" 'if: ${{ !env.ACT }}' "$step"
 }
 
+# shellcheck disable=SC2016
 byckr_root_test_workflow_act_folder() {
   local step
   step="$(grep -A 1 -F 'if: ${{ env.ACT }}' "$(byckr_root_test_folder)/../../.github/workflows/ci.yml")"

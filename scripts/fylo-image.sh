@@ -78,15 +78,15 @@ mesail_fylo_image_write_probe() {
   : > "$probe" 2> "$2" && rm -f "$probe" 2>> "$2"
 }
 
-mesail_fylo_image_write_problem() {
-  local mount_point errors status
+mesail_fylo_image_write_problem() (
+  local mount_point status
   mount_point="$(mesail_fylo_image_mount_point)"
   errors="$(mktemp)"
+  trap 'rm -f "$errors"' EXIT
   mesail_finishes_within "$(mesail_fylo_image_check_seconds)" "a write probe in $mount_point" mesail_fylo_image_write_probe "$mount_point" "$errors"
   status=$?
   mesail_fylo_image_name_problem "$status" "$errors"
-  rm -f "$errors"
-}
+)
 
 mesail_fylo_image_name_problem() {
   local status="$1" errors="$2"
@@ -123,17 +123,17 @@ mesail_fylo_image_explain_users() {
   return 1
 }
 
-mesail_fylo_image_unused() {
-  local mount_point users status
+mesail_fylo_image_unused() (
+  local mount_point status
   mount_point="$(mesail_fylo_image_mount_point)"
   users="$(mktemp)"
+  trap 'rm -f "$users"' EXIT
   mesail_finishes_within "$(mesail_fylo_image_busy_seconds)" "lsof of $mount_point" mesail_fylo_image_list_users "$mount_point" "$users"
   status=$?
   mesail_fylo_image_explain_users "$status" "$users"
   status=$?
-  rm -f "$users"
   return "$status"
-}
+)
 
 mesail_fylo_image_run_detach() {
   hdiutil detach -quiet "$1"

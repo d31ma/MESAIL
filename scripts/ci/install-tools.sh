@@ -8,15 +8,16 @@ download_folder() {
   echo "${MESAIL_CI_CACHE:-$destination/downloads}"
 }
 
-fetch_verified() {
-  local url="$1" sha="$2" folder="$3" partial
+fetch_verified() (
+  local url="$1" sha="$2" folder="$3"
   partial="$(mktemp "$folder/$sha.XXXXXX")" || return 1
+  trap 'rm -f "$partial"' EXIT
   echo "=== download $url $(date +%H:%M:%S)" >&2
   curl -fsSL --retry 3 "$url" -o "$partial" --proto-redir =https || return 1
   tool_lock_verify "$partial" "$sha" || return 1
   mv "$partial" "$folder/$sha"
   echo "=== verified $sha" >&2
-}
+)
 
 cached_download() {
   local url="$1" sha="$2" folder="$3"

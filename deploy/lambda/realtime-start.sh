@@ -41,15 +41,15 @@ use_cluster_addresses() {
   /usr/local/lib/mesail/rewrite-config.sh "$MESAIL_APP_ROOT/server/application.json" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
 }
 
-name_private_hosts() {
+name_private_hosts() (
   if ! cluster_addresses_given; then return 0; fi
   scratch="$(mktemp -d)"
+  trap 'rm -rf "$scratch"' EXIT
   mkdir "$scratch/server"
   /usr/local/lib/mesail/write-container-profile.sh "$scratch" realtime "" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
   jq -s '.[0] * (.[1] | del(.server, .workers))' "$1" "$scratch/server/application.container.json" > "$scratch/merged.json"
   cp "$scratch/merged.json" "$1"
-  rm -rf "$scratch"
-}
+)
 
 runtime_profile() {
   printf '{ "datasource": { "url": "%s" }, "realtime": { "gateway": { "url": "http://%s" } } }\n' "$MESAIL_DATA_ROOT" "$management_address"

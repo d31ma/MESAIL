@@ -182,8 +182,8 @@ build_push_record() {
   printf '  %s: %s/%s/%s@%s\n' "$name" "$BUILD_PUSH_MIRROR" "$BUILD_PUSH_REPOSITORY" "$name" "$digest" >> "$file"
 }
 
-build_push_one() {
-  local name="$1" push="$2" tag local_tag archive digest_file pushed remote
+build_push_one() (
+  local name="$1" push="$2" tag local_tag pushed remote
   tag="$(build_push_commit)-$name"
   local_tag="$(build_push_local_tag "$name" "$tag")"
   build_push_build "$name" "$local_tag"
@@ -191,16 +191,16 @@ build_push_one() {
   build_push_refuse_int_image "$local_tag"
   archive="$(mktemp "${TMPDIR:-/tmp}/mesail-image.XXXXXX")"
   digest_file="$archive.digest"
+  trap 'rm -f "$archive" "$digest_file"' EXIT
   build_push_save "$local_tag" "$archive"
   build_push_copy "$archive" "$(build_push_destination "$name" "$tag")" "$digest_file"
   pushed="$(cat "$digest_file")"
-  rm -f "$archive" "$digest_file"
   remote="$(build_push_remote_digest "$(build_push_destination "$name" "$tag")")"
   build_push_check_match "$name" "$pushed" "$remote"
   build_push_check_recorded "$name" "$remote"
   build_push_record "$name" "$remote"
   echo "pushed $name $remote"
-}
+)
 
 build_push_chosen() {
   if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; return; fi

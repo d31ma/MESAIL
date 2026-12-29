@@ -62,16 +62,16 @@ zot_auth_file() {
   echo "${MESAIL_ZOT_AUTH:-$HOME/.config/mesail/k3s/zot-auth.json}"
 }
 
-push_probe() {
-  local image="$1" tag digest_file
+push_probe() (
+  local image="$1" tag
   tag="check-$(date +%Y%m%d%H%M%S)"
   digest_file=$(mktemp)
+  trap 'rm -f "$digest_file"' EXIT
   skopeo copy --authfile "$(zot_auth_file)" --dest-tls-verify=false --digestfile "$digest_file" \
     --src-daemon-host "$DOCKER_HOST" \
     "docker-daemon:$image" "docker://127.0.0.1:$(pin registry.host_port)/mesail/node-check-probe:$tag" >&2
   cat "$digest_file"
-  rm -f "$digest_file"
-}
+)
 
 pull_by_digest() {
   local reference

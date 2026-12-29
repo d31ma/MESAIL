@@ -562,6 +562,8 @@ shared_gates() {
   run_step "go cache probe" "$folder/go-cache.log" "$root/scripts/go-cache_test.sh" || status=1
   run_step "fylo image attach" "$folder/fylo-image.log" "$root/scripts/fylo-image_test.sh" || status=1
   run_step "start pair" "$folder/start-pair.log" "$root/scripts/start-pair_test.sh" || status=1
+  run_step "start pair leftovers" "$folder/start-pair-leftovers.log" "$root/scripts/start-pair-leftovers_test.sh" || status=1
+  run_step "temp files" "$folder/temp-files.log" "$root/scripts/ci/temp-files_test.sh" || status=1
   run_step "realtime start" "$folder/realtime-start.log" "$root/deploy/lambda/realtime-start_test.sh" || status=1
   run_step "lambda warm up" "$folder/lambda-warm-up.log" "$root/deploy/lambda/warm-up_test.sh" || status=1
   run_step "tool lock" "$folder/tool-lock.log" "$root/scripts/ci/tool-lock_test.sh" || status=1
