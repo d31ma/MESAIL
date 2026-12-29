@@ -10,7 +10,7 @@
       <logic :if="memberList.state == 'forbidden'">
         <div class="panel px-4 py-8 px-sm-6">
           <w-empty-state>
-            <w-icon slot="media" name="lock" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+            <w-icon slot="media" name="lock" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
             <h2 slot="title" class="empty-title">You need admin rights for this page</h2>
             <p slot="text">Ask an admin of {memberList.domainId} to make you a Domain admin.</p>
           </w-empty-state>
@@ -103,7 +103,7 @@
           <case :when="'empty'">
             <div class="panel px-4 py-8 px-sm-6">
               <w-empty-state>
-                <w-icon slot="media" name="users" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="users" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" class="empty-title">No members yet</h2>
                 <p slot="text">Add people by their username. People who already use Mesail in another domain keep their password.</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="flat" prepend-icon="plus" on:click="memberAdd.open()">Add member</w-btn></div>
@@ -113,7 +113,7 @@
           <case :when="'noResults'">
             <div class="panel px-4 py-8 px-sm-6" role="status">
               <w-empty-state>
-                <w-icon slot="media" name="search" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="search" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" class="empty-title">No member matches &ldquo;{memberList.searchedQuery}&rdquo;</h2>
                 <p slot="text">If {memberList.searchedQuery} should be here, add the username {memberList.searchedQuery}.</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2">
@@ -126,7 +126,7 @@
           <case :when="'failed'">
             <div class="panel px-4 py-8 px-sm-6" role="alert">
               <w-empty-state>
-                <w-icon slot="media" name="alert" class="empty-icon icon-xl" aria-hidden="true"></w-icon>
+                <w-icon slot="media" name="alert" class="icon-xl w-text-subtle" aria-hidden="true"></w-icon>
                 <h2 slot="title" class="empty-title">Members did not load</h2>
                 <p slot="text">We cannot reach the directory right now. Try again in a minute.</p>
                 <div slot="actions" class="d-flex flex-wrap justify-center ga-2"><w-btn variant="flat" prepend-icon="refresh" on:click="memberList.retry()">Try again</w-btn></div>
