@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **No style rule of our own is left that DuVay classes replace whole** (MSL-ITEMS18, MESAIL-31). 51 rules are
+  gone from the web and admin apps; 9 of them styled nothing. Nothing looks different.
 - **The conversation, the sidebar and two dialogs use DuVay classes for more of their style** (MSL-ITEMS17,
   MESAIL-31). Twelve style rules of our own are gone and others are shorter. The sign-in notice boxes lost two
   classes that did nothing (MESAIL-132). Nothing looks different.
