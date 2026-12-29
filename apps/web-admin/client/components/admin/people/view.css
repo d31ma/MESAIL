@@ -388,13 +388,6 @@ w-menu.member-menu .w-menu.w-menu--anchored > .w-menu-content {
   color: var(--w-error);
 }
 
-.member-menu-note {
-  max-width: 22rem;
-  color: var(--w-text-subtle);
-  font-size: var(--ms-text-meta);
-  line-height: 1.33;
-}
-
 @container page (width < 42rem) {
   .people-table td.member-actions {
     position: absolute;

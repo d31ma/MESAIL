@@ -22,24 +22,12 @@
   list-style: disc;
 }
 
-.meta {
-  font-size: var(--ms-text-meta);
-  line-height: 1.33;
-  color: var(--w-text-subtle);
-}
-
 .address {
   font-family: var(--w-font-family-mono);
   font-size: var(--ms-text-meta);
   line-height: 1.33;
   overflow-wrap: anywhere;
   word-break: normal;
-}
-
-.note {
-  border-radius: var(--ms-radius-card);
-  background: color-mix(in srgb, var(--note-tone-base) 16%, transparent);
-  color: var(--w-text);
 }
 
 .note > w-icon,
@@ -59,11 +47,6 @@
 
 .w-text-field:not(.w-text-field--error) .w-text-field-messages {
   color: var(--w-text-subtle);
-}
-
-.w-checkbox {
-  min-height: var(--ms-control-sm);
-  align-items: center;
 }
 
 w-icon {

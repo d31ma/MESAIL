@@ -22,12 +22,6 @@
   list-style: disc;
 }
 
-.meta {
-  font-size: var(--ms-text-meta);
-  line-height: 1.33;
-  color: var(--w-text-subtle);
-}
-
 .address {
   font-family: var(--w-font-family-mono);
   font-size: var(--ms-text-meta);
@@ -59,11 +53,6 @@
 
 .w-text-field:not(.w-text-field--error) .w-text-field-messages {
   color: var(--w-text-subtle);
-}
-
-.w-checkbox {
-  min-height: var(--ms-control-sm);
-  align-items: center;
 }
 
 w-icon {
