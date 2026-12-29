@@ -5,7 +5,3 @@
   font-size: var(--w-font-sm);
   line-height: var(--ms-line-body);
 }
-
-.composer-summary-info {
-  color: var(--w-text-subtle);
-}
