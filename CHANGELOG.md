@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Tool pins and DuVay move to the develop tips of 2026-12-29** (MSL-REPIN19, MESAIL-100, 123, 124). On macOS
+  arm64, `kwyckr` moves to KWYCKR `e4102a57`, `kyckr` to KYCKR `d8905797` and `byckr` to BYCKR `b881dbb2` (26.45.07,
+  the same program code as the build before). `kwyckr` and `kyckr` hold YCKR `67935d9f`. DuVay moves to `365761f3`;
+  only the styles of button groups and of data table paging change, which no MESAIL view uses. The Linux arm64 lines
+  stay: there are no Linux builds of these commits yet. The image build now takes `<tool>-linux-arm64` from the
+  int-tools folder, the name a release uses.
 - **Fifty more style rules of our own are gone, replaced by DuVay classes** (MSL-ITEMS18, MESAIL-31). This covers
   the web and admin apps; 9 of the rules styled nothing. Nothing looks different.
 - **The conversation, the sidebar and two dialogs use DuVay classes for more of their style** (MSL-ITEMS17,
