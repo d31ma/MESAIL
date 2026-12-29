@@ -512,6 +512,12 @@ tool_lock_test_refuses_a_plain_http_redirect() {
   redirect_server_run "$folder" tool_lock_test_redirect_cases "$folder" || exit 1
 }
 
+tool_lock_test_release_address_rule_is_written_once() {
+  local places
+  places="$(git -C "$(dirname "$0")/../.." grep -l -F '/releases/download/"' -- scripts deploy ':!*_test.sh')"
+  tool_lock_test_expect_equal "the release address rule is written once, for both shells" "scripts/ci/release-address.sh" "$places"
+}
+
 tool_lock_test_runs_in_the_gates() {
   tool_lock_test_expect_equal "gates.sh runs this test" 1 "$(tool_lock_test_names_in '"$root/scripts/ci/tool-lock_test.sh"' scripts/gates.sh)"
 }
