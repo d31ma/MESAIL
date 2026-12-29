@@ -17,10 +17,6 @@
   line-height: var(--ms-line-tight);
 }
 
-.search-count-number {
-  color: var(--w-text);
-}
-
 .search-scope-chip {
   border-radius: var(--w-radius-pill);
   background: var(--w-selected);
