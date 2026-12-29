@@ -24,51 +24,72 @@ byckr_root_test_expect_contains() {
   echo "ok   $name"
 }
 
-byckr_root_test_fake() {
-  printf '#!/bin/sh\n%s\n' "$2" > "$1"
-  chmod 755 "$1"
-}
-
 byckr_root_test_run() {
-  local fakes="$1" disk="$2"
-  PATH="$fakes:$PATH" "$(byckr_root_test_folder)/byckr-root.sh" "$disk"
+  local checkout="$1" script
+  shift
+  script="$(byckr_root_test_folder)/byckr-root.sh"
+  (cd "$checkout" && env -u GITHUB_ACTIONS -u RUNNER_ENVIRONMENT -u ACT "$@" "$script" "$checkout/roots")
 }
 
-byckr_root_test_second_disk() {
-  local work="$1" answer
-  byckr_root_test_fake "$work/mountpoint" 'exit 0'
-  answer="$(byckr_root_test_run "$work" /mnt)"
-  byckr_root_test_expect_equal "a second disk is accepted" 0 "$?"
-  byckr_root_test_expect_equal "the root base is the mount point itself" "MESAIL_BYCKR_ROOT=/mnt" "$answer"
-  byckr_root_test_expect_equal "the disk is given to the runner's user" "chown $(id -u):$(id -g) /mnt" "$(cat "$work/sudo.args")"
+byckr_root_test_github_machine() {
+  local checkout="$1/github" answer
+  mkdir -p "$checkout"
+  answer="$(byckr_root_test_run "$checkout" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted)"
+  byckr_root_test_expect_equal "GitHub's temporary machine is accepted" 0 "$?"
+  byckr_root_test_expect_equal "the roots go to the folder given" "MESAIL_BYCKR_ROOT=$checkout/roots" "$answer"
+  byckr_root_test_expect_equal "byckr's official switch is set in the folder the gates run from" '{ "byckr": { "allowSystemDisk": true } }' "$(cat "$checkout/application.json")"
 }
 
-byckr_root_test_no_second_disk() {
-  local work="$1" answer
-  rm -f "$work/sudo.args"
-  byckr_root_test_fake "$work/mountpoint" 'exit 32'
-  answer="$(byckr_root_test_run "$work" /mnt 2> "$work/errors")"
-  byckr_root_test_expect_equal "no second disk is a failure" 1 "$?"
-  byckr_root_test_expect_equal "no root is offered" "" "$answer"
-  byckr_root_test_expect_contains "the reason is named" "/mnt is not a mount point" "$(cat "$work/errors")"
-  byckr_root_test_expect_equal "nothing is changed" no "$([ -e "$work/sudo.args" ] && echo yes || echo no)"
+byckr_root_test_other_machine() {
+  local checkout="$1" name="$2" answer
+  shift 2
+  mkdir -p "$checkout"
+  answer="$(byckr_root_test_run "$checkout" "$@" 2> "$checkout/errors")"
+  byckr_root_test_expect_equal "$name is refused" 1 "$?"
+  byckr_root_test_expect_equal "$name gets no root" "" "$answer"
+  byckr_root_test_expect_equal "$name gets no switch" no "$([ -e "$checkout/application.json" ] && echo yes || echo no)"
+  byckr_root_test_expect_contains "$name is told why" "not one of GitHub's temporary machines" "$(cat "$checkout/errors")"
 }
 
-byckr_root_test_workflows_keep_the_check() {
-  local workflows
-  workflows="$(byckr_root_test_folder)/../../.github/workflows"
-  byckr_root_test_expect_equal "no workflow turns off the system-disk check" "" "$(grep -rlE 'allowSystemDisk|allow-system-disk|ALLOW_SYSTEM_DISK' "$workflows")"
-  byckr_root_test_expect_contains "the app gates take their byckr root from a second disk" 'scripts/ci/byckr-root.sh /mnt >> "$GITHUB_ENV"' "$(cat "$workflows/ci.yml")"
+byckr_root_test_other_machines() {
+  local work="$1"
+  byckr_root_test_other_machine "$work/developer" "a developer's machine"
+  byckr_root_test_other_machine "$work/self-hosted" "a self-hosted runner" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=self-hosted
+  byckr_root_test_other_machine "$work/act" "a run under act" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted ACT=true
+  byckr_root_test_other_machine "$work/outside-actions" "a shell that names only the runner kind" RUNNER_ENVIRONMENT=github-hosted
+}
+
+byckr_root_test_keeps_a_settings_file() {
+  local checkout="$1/kept"
+  mkdir -p "$checkout"
+  echo '{}' > "$checkout/application.json"
+  byckr_root_test_run "$checkout" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted > /dev/null 2>&1
+  byckr_root_test_expect_equal "a settings file that is already there stops the step" 1 "$?"
+  byckr_root_test_expect_equal "and it is not replaced" '{}' "$(cat "$checkout/application.json")"
+}
+
+byckr_root_test_switch_is_in_one_place() {
+  local root places
+  root="$(byckr_root_test_folder)/../.."
+  places="$(git -C "$root" grep -l -E 'allowSystemDisk|allow-system-disk|ALLOW_SYSTEM_DISK' -- . ':!*.md' ':!*_test.sh' ':!*_test.go')"
+  byckr_root_test_expect_equal "outside the tests, only the GitHub machine step turns byckr's disk check off" "scripts/ci/byckr-root.sh" "$places"
+}
+
+byckr_root_test_workflow_skips_act() {
+  local step
+  step="$(grep -B 1 -F 'scripts/ci/byckr-root.sh "$RUNNER_TEMP/byckr" >> "$GITHUB_ENV"' "$(byckr_root_test_folder)/../../.github/workflows/ci.yml")"
+  byckr_root_test_expect_contains "the app gates set the switch, and not under act" 'if: ${{ !env.ACT }}' "$step"
 }
 
 byckr_root_test_main() {
   local work
   work="$(mktemp -d)"
   work_folder_remove_on_exit "$work"
-  byckr_root_test_fake "$work/sudo" "echo \"\$@\" > '$work/sudo.args'"
-  byckr_root_test_second_disk "$work"
-  byckr_root_test_no_second_disk "$work"
-  byckr_root_test_workflows_keep_the_check
+  byckr_root_test_github_machine "$work"
+  byckr_root_test_other_machines "$work"
+  byckr_root_test_keeps_a_settings_file "$work"
+  byckr_root_test_switch_is_in_one_place
+  byckr_root_test_workflow_skips_act
   echo "byckr-root: all checks passed"
 }
 

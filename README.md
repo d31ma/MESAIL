@@ -75,7 +75,9 @@ need a Playwright Chromium or `chromium-headless-shell`
 
 On Linux, `byckr` refuses a data root on the system disk, on a memory
 filesystem, or on a disk image whose file is on the system disk. Set
-`MESAIL_BYCKR_ROOT` to the mount point of another disk.
+`MESAIL_BYCKR_ROOT` to the mount point of another disk. The one exception is
+CI on GitHub's temporary machines, where `scripts/ci/byckr-root.sh` sets
+`byckr.allowSystemDisk`.
 
 To install the pinned tools with
 `scripts/ci/install-tools.sh <folder> byckr kwyckr kyckr`, set `MESAIL_BYCKR_BUILDS`,

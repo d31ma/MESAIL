@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **CI on GitHub lets `byckr` use the system disk** (MSL-REL-A10). The app gates no longer need a second disk at
+  `/mnt`. On GitHub's own temporary machines only, `scripts/ci/byckr-root.sh` sets `byckr.allowSystemDisk` in the
+  checkout's `application.json`. Everywhere else the script stops and the check stays on.
 - **The shared and app gates of CI run on an arm64 runner** (MSL-REL-A9). The lock has `kwyckr`, `kyckr` and
   `byckr` for Linux arm64 only, so both jobs use `ubuntu-24.04-arm`. A new gate step, `runner lock`, fails when a
   job installs a tool that the lock does not have for its runner.

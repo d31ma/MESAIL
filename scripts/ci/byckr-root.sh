@@ -1,17 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mounted_disk() {
-  mountpoint -q "$1" && return 0
-  echo "byckr-root: $1 is not a mount point, so this machine has no second disk for the byckr roots. byckr refuses a root on the system disk, and that check stays on." >&2
+settings_file() {
+  echo application.json
+}
+
+on_github_machine() {
+  [ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && [ -z "${ACT:-}" ]
+}
+
+require_github_machine() {
+  on_github_machine && return 0
+  echo "byckr-root: this is not one of GitHub's temporary machines, so byckr keeps refusing a root on the system disk. Set MESAIL_BYCKR_ROOT to the mount point of another disk." >&2
   return 1
 }
 
+require_no_settings_file() {
+  [ ! -e "$(settings_file)" ] && return 0
+  echo "byckr-root: $(settings_file) is already here and is not replaced" >&2
+  return 1
+}
+
+allow_system_disk() {
+  printf '{ "byckr": { "allowSystemDisk": true } }\n' > "$(settings_file)"
+}
+
 main() {
-  local disk="$1"
-  mounted_disk "$disk"
-  sudo chown "$(id -u):$(id -g)" "$disk"
-  echo "MESAIL_BYCKR_ROOT=$disk"
+  local root="$1"
+  require_github_machine
+  require_no_settings_file
+  allow_system_disk
+  echo "MESAIL_BYCKR_ROOT=$root"
 }
 
 main "$@"

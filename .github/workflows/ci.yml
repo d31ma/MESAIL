@@ -90,9 +90,9 @@ jobs:
         run: |
           mkdir -p "$HOME/.yckr"
           printf '{ "format": 1, "handlers": { "compileSeconds": 300 } }\n' > "$HOME/.yckr/config.json"
-      - name: Give byckr a root on a disk that is not the system disk
+      - name: Let byckr use the system disk of GitHub's temporary machine
         if: ${{ !env.ACT }}
-        run: scripts/ci/byckr-root.sh /mnt >> "$GITHUB_ENV"
+        run: scripts/ci/byckr-root.sh "$RUNNER_TEMP/byckr" >> "$GITHUB_ENV"
       - name: Under act, which has no second disk, keep the byckr roots in the temp folder
         if: ${{ env.ACT }}
         run: echo "MESAIL_BYCKR_ROOT=$RUNNER_TEMP/fylo" >> "$GITHUB_ENV"
