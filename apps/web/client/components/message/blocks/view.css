@@ -26,10 +26,6 @@ h3.block-heading {
   color: var(--w-text-subtle);
 }
 
-.block-list-item {
-  position: relative;
-}
-
 .block-list-item::before {
   content: "\2022";
   position: absolute;

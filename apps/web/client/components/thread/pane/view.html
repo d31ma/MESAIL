@@ -74,7 +74,7 @@
                         </switch>
                       </case>
                       <case :when="'quote'"><blockquote class="block-quote ps-3"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></blockquote></case>
-                      <case :when="'listItem'"><p class="block-list-item ps-5" :data-level="block.level" :data-ordered="block.ordered"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
+                      <case :when="'listItem'"><p class="block-list-item ps-5 position-relative" :data-level="block.level" :data-ordered="block.ordered"><loop :for="span of block.spans"><logic :if="span.href"><a class="span-link d-inline-flex align-center" :href="span.href" target="_blank" rel="noopener noreferrer" :data-bold="span.bold" :data-italic="span.italic" :data-strike="span.strike">{span.text}</a></logic><logic :if="!span.href && span.code"><code class="span-code rounded-md">{span.text}</code></logic><logic :if="!span.href && !span.code && span.bold"><strong :data-italic="span.italic" :data-strike="span.strike">{span.text}</strong></logic><logic :if="!span.href && !span.code && !span.bold && span.italic"><em :data-strike="span.strike">{span.text}</em></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && span.strike"><s>{span.text}</s></logic><logic :if="!span.href && !span.code && !span.bold && !span.italic && !span.strike">{span.text}</logic></loop></p></case>
                       <case :when="'code'"><pre class="block-code rounded-md"><code><loop :for="span of block.spans">{span.text}</loop></code></pre></case>
                       <case :when="'divider'"><hr class="block-divider w-100" /></case>
                       <case :when="'row'">
@@ -86,7 +86,7 @@
                 </message-blocks>
                 </div>
                 <logic :if="row.truncated">
-                  <p class="mt-1 ms-meta ms-subtle">Only the first part of this message is shown.</p>
+                  <p class="mt-1 ms-meta w-text-subtle">Only the first part of this message is shown.</p>
                 </logic>
               </logic>
               <logic :if="row.attachments && row.attachments.length > 0">
@@ -94,7 +94,7 @@
                   <ul class="attachments mt-1 d-flex flex-wrap ga-2 pa-0" aria-label="Attachments">
                     <loop :for="file of row.attachments">
                       <li class="file-card d-flex align-center ga-2 w-min-w-0 mw-100">
-                        <w-icon class="file-icon" name="file" aria-hidden="true"></w-icon>
+                        <w-icon class="w-flex-none w-text-subtle" name="file" aria-hidden="true"></w-icon>
                         <span class="d-flex flex-column w-min-w-0"><span class="font-weight-semibold">{file.fileName}</span><logic :if="file.details != ''"><span class="file-size">{file.details}</span></logic><logic :if="threadFile.downloadId == file.attachmentId && threadFile.downloadUrl != ''"><a class="file-save" :href="threadFile.downloadUrl" :download="file.fileName">{file.saveLabel}</a></logic></span>
                         <w-btn class="file-download ms-auto" variant="text" size="small" type="button" :aria-label="file.downloadLabel" on:click="threadFile.download(file.attachmentId)">Download</w-btn>
                       </li>
@@ -112,7 +112,7 @@
             </div>
           </article>
           <logic :if="row.isRoot">
-            <p class="thread-replies-mark mx-4 my-2 d-flex align-center ga-2 ms-meta ms-subtle"><span>{thread.repliesLabel}</span><span class="thread-rule w-flex-rest ms-divider-line" aria-hidden="true"></span></p>
+            <p class="thread-replies-mark mx-4 my-2 d-flex align-center ga-2 ms-meta w-text-subtle"><span>{thread.repliesLabel}</span><span class="thread-rule w-flex-rest ms-divider-line" aria-hidden="true"></span></p>
           <logic :if="thread.nextCursor != ''">
             <div class="d-flex justify-center px-4">
               <w-btn variant="text" size="small" class="thread-touch" :loading="thread.loadingOlder" on:click="thread.showOlder()">Show older replies</w-btn>

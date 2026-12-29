@@ -1,6 +1,6 @@
 <message-files>
   <logic :if="threadFile.uploads.length > 0">
-    <div class="composer-attachments d-grid ga-2 px-3 pb-2">
+    <div class="d-grid ga-2 px-3 pb-2 w-text-sm">
       <ul class="ma-0 d-flex flex-wrap ga-2 pa-0" role="list" aria-label="Attachments">
         <loop :for="upload of threadFile.uploads">
           <li class="composer-attach d-flex mw-100 flex-wrap align-center ga-2 px-2 py-1 rounded-md" :data-state="upload.state" :aria-busy="shell.flag(upload.state == 'uploading')">

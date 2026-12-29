@@ -11,10 +11,6 @@
   border-radius: var(--w-radius-md);
 }
 
-.composer-attachments {
-  font-size: var(--w-font-sm);
-}
-
 .composer-attach {
   list-style: none;
   min-height: 2rem;
@@ -99,11 +95,6 @@
   border: 1px solid var(--w-border);
   border-radius: var(--ms-radius-card);
   background: var(--w-surface);
-}
-
-.file-icon {
-  flex: none;
-  color: var(--w-text-subtle);
 }
 
 .file-size {

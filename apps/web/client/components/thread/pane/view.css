@@ -115,10 +115,6 @@
   }
 }
 
-.ms-subtle {
-  color: var(--w-text-subtle);
-}
-
 .ms-meta {
   font-size: var(--ms-text-meta);
 }
