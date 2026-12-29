@@ -8,10 +8,6 @@
   line-height: var(--ms-line-body);
 }
 
-.nav-pages {
-  display: none;
-}
-
 @media (min-width: 768px) {
   .nav-pages {
     display: block;
@@ -23,8 +19,6 @@
 }
 
 .notice-banner {
-  display: block;
-  border-radius: var(--w-radius-md);
   --w-banner-bg: var(--w-surface-container);
   --w-banner-fg: var(--w-text);
   font-size: var(--ms-text-meta);
@@ -76,21 +70,16 @@
 .empty-title {
   margin: 0;
   line-height: var(--ms-line-tight);
-  font-size: var(--w-font-md);
-  font-weight: var(--w-font-weight-bold);
 }
 
 .empty-text {
   margin: 0;
-  color: var(--w-text-subtle);
   font-size: var(--ms-text-meta);
 }
 
 .section-head {
   margin: 0;
   font-size: var(--ms-text-meta);
-  font-weight: var(--w-font-weight-semibold);
-  color: var(--w-text-subtle);
 }
 
 .section-toggle > .w-btn,
@@ -131,10 +120,7 @@
 }
 
 .nav-row {
-  display: block;
   font-size: var(--ms-text-nav);
-  font-weight: var(--w-font-weight-normal);
-  color: var(--w-text-subtle);
 }
 
 .nav-row > .w-btn:hover {
@@ -162,10 +148,6 @@
   color: var(--w-text-subtle);
 }
 
-.row-avatar {
-  flex: none;
-}
-
 .row-avatar .w-avatar {
   width: var(--ms-avatar-xs);
   height: var(--ms-avatar-xs);
@@ -182,8 +164,6 @@
 
 .row-meta {
   font-size: var(--ms-text-meta);
-  font-weight: var(--w-font-weight-normal);
-  color: var(--w-text-subtle);
 }
 
 .email-chip {
@@ -191,17 +171,11 @@
   border-radius: var(--ms-radius-chip);
   background: var(--ms-email-bg);
   color: var(--ms-on-email-bg);
-  font-size: var(--w-font-xs);
-  font-weight: var(--w-font-weight-semibold);
   line-height: var(--ms-line-body);
 }
 
 .email-row .row-icon {
   color: var(--ms-email);
-}
-
-.row-badge {
-  flex: none;
 }
 
 .row-count .w-badge {

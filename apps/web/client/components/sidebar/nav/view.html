@@ -1,13 +1,13 @@
 <nav class="sidebar-nav d-flex flex-column ga-2 w-min-w-0" aria-label="Conversations" :data-refreshes="sidebar.refreshes">
   <div class="live-notice" role="status" aria-live="polite" :data-realtime="realtime.state">
     <logic :if="sidebar.state == 'ready' && realtime.state == 'connecting'">
-      <w-banner class="notice-banner" density="compact" label="Live updates">
+      <w-banner class="notice-banner d-block rounded-md" density="compact" label="Live updates">
         <w-icon slot="prepend" name="refresh" size="small" aria-hidden="true"></w-icon>
         <span class="notice-text d-block w-min-w-0">Connecting to live updates…</span>
       </w-banner>
     </logic>
     <logic :if="sidebar.state == 'ready' && realtime.state == 'offline'">
-      <w-banner class="notice-banner" density="compact" label="Live updates">
+      <w-banner class="notice-banner d-block rounded-md" density="compact" label="Live updates">
         <w-icon slot="prepend" name="wifi-off" size="small" aria-hidden="true"></w-icon>
         <span class="notice-text d-block w-min-w-0">Live updates are off. New messages appear when you reload.</span>
       </w-banner>
@@ -18,8 +18,8 @@
     <w-btn block class="nav-touch-button" prepend-icon="edit" on:click="sidebar.newMessage()">New message</w-btn>
   </div>
 
-  <div class="nav-pages" on:click="notification.reload()">
-    <w-btn variant="text" block class="nav-row" :data-current="shell.page == 'activity'" :aria-current="shell.flag(shell.page == 'activity')" on:click="shell.showPage('activity')">
+  <div class="nav-pages d-none" on:click="notification.reload()">
+    <w-btn variant="text" block class="nav-row w-font-normal w-text-subtle d-block" :data-current="shell.page == 'activity'" :aria-current="shell.flag(shell.page == 'activity')" on:click="shell.showPage('activity')">
       <span class="d-flex w-flex-rest align-center ga-2 w-min-w-0">
         <w-icon class="row-icon" name="bell" size="small" aria-hidden="true"></w-icon>
         <span class="row-title w-flex-rest w-min-w-0 overflow-hidden text-no-wrap">Activity</span>
@@ -53,15 +53,15 @@
       <div class="nav-empty">
         <w-empty-state>
           <w-icon slot="media" name="chat" size="large" aria-hidden="true"></w-icon>
-          <h2 slot="title" class="empty-title text-center">No conversations yet</h2>
-          <p slot="text" class="empty-text text-center">When someone writes to you, the conversation shows up here.</p>
+          <h2 slot="title" class="empty-title text-center w-text-md w-font-bold">No conversations yet</h2>
+          <p slot="text" class="empty-text text-center w-text-subtle">When someone writes to you, the conversation shows up here.</p>
         </w-empty-state>
       </div>
     </case>
 
     <case :when="'ready'">
       <section class="d-flex flex-column w-min-w-0" aria-labelledby="nav-channels-title">
-        <h2 class="section-head" id="nav-channels-title">
+        <h2 class="section-head w-text-subtle w-font-semibold" id="nav-channels-title">
           <w-btn variant="text" block class="section-toggle" :data-closed="sidebar.channelsClosed" :aria-expanded="shell.flag(!sidebar.channelsClosed)" on:click="sidebar.toggleSection('channels')">
             <span class="d-flex align-center ga-1"><w-icon class="section-chevron" name="chevron-down" size="small" aria-hidden="true"></w-icon>Channels</span>
           </w-btn>
@@ -70,7 +70,7 @@
           <ul class="nav-list d-flex flex-column">
             <loop :for="row of sidebar.channels">
               <li class="w-min-w-0">
-                <w-btn variant="text" block class="nav-row" :data-unread="row.unread" :data-current="row.current" :aria-current="row.ariaCurrent" on:click="sidebar.open(row.conversationId)">
+                <w-btn variant="text" block class="nav-row w-font-normal w-text-subtle d-block" :data-unread="row.unread" :data-current="row.current" :aria-current="row.ariaCurrent" on:click="sidebar.open(row.conversationId)">
                   <span class="d-flex w-flex-rest align-center ga-2 w-min-w-0">
                     <logic :if="row.private">
                       <w-icon class="row-icon" name="lock" size="small" aria-hidden="true"></w-icon>
@@ -80,16 +80,16 @@
                     </logic>
                     <span class="row-title w-flex-rest w-min-w-0 overflow-hidden text-no-wrap">{row.title}</span>
                     <logic :if="row.private"><span class="w-sr-only">, private channel</span></logic>
-                    <logic :if="row.archived"><span class="row-meta w-flex-none">archived</span></logic>
+                    <logic :if="row.archived"><span class="row-meta w-flex-none w-font-normal w-text-subtle">archived</span></logic>
                     <logic :if="row.hasEmailAddress">
                       <w-icon class="row-mail" name="mail" size="small" aria-hidden="true"></w-icon>
                       <span class="w-sr-only">, has an email address</span>
                     </logic>
                     <logic :if="row.mentionCount > 0">
-                      <w-badge class="row-badge" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-badge w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.mentionCount == 0 && row.unreadCount > 0">
-                      <w-badge class="row-badge row-count" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-badge row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.countLabel"><span class="w-sr-only">, {row.countLabel}</span></logic>
                   </span>
@@ -101,7 +101,7 @@
       </section>
 
       <section class="d-flex flex-column w-min-w-0" aria-labelledby="nav-direct-title">
-        <h2 class="section-head" id="nav-direct-title">
+        <h2 class="section-head w-text-subtle w-font-semibold" id="nav-direct-title">
           <w-btn variant="text" block class="section-toggle" :data-closed="sidebar.directsClosed" :aria-expanded="shell.flag(!sidebar.directsClosed)" on:click="sidebar.toggleSection('direct')">
             <span class="d-flex align-center ga-1"><w-icon class="section-chevron" name="chevron-down" size="small" aria-hidden="true"></w-icon>Direct messages</span>
           </w-btn>
@@ -110,16 +110,16 @@
           <ul class="nav-list d-flex flex-column">
             <loop :for="row of sidebar.directs">
               <li class="w-min-w-0">
-                <w-btn variant="text" block class="nav-row" :data-unread="row.unread" :data-current="row.current" :aria-current="row.ariaCurrent" on:click="sidebar.open(row.conversationId)">
+                <w-btn variant="text" block class="nav-row w-font-normal w-text-subtle d-block" :data-unread="row.unread" :data-current="row.current" :aria-current="row.ariaCurrent" on:click="sidebar.open(row.conversationId)">
                   <span class="d-flex w-flex-rest align-center ga-2 w-min-w-0">
-                    <w-avatar class="row-avatar" size="x-small" :initials="row.initials" aria-hidden="true"></w-avatar>
+                    <w-avatar class="row-avatar w-flex-none" size="x-small" :initials="row.initials" aria-hidden="true"></w-avatar>
                     <span class="row-title w-flex-rest w-min-w-0 overflow-hidden text-no-wrap">{row.title}</span>
-                    <logic :if="row.archived"><span class="row-meta w-flex-none">archived</span></logic>
+                    <logic :if="row.archived"><span class="row-meta w-flex-none w-font-normal w-text-subtle">archived</span></logic>
                     <logic :if="row.mentionCount > 0">
-                      <w-badge class="row-badge" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-badge w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.mentionCount == 0 && row.unreadCount > 0">
-                      <w-badge class="row-badge row-count" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-badge row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.countLabel"><span class="w-sr-only">, {row.countLabel}</span></logic>
                   </span>
@@ -131,7 +131,7 @@
       </section>
 
       <section class="d-flex flex-column w-min-w-0" aria-labelledby="nav-email-title">
-        <h2 class="section-head" id="nav-email-title">
+        <h2 class="section-head w-text-subtle w-font-semibold" id="nav-email-title">
           <w-btn variant="text" block class="section-toggle" :data-closed="sidebar.emailsClosed" :aria-expanded="shell.flag(!sidebar.emailsClosed)" on:click="sidebar.toggleSection('email')">
             <span class="d-flex align-center ga-1"><w-icon class="section-chevron" name="chevron-down" size="small" aria-hidden="true"></w-icon>Email</span>
           </w-btn>
@@ -140,17 +140,17 @@
           <ul class="nav-list d-flex flex-column">
             <loop :for="row of sidebar.emails">
               <li class="w-min-w-0">
-                <w-btn variant="text" block class="nav-row email-row" :data-unread="row.unread" :data-current="row.current" :aria-current="row.ariaCurrent" on:click="sidebar.open(row.conversationId)">
+                <w-btn variant="text" block class="nav-row email-row w-font-normal w-text-subtle d-block" :data-unread="row.unread" :data-current="row.current" :aria-current="row.ariaCurrent" on:click="sidebar.open(row.conversationId)">
                   <span class="d-flex w-flex-rest align-center ga-2 w-min-w-0">
-                    <w-avatar class="row-avatar outside-avatar" size="x-small" :initials="row.initials" aria-hidden="true"></w-avatar>
+                    <w-avatar class="row-avatar outside-avatar w-flex-none" size="x-small" :initials="row.initials" aria-hidden="true"></w-avatar>
                     <span class="row-title w-flex-rest w-min-w-0 overflow-hidden text-no-wrap">{row.title}</span>
-                    <span class="email-chip w-flex-none">Email</span>
-                    <logic :if="row.archived"><span class="row-meta w-flex-none">archived</span></logic>
+                    <span class="email-chip w-flex-none w-text-xs w-font-semibold">Email</span>
+                    <logic :if="row.archived"><span class="row-meta w-flex-none w-font-normal w-text-subtle">archived</span></logic>
                     <logic :if="row.mentionCount > 0">
-                      <w-badge class="row-badge" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-badge w-flex-none" inline color="danger" :content="row.mentionCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.mentionCount == 0 && row.unreadCount > 0">
-                      <w-badge class="row-badge row-count" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
+                      <w-badge class="row-badge row-count w-flex-none" inline :content="row.unreadCount" aria-hidden="true"></w-badge>
                     </logic>
                     <logic :if="row.countLabel"><span class="w-sr-only">, {row.countLabel}</span></logic>
                   </span>
