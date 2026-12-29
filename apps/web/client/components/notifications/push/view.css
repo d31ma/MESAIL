@@ -1,7 +1,3 @@
-.notify-push {
-  color: var(--w-text);
-}
-
 .notify-divider-above {
   border-block-start: 1px solid var(--w-divider);
 }
