@@ -6,7 +6,7 @@ repository_root() {
 }
 
 old_name() {
-  echo '(?<![A-Za-z0-9_./\$])(?:(?<!-)|(?<=real-))(?<!under `)(?:TACHYON(?! ADR)|Tachyon(?! ADR)|tachyon|DYCKR|dyckr|FYLO|Fylo|fylo|Tac|tac|Yon|yon|ty)(?![A-Za-z0-9_])(?!-[A-Z0-9])(?!-build)(?!-[a-z0-9-]+\.md)(?![./][A-Za-z0-9])'
+  echo '(?<![A-Za-z0-9_./\$])(?:(?<!-)|(?<=real-))(?:TACHYON(?! ADR)|Tachyon(?! ADR)|tachyon|DYCKR|dyckr|FYLO|Fylo|fylo|Tac|tac|Yon|yon|ty)(?![A-Za-z0-9_])(?!-[A-Z0-9])(?!-build)(?!-[a-z0-9-]+\.md)(?![./][A-Za-z0-9])'
 }
 
 kept_quotes() {
