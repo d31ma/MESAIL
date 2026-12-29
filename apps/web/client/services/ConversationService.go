@@ -97,7 +97,7 @@ func (service *ConversationService) HitChosen(requested SearchHitOpenRequested) 
 	service.wanted = requested
 }
 
-// @OnEvent
+// @OnEvent({"replay":true})
 func (service *ConversationService) NotificationChosen(requested NotificationOpenRequested) {
 	service.wanted = SearchHitOpenRequested(requested)
 }

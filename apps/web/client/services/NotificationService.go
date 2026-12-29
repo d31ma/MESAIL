@@ -78,7 +78,7 @@ func (service *NotificationService) ChooseTab(name string) {
 
 func (service *NotificationService) Open(row NotificationRow) {
 	service.ActionProblem = service.markWhenUnread(row)
-	service.applicationEventPublisher.PublishEvent(NotificationOpenRequested{ConversationId: row.ConversationId, MessageId: row.MessageId}, false)
+	service.applicationEventPublisher.PublishEvent(NotificationOpenRequested{ConversationId: row.ConversationId, MessageId: row.MessageId}, true)
 	service.show()
 }
 

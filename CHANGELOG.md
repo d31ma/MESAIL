@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A notification chosen while no conversation is open reaches its message** (MSL-ITEMS16, MESAIL-106). The
+  conversation opened, but the message or thread of the notification was lost.
 - **The pictures of the web apps can be taken from the repository** (MSL-ITEMS15, MESAIL-105). `TestPictures` in
   `tests/responsive` uses fixed data and a fixed page clock, so two runs of one build compare pixel for pixel.
 - **The sign-in screen uses DuVay classes for more of its layout and text** (MSL-ITEMS14, MESAIL-31). Seven of its own style rules are gone and two are shorter. The screen looks the same.
