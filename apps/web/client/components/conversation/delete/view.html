@@ -1,11 +1,11 @@
 <logic :if="conversation.deletingId != ''">
   <w-dialog open heading-level="2" max-width="28rem" aria-describedby="delete-warning delete-text" on:close="conversation.cancelDelete()">
-    <span slot="title" class="dialog-title">Delete this message?</span>
+    <span slot="title" class="dialog-title w-text-lg w-font-bold">Delete this message?</span>
     <div class="delete-body d-flex flex-column ga-4 w-min-w-0">
       <logic :if="conversation.deleteWarning != ''">
         <p class="delete-warning d-flex align-start ga-2 rounded-md pa-3" id="delete-warning"><w-icon class="flex-shrink-0" name="alert" size="small" aria-hidden="true"></w-icon><span class="w-min-w-0">{conversation.deleteWarning}</span></p>
       </logic>
-      <p class="delete-text" id="delete-text">Everyone in this conversation will see that a message was deleted. You cannot undo this.</p>
+      <p class="delete-text w-text-default" id="delete-text">Everyone in this conversation will see that a message was deleted. You cannot undo this.</p>
       <div class="delete-actions d-flex flex-wrap justify-end ga-2">
         <w-btn variant="text" on:click="conversation.cancelDelete()">Cancel</w-btn>
         <w-btn variant="flat" color="danger" prepend-icon="trash" on:click="conversation.confirmDelete()">Delete</w-btn>
