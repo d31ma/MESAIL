@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The shared and app gates of CI run on an arm64 runner** (MSL-REL-A9). The lock has `kwyckr`, `kyckr` and
+  `byckr` for Linux arm64 only, so both jobs use `ubuntu-24.04-arm`. A new gate step, `runner lock`, fails when a
+  job installs a tool that the lock does not have for its runner.
 - **The tool lock accepts release addresses** (MSL-REL-A8). A line of `kwyckr`, `kyckr` or `byckr` may name an
   `https://github.com/d31ma/<tool>/releases/download/` address with its sha256, beside a `file://` build. Another
   host, plain `http://` or a missing checksum is refused. The default tool folders take their versions from the

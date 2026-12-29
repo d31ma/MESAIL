@@ -110,6 +110,7 @@ work_folder_test_main() {
   work_folder_test_stopped_case "$scratch" deploy/lambda/image-tmp-check_test.sh python3
   work_folder_test_failed_case "$scratch" deploy/lambda/warm-up_test.sh cp
   work_folder_test_failed_case "$scratch" scripts/ci/byckr-root_test.sh cat
+  work_folder_test_failed_case "$scratch" scripts/ci/runner-lock_test.sh awk
   work_folder_test_failed_case "$scratch" scripts/ci/no-tailwind_test.sh grep
   work_folder_test_stopped_case "$scratch" scripts/ci/shared-tools_test.sh chmod
   work_folder_test_failed_case "$scratch" scripts/floci/capture_test.sh find
