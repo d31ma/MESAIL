@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Thirteen admin style rules that styled nothing are gone** (MSL-ITEMS19, MESAIL-31). Nothing looks different.
+- **The top of a conversation is pictured** (MSL-ITEMS19). `TestPictures` scrolled a conversation to the wrong end,
+  so its "conversation-top" picture was the same as the plain one. Its made-up server also sent messages oldest
+  first, so conversations were pictured upside down. The run now fails when the oldest message is not at the top.
+- **The Floci README uses the current tool names** (MSL-ITEMS19), and the retired-names test now checks it.
 - **Tool pins and DuVay move to the develop tips of 2026-12-29** (MSL-REPIN19, MESAIL-100, 123, 124). On macOS
   arm64, `kwyckr` moves to KWYCKR `e4102a57`, `kyckr` to KYCKR `d8905797` and `byckr` to BYCKR `b881dbb2` (26.45.07,
   the same program code as the build before). `kwyckr` and `kyckr` hold YCKR `67935d9f`. DuVay moves to `365761f3`;

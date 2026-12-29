@@ -2,6 +2,8 @@
 
 package responsive
 
+import "slices"
+
 type shot = map[string]any
 
 type PictureData struct {
@@ -12,15 +14,20 @@ func (data PictureData) Profile() AppProfile {
 	profile := WebProfile()
 	profile.DataAnswers["GET /api/v1/channels"] = data.channels()
 	profile.DataAnswers["GET /api/v1/messaging/conversations"] = shot{"nextCursor": "", "items": data.conversations()}
-	profile.DataAnswers["GET /api/v1/messaging/conversations/c-design/messages"] = shot{"nextCursor": "", "items": data.designMessages()}
-	profile.DataAnswers["GET /api/v1/messaging/conversations/c-design/messages?threadRootId=m1"] = shot{"nextCursor": "", "items": data.threadReplies()}
-	profile.DataAnswers["GET /api/v1/messaging/conversations/c-invoice/messages"] = shot{"nextCursor": "", "items": data.emailMessages()}
+	profile.DataAnswers["GET /api/v1/messaging/conversations/c-design/messages"] = shot{"nextCursor": "", "items": data.newestFirst(data.designMessages())}
+	profile.DataAnswers["GET /api/v1/messaging/conversations/c-design/messages?threadRootId=m1"] = shot{"nextCursor": "", "items": data.newestFirst(data.threadReplies())}
+	profile.DataAnswers["GET /api/v1/messaging/conversations/c-invoice/messages"] = shot{"nextCursor": "", "items": data.newestFirst(data.emailMessages())}
 	profile.DataAnswers["GET /api/v1/messaging/messages/m1"] = data.designMessages()[0]
 	profile.DataAnswers["GET /api/v1/notify/notifications"] = shot{"nextCursor": "", "items": []any{}}
 	profile.DataAnswers["GET /api/v1/realtime/presence"] = shot{"items": []any{}}
 	profile.DataAnswers["PUT /api/v1/messaging/conversations/c-design/read"] = nil
 	profile.DataAnswers["PUT /api/v1/messaging/conversations/c-invoice/read"] = nil
 	return profile
+}
+
+func (PictureData) newestFirst(items []any) []any {
+	slices.Reverse(items)
+	return items
 }
 
 func (PictureData) channels() []any {

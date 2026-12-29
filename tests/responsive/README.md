@@ -175,7 +175,9 @@ element (its ARIA role and accessible name, or its tag and id).
 `TestPictures` takes pictures of the screens of both web apps, with made-up data and no
 server, in light and dark, at 390 px and 1280 px. It runs only when `MESAIL_PICTURES`
 names a folder. The data and the clock of the page are fixed (2026-11-10 09:30 UTC) and
-motion is turned off, so two runs of the same build make the same files.
+motion is turned off, so two runs of the same build make the same files. The made-up
+server lists messages newest first, as the real one does. The run fails when the
+"conversation-top" screen does not show the oldest message.
 
 Bundle both apps first. Then, from `tests/responsive`, run this once for each app and
 colour scheme:

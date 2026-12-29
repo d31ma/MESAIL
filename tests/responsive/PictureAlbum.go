@@ -18,7 +18,9 @@ import (
 const (
 	pressSettleTime    = 1500 * time.Millisecond
 	touchBelowWidth    = 768
-	timelineToTop      = "(() => { let node = document.getElementById('timeline'); while (node) { node.scrollTop = 0; node = node.parentElement } return true })()"
+	timelineToNewest   = "(() => { let node = document.getElementById('timeline'); while (node) { node.scrollTop = 0; node = node.parentElement } return true })()"
+	timelineToOldest   = "(() => { let node = document.getElementById('timeline'); while (node) { node.scrollTop = -node.scrollHeight; node = node.parentElement } return true })()"
+	firstMessageShows  = "(() => { const first = document.querySelector('#timeline article'); if (first?.dataset.focus !== 'message-m1') return false; const message = first.getBoundingClientRect(), view = first.closest('.conversation-view').getBoundingClientRect(); return message.top >= view.top && message.bottom <= view.bottom })()"
 	replyCountButton   = "[...document.querySelectorAll('#timeline button')].find((item) => /\\d+ repl/.test(item.textContent + (item.closest('w-btn')?.getAttribute('text') ?? '')))"
 	conversationButton = "[...document.querySelectorAll('button')].find((item) => item.closest('.nav-row') && item.textContent.includes(%q))"
 )
@@ -50,10 +52,20 @@ func (album PictureAlbum) takeConversation(t *testing.T, visit *Visit) {
 	t.Helper()
 	album.press(t, visit, fmt.Sprintf(conversationButton, "design-review"))
 	album.shoot(t, visit, "conversation")
-	measure[bool](t, visit, timelineToTop)
+	measure[bool](t, visit, timelineToOldest)
+	album.requireFirstMessage(t, visit)
 	album.shoot(t, visit, "conversation-top")
+	measure[bool](t, visit, timelineToNewest)
 	album.press(t, visit, replyCountButton)
 	album.shoot(t, visit, "thread")
+}
+
+func (album PictureAlbum) requireFirstMessage(t *testing.T, visit *Visit) {
+	t.Helper()
+	_ = chromedp.Do(visit.context, chromedp.Sleep(settleTime))
+	if !measure[bool](t, visit, firstMessageShows) {
+		t.Fatal("conversation-top: the first message is not on the screen")
+	}
 }
 
 func (album PictureAlbum) takeEmail(t *testing.T, size viewport) {
