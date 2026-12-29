@@ -38,6 +38,7 @@ type VisitOptions struct {
 	SafeArea      *emulation.SafeAreaInsets
 	SignInByForm  bool
 	View          *AppView
+	Clock         *PictureClock
 }
 
 type Visit struct {
@@ -234,12 +235,27 @@ func (visit *Visit) emulate() chromedp.Action[chromedp.Void] {
 		if _, err := cdp.Call(ctx, target, emulation.SetEmulatedMedia, emulation.SetEmulatedMediaParams{Features: visit.Options.Scheme.Fill(visit.Options.MediaFeatures)}); err != nil {
 			return err
 		}
+		if err := visit.fixClock(ctx, target); err != nil {
+			return err
+		}
 		if visit.Options.SafeArea == nil {
 			return nil
 		}
 		_, err := cdp.Call(ctx, target, emulation.SetSafeAreaInsetsOverride, emulation.SetSafeAreaInsetsOverrideParams{Insets: visit.Options.SafeArea})
 		return err
 	})
+}
+
+func (visit *Visit) fixClock(ctx context.Context, target *chromedp.Target) error {
+	clock := visit.Options.Clock
+	if clock == nil {
+		return nil
+	}
+	if _, err := cdp.Call(ctx, target, emulation.SetTimezoneOverride, emulation.SetTimezoneOverrideParams{TimezoneID: pictureTimeZone}); err != nil {
+		return err
+	}
+	_, err := cdp.Call(ctx, target, page.AddScriptToEvaluateOnNewDocument, page.AddScriptToEvaluateOnNewDocumentParams{Source: clock.DateScript()})
+	return err
 }
 
 func (visit *Visit) emulateViewport(ctx context.Context, target *chromedp.Target) error {

@@ -170,6 +170,23 @@ Extra runs:
 Every failure names the screen, the width and height, the pointer, and the
 element (its ARIA role and accessible name, or its tag and id).
 
+## Pictures
+
+`TestPictures` takes pictures of the screens of both web apps, with made-up data and no
+server, in light and dark, at 390 px and 1280 px. It runs only when `MESAIL_PICTURES`
+names a folder. The data and the clock of the page are fixed (2026-11-10 09:30 UTC) and
+motion is turned off, so two runs of the same build make the same files.
+
+Bundle both apps first. Then, from `tests/responsive`, run this once for each app and
+colour scheme:
+
+```bash
+MESAIL_PICTURES=/path/to/run1 MESAIL_APP=web MESAIL_COLOR_SCHEME=light MESAIL_DIST="$PWD/../../apps/web/dist/web" go test -tags responsive -count=1 -run '^TestPictures$' .
+```
+
+To compare two builds, take the pictures of each into its own folder and run
+`diff -rq run1 run2`. No output means every picture is the same.
+
 ## Limits
 
 - The checks read Chrome's DOM snapshot, accessibility tree and layout
