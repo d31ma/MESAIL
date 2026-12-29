@@ -38,17 +38,9 @@
   display: none;
 }
 
-.dialog-text {
-  color: var(--w-text);
-}
-
 .dialog-list {
   padding-inline-start: 1.25rem;
   list-style: disc;
-}
-
-.strong {
-  font-weight: var(--w-font-weight-semibold);
 }
 
 .meta {
