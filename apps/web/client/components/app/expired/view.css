@@ -25,10 +25,6 @@
   height: var(--ms-icon-lg);
 }
 
-.expired-text {
-  color: var(--w-text);
-}
-
 .expired-meta {
   font-size: var(--ms-text-meta);
   line-height: var(--ms-line-body);
