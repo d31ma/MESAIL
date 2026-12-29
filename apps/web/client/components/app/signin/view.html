@@ -1,19 +1,19 @@
 <div class="auth d-grid w-justify-items-center w-min-h-screen">
-  <header class="auth-brand">
-    <p class="auth-wordmark"><span class="auth-wordmark-mark" aria-hidden="true"></span><span class="auth-wordmark-text">Mesail</span></p>
+  <header class="d-flex justify-center">
+    <p class="d-inline-flex align-center ga-2 ma-0 w-text-default"><span class="auth-wordmark-mark" aria-hidden="true"></span><span class="auth-wordmark-text">Mesail</span></p>
   </header>
-  <main class="auth-main">
+  <main class="auth-main align-self-center d-grid ga-4">
     <switch :value="session.step">
       <case :when="'signIn'">
         <div class="auth-card d-grid ga-5">
-          <div class="auth-head">
+          <div class="d-grid ga-2">
             <logic :if="session.rememberedUsername != ''">
               <h1 class="auth-title">Welcome back</h1>
-              <p class="auth-lead">Type your password to sign in as {session.rememberedUsername}.</p>
+              <p class="ma-0 w-text-subtle">Type your password to sign in as {session.rememberedUsername}.</p>
             </logic>
             <logic else>
               <h1 class="auth-title">Sign in to Mesail</h1>
-              <p class="auth-lead">Use your username or your work email address.</p>
+              <p class="ma-0 w-text-subtle">Use your username or your work email address.</p>
             </logic>
           </div>
           <div class="d-flex flex-column ga-4">
@@ -30,8 +30,8 @@
               <case :when="'notAMember'">
                 <div class="auth-warning d-grid ga-3 pa-3 rounded-md" role="alert">
                   <div class="d-grid ga-1">
-                    <h2 class="auth-warning-title">You are not a member of {session.problemDomain}</h2>
-                    <p class="auth-warning-text">Your password is right, but no admin has added you to {session.problemDomain}. Sign in to your own domains with your username only, or ask an admin of {session.problemDomain} to add you.</p>
+                    <h2 class="ma-0 w-text-md font-weight-semibold">You are not a member of {session.problemDomain}</h2>
+                    <p class="ma-0 w-text-base">Your password is right, but no admin has added you to {session.problemDomain}. Sign in to your own domains with your username only, or ask an admin of {session.problemDomain} to add you.</p>
                   </div>
                   <div class="d-flex flex-wrap ga-2">
                     <w-btn variant="flat" on:click="session.signInAsUsername()">Sign in as {session.usernameOf(session.login)}</w-btn>
@@ -69,39 +69,39 @@
               </logic>
             </form>
             <logic :if="session.rememberedUsername != ''">
-              <p class="auth-meta d-flex flex-wrap align-center ga-1">Not {session.rememberedUsername}? <w-btn variant="text" size="small" on:click="session.useAnotherUsername()">Use another username</w-btn></p>
+              <p class="auth-meta ma-0 w-text-subtle d-flex flex-wrap align-center ga-1">Not {session.rememberedUsername}? <w-btn variant="text" size="small" on:click="session.useAnotherUsername()">Use another username</w-btn></p>
             </logic>
           </div>
-          <p class="auth-meta">Forgot your password? Ask your admin to reset it.</p>
-          <p class="auth-meta">One username and password for all your domains. After you sign in, switch domains at the top.</p>
+          <p class="auth-meta ma-0 w-text-subtle">Forgot your password? Ask your admin to reset it.</p>
+          <p class="auth-meta ma-0 w-text-subtle">One username and password for all your domains. After you sign in, switch domains at the top.</p>
         </div>
       </case>
       <case :when="'noDomain'">
-        <div class="auth-card auth-card-center d-grid ga-5">
+        <div class="auth-card w-justify-items-center text-center d-grid ga-5">
           <span class="auth-art d-grid square-large w-place-items-center"><w-icon name="building"></w-icon></span>
           <div class="d-grid ga-2" role="alert">
             <h1 class="auth-title">No domain yet</h1>
-            <p class="auth-lead">Your password is right, but your account is not in any domain yet. An admin adds you to a domain. Then sign in again.</p>
+            <p class="ma-0 w-text-subtle">Your password is right, but your account is not in any domain yet. An admin adds you to a domain. Then sign in again.</p>
           </div>
           <dl class="auth-notice ma-0 d-flex w-100 align-center justify-space-between ga-2 pa-3">
-            <dt class="auth-meta">Username</dt>
+            <dt class="auth-meta ma-0 w-text-subtle">Username</dt>
             <dd class="ma-0 font-weight-semibold">{session.usernameOf(session.login)}</dd>
           </dl>
           <w-btn class="w-100" variant="flat" size="large" block on:click="session.backToSignIn()">Back to sign-in</w-btn>
-          <p class="auth-meta">You are not signed in. Mesail kept nothing on this device.</p>
+          <p class="auth-meta ma-0 w-text-subtle">You are not signed in. Mesail kept nothing on this device.</p>
         </div>
       </case>
       <case :when="'choosePassword'">
         <div class="auth-card d-grid ga-5">
-          <div class="auth-head">
+          <div class="d-grid ga-2">
             <h1 class="auth-title">Choose your own password</h1>
-            <p class="auth-lead">An admin gave you a first password. Choose your own before you open Mesail.</p>
+            <p class="ma-0 w-text-subtle">An admin gave you a first password. Choose your own before you open Mesail.</p>
           </div>
           <div class="auth-notice d-flex align-center ga-3 pa-3">
             <span class="password-avatar d-grid square-medium w-flex-none w-place-items-center" aria-hidden="true"><w-icon name="user"></w-icon></span>
             <span class="d-grid w-min-w-0 ga-half">
               <span class="font-weight-semibold">{sessionAccount.displayName}</span>
-              <span class="auth-meta">{sessionAccount.username} · opens {sessionAccount.currentDomain}</span>
+              <span class="auth-meta ma-0 w-text-subtle">{sessionAccount.username} · opens {sessionAccount.currentDomain}</span>
             </span>
           </div>
           <div class="d-flex flex-column ga-4">
@@ -131,7 +131,7 @@
               <logic else>
                 <input type="hidden" name="code" value="">
               </logic>
-              <p class="auth-meta">Use a long password that you use nowhere else. If it is too short or too simple, Mesail says which rule it breaks.</p>
+              <p class="auth-meta ma-0 w-text-subtle">Use a long password that you use nowhere else. If it is too short or too simple, Mesail says which rule it breaks.</p>
               <w-btn variant="flat" size="large" block type="submit">Save and continue</w-btn>
             </form>
             <w-btn variant="text" size="large" block on:click="session.signOut()">Sign out</w-btn>
@@ -140,11 +140,11 @@
   
       </case>
       <case :when="'noDomainOperator'">
-        <div class="auth-card auth-card-center d-grid ga-5">
+        <div class="auth-card w-justify-items-center text-center d-grid ga-5">
           <span class="auth-art d-grid square-large w-place-items-center"><w-icon name="shield-check"></w-icon></span>
           <div class="d-grid ga-2">
             <h1 class="auth-title">Your account has no domain</h1>
-            <p class="auth-lead">You are an Operator of this Mesail install, but not a member of any domain. Chat and email open only inside a domain.</p>
+            <p class="ma-0 w-text-subtle">You are an Operator of this Mesail install, but not a member of any domain. Chat and email open only inside a domain.</p>
           </div>
           <w-btn class="w-100" variant="flat" size="large" block href="/admin/">Open Mesail admin</w-btn>
           <w-btn class="w-100" variant="text" size="large" block on:click="session.signOut()">Sign out</w-btn>
@@ -152,7 +152,7 @@
   
       </case>
       <case default>
-        <div class="auth-card auth-card-center d-grid ga-5" role="status" aria-live="polite">
+        <div class="auth-card w-justify-items-center text-center d-grid ga-5" role="status" aria-live="polite">
           <w-progress-circular indeterminate aria-hidden="true"></w-progress-circular>
           <h1 class="auth-title">Loading Mesail…</h1>
         </div>

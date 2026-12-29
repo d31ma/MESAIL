@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The sign-in screen uses DuVay classes for more of its layout and text** (MSL-ITEMS14, MESAIL-31). Seven of its own style rules are gone and two are shorter. The screen looks the same.
 - **No style rule for a class that no view uses** (MSL-ITEMS14, MESAIL-31). DuVay elements replaced MESAIL's own buttons, fields and hidden labels, but 36 rules for the old classes stayed, 32 of them on the sign-in screen. They are removed, and the view check (`tools/clientviews`) now fails on such a rule.
 - **A shell test file now fails when one of its checks is missing** (MSL-ITEMS14). The files run with `set -uo pipefail`, so a call to a function that does not exist printed `command not found` and the file still passed. `scripts/gates.sh` now runs each test file through `complete_test_file` (`scripts/ci/test-file.sh`), which fails on that line.
 - **Two more script faults** (MSL-ITEMS13). The image installer follows a redirect only to `https`, and the
