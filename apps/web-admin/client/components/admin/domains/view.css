@@ -53,17 +53,9 @@
   color: var(--w-text);
 }
 
-.empty-icon {
-  color: var(--w-text-subtle);
-}
-
 .meta {
   font-size: var(--ms-text-meta);
   line-height: 1.33;
-  color: var(--w-text-subtle);
-}
-
-.subtle {
   color: var(--w-text-subtle);
 }
 
@@ -243,10 +235,6 @@ ul {
   display: none;
 }
 
-.dialog-text {
-  color: var(--w-text);
-}
-
 @media (max-width: 599px) {
   .sheet-dialog .w-dialog-wrapper {
     align-items: flex-end;
@@ -332,12 +320,6 @@ h1 w-icon,
 
 .icon-xl {
   --ms-icon-size: 2.5rem;
-}
-
-.subsection-title {
-  font-size: var(--w-font-md);
-  font-weight: var(--w-font-weight-semibold);
-  color: var(--w-text);
 }
 
 .domain-row[data-tone="muted"] {

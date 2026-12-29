@@ -111,7 +111,7 @@
     <switch :value="domainAdd.step">
       <case :when="'added'">
         <w-dialog open class="sheet-dialog" max-width="32rem" heading="Domain added" heading-level="2" aria-describedby="domain-added-text" on:close="domainAdd.close()">
-          <div class="dialog-text d-grid ga-4">
+          <div class="d-grid ga-4 w-text-default">
             <div class="note note--ok d-flex align-start ga-3 px-4 py-3" role="status">
               <w-icon name="check" class="mt-half" aria-hidden="true"></w-icon>
               <div class="d-grid w-min-w-0 ga-1" id="domain-added-text">
@@ -120,7 +120,7 @@
               </div>
             </div>
             <div class="d-grid ga-3">
-              <h3 class="subsection-title">Next step: create these DNS records</h3>
+              <h3 class="w-text-md w-text-default w-font-semibold">Next step: create these DNS records</h3>
               <p>Add them at the company that hosts DNS for {domainAdd.addedName}. The next page shows the host of each record with a Copy button.</p>
               <ul class="d-flex flex-wrap ga-1" aria-label="Records to create">
                 <li><span class="d-inline-flex"><span class="tag d-inline-flex align-center ga-1 text-no-wrap" aria-hidden="true"><w-icon name="mail"></w-icon>MX</span><span class="w-sr-only">MX</span></span></li>
@@ -139,7 +139,7 @@
       </case>
       <case :when="'busy'">
         <w-dialog open class="sheet-dialog" max-width="32rem" heading="Add a domain" heading-level="2" aria-describedby="domain-add-text" persistent hide-close>
-          <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns w-text-default">
             <div class="w-col-span-full d-grid ga-4">
               <p id="domain-add-text">Add a mail domain. It becomes its own messaging space, with its own members and channels.</p>
               <w-text-field label="Domain name" name="domain" class="mono" readonly :value="domainAdd.name" hint="Use the domain only, without www or @. Letters from any language are fine: bücher.example is saved as xn--bcher-kva.example." persistent-hint autocomplete="off" autocapitalize="none" spellcheck="false"></w-text-field>
@@ -152,7 +152,7 @@
       </case>
       <case default>
         <w-dialog open class="sheet-dialog" max-width="32rem" heading="Add a domain" heading-level="2" aria-describedby="domain-add-text" on:close="domainAdd.close()">
-          <div class="dialog-text d-grid w-grid-cols-1 ga-4 wide-action-columns">
+          <div class="d-grid w-grid-cols-1 ga-4 wide-action-columns w-text-default">
             <form method="dialog" class="d-contents" aria-label="Add a domain" on:submit="domainAdd.addWith($event.target.elements.domain.value)">
               <div class="w-col-span-full d-grid ga-4">
                 <p id="domain-add-text">Add a mail domain. It becomes its own messaging space, with its own members and channels.</p>
