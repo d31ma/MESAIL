@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The release address rule is written once** (MSL-ITEMS13). The CI tool download and the image installer
+  both read `scripts/ci/release-address.sh`, and the image copies that file.
 - **Small script faults** (MSL-ITEMS12). The CI tool download follows a redirect only to `https`. The image
   installer refuses a `byckr` that does not print exactly the locked version. `build-push.sh` does not push an image
   marked `org.mesail.int-build=1`, or one whose mark it cannot read. The act step keeps its `byckr` roots in a folder

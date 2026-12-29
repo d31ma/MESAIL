@@ -22,7 +22,7 @@ tool_lock_test_installer() {
   local folder="$1" source_folder
   source_folder="$(cd "$(dirname "$0")" && pwd)"
   mkdir -p "$folder"
-  cp "$source_folder/tool-lock.sh" "$source_folder/install-tools.sh" "$folder/"
+  cp "$source_folder/tool-lock.sh" "$source_folder/release-address.sh" "$source_folder/install-tools.sh" "$folder/"
 }
 
 tool_lock_test_build_installer() {
@@ -555,6 +555,12 @@ tool_lock_test_refuses_a_plain_http_redirect() {
   ) || exit 1
 }
 
+tool_lock_test_release_address_rule_is_written_once() {
+  local places
+  places="$(git -C "$(dirname "$0")/../.." grep -l -F '/releases/download/"' -- scripts deploy ':!*_test.sh')"
+  tool_lock_test_expect_equal "the release address rule is written once, for both shells" "scripts/ci/release-address.sh" "$places"
+}
+
 tool_lock_test_runs_in_the_gates() {
   tool_lock_test_expect_equal "gates.sh runs this test" 1 "$(tool_lock_test_names_in '"$root/scripts/ci/tool-lock_test.sh"' scripts/gates.sh)"
 }
@@ -573,6 +579,7 @@ tool_lock_test_main() {
   tool_lock_test_runs_in_the_gates
   tool_lock_test_dockerfile_matches_the_lock "$(tool_lock_test_repository_file Dockerfile)"
   tool_lock_test_go_drift_is_refused "$work"
+  tool_lock_test_release_address_rule_is_written_once
   tool_lock_test_no_invented_byckr_platforms
   tool_lock_test_old_name_is_gone
   tool_lock_test_engine_lines

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/release-address.sh"
 
 tool_lock_file() {
   echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tools.lock"
@@ -60,26 +62,12 @@ tool_lock_is_engine() {
   [[ "$1" =~ ^(kwyckr|kyckr|byckr)$ ]]
 }
 
-tool_lock_release_folder() {
-  local repository
-  repository="$(echo "$1" | tr '[:lower:]' '[:upper:]')"
-  echo "https://github.com/d31ma/$repository/releases/download/"
-}
-
-tool_lock_address_allowed() {
-  local tool="$1" platform="$2" url="$3" folder rest
-  [[ "$url" == file://* ]] && return 0
-  folder="$(tool_lock_release_folder "$tool")"
-  rest="${url#"$folder"}"
-  [ "$rest" != "$url" ] && [[ "$rest" =~ ^[^/?#]+/$tool-$platform$ ]]
-}
-
 tool_lock_require_checksum() {
   [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "tools.lock has no sha256 for $1" >&2; return 1; }
 }
 
 tool_lock_require_address() {
-  tool_lock_address_allowed "$1" "$2" "$3" || { echo "tools.lock address is not allowed for $1: $3" >&2; return 1; }
+  release_address_allowed "$1" "$2" "$3" || { echo "tools.lock address is not allowed for $1: $3" >&2; return 1; }
 }
 
 tool_lock_check_address() {

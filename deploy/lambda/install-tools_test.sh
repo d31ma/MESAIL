@@ -17,7 +17,10 @@ install_tools_test_run() {
   sh -c 'set -eu
     eval "$(sed "/^main \"\\\$@\"\$/d" "$1")"
     work="$2" lock="$3"
+    rule="${1%/deploy/lambda/*}/scripts/ci/release-address.sh"
     shift 3
+    release_address_rule_file() { echo "$rule"; }
+    load_release_address_rule
     tools_lock_file() { echo "$lock"; }
     int_tools_folder() { echo "$work/int-tools"; }
     tools_bin_folder() { echo "$work/bin"; }
@@ -189,6 +192,9 @@ install_tools_test_image_holds_the_lock() {
   echo "ok   the image copies the lock"
   grep -q -x '!scripts/ci/tools.lock' "$root/.dockerignore" || install_tools_test_fail "the build context holds the lock" "not in .dockerignore"
   echo "ok   the build context holds the lock"
+  grep -q -x 'COPY scripts/ci/release-address.sh /usr/local/lib/mesail/release-address.sh' "$root/Dockerfile" || install_tools_test_fail "the image copies the release address rule" "no COPY line"
+  grep -q -x '!scripts/ci/release-address.sh' "$root/.dockerignore" || install_tools_test_fail "the build context holds the release address rule" "not in .dockerignore"
+  echo "ok   the image holds the release address rule"
   if grep -qE '^ARG (INT_)?(KWYCKR|KYCKR|BYCKR)_[A-Z0-9_]*=.+' "$root/Dockerfile"; then install_tools_test_fail "the Dockerfile holds no second pin" "an ARG has a value"; fi
   echo "ok   the Dockerfile holds no second pin"
 }
@@ -201,6 +207,12 @@ install_tools_test_byckr_version_is_exact() {
     install_tools_test_fake_tool "$work/bin/byckr" "$printed"
     install_tools_test_refuses "a byckr that prints $printed is refused" "byckr must print 26.45.07 as tools.lock says, found $printed" "$work" "$work/tools.lock" check_byckr_version arm64
   done
+}
+
+install_tools_test_main_loads_the_rule() {
+  local work="$1"
+  install_tools_test_passes "the image build loads the release address rule" "https://github.com/d31ma/KYCKR/releases/download/" "$work" "$work/tools.lock" \
+    eval 'unset -f release_address_folder; dpkg() { echo arm64; }; install_go() { :; }; install_engines() { :; }; install_byckr() { :; }; check_versions() { release_address_folder kyckr; }; main'
 }
 
 install_tools_test_main() {
@@ -220,6 +232,7 @@ install_tools_test_main() {
   install_tools_test_saved_build "$work" kwyckr "${MESAIL_KWYCKR_BUILDS:-}"
   install_tools_test_saved_build "$work" kyckr "${MESAIL_KYCKR_BUILDS:-}"
   install_tools_test_image_holds_the_lock
+  install_tools_test_main_loads_the_rule "$work"
   echo "install-tools: all checks passed"
 }
 

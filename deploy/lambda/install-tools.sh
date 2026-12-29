@@ -54,28 +54,19 @@ lock_commit() {
   echo "${folder##*/}"
 }
 
-release_folder() {
-  repository="$(echo "$1" | tr '[:lower:]' '[:upper:]')"
-  echo "https://github.com/d31ma/$repository/releases/download/"
-}
+release_address_rule_file() { echo /usr/local/lib/mesail/release-address.sh; }
 
-is_release_address() {
-  case "$2" in "$(release_folder "$1")"*) return 0 ;; esac
-  return 1
+load_release_address_rule() {
+  # shellcheck source=../../scripts/ci/release-address.sh
+  . "$(release_address_rule_file)"
 }
 
 require_checksum() {
   echo "$2" | grep -q -E '^[0-9a-f]{64}$' || { echo "tools.lock has no sha256 for $1" >&2; return 1; }
 }
 
-is_release_file() {
-  is_release_address "$1" "$2" || return 1
-  echo "${2#"$(release_folder "$1")"}" | grep -q -E "^[^/?#]+/$1-$3\$"
-}
-
 require_address() {
-  case "$2" in file://*) return 0 ;; esac
-  is_release_file "$1" "$2" "$3" && return 0
+  release_address_allowed "$1" "$3" "$2" && return 0
   echo "tools.lock address is not allowed for $1: $2" >&2
   return 1
 }
@@ -135,7 +126,7 @@ require_release_version() {
 
 require_pinned_version() {
   address="$(lock_field "$1" "$2" 4)" || return 1
-  if is_release_address "$1" "$address"; then require_release_version "$1" "$2" "$3"; return; fi
+  if release_address_in_folder "$1" "$address"; then require_release_version "$1" "$2" "$3"; return; fi
   require_build_version "$1" "$2" "$3"
 }
 
@@ -176,6 +167,7 @@ refuse_test_checksums() {
 }
 
 main() {
+  load_release_address_rule
   refuse_test_checksums
   architecture="$(dpkg --print-architecture)"
   install_go "$architecture"

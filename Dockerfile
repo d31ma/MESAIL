@@ -63,6 +63,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PATH=/usr/local/go/bin:/usr/loca
 COPY --chmod=755 deploy/lambda/install-tools.sh /usr/local/lib/mesail/install-tools.sh
 COPY --chmod=755 scripts/start-pair.sh /usr/local/lib/mesail/start-pair.sh
 COPY scripts/ci/tools.lock /usr/local/lib/mesail/tools.lock
+COPY scripts/ci/release-address.sh /usr/local/lib/mesail/release-address.sh
 COPY --from=int-tools / /tmp/int-tools/
 RUN set -eu \
  && apt-get update -q \

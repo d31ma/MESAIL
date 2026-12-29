@@ -3,6 +3,7 @@
 !deploy/
 !scripts/start-pair.sh
 !scripts/ci/tools.lock
+!scripts/ci/release-address.sh
 !kit/
 !edge/realtime/
 !edge/calls/
