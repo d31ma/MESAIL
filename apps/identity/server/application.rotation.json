@@ -1,0 +1,7 @@
+{
+  "identity": {
+    "signing": {
+      "previous": "${IDENTITY_SIGNING_PREVIOUS}"
+    }
+  }
+}

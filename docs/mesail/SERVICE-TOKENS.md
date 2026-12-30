@@ -35,11 +35,10 @@ In the calling app's `.env` (never committed):
 SERVICE_CLIENT_SECRET=<the mesail-service secret>
 ```
 
-`identity` holds the same value (and, during a rotation,
-`service.client.previous`; not `..._SECRET_PREVIOUS`, which `kyckr`
-refuses because `service.client.secret` would be both a value and a
-folder). Rotating it is an operator step: set
-the new value as current and the old as previous in `identity`, then in
+`identity` holds the same value and, during a rotation,
+`SERVICE_CLIENT_PREVIOUS`; the start scripts then add the profile
+`server/application.secretrotation.json`. Rotating it is an operator step:
+set the new value as current and the old as previous in `identity`, then in
 every caller's `.env`, then remove the previous value.
 
 ## Code

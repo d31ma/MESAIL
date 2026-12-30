@@ -598,6 +598,7 @@ shared_gates() {
   run_step "integration harness" "$folder/int-harness.log" complete_test_file "$root/scripts/int/run_test.sh" || status=1
   run_step "k3s node installer" "$folder/k3s-install-node.log" complete_test_file "$root/scripts/k3s/install-node_test.sh" || status=1
   run_step "native calls key" "$folder/native-calls.log" complete_test_file "$root/scripts/native/calls_test.sh" || status=1
+  run_step "native key rotation" "$folder/native-rotation.log" complete_test_file "$root/scripts/native/rotation_test.sh" || status=1
   run_step "k3s test runner" "$folder/k3s-test.log" complete_test_file "$root/scripts/k3s/test_test.sh" || status=1
   run_step "k3s dkim keys" "$folder/k3s-dkim.log" complete_test_file "$root/scripts/k3s/dkim_test.sh" || status=1
   run_step "k3s call key" "$folder/k3s-calls.log" complete_test_file "$root/scripts/k3s/calls_test.sh" || status=1

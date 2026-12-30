@@ -179,9 +179,25 @@ has_secret() {
   grep -qs "^$2=." "$(secrets_file "$1")" "$(run_folder)/apps/$1/.env"
 }
 
-base_profiles() {
+secret_profiles() {
   if [ -f "$(run_folder)/apps/$1/server/application.secrets.json" ]; then echo "native,secrets"; return; fi
   echo native
+}
+
+previous_profile() {
+  if has_secret "$1" "$2" && [ -f "$(run_folder)/apps/$1/server/application.$3.json" ]; then echo ",$3"; fi
+}
+
+signing_profile() {
+  previous_profile "$1" IDENTITY_SIGNING_PREVIOUS rotation
+}
+
+service_secret_profile() {
+  previous_profile "$1" SERVICE_CLIENT_PREVIOUS secretrotation
+}
+
+base_profiles() {
+  echo "$(secret_profiles "$1")$(signing_profile "$1")$(service_secret_profile "$1")"
 }
 
 call_profiles() {

@@ -166,11 +166,11 @@ The Mesail access token (ADR 0005 section 3):
   from the secret store: `IDENTITY_SIGNING_KEY` (a P-256 key as PKCS #8:
   base64 of the DER bytes on one line, because a TACHYON `.env` value is
   one line; a PEM text also works where the store keeps several lines) and,
-  during a rotation, `identity.signing.previous` (same format;
-  published, never used to sign). `kit/oidc` `TokenSignerFactory` reads
-  them. Not `..._KEY_PREVIOUS`: TACHYON maps `.env` names to settings by
-  splitting at `_`, and `identity.signing.key` cannot be both a value and
-  a folder, so `ty` refuses such a `.env`.
+  during a rotation, `IDENTITY_SIGNING_PREVIOUS` (same format;
+  published, never used to sign). The profile
+  `server/application.rotation.json` puts it in `identity.signing.previous`;
+  the start scripts add that profile when the value is set. `kit/oidc`
+  `TokenSignerFactory` reads them.
 - Claims: `iss` (the app setting `identity.issuer`, for example
   `https://mail.example.net/api/v1/identity`), `aud` `mesail-api`, `sub`
   (person id; `service` for a service token), `azp` (`mesail-web` or
@@ -253,7 +253,8 @@ Sessions:
 Service tokens (ADR 0005 section 4):
 - `POST /service-token` compares `clientId` with `mesail-service` and
   `clientSecret` with `SERVICE_CLIENT_SECRET` (or
-  `service.client.previous` during a rotation) in constant time
+  `SERVICE_CLIENT_PREVIOUS` during a rotation, through the profile
+  `server/application.secretrotation.json`) in constant time
   (`kit/oidc` `ServiceClientCheck`),
   and answers a 60-second token with `azp` `mesail-service`, the role
   `mesail-service`, `sub` `service` and `domain` = the requested

@@ -29,9 +29,25 @@ write_machine_settings() {
   /usr/local/lib/mesail/write-machine-settings.sh "$MESAIL_CACHE_DIR"
 }
 
-profiles() {
+base_profiles() {
   if [ -f "$MESAIL_APP_ROOT/server/application.secrets.json" ]; then echo lambda,deploy,secrets; return; fi
   echo lambda,deploy
+}
+
+previous_profile() {
+  if [ -n "$1" ] && [ -f "$MESAIL_APP_ROOT/server/application.$2.json" ]; then echo ",$2"; fi
+}
+
+signing_profile() {
+  previous_profile "${IDENTITY_SIGNING_PREVIOUS:-}" rotation
+}
+
+service_secret_profile() {
+  previous_profile "${SERVICE_CLIENT_PREVIOUS:-}" secretrotation
+}
+
+profiles() {
+  echo "$(base_profiles)$(signing_profile)$(service_secret_profile)"
 }
 
 start_server() {

@@ -17,9 +17,25 @@ write_container_profile() {
   /usr/local/lib/mesail/write-container-profile.sh "$MESAIL_APP_ROOT" "$MESAIL_SERVICE" "$MESAIL_DATA_ROOT" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE"
 }
 
-profiles() {
+base_profiles() {
   if [ -f "$MESAIL_APP_ROOT/server/application.secrets.json" ]; then echo container,deploy,secrets; return; fi
   echo container,deploy
+}
+
+previous_profile() {
+  if [ -n "$1" ] && [ -f "$MESAIL_APP_ROOT/server/application.$2.json" ]; then echo ",$2"; fi
+}
+
+signing_profile() {
+  previous_profile "${IDENTITY_SIGNING_PREVIOUS:-}" rotation
+}
+
+service_secret_profile() {
+  previous_profile "${SERVICE_CLIENT_PREVIOUS:-}" secretrotation
+}
+
+profiles() {
+  echo "$(base_profiles)$(signing_profile)$(service_secret_profile)"
 }
 
 prepare_data_root() {
