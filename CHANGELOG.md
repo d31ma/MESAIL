@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The operations page names only settings that are read** (MSL-ITEMS22). The call relay is described without setting
+  names until it is built.
+- **A key rotation keeps the old key** (MSL-ITEMS22). `identity` did not read `IDENTITY_SIGNING_PREVIOUS` or
+  `SERVICE_CLIENT_PREVIOUS`, so a rotation dropped the old signing key and the old service secret at once. The start
+  scripts now add a rotation settings file when a value is set, and a gate step checks it.
 - **Settings have their current names in the docs and deploy files** (MSL-ITEMS21, MESAIL-138). A secret keeps the
   name of its `${NAME}` placeholder; every other setting is named as a property of `server/application.json`.
   The Lambda and realtime images no longer set the egress variable that neither pinned `kyckr` reads, and the gate

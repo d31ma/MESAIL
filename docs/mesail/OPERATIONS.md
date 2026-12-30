@@ -122,7 +122,7 @@ Names are environment variables or `application.json` keys of the apps.
 | Setting | Meaning |
 | --- | --- |
 | `MESAIL_PUBLIC_URL` | The address people open, for example `https://mail.example.com`. |
-| `MESAIL_ISSUER_ORIGIN` | The origin of the token issuer, usually the same as the public address. |
+| `identity.issuer`, `oidc.issuer` | The token issuer: `identity` writes it into each token and every service checks it. Usually the public address followed by `/api/v1/identity`. |
 | `MESAIL_ROUTER_RATE_LIMIT` | Sign-in attempts per minute per client address (default 10). |
 
 **Mail out** (`apps/mail-out`)
@@ -225,13 +225,15 @@ these steps is `scripts/floci/blobs.sh` with `deploy/floci/compose.blobs.yaml`.
 
 **TURN relay (planned, G3)**
 
-| Setting | Meaning |
-| --- | --- |
-| `MESAIL_TURN_URLS` | The addresses devices use, comma separated, for example `turn:turn.example.org:3478?transport=udp,turn:turn.example.org:3478?transport=tcp,turns:turn.example.org:5349`. `realtime` hands them out with the credentials. |
-| `MESAIL_TURN_SECRET` | The shared secret of coturn's `use-auth-secret` (from a secret file, at least 32 characters); `realtime` (`realtime.turn.secret`) and the relay get the same value. |
-| `MESAIL_TURN_PUBLIC_IP`, `MESAIL_TURN_RELAY_PORTS` | The relay's public address (coturn `external-ip`) and its UDP relay range (default `49160-49200`). |
-| `realtime.turn.seconds` | How long credentials last (default 43,200 seconds). |
-| `MESAIL_TURN_ALLOWED_PEERS` | Empty by default. The relay refuses to relay to private and local addresses (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7, fe80::/10) so nobody can use it to reach the install's own network; list address ranges here only to allow one on purpose. |
+No code reads a setting for the relay yet, so none is named here. The names come with slice G3.
+What the relay must do:
+
+- `realtime` hands devices the relay's addresses with credentials that expire (12 hours by default). Both
+  make them from one shared secret of at least 32 characters, read from a secret file.
+- It needs its public address and a UDP relay range (`49160-49200` by default).
+- It refuses to relay to private and local addresses (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16,
+  ::1, fc00::/7, fe80::/10), so nobody can use it to reach the install's own network. A range is allowed
+  only on purpose.
 
 The relay also runs with `no-cli`, `no-multicast-peers`, a quota of 10
 allocations per user, the TLS certificate files of section 2, and its
@@ -270,9 +272,13 @@ makes the key and prints the DNS record), VAPID
 keys, the relay login) is in `deploy/floci/README.md` "Keycloak, secrets
 and test users" and `stack.json` `secrets`.
 
-Rotation: client secrets, `identity`'s signing key and `realtime`'s call key take a current and a
-previous value (CONTRACTS.md "identity"); set the new value as current and
-the old as previous, restart, then remove the previous value.
+Rotation: the service client secret, `identity`'s signing key and `realtime`'s call key take a
+current and a previous value (CONTRACTS.md "identity"); set the new value as current and
+the old as previous, restart, then remove the previous value. The previous values are
+`SERVICE_CLIENT_PREVIOUS` and `IDENTITY_SIGNING_PREVIOUS` (`identity`) and
+`REALTIME_CALLS_PREVIOUS` (`realtime`). The start scripts add the rotation settings file
+when a value is set. If you start an app by hand, add its profile to `--profile`:
+`rotation` for a key, `secretrotation` for the service secret.
 
 ## 6. Images and upgrades
 
@@ -305,9 +311,9 @@ the old as previous, restart, then remove the previous value.
 - Stopping a FYLO function's container: TACHYON 26.46.02 ends `fylo` with
   a kill on SIGTERM, so the next `fylo` on that root must recover any
   write that was cut. The TACHYON release with TAC-ST2 closes `fylo`'s
-  input first (a clean stop); Mesail moves to it with
-  `TAC_SHUTDOWN_GRACE_SECONDS=5`, so the clean stop fits inside the 10
-  seconds that Docker and Floci give before SIGKILL.
+  input first (a clean stop). The pinned
+  `kyckr` gives its storage process a fixed 2 seconds to stop and has no setting
+  for it; Docker and Floci give 10 seconds before SIGKILL.
 
 ## 7. Backups and restore (go-live runbook, draft)
 
