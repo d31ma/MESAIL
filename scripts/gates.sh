@@ -737,7 +737,7 @@ usage() {
   echo "                 (a Tac app's steps include tools/clientviews, SLICES rule 19: the manifest keeps" >&2
   echo "                 tac.dependencies.check on, and no view.html view holds a ? : expression or" >&2
   echo "                 builds a value with +; every app's steps check that server/application.json keeps" >&2
-  echo "                 dependencies.check on and .env and .env.example never turn TAC_DEPENDENCIES_CHECK off)" >&2
+  echo "                 dependencies.check on)" >&2
   echo "  BYCKR roots go under ~/Developer/AtlasFylo/mesail/slice-<id>: <id> is MESAIL_SLICE when set, else" >&2
   echo "  the worktree folder's name without a slice- prefix (e12-kit-errors -> slice-e12-kit-errors);" >&2
   echo "  MESAIL_BYCKR_ROOT overrides the whole folder. A worktree that set MESAIL_SLICE before keeps" >&2

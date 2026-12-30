@@ -138,7 +138,6 @@ func writeAppFile(t *testing.T, app string, name string, source string) {
 func serverApp(t *testing.T, app string) string {
 	t.Helper()
 	writeAppFile(t, app, "server/application.json", cleanApplication)
-	writeAppFile(t, app, ".env.example", "YON_DATASOURCE_DRIVER=byckr\n")
 	return app
 }
 
@@ -158,24 +157,6 @@ func TestApplicationSettingsThatTurnTheDependencyCheckOffAreReported(t *testing.
 	}
 }
 
-func TestAnEnvironmentExampleThatTurnsTheCheckOffIsReported(t *testing.T) {
-	app := serverApp(t, t.TempDir())
-	writeAppFile(t, app, ".env.example", "TAC_DEPENDENCIES_CHECK=false\n")
-	problems, err := ClientCheck{}.Apps([]string{app})
-	if err != nil || len(problems) != 1 || problems[0].File != filepath.Join(app, ".env.example") {
-		t.Fatalf("got %v, %v", problems, err)
-	}
-}
-
-func TestAnEnvironmentFileOfATacAppThatTurnsTheCheckOffIsReported(t *testing.T) {
-	app := cleanApp(t, t.TempDir())
-	writeAppFile(t, app, ".env", "TAC_DEPENDENCIES_CHECK=0\n")
-	problems, err := ClientCheck{}.Apps([]string{app})
-	if err != nil || len(problems) != 1 || problems[0].File != filepath.Join(app, ".env") {
-		t.Fatalf("got %v, %v", problems, err)
-	}
-}
-
 func TestTextBuiltInAComponentViewIsReported(t *testing.T) {
 	app := cleanApp(t, t.TempDir())
 	writeClientFile(t, app, "components/admin/account-dialogs/view.html", `<w-dialog :heading="'Delete ' + accountAction.name + '?'"></w-dialog>`)
@@ -190,16 +171,6 @@ func TestApplicationSettingsThatAreNotJsonStopTheCheck(t *testing.T) {
 	writeAppFile(t, app, "server/application.json", "{")
 	if _, err := (ClientCheck{}).Apps([]string{app}); err == nil {
 		t.Fatal("want an error")
-	}
-}
-
-func TestAnEnvironmentFileThatCannotBeReadStopsTheCheck(t *testing.T) {
-	app := serverApp(t, t.TempDir())
-	if err := os.Chmod(filepath.Join(app, ".env.example"), 0o000); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := (ClientCheck{}).Apps([]string{app}); err == nil {
-		t.Fatal("want a read error")
 	}
 }
 

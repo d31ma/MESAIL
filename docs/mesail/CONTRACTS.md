@@ -134,7 +134,7 @@ How sign-in works (SPEC AC-ID-9):
   after it, when present, is the wanted domain.
 - `identity` calls the token endpoint of the realm `mesail` server to
   server as the confidential client `mesail-identity` (direct access
-  grants, secret `YON_IDENTITY_CLIENT_SECRET`) with the username, password
+  grants, secret `IDENTITY_CLIENT_SECRET`) with the username, password
   and `oneTimeCode` (Keycloak's conditional OTP).
 - It reads the person with `GET /api/v1/directory/people/{personId}`
   (`personId` = the Keycloak `sub`; an install-wide service token). The
@@ -163,10 +163,10 @@ How sign-in works (SPEC AC-ID-9):
 
 The Mesail access token (ADR 0005 section 3):
 - JWT, ES256, `kid` = the RFC 7638 thumbprint of the current key. Keys
-  from the secret store: `YON_IDENTITY_SIGNING_KEY` (a P-256 key as PKCS #8:
+  from the secret store: `IDENTITY_SIGNING_KEY` (a P-256 key as PKCS #8:
   base64 of the DER bytes on one line, because a TACHYON `.env` value is
   one line; a PEM text also works where the store keeps several lines) and,
-  during a rotation, `YON_IDENTITY_SIGNING_PREVIOUS` (same format;
+  during a rotation, `identity.signing.previous` (same format;
   published, never used to sign). `kit/oidc` `TokenSignerFactory` reads
   them. Not `..._KEY_PREVIOUS`: TACHYON maps `.env` names to settings by
   splitting at `_`, and `identity.signing.key` cannot be both a value and
@@ -189,7 +189,7 @@ The Mesail access token (ADR 0005 section 3):
 Sessions:
 - The `sessionKey` is the Keycloak refresh token, the active domain id,
   the `kept` flag and the time of the sign-in (`signedInAt`), sealed with
-  AES-GCM under `YON_IDENTITY_SESSION_KEY`. `identity` keeps no state; a
+  AES-GCM under `IDENTITY_SESSION_KEY`. `identity` keeps no state; a
   `sessionKey` stops working when Keycloak ends the session (sign-out,
   person disabled, idle 30 minutes and at most 10 hours; for a kept
   device, idle 30 days and at most 90 days).
@@ -252,8 +252,8 @@ Sessions:
 
 Service tokens (ADR 0005 section 4):
 - `POST /service-token` compares `clientId` with `mesail-service` and
-  `clientSecret` with `YON_SERVICE_CLIENT_SECRET` (or
-  `YON_SERVICE_CLIENT_PREVIOUS` during a rotation) in constant time
+  `clientSecret` with `SERVICE_CLIENT_SECRET` (or
+  `service.client.previous` during a rotation) in constant time
   (`kit/oidc` `ServiceClientCheck`),
   and answers a 60-second token with `azp` `mesail-service`, the role
   `mesail-service`, `sub` `service` and `domain` = the requested
@@ -356,7 +356,7 @@ change the person's one account, so they apply to every domain:
 - **Changing:** through the Keycloak admin API, signed in as the
   confidential client `mesail-account` of the realm `mesail`, whose
   service account has only the realm-management roles it needs
-  (`manage-users`, `view-users`); secret `YON_IDENTITY_ACCOUNT_SECRET`.
+  (`manage-users`, `view-users`); secret `IDENTITY_ACCOUNT_SECRET`.
   identity changes only
   the user whose `sub` is in the caller's token; it never takes a user id
   from the request.
@@ -370,7 +370,7 @@ change the person's one account, so they apply to every domain:
   digits, 30 s, as Keycloak's default OTP policy), and returns it as text,
   as an `otpauth://` URI, as a QR code image (`qrImage`, a `data:image/png`
   URI drawn on the server), and as `setupKey`: the secret encrypted with
-  `YON_IDENTITY_SESSION_KEY` and bound to the caller's `sub` and a 10-minute
+  `IDENTITY_SESSION_KEY` and bound to the caller's `sub` and a 10-minute
   expiry. identity keeps no state. `confirm` decrypts `setupKey`, checks
   the code (one step of clock drift allowed), and only then stores the OTP
   credential in Keycloak. `DELETE` removes the user's OTP credential after
@@ -450,7 +450,7 @@ Members and people (ADR 0005, SPEC AC-ID-10 to AC-ID-13):
   part, creates the Keycloak user in the realm `mesail` (username = the
   prefix, `firstPassword` not temporary, attribute
   `mesail.mustChangePassword` `true`) through the client
-  `mesail-directory` (secret `YON_DIRECTORY_ADMIN_SECRET`; Keycloak base
+  `mesail-directory` (secret `DIRECTORY_ADMIN_SECRET`; Keycloak base
   URL from the app setting `directory.keycloakurl`, realm `mesail`), then
   writes `people`, `members` and `addresses` in the
   order of DOMAIN.md. With a prefix that has a person: adds the domain to
@@ -1218,8 +1218,8 @@ How it works:
   reach no push service unless an Operator turns it on; ADR 0007, SPEC
   Q19). While it is off, `GET /push-key` answers `503 unavailable` and no
   Web Push is sent: a waiting push is marked `skipped`. The VAPID keys come from the secret store (`.env`:
-  `YON_NOTIFY_VAPID_PUBLIC_KEY`, `YON_NOTIFY_VAPID_PRIVATE_KEY`,
-  `YON_NOTIFY_VAPID_SUBJECT`). A push endpoint must be `https` on a known
+  `notify.vapid.public.key`, `notify.vapid.private.key`,
+  `notify.vapid.subject`). A push endpoint must be `https` on a known
   push service host (`notify.push.hosts`), else `400 invalid_request`.
   Nothing is pushed while the member's presence is `dnd` or `active`; the
   service worker still decides whether a tab is focused. The push text never

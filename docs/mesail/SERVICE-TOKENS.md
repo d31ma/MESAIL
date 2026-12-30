@@ -32,11 +32,11 @@ In the calling app's `server/application.json`:
 In the calling app's `.env` (never committed):
 
 ```text
-YON_SERVICE_CLIENT_SECRET=<the mesail-service secret>
+SERVICE_CLIENT_SECRET=<the mesail-service secret>
 ```
 
 `identity` holds the same value (and, during a rotation,
-`YON_SERVICE_CLIENT_PREVIOUS`; not `..._SECRET_PREVIOUS`, which `ty`
+`service.client.previous`; not `..._SECRET_PREVIOUS`, which `kyckr`
 refuses because `service.client.secret` would be both a value and a
 folder). Rotating it is an operator step: set
 the new value as current and the old as previous in `identity`, then in

@@ -288,9 +288,9 @@ docker run -d --name mesail-keycloak -v mesail-keycloak:/data/keycloak \
 
 | Variable | Required | Meaning |
 | --- | --- | --- |
-| `MESAIL_IDENTITY_CLIENT_SECRET` | yes | Secret of `mesail-identity` (the identity service's `YON_IDENTITY_CLIENT_SECRET`). Used when the realm is imported. |
-| `MESAIL_ACCOUNT_CLIENT_SECRET` | yes | Secret of `mesail-account` (the identity service's `YON_IDENTITY_ACCOUNT_SECRET`). |
-| `MESAIL_KEYCLOAK_DIRECTORY_SECRET` | yes | Secret of `mesail-directory` (the directory service's `YON_DIRECTORY_ADMIN_SECRET`). |
+| `MESAIL_IDENTITY_CLIENT_SECRET` | yes | Secret of `mesail-identity` (the identity service's `IDENTITY_CLIENT_SECRET`). Used when the realm is imported. |
+| `MESAIL_ACCOUNT_CLIENT_SECRET` | yes | Secret of `mesail-account` (the identity service's `IDENTITY_ACCOUNT_SECRET`). |
+| `MESAIL_KEYCLOAK_DIRECTORY_SECRET` | yes | Secret of `mesail-directory` (the directory service's `DIRECTORY_ADMIN_SECRET`). |
 | `MESAIL_KEYCLOAK_URL` | no | Keycloak's backend address and the issuer base. Default `http://127.0.0.1:8180/idp`. |
 | `MESAIL_PASSKEY_RP_ID` | no, but set it in production | The passkey relying party id: the install's public host name, the same host the identity service names in its WebAuthn options. Read when the realm is imported. Default `localhost`, with a warning. |
 | `KC_BOOTSTRAP_ADMIN_CLIENT_ID`, `KC_BOOTSTRAP_ADMIN_CLIENT_SECRET` | no | A temporary admin client of the `master` realm, for admin work by hand and for the admin event check in `test/oidc_check.py`. Remove it from the environment after use. |

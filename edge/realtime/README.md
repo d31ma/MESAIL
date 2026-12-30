@@ -64,7 +64,7 @@ else 401.
 | `MESAIL_REALTIME_LISTEN` | `127.0.0.1:8116` | Public listen address |
 | `MESAIL_REALTIME_MANAGE_LISTEN` | `127.0.0.1:8117` | Management listen address |
 | `MESAIL_REALTIME_BACKEND` | `http://127.0.0.1:8106` | Base URL of the `realtime` Yon app |
-| `MESAIL_REALTIME_GATEWAY_SECRET` | required | Shared secret, at least 32 characters; the same value as `YON_REALTIME_GATEWAY_SECRET` |
+| `MESAIL_REALTIME_GATEWAY_SECRET` | required | Shared secret, at least 32 characters; the same value as `REALTIME_GATEWAY_SECRET` |
 | `MESAIL_REALTIME_ORIGINS` | none | Comma list of allowed browser origins |
 
 The program refuses to start without a valid secret.

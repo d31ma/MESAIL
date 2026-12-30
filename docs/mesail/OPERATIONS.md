@@ -129,14 +129,14 @@ Names are environment variables or `application.json` keys of the apps.
 
 | Setting | Meaning |
 | --- | --- |
-| `YON_MAILOUT_RELAYADDRESS` | Your relay, as `host:port`. Absent or empty means no relay. |
-| `YON_MAILOUT_RELAYUSERNAME`, `YON_MAILOUT_RELAYPASSWORD` | The relay's login, from secret files. |
-| `YON_MAILOUT_RELAYREQUIRETLS` | `true` (also when absent): refuse a relay without TLS. Only `false` turns it off. |
+| `mailout.relayaddress` | Your relay, as `host:port`. Absent or empty means no relay. |
+| `mailout.relayusername`, `mailout.relaypassword` | The relay's login, from secret files. |
+| `mailout.relayrequiretls` | `true` (also when absent): refuse a relay without TLS. Only `false` turns it off. |
 | `mailout.directenabled` | `true` to deliver straight to recipients' mail servers on port 25 instead of a relay. Needs outbound port 25 and reverse DNS. |
 | `mailout.heloname` | The name the install uses in SMTP; it should match your reverse DNS. |
 
 In Lambda form the relay is set as the `mail-out` function's environment
-values `YON_MAILOUT_RELAYADDRESS` and `YON_MAILOUT_RELAYREQUIRETLS` (OP2 sets
+values `mailout.relayaddress` and `mailout.relayrequiretls` (OP2 sets
 them in production), never in `application.json`: TACHYON refuses an
 environment value for a key that `application.json` already has (TY2010),
 so `mail-out` would not start (found in K36).
@@ -168,9 +168,9 @@ that folder with the data.
 
 | Setting | Meaning |
 | --- | --- |
-| `YON_ATTACHMENTS_ADAPTER` | `local`, the only adapter: files in the blob folder. |
-| `YON_ATTACHMENTS_FOLDER` | The folder for files (local adapter). |
-| `YON_ATTACHMENTS_LINK_BASE`, `YON_ATTACHMENTS_LINK_SECRET` | The `/blobs` address and the link signing secret (32 characters or more); the router's `MESAIL_ROUTER_BLOBS_*` use the same values. |
+| `attachments.adapter` | `local`, the only adapter: files in the blob folder. |
+| `attachments.folder` | The folder for files (local adapter). |
+| `attachments.link.base`, `ATTACHMENTS_LINK_SECRET` | The `/blobs` address and the link signing secret (32 characters or more); the router's `MESAIL_ROUTER_BLOBS_*` use the same values. |
 | Removed S3 settings | The S3 blob adapter was removed (ADR 0007, slice OP6). A setting that still names the adapter `s3` or a `bucket` for `attachments` or `mail-in` makes every file call fail (`attachments` answers `503` `[MS3513]`, `mail-in` `503` `[MS2514]`); the service log names the setting. An environment variable whose name starts with `MESAIL_RAW_STORE_S3` stops the SMTP edge at startup. |
 
 **The blob folder and the router on Floci** (slice OP7). A Lambda gets one
@@ -201,8 +201,8 @@ these steps is `scripts/floci/blobs.sh` with `deploy/floci/compose.blobs.yaml`.
 
 | Setting | Meaning |
 | --- | --- |
-| `notify.push.enabled` (`YON_NOTIFY_PUSH_ENABLED`) | `false` by default. Turn it on only when the install may reach the browser makers' push services (section 4). While it is off, `GET /notify/push-key` answers `503`, the web app hides push (slice N2), and `notify` sends no Web Push. |
-| `YON_NOTIFY_VAPID_PUBLIC_KEY`, `YON_NOTIFY_VAPID_PRIVATE_KEY`, `YON_NOTIFY_VAPID_SUBJECT` | The VAPID keys and contact, from secret files. |
+| `notify.push.enabled` | `false` by default. Turn it on only when the install may reach the browser makers' push services (section 4). While it is off, `GET /notify/push-key` answers `503`, the web app hides push (slice N2), and `notify` sends no Web Push. |
+| `notify.vapid.public.key`, `notify.vapid.private.key`, `notify.vapid.subject` | The VAPID keys and contact, from secret files. |
 | `notify.push.hosts` | The push service hosts allowed (Google FCM, Mozilla, Apple, Microsoft). |
 
 **Calls (`edge/calls`, planned deployment)**
@@ -220,15 +220,15 @@ these steps is `scripts/floci/blobs.sh` with `deploy/floci/compose.blobs.yaml`.
 | --- | --- |
 | `REALTIME_CALLS_KEY` | The P-256 key that signs group call join tokens (base64 of its PKCS #8 DER, one line, from a secret file; make one like `identity`'s signing key). Without it `GET /realtime/calls/keys` and group calls answer `503` (MS5042); two-person calls still work. |
 | `REALTIME_CALLS_PREVIOUS` (`realtime.calls.previous`) | Only during a rotation, next to `REALTIME_CALLS_KEY`: the key that signed before, so its public key stays listed. Keep it at least 70 seconds after the switch (join tokens live 60 seconds, `calls` caches the keys 10 minutes but fetches again for an unknown key). |
-| `realtime.directoryurl` (`YON_REALTIME_DIRECTORYURL`) | `directory` inside the install (default `http://127.0.0.1:8102`); `realtime` asks it who owns a device. |
-| `realtime.notifyurl` (`YON_REALTIME_NOTIFYURL`) | `notify` inside the install (default `http://127.0.0.1:8107`); `realtime` asks it for the "Incoming call" and "Missed call" pushes. |
+| `realtime.directoryurl` | `directory` inside the install (default `http://127.0.0.1:8102`); `realtime` asks it who owns a device. |
+| `realtime.notifyurl` | `notify` inside the install (default `http://127.0.0.1:8107`); `realtime` asks it for the "Incoming call" and "Missed call" pushes. |
 
 **TURN relay (planned, G3)**
 
 | Setting | Meaning |
 | --- | --- |
 | `MESAIL_TURN_URLS` | The addresses devices use, comma separated, for example `turn:turn.example.org:3478?transport=udp,turn:turn.example.org:3478?transport=tcp,turns:turn.example.org:5349`. `realtime` hands them out with the credentials. |
-| `MESAIL_TURN_SECRET` | The shared secret of coturn's `use-auth-secret` (from a secret file, at least 32 characters); `realtime` (`YON_REALTIME_TURN_SECRET`) and the relay get the same value. |
+| `MESAIL_TURN_SECRET` | The shared secret of coturn's `use-auth-secret` (from a secret file, at least 32 characters); `realtime` (`realtime.turn.secret`) and the relay get the same value. |
 | `MESAIL_TURN_PUBLIC_IP`, `MESAIL_TURN_RELAY_PORTS` | The relay's public address (coturn `external-ip`) and its UDP relay range (default `49160-49200`). |
 | `realtime.turn.seconds` | How long credentials last (default 43,200 seconds). |
 | `MESAIL_TURN_ALLOWED_PEERS` | Empty by default. The relay refuses to relay to private and local addresses (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7, fe80::/10) so nobody can use it to reach the install's own network; list address ranges here only to allow one on purpose. |

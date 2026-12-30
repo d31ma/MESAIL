@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Settings have their current names in the docs and deploy files** (MSL-ITEMS21, MESAIL-138). A secret keeps the
+  name of its `${NAME}` placeholder; every other setting is named as a property of `server/application.json`.
+  The Lambda and realtime images no longer set the egress variable that neither pinned `kyckr` reads, and the gate
+  no longer refuses an `.env` line for a variable that no pinned tool reads. Behaviour does not change.
 - **Scripts, files and gate steps say `byckr`, not the storage tool's old name** (MSL-ITEMS21, MESAIL-138). This covers the
   trace wrapper and its `/tmp` logs, the start snapshot, the disk image script, the node probe and the gate steps
   "byckr root" and "byckr image attach". The image file, its mount point, its lock and BYCKR's own owner lock file

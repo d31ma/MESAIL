@@ -319,7 +319,7 @@ outbound delivery queue, retries, email summaries, cleanup):
 **Service tokens** (`kit/oidc`, documented in
 `docs/mesail/SERVICE-TOKENS.md`; changed by ADR 0005 on 2026-11-11):
 - A service asks `identity` (`POST /api/v1/identity/service-token`, shared
-  secret `YON_SERVICE_CLIENT_SECRET`) for a token for the domain the call
+  secret `SERVICE_CLIENT_SECRET`) for a token for the domain the call
   is about. So on the receiving side `Caller.DomainId` IS the target
   domain, and SLICES rule 11 holds unchanged: a receiver refuses a
   `Service` token whose `DomainId` differs from the domain in the path, the

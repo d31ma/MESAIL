@@ -120,7 +120,6 @@ RUN set -eu \
  && find /tmp -mindepth 1 -delete \
  && chmod -R a+rX /opt/mesail
 ENV MESAIL_FORWARDS=${FORWARDS} \
-    YON_EGRESS_ENFORCEMENT=proxy \
     MESAIL_SERVICE=${APP} \
     AWS_LWA_PORT=8080 \
     AWS_LWA_READINESS_CHECK_PATH=/api/v1/${APP}/health \
@@ -218,7 +217,6 @@ RUN set -eu \
  && find /tmp -mindepth 1 -delete \
  && chmod -R a+rX /opt/mesail
 ENV MESAIL_FORWARDS=${FORWARDS} \
-    YON_EGRESS_ENFORCEMENT=proxy \
     MESAIL_REALTIME_LISTEN=0.0.0.0:8116
 EXPOSE 8106 8116
 ENTRYPOINT ["/usr/local/bin/mesail-realtime-start"]

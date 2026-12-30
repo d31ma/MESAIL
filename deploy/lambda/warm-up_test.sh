@@ -27,7 +27,6 @@ warm_up_test_write_start_pair() {
   cat > "$1/lib/start-pair.sh" <<'FAKE'
 #!/bin/sh
 echo "$@" > "$FAKE_STATE/arguments"
-echo "$YON_EGRESS_ENFORCEMENT" > "$FAKE_STATE/environment"
 if [ -d "$FAKE_DATA_ROOT" ]; then echo present > "$FAKE_STATE/root-during"; else echo missing > "$FAKE_STATE/root-during"; fi
 if [ -d "$MESAIL_CACHE_DIR/runtime/handlers-v1" ]; then echo present > "$FAKE_STATE/handlers-during"; else echo missing > "$FAKE_STATE/handlers-during"; fi
 exit "${FAKE_EXIT:-0}"
@@ -57,7 +56,6 @@ warm_up_test_data_service() {
   warm_up_test_run "$folder" "$folder/data-root"
   warm_up_test_expect_equal "data service: warm up ends well" 0 "$?"
   warm_up_test_expect_equal "data service: start pair gets the app folder and --warm" "$folder/app --warm --profile lambda,deploy" "$(cat "$folder/state/arguments")"
-  warm_up_test_expect_equal "data service: the proxy egress mode" "proxy" "$(cat "$folder/state/environment")"
   warm_up_test_expect_equal "data service: the data folder exists while handlers are built" present "$(cat "$folder/state/root-during")"
   warm_up_test_expect_equal "data service: the data folder is gone after" "" "$(ls -d "$folder/data/directory" 2> /dev/null)"
   warm_up_test_expect_equal "data service: the second handler copy is gone after" "" "$(ls -d "$folder/cache/runtime/handlers-v1" 2> /dev/null)"

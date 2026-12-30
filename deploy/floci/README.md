@@ -212,8 +212,9 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   secrets as Lambda environment variables (or from a secret manager), never in
   the image. `~/.yckr/config.json` (written by `write-machine-settings.sh`)
   holds `cache.dir`.
-- `YON_EGRESS_ENFORCEMENT=proxy`: Lambda cannot confine processes (KYCKR
-  ADR 0113).
+- Handler egress: the images set nothing, so `egress.enforcement` is `os`. Where
+  the system cannot confine handler processes, kyckr logs
+  `handler.egress_unenforced` (KYCKR ADR 0113).
 - **Local forwarders for private addresses.** KYCKR's outgoing request
   guard drops private (RFC 1918) addresses when it resolves a name, and in
   Docker `keycloak` and `router` resolve to such addresses, so a handler could
@@ -264,7 +265,7 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   therefore has a profile `server/application.container.json`
   (`--profile container`, image only) with `"hosts": ["realtime"]`. If the
   container gets another network name, change that list.
-- `YON_EGRESS_ENFORCEMENT=proxy`, as in the Lambda images.
+- Handler egress as in the Lambda images.
 - The BYCKR root is on the named volume `mesail-realtime-data`, mounted at
   `/data`. Our scripts never remove it, so data stays between runs (in the
   dev host, Docker volumes live on the VM's data disk,
@@ -362,7 +363,7 @@ One HTTP origin, like FitNest's gateway:
 | `/_router/ready` | The router itself. |
 | `/api/v1/realtime/gateway/...` (and any `MESAIL_ROUTER_BLOCKED` prefix) | Always 404: the realtime gateway's private routes are never public. |
 | `MESAIL_ROUTER_PASSTHROUGH` prefixes | Proxied as they are, with streaming and WebSocket upgrades. When several prefixes match, the longest one wins. They are checked before `/api/v1/<service>/`, so a service reached this way needs no entry in `MESAIL_ROUTER_SERVICES`. In `docker-compose.yml`: `/api/v1/realtime/socket` and `/api/v1/realtime/stream` go to the gateway (`http://realtime:8116`), and every other `/api/v1/realtime/` path goes to the realtime server app (`http://realtime:8106`). The gateway's management port 8117 is never routed. |
-| `/blobs/<domain>/<name>?<signature>` | `kit/blobs` `LocalHandler` (GET and PUT only) when `MESAIL_ROUTER_BLOBS_FOLDER`, `_BASE` and `_SECRET` (32+ characters) are set: the signed upload and download links of the local blob store. The values match the attachments app's `YON_ATTACHMENTS_FOLDER`, `_LINK_BASE` and `_LINK_SECRET`. Without them, 404. |
+| `/blobs/<domain>/<name>?<signature>` | `kit/blobs` `LocalHandler` (GET and PUT only) when `MESAIL_ROUTER_BLOBS_FOLDER`, `_BASE` and `_SECRET` (32+ characters) are set: the signed upload and download links of the local blob store. The values match the attachments app's `attachments.folder`, `_LINK_BASE` and `_LINK_SECRET`. Without them, 404. |
 | `/api/v1/<service>/...` | Lambda `mesail-<service>`, invoked with an HTTP API v2.0 event. The event's `host` header is `localhost` (KWYCKR answers only local names) and the original host is in `x-forwarded-host`. Unknown service: 404. Body over 6 MiB: 413. A function error: 502. |
 | `/idp/...` | Keycloak (served under `/idp`), with the original `Host`, only when `MESAIL_ROUTER_KEYCLOAK_URL` is set. Both stacks leave it unset: only the services talk to Keycloak, so `/idp/` answers 404. |
 | `GET /_dev/dns-query` | Only when `MESAIL_ROUTER_DEV_DNS_DOMAINS` is set (native runs): a DNS-over-HTTPS (JSON) responder for those test domains, so the directory's domain check can pass locally: MX `10 <MESAIL_ROUTER_DEV_DNS_MAIL_HOST>.`, TXT `v=spf1 <MESAIL_ROUTER_DEV_DNS_SPF> -all`, any `<selector>._domainkey` a placeholder DKIM key, `_dmarc` `v=DMARC1; p=reject`; anything else NXDOMAIN. Otherwise 404. |
@@ -439,17 +440,17 @@ base64 line).
 
 | Generated | Keycloak reads | Services read (only the apps that use the name) |
 | --- | --- | --- |
-| `MESAIL_IDENTITY_CLIENT_SECRET` | same name | `YON_IDENTITY_CLIENT_SECRET` |
-| `MESAIL_ACCOUNT_CLIENT_SECRET` | same name | `YON_IDENTITY_ACCOUNT_SECRET` |
-| `MESAIL_KEYCLOAK_DIRECTORY_SECRET` | same name | `YON_DIRECTORY_ADMIN_SECRET` |
-| `MESAIL_SERVICE_CLIENT_SECRET` | none | `YON_SERVICE_CLIENT_SECRET`: identity checks it at `POST /service-token`; every app that calls another app sends it there. The scheduler uses it too. |
-| `MESAIL_IDENTITY_SESSION_KEY` | none | `YON_IDENTITY_SESSION_KEY` (identity) |
-| `MESAIL_IDENTITY_SIGNING_KEY` | none | `YON_IDENTITY_SIGNING_KEY` (identity signs every Mesail token with it) |
-| `MESAIL_LINK_SECRET` | none | `YON_ATTACHMENTS_LINK_SECRET`, `YON_MAILIN_BLOBS_LINK_SECRET` (and the router's `/blobs`) |
-| `MESAIL_REALTIME_GATEWAY_SECRET` | none | The realtime container: the gateway, and the server app as `YON_REALTIME_GATEWAY_SECRET` |
+| `MESAIL_IDENTITY_CLIENT_SECRET` | same name | `IDENTITY_CLIENT_SECRET` |
+| `MESAIL_ACCOUNT_CLIENT_SECRET` | same name | `IDENTITY_ACCOUNT_SECRET` |
+| `MESAIL_KEYCLOAK_DIRECTORY_SECRET` | same name | `DIRECTORY_ADMIN_SECRET` |
+| `MESAIL_SERVICE_CLIENT_SECRET` | none | `SERVICE_CLIENT_SECRET`: identity checks it at `POST /service-token`; every app that calls another app sends it there. The scheduler uses it too. |
+| `MESAIL_IDENTITY_SESSION_KEY` | none | `IDENTITY_SESSION_KEY` (identity) |
+| `MESAIL_IDENTITY_SIGNING_KEY` | none | `IDENTITY_SIGNING_KEY` (identity signs every Mesail token with it) |
+| `MESAIL_LINK_SECRET` | none | `ATTACHMENTS_LINK_SECRET`, `MAILIN_BLOBS_LINK_SECRET` (and the router's `/blobs`) |
+| `MESAIL_REALTIME_GATEWAY_SECRET` | none | The realtime container: the gateway, and the server app as `REALTIME_GATEWAY_SECRET` |
 
 The map is `secrets` in `stack.json`. A service gets a name when its app
-folder mentions it (`YON_NAME` or its dotted form, in `.env.example`, code or
+folder mentions it (`name` or its dotted form, in `.env.example`, code or
 `application.json`). In Floci the values are the functions' environment
 variables, which the start script writes into the app's `.env` at cold
 start; natively they go straight into the copied `.env` (an app's own `.env`

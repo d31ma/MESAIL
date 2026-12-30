@@ -16,7 +16,7 @@ drop_duplicate_handlers() {
 }
 
 build_handlers() {
-  YON_EGRESS_ENFORCEMENT=proxy "$(dirname "$0")/start-pair.sh" "$1" --warm --profile lambda,deploy
+  "$(dirname "$0")/start-pair.sh" "$1" --warm --profile lambda,deploy
 }
 
 main() {
