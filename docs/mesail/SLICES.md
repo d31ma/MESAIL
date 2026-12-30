@@ -2896,7 +2896,7 @@ Found by PLAT-1 (2026-11-15):
     is taken. The "is it mounted" check reads `mount` and resolves only the
     mount point's parent folder, never the mounted volume itself. A
     `--shared-only` run never needs the image, so it never attaches.
-  - `gates.sh` runs both tests as shared steps ("go cache probe", "fylo
+  - `gates.sh` runs both tests as shared steps ("go cache probe", "byckr
     image attach"). The image test makes its own 20 MB image under
     `$TMPDIR` and never detaches the shared one (other gates and native
     runs may be using it).
@@ -3083,7 +3083,7 @@ warm-up; C later).
   - keep files open after the time limit;
   - delay the start: `yckr --k start`, its health route and the first request never wait for it;
   - add start-up time to the gates or the native runner (they do not use these start scripts; keep it that way), or to the Floci tests (it runs in the background).
-  If the background process outlives the start script, check that it does not stay as a zombie under `ty` (start it with `setsid`, or show that YCKR reaps it).
+  If the background process outlives the start script, check that it does not stay as a zombie under `kyckr` (start it with `setsid`, or show that YCKR reaps it).
 - **Not this:** a warm-up that blocks the start (the Lambda adapter and the
   router would wait, and the time grows with the data), or `vmtouch -l`
   (it locks pages in memory).
