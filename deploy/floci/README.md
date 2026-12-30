@@ -450,7 +450,7 @@ base64 line).
 | `MESAIL_REALTIME_GATEWAY_SECRET` | none | The realtime container: the gateway, and the server app as `REALTIME_GATEWAY_SECRET` |
 
 The map is `secrets` in `stack.json`. A service gets a name when its app
-folder mentions it (`name` or its dotted form, in `.env.example`, code or
+folder mentions it (`NAME` or its dotted form, in `.env.example`, code or
 `application.json`). In Floci the values are the functions' environment
 variables, which the start script writes into the app's `.env` at cold
 start; natively they go straight into the copied `.env` (an app's own `.env`
