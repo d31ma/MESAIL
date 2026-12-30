@@ -9,13 +9,13 @@ type CoreTest struct {
 	behaviors *BehaviorContext
 }
 
-func (test *CoreTest) TestBuiltStoresWriteToFylo() {
+func (test *CoreTest) TestBuiltStoresWriteToByckr() {
 	world := StorageTestSetup{}.World()
 	stores := world.Core().Stores()
 	id, err := stores.Conversations.Insert(core.Conversation{DomainId: world.Domain, Kind: "direct"})
 	world.Must(err)
 	_, found, _ := world.Conversations().Find(world.Domain, id)
-	Assert.IsTrue(found, "the built store writes to FYLO")
+	Assert.IsTrue(found, "the built store writes to BYCKR")
 	_, err = stores.AttachmentUses.Insert(core.AttachmentUse{DomainId: world.Domain, AttachmentId: "att_1", MessageId: "msg_1"})
 	Assert.IsTrue(err == nil, "the built stores hold the attachment uses")
 }

@@ -5,20 +5,20 @@ import (
 	"testing"
 )
 
-func fyloAcceptsTheName(name string) bool {
+func byckrAcceptsTheName(name string) bool {
 	return regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`).MatchString(name)
 }
 
-func TestForDomainUsesOnlyCharactersFyloAccepts(t *testing.T) {
+func TestForDomainUsesOnlyCharactersByckrAccepts(t *testing.T) {
 	name := CollectionName{}.ForDomain("members", "example.com")
-	if !fyloAcceptsTheName(name) || len(name) != len("members-")+16 {
+	if !byckrAcceptsTheName(name) || len(name) != len("members-")+16 {
 		t.Fatalf("got %q", name)
 	}
 }
 
 func TestForDomainMonthEndsWithTheMonth(t *testing.T) {
 	name := CollectionName{}.ForDomainMonth("messages", "example.com", "202611")
-	if !fyloAcceptsTheName(name) || name[len(name)-7:] != "-202611" {
+	if !byckrAcceptsTheName(name) || name[len(name)-7:] != "-202611" {
 		t.Fatalf("got %q", name)
 	}
 }

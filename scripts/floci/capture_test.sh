@@ -86,10 +86,10 @@ keep_env_file() {
 }
 fake_copy() {
   case "$1" in
-    *fylo-trace-starts.log) echo "2026-11-21T10:00:00.000Z fylo-start pid=42 subcommand=exec" > "$2" ;;
-    *fylo-trace-42.log) echo "2026-11-21T10:00:00.000Z fylo-start pid=42 subcommand=exec" > "$2" ;;
-    *fylo-trace-start.log) echo "2026-11-21T09:59:59.000Z snapshot root=/mnt/data/directory bytes=10240 seconds=0.010" > "$2" ;;
-    *fylo-root-at-start.tar) fake_root > "$2" ;;
+    *byckr-trace-starts.log) echo "2026-11-21T10:00:00.000Z byckr-start pid=42 subcommand=exec" > "$2" ;;
+    *byckr-trace-42.log) echo "2026-11-21T10:00:00.000Z byckr-start pid=42 subcommand=exec" > "$2" ;;
+    *byckr-trace-start.log) echo "2026-11-21T09:59:59.000Z snapshot root=/mnt/data/directory bytes=10240 seconds=0.010" > "$2" ;;
+    *byckr-root-at-start.tar) fake_root > "$2" ;;
     *) exit 1 ;;
   esac
 }
@@ -150,13 +150,13 @@ capture_test_capture_before_retry() {
   capture_test_expect_contains "passes after the retry" "(after retry 1 of 3)" "$work/seed.log"
   capture_test_expect_before "scheduler stopped before the retry" "docker compose" "curl seed 2" "$work/calls.log"
   capture_test_expect_before "app stopped before the retry" "docker stop --time 10 floci-aws-mesail-directory-1a2b3c4d" "curl seed 2" "$work/calls.log"
-  capture_test_expect_before "fylo timed before the retry" "capture-timing" "curl seed 2" "$work/calls.log"
+  capture_test_expect_before "byckr timed before the retry" "capture-timing" "curl seed 2" "$work/calls.log"
   capture_test_expect_file "containers.txt" "$folder/containers.txt"
   capture_test_expect_file "root-after.tar" "$folder/root-after.tar"
   capture_test_expect_file "owner file" "$folder/owner-files/.directory.fylo-root-owner.lock.json"
-  capture_test_expect_file "start snapshot copied" "$folder/fylo-trace/floci-aws-mesail-directory-1a2b3c4d/fylo-root-at-start.tar"
-  capture_test_expect_file "trace log copied" "$folder/fylo-trace/floci-aws-mesail-directory-1a2b3c4d/fylo-trace-42.log"
-  capture_test_expect_contains "timing on the start snapshot" "start snapshot floci-aws-mesail-directory-1a2b3c4d/fylo-root-at-start.tar" "$folder/timing.txt"
+  capture_test_expect_file "start snapshot copied" "$folder/byckr-trace/floci-aws-mesail-directory-1a2b3c4d/byckr-root-at-start.tar"
+  capture_test_expect_file "trace log copied" "$folder/byckr-trace/floci-aws-mesail-directory-1a2b3c4d/byckr-trace-42.log"
+  capture_test_expect_contains "timing on the start snapshot" "start snapshot floci-aws-mesail-directory-1a2b3c4d/byckr-root-at-start.tar" "$folder/timing.txt"
   capture_test_expect_contains "volume mounted read only" "floci-aws-efs-fsap-1-abc:/source:ro" "$work/calls.log"
   capture_test_expect_contains "scratch volume made with volume create" "docker volume create mesail-op8-capture" "$work/calls.log"
   capture_test_expect_contains "scratch root in its own volume" "mesail-op8-capture:/mnt/data --entrypoint /bin/bash" "$work/calls.log"

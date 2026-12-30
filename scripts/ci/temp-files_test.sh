@@ -128,9 +128,9 @@ temp_files_test_capture() {
   stubs='prepare_scratch_volume() { :; }; app_containers() { echo c; }; app_image() { echo i; }; scratch_volume() { echo v; }
     jq() { :; }; docker() { if [ "$1" = inspect ]; then echo YCKR_X=1; fi; }'
   temp_files_test_both "$work" "the capture environment file" scripts/floci/capture.sh "$stubs" \
-    'docker() { if [ "$1" = run ]; then exit 3; fi; echo YCKR_X=1; }' 'time_fylo app /dev/null'
+    'docker() { if [ "$1" = run ]; then exit 3; fi; echo YCKR_X=1; }' 'time_byckr app /dev/null'
   temp_files_test_stopped "$work" "the capture environment file while it is written" bash scripts/floci/capture.sh \
-    "$stubs; chmod() { exit 3; }" 'file="$(fylo_environment_file app)"'
+    "$stubs; chmod() { exit 3; }" 'file="$(byckr_environment_file app)"'
 }
 
 temp_files_test_floci_common() {
@@ -170,10 +170,10 @@ temp_files_test_tokens() {
 
 temp_files_test_image() {
   local work="$1" stubs function
-  stubs='mesail_fylo_image_mount_point() { echo /x; }; mesail_finishes_within() { :; }; mesail_fylo_image_name_problem() { echo none; }
-    mesail_fylo_image_explain_users() { :; }'
-  for function in mesail_fylo_image_write_problem mesail_fylo_image_unused; do
-    temp_files_test_both "$work" "the file of $function" scripts/fylo-image.sh "$stubs" \
+  stubs='mesail_byckr_image_mount_point() { echo /x; }; mesail_finishes_within() { :; }; mesail_byckr_image_name_problem() { echo none; }
+    mesail_byckr_image_explain_users() { :; }'
+  for function in mesail_byckr_image_write_problem mesail_byckr_image_unused; do
+    temp_files_test_both "$work" "the file of $function" scripts/byckr-image.sh "$stubs" \
       'mesail_finishes_within() { exit 3; }' "$function"
   done
 }

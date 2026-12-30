@@ -27,12 +27,12 @@ write_snapshot() {
   name="$(basename "$root")"
   started="$(date +%s.%N)"
   # shellcheck disable=SC2046
-  tar -C "$parent" -cf /tmp/fylo-root-at-start.tar "$name" $(owner_files "$parent" "$name")
-  echo "$(utc_time) snapshot root=$root bytes=$(stat -c %s /tmp/fylo-root-at-start.tar) seconds=$(seconds_since "$started")" >> /tmp/fylo-trace-start.log
+  tar -C "$parent" -cf /tmp/byckr-root-at-start.tar "$name" $(owner_files "$parent" "$name")
+  echo "$(utc_time) snapshot root=$root bytes=$(stat -c %s /tmp/byckr-root-at-start.tar) seconds=$(seconds_since "$started")" >> /tmp/byckr-trace-start.log
 }
 
 skip_line() {
-  echo "$(utc_time) snapshot skipped root=$1: $2" >> /tmp/fylo-trace-start.log
+  echo "$(utc_time) snapshot skipped root=$1: $2" >> /tmp/byckr-trace-start.log
 }
 
 main() {

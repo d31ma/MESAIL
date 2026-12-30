@@ -48,7 +48,7 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: fylo-probe
+  name: byckr-probe
   namespace: node-check
 data:
   probe.sh: |
@@ -71,7 +71,7 @@ data:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: fylo-probe-__PROBE_MODE__
+  name: byckr-probe-__PROBE_MODE__
   namespace: node-check
 spec:
   backoffLimit: 0
@@ -119,7 +119,7 @@ spec:
             claimName: nodecheck
         - name: probe
           configMap:
-            name: fylo-probe
+            name: byckr-probe
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi

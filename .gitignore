@@ -10,7 +10,7 @@ coverage.out
 .graphify*
 graphify-out/
 
-# Local FYLO data and lock files
+# Local BYCKR data and lock files
 data/
 *.fylo-root-owner.lock
 *.fylo-root-owner.lock.json

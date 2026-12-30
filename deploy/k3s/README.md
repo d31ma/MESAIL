@@ -15,14 +15,14 @@ The decision and every difference from kestrel are in
 | `node/k3s.service` | the pilot's unit, with a mount check for each disk; installed but never enabled at boot |
 | `node/service-cidr-guard.*` | the pilot's nftables guard for `10.43.0.0/16`, plus an input rule that rejects the K3s ports (API 6443, kubelet, kube-proxy, NodePorts, flannel) arriving on the VM's network interface `eth0` |
 | `registry/` | Zot as the pilot's `registry.json`, keeping the last 2 digests per image; `pusher` (Mesail) may push anywhere except `paas-develop/**`, and `paas-pusher` (PaaS `develop`) only to `paas-develop/**` |
-| `node-check/` | the FYLO probe: a pod mounts its own static local PV (`apps/nodecheck.vol`) at `/mnt/data` and writes and reads the root `/mnt/data/nodecheck`, the same layout as the apps |
+| `node-check/` | the BYCKR probe: a pod mounts its own static local PV (`apps/nodecheck.vol`) at `/mnt/data` and writes and reads the root `/mnt/data/nodecheck`, the same layout as the apps |
 
 ## Disks in the dev host
 
 | Guest path | Disk | Holds |
 | --- | --- | --- |
 | `/mnt/mesail-k3s` | the image disk on HANGAR (`/Volumes/HANGAR/mesail/k3s/mesail-k3s-images.raw`, made at 25 GiB, UUID `413960ab-a6f0-40f0-9184-6cf725f54b5d`, guest `/dev/vdc`; Platform allows up to 30 GiB, so it is grown before it passes 85%); the dev host supervisor binds `/var/lib/rancher/k3s` onto `rancher/k3s`, `/var/lib/kubelet` onto `kubelet` and `/var/log/pods` onto `pod-logs` | K3s state, images and containerd, kubelet pod volumes, container logs, `registry/` (Zot) |
-| `/mnt/mesail-data` | the existing data disk on HANGAR | `local-path/`, `apps/<app>.vol/<app>` (FYLO roots), Floci's Docker volumes until K45 |
+| `/mnt/mesail-data` | the existing data disk on HANGAR | `local-path/`, `apps/<app>.vol/<app>` (BYCKR roots), Floci's Docker volumes until K45 |
 
 ## K3s never starts at boot
 
@@ -53,7 +53,7 @@ mounts; the node stays cordoned until it is Ready, then `sudo k3s kubectl uncord
 `install-node.sh` too). Never run `k3s-killall.sh` or `k3s-uninstall.sh`: they unmount and remove the bind itself.
 `install-node.sh` copies only the `k3s` binary, so they are not installed.
 
-Workloads on this node: FYLO owners set `terminationGracePeriodSeconds: 40` (never over 120); no PodDisruptionBudget
+Workloads on this node: BYCKR owners set `terminationGracePeriodSeconds: 40` (never over 120); no PodDisruptionBudget
 that can block a drain; no DaemonSets; volumes only on the data disk, static local PVs only (one per `<name>.vol` folder that `node-folders.sh` makes), never a
 `hostPath`.
 
@@ -88,7 +88,7 @@ before the VM stops.
 
 1. `scripts/k3s/stage-node-files.sh`: copies the K3s files and `flux-install.yaml` from kestrel's cache and checks every SHA-256.
 2. `scripts/k3s/install-node.sh`: installs K3s, Zot and Flux's controllers (no source) in the running dev host.
-3. `scripts/k3s/node-check.sh --probe-image <image with byckr>`: K3s ready, Zot answers, a test image pushed with skopeo and pulled by digest, the FYLO root probe, Flux, and memory and disk numbers.
+3. `scripts/k3s/node-check.sh --probe-image <image with byckr>`: K3s ready, Zot answers, a test image pushed with skopeo and pulled by digest, the BYCKR root probe, Flux, and memory and disk numbers.
 
 ## Deploy the apps and run the tests
 
@@ -199,7 +199,7 @@ This node is for local development on this Mac and is NEVER exposed to the inter
 
 Use the cluster only through `mesail-devhost exec sudo k3s kubectl ...`. The K3s API is not forwarded to the Mac.
 
-## The FYLO probe image
+## The BYCKR probe image
 
 The node check needs an image with `byckr`. Build the Dockerfile's `lambda-tools` stage (Ubuntu with `kwyckr`, `kyckr`
 and `byckr`) on the dev host's Docker, in the mesail-docker root. None of them has a Linux release, so give the
@@ -220,8 +220,8 @@ Then run `scripts/k3s/node-check.sh --probe-image mesail/node-check-probe:local`
 ## First run on this Mac (2026-11-21, MSL-K41)
 
 `install-node.sh` 22:00-22:02, `node-check.sh` 22:02-22:02: all steps passed. K3s v1.37.2+k3s1 node `mesail` Ready;
-Zot answered on `127.0.0.1:15000`; a probe image pushed with skopeo and pulled by digest; the FYLO probe wrote and a
-second pod read the root `/mnt/data/nodecheck` (FYLO 26.45.07 puts its root-owner lock files in `/mnt/data`, the
+Zot answered on `127.0.0.1:15000`; a probe image pushed with skopeo and pulled by digest; the BYCKR probe wrote and a
+second pod read the root `/mnt/data/nodecheck` (BYCKR 26.45.07 puts its root-owner lock files in `/mnt/data`, the
 mount point, beside the root); Flux's controllers ran with no source. After: guest memory 1.4 of 7.7 GiB used, K3s
 disk 2.4 of 25 GiB (10%), HANGAR 38 GiB free. Floci stayed healthy.
 

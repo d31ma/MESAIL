@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Scripts, files and gate steps say `byckr`, not the storage tool's old name** (MSL-ITEMS21, MESAIL-138). This covers the
+  trace wrapper and its `/tmp` logs, the start snapshot, the disk image script, the node probe and the gate steps
+  "byckr root" and "byckr image attach". The image file, its mount point, its lock and BYCKR's own owner lock file
+  keep their names.
 - **The gates run the picture check** (MSL-ITEMS20). `web` and `web-admin` each have a pictures step. When an
   app's files changed, its pictures are compared with the pictures of the branch point. A new look fails the step
   until the run is repeated with `--look-changed`. A new tool pin is not compared.

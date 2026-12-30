@@ -69,21 +69,21 @@ first_line_time() {
 
 trace_order() {
   local folder="$1" snapshot first
-  snapshot="$(first_line_time "$folder/fylo-trace-start.log")"
-  first="$(first_line_time "$folder/fylo-trace-starts.log")"
+  snapshot="$(first_line_time "$folder/byckr-trace-start.log")"
+  first="$(first_line_time "$folder/byckr-trace-starts.log")"
   if [ -z "$snapshot" ]; then echo "no start snapshot line"; return; fi
-  if [ -z "$first" ] || [[ "$snapshot" < "$first" ]]; then echo "start snapshot $snapshot before the first fylo start ${first:-none}"; return; fi
-  echo "WARNING: first fylo start $first before the start snapshot $snapshot"
+  if [ -z "$first" ] || [[ "$snapshot" < "$first" ]]; then echo "start snapshot $snapshot before the first byckr start ${first:-none}"; return; fi
+  echo "WARNING: first byckr start $first before the start snapshot $snapshot"
 }
 
 save_trace() {
   local container="$1" folder
   if [ "$MESAIL_BYCKR_TRACE" != 1 ]; then return 0; fi
-  folder="$(mesail_log_dir)/fylo-trace/$container"
+  folder="$(mesail_log_dir)/byckr-trace/$container"
   mkdir -p "$folder"
-  docker cp "$container:/tmp/fylo-trace-start.log" "$folder/" > /dev/null 2>&1 || return 0
-  docker cp "$container:/tmp/fylo-trace-starts.log" "$folder/" > /dev/null 2>&1 || true
-  echo "fylo trace of $container: $(grep -c . "$folder/fylo-trace-starts.log" 2> /dev/null || echo 0) fylo starts; $(trace_order "$folder")"
+  docker cp "$container:/tmp/byckr-trace-start.log" "$folder/" > /dev/null 2>&1 || return 0
+  docker cp "$container:/tmp/byckr-trace-starts.log" "$folder/" > /dev/null 2>&1 || true
+  echo "byckr trace of $container: $(grep -c . "$folder/byckr-trace-starts.log" 2> /dev/null || echo 0) byckr starts; $(trace_order "$folder")"
 }
 
 save_logs() {

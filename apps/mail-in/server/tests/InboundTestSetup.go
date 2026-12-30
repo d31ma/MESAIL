@@ -48,7 +48,7 @@ func (InboundTestSetup) Configure(execution *BehaviorExecution) (*BehaviorConfig
 }
 
 func (InboundTestSetup) World() *InboundTestSetup {
-	InboundTestSetup{}.RequireFyloRoot()
+	InboundTestSetup{}.RequireByckrRoot()
 	world := &InboundTestSetup{Pusher: outbox.NewRecordingPusher()}
 	world.Domain = "m1-" + world.RandomText() + ".test"
 	world.Workflows = &WorkflowService{dataSource: DataSource{}, pusher: world.Pusher}
@@ -58,13 +58,13 @@ func (InboundTestSetup) World() *InboundTestSetup {
 	return world
 }
 
-func (InboundTestSetup) RequireFyloRoot() {
+func (InboundTestSetup) RequireByckrRoot() {
 	snapshot := mailin.ApplicationSnapshot{}
 	json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &snapshot)
 	settings := map[string]json.RawMessage{}
 	json.Unmarshal(snapshot.Yon, &settings)
 	if _, found := settings["datasource"]; !found {
-		panic("mail-in storage tests need a FYLO root (SLICES rule 11): write apps/mail-in/server/application.test.json with {\"datasource\": {\"url\": \"<absolute path of an existing folder>\"}} and create that folder")
+		panic("mail-in storage tests need a BYCKR root (SLICES rule 11): write apps/mail-in/server/application.test.json with {\"datasource\": {\"url\": \"<absolute path of an existing folder>\"}} and create that folder")
 	}
 }
 

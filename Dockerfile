@@ -74,10 +74,10 @@ RUN set -eu \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log \
  && find /tmp -mindepth 1 -delete
 ARG MESAIL_BYCKR_TRACE=0
-COPY --chmod=755 deploy/lambda/fylo-trace.sh /usr/local/lib/mesail/fylo-trace.sh
-COPY --chmod=755 deploy/lambda/fylo-start-snapshot.sh /usr/local/lib/mesail/fylo-start-snapshot.sh
-COPY --chmod=755 deploy/lambda/install-fylo-trace.sh /usr/local/lib/mesail/install-fylo-trace.sh
-RUN /usr/local/lib/mesail/install-fylo-trace.sh "${MESAIL_BYCKR_TRACE}"
+COPY --chmod=755 deploy/lambda/byckr-trace.sh /usr/local/lib/mesail/byckr-trace.sh
+COPY --chmod=755 deploy/lambda/byckr-start-snapshot.sh /usr/local/lib/mesail/byckr-start-snapshot.sh
+COPY --chmod=755 deploy/lambda/install-byckr-trace.sh /usr/local/lib/mesail/install-byckr-trace.sh
+RUN /usr/local/lib/mesail/install-byckr-trace.sh "${MESAIL_BYCKR_TRACE}"
 ENV MESAIL_BYCKR_TRACE=${MESAIL_BYCKR_TRACE}
 LABEL org.mesail.int-build="${INT_BUILD:-0}"
 

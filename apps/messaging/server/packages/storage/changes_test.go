@@ -87,7 +87,7 @@ func TestCleanupFailuresAreUnavailable(t *testing.T) {
 	source := newMemorySource()
 	storage := newStorage(source)
 	storage.Stores().Changes.Append(core.Change{DomainId: "example.com", EventId: "e", Month: "202601"})
-	source.failure = errors.New("fylo is down")
+	source.failure = errors.New("byckr is down")
 	_, err := storage.ChangeLogs().Cleanup(time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC))
 	var unavailable *core.Unavailable
 	if !errors.As(err, &unavailable) {
@@ -110,7 +110,7 @@ func TestAFailedDropKeepsItsRecord(t *testing.T) {
 
 func TestAnAppendFailsWhenTheRegistryCannotBeRead(t *testing.T) {
 	source := newMemorySource()
-	source.failure = errors.New("fylo is down")
+	source.failure = errors.New("byckr is down")
 	if _, err := newStorage(source).Stores().Changes.Append(core.Change{DomainId: "example.com", Month: "202611"}); err == nil {
 		t.Fatal("want a failure")
 	}

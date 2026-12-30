@@ -7,11 +7,11 @@ usage() {
   cat << 'TEXT'
 Usage: scripts/floci/capture.sh <service> <error number>
 
-Saves the state of a FYLO app that answered a store-unavailable number (for
+Saves the state of a BYCKR app that answered a store-unavailable number (for
 example MS1048), BEFORE any retry or other call to that app
 (docs: deploy/floci/README.md "Capture before retry"):
   1. stops the scheduler services and the app's containers (stop, never rm);
-  2. writes <log dir>/capture-<time>/: containers.txt, fylo-trace/ (the start
+  2. writes <log dir>/capture-<time>/: containers.txt, byckr-trace/ (the start
      snapshot and trace logs, when the image has MESAIL_BYCKR_TRACE=1),
      root-after.tar and owner-files/ (read through a READ-ONLY mount);
   3. times byckr on a copy at /mnt/data/<service> (the app's own names) in
@@ -77,17 +77,17 @@ trace_pids() {
 
 copy_trace_logs() {
   local name="$1" folder="$2" pid
-  copy_from_container "$name" fylo-trace-starts.log "$folder" || { echo "$name: no fylo trace (image without MESAIL_BYCKR_TRACE=1)"; return 0; }
-  for pid in $(trace_pids "$folder/fylo-trace-starts.log"); do
-    copy_from_container "$name" "fylo-trace-$pid.log" "$folder" || echo "$name: no fylo-trace-$pid.log"
+  copy_from_container "$name" byckr-trace-starts.log "$folder" || { echo "$name: no byckr trace (image without MESAIL_BYCKR_TRACE=1)"; return 0; }
+  for pid in $(trace_pids "$folder/byckr-trace-starts.log"); do
+    copy_from_container "$name" "byckr-trace-$pid.log" "$folder" || echo "$name: no byckr-trace-$pid.log"
   done
 }
 
 copy_container_files() {
   local name="$1" folder="$2/$1"
   mkdir -p "$folder"
-  copy_from_container "$name" fylo-trace-start.log "$folder" || echo "$name: no start log"
-  copy_from_container "$name" fylo-root-at-start.tar "$folder" || echo "$name: no start snapshot"
+  copy_from_container "$name" byckr-trace-start.log "$folder" || echo "$name: no start log"
+  copy_from_container "$name" byckr-root-at-start.tar "$folder" || echo "$name: no start snapshot"
   copy_trace_logs "$name" "$folder"
   docker logs --timestamps "$name" > "$folder/container.log" 2>&1 || true
 }
@@ -102,7 +102,7 @@ copy_trace() {
 start_snapshot() {
   local service="$1" folder="$2" name
   for name in $(app_containers "$service" --all | sed '1!G;h;$!d'); do
-    if [ -s "$folder/$name/fylo-root-at-start.tar" ]; then echo "$folder/$name/fylo-root-at-start.tar"; return; fi
+    if [ -s "$folder/$name/byckr-root-at-start.tar" ]; then echo "$folder/$name/byckr-root-at-start.tar"; return; fi
   done
 }
 
@@ -146,7 +146,7 @@ save_owner_files() {
   ls -la "$folder/owner-files"
 }
 
-fylo_environment_file() (
+byckr_environment_file() (
   local service="$1" name
   file="$(mktemp "${TMPDIR:-/tmp}/mesail-fylo-env.XXXXXX")"
   trap 'rm -f "$file"' EXIT
@@ -159,7 +159,7 @@ fylo_environment_file() (
 
 snapshot_label() {
   if [ "$1" = "$2/root-after.tar" ]; then echo "root-after.tar (no start snapshot; state AFTER the slow call)"; return; fi
-  echo "start snapshot $(basename "$(dirname "$1")")/fylo-root-at-start.tar (state at container start)"
+  echo "start snapshot $(basename "$(dirname "$1")")/byckr-root-at-start.tar (state at container start)"
 }
 
 scratch_volume() {
@@ -187,10 +187,10 @@ prepare_scratch_volume() {
     "$(app_image "$service")" -c "$(marker_script)" marker "$(scratch_volume)"
 }
 
-time_fylo() (
+time_byckr() (
   local service="$1" source="$2"
   prepare_scratch_volume "$service" || return 1
-  environment="$(fylo_environment_file "$service")"
+  environment="$(byckr_environment_file "$service")"
   trap 'rm -f "$environment"' EXIT
   docker run --rm -i --network none --user 10001:10001 --env-file "$environment" --volume "$(scratch_volume):/mnt/data" \
     --entrypoint /bin/bash "$(app_image "$service")" \
@@ -200,13 +200,13 @@ time_fylo() (
 
 write_timing() {
   local service="$1" folder="$2" stamp="$3" source
-  source="$(start_snapshot "$service" "$folder/fylo-trace")"
+  source="$(start_snapshot "$service" "$folder/byckr-trace")"
   source="${source:-$folder/root-after.tar}"
   {
     echo "capture $stamp of $service; timed on: $(snapshot_label "$source" "$folder")"
     echo "same image $(app_image "$service"), same byckr options as KYCKR 26.46.02, the app's YCKR_ variables (values not shown), no 5 s limit"
     echo "copy at /mnt/data/$service (same names as the app) in the volume $(scratch_volume) (ext4 data disk of the dev host), never in the app's volume"
-    time_fylo "$service" "$source"
+    time_byckr "$service" "$source"
   } > "$folder/timing.txt" 2>&1
   cat "$folder/timing.txt"
 }
@@ -222,18 +222,18 @@ capture() {
   local service="$1" number="$2" stamp folder volume
   stamp="$(capture_time)"
   folder="$(mesail_log_dir)/capture-$stamp"
-  mkdir -p "$folder/fylo-trace"
+  mkdir -p "$folder/byckr-trace"
   echo "capture: $service answered $number; saving its state in $folder BEFORE any retry"
   mesail_step "capture-$stamp-stop-callers" stop_callers || echo "warning: the scheduler did not stop"
   mesail_step "capture-$stamp-stop-app" stop_app "$service"
   record_containers "$service" > "$folder/containers.txt"
-  mesail_step "capture-$stamp-trace" copy_trace "$service" "$folder/fylo-trace"
+  mesail_step "capture-$stamp-trace" copy_trace "$service" "$folder/byckr-trace"
   volume="$(app_volume "$service")" || return 1
   echo "volume: $volume (read only for root-after.tar)" | tee "$folder/volume.txt"
   mesail_step "capture-$stamp-root" save_root_after "$service" "$volume" "$folder" || return 1
   mesail_step "capture-$stamp-owner-files" save_owner_files "$service" "$folder"
   mesail_step "capture-$stamp-timing" write_timing "$service" "$folder" "$stamp"
-  echo "capture: done, folder $folder (keep the tars until FYLO says they can go)"
+  echo "capture: done, folder $folder (keep the tars until BYCKR says they can go)"
 }
 
 main() {

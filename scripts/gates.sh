@@ -5,7 +5,7 @@ source "$(cd "$(dirname "$0")" && pwd)/ci/tool-lock.sh"
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/go-cache.sh"
 # shellcheck source-path=SCRIPTDIR
-source "$(cd "$(dirname "$0")" && pwd)/fylo-image.sh"
+source "$(cd "$(dirname "$0")" && pwd)/byckr-image.sh"
 # shellcheck source-path=SCRIPTDIR
 source "$(cd "$(dirname "$0")" && pwd)/ci/shared-tools.sh"
 # shellcheck source-path=SCRIPTDIR
@@ -240,7 +240,7 @@ has_local_packages() {
 }
 
 package_byckr_root() {
-  if uses_byckr "$1"; then fylo_root_base "$(repository_root)"; return; fi
+  if uses_byckr "$1"; then byckr_root_base "$(repository_root)"; return; fi
   echo "${MESAIL_BYCKR_ROOT:-}"
 }
 
@@ -275,7 +275,7 @@ slice_id() {
   worktree_slice "$root"
 }
 
-fylo_root_base() {
+byckr_root_base() {
   local root="$1" slice
   if [ -n "${MESAIL_BYCKR_ROOT:-}" ]; then echo "$MESAIL_BYCKR_ROOT"; return; fi
   slice="$(slice_id "$root")" || return 1
@@ -296,18 +296,18 @@ datasource_folder() {
 
 new_app_profile() {
   local root="$1" app="$2" base
-  base="$(fylo_root_base "$root")" || return 1
+  base="$(byckr_root_base "$root")" || return 1
   printf '{ "datasource": { "url": "%s" } }\n' "$base/$(basename "$app")" > "$(test_profile_file "$app")"
   echo "created $(test_profile_file "$app")"
 }
 
 name_other_root() {
   local root="$1" app="$2" wanted found
-  wanted="$(fylo_root_base "$root")/$(basename "$app")" || return 0
+  wanted="$(byckr_root_base "$root")/$(basename "$app")" || return 0
   found="$(datasource_folder "$app")"
   if [ -z "$found" ]; then return 0; fi
   if [ "$found" = "$wanted" ]; then return 0; fi
-  echo "note: $(test_profile_file "$app") sends its FYLO root to $found, not to $wanted, the root chosen for this run; delete the file to use the chosen root"
+  echo "note: $(test_profile_file "$app") sends its BYCKR root to $found, not to $wanted, the root chosen for this run; delete the file to use the chosen root"
 }
 
 ensure_app_profile() {
@@ -319,9 +319,9 @@ ensure_app_profile() {
 atlas_image_attached() {
   local mount_point
   mount_point="$(atlas_mount_point)"
-  MESAIL_BYCKR_IMAGE_MOUNT="$mount_point" mesail_fylo_image_ready && return 0
-  echo "the FYLO test image is not attached at $mount_point and could not be attached; attach it by hand:"
-  echo "diskutil image attach --mountOptions nobrowse --mountPoint $mount_point $(mesail_fylo_image_file)"
+  MESAIL_BYCKR_IMAGE_MOUNT="$mount_point" mesail_byckr_image_ready && return 0
+  echo "the BYCKR test image is not attached at $mount_point and could not be attached; attach it by hand:"
+  echo "diskutil image attach --mountOptions nobrowse --mountPoint $mount_point $(mesail_byckr_image_file)"
   return 1
 }
 
@@ -338,24 +338,24 @@ gate_made_root() {
   return 1
 }
 
-emptied_fylo_folder() {
+emptied_byckr_folder() {
   local folder="$1"
-  gate_made_root "$folder" || { echo "fylo root $folder is not under $(atlas_mount_point)/slice-*, so its data is kept"; return 0; }
-  rm -rf "$folder" && echo "fylo root $folder emptied for this run"
+  gate_made_root "$folder" || { echo "byckr root $folder is not under $(atlas_mount_point)/slice-*, so its data is kept"; return 0; }
+  rm -rf "$folder" && echo "byckr root $folder emptied for this run"
 }
 
-ensure_fylo_folder() {
+ensure_byckr_folder() {
   local folder="$1"
   [ -n "$folder" ] || { echo "no absolute datasource.url in server/application.test.json (delete the file so it is made again)"; return 0; }
   folder_storage_ready "$folder" || return 1
-  emptied_fylo_folder "$folder" || return 1
-  mkdir -p "$folder" && echo "fylo root $folder"
+  emptied_byckr_folder "$folder" || return 1
+  mkdir -p "$folder" && echo "byckr root $folder"
 }
 
-prepare_fylo_root() {
+prepare_byckr_root() {
   local root="$1" app="$2"
   ensure_app_profile "$root" "$app" || return 1
-  ensure_fylo_folder "$(datasource_folder "$app")"
+  ensure_byckr_folder "$(datasource_folder "$app")"
 }
 
 unconverted_list() {
@@ -407,7 +407,7 @@ app_gate_steps() {
   local name status=0
   name="$(basename "$app")"
   if uses_byckr "$app"; then
-    run_step "$name fylo root" "$log" prepare_fylo_root "$(repository_root)" "$app" || return 1
+    run_step "$name byckr root" "$log" prepare_byckr_root "$(repository_root)" "$app" || return 1
   fi
   if app_kind_has_server "$app"; then
     run_step "$name controllers" "$log" controller_check "$app" || status=1
@@ -582,7 +582,7 @@ shared_gates() {
   run_step "release version" "$folder/release-version.log" complete_test_file "$root/scripts/release/release-version_test.sh" || status=1
   run_step "byckr CI root" "$folder/byckr-root.log" complete_test_file "$root/scripts/ci/byckr-root_test.sh" || status=1
   run_step "go cache probe" "$folder/go-cache.log" complete_test_file "$root/scripts/go-cache_test.sh" || status=1
-  run_step "fylo image attach" "$folder/fylo-image.log" complete_test_file "$root/scripts/fylo-image_test.sh" || status=1
+  run_step "byckr image attach" "$folder/byckr-image.log" complete_test_file "$root/scripts/byckr-image_test.sh" || status=1
   run_step "start pair" "$folder/start-pair.log" complete_test_file "$root/scripts/start-pair_test.sh" || status=1
   run_step "start pair leftovers" "$folder/start-pair-leftovers.log" complete_test_file "$root/scripts/start-pair-leftovers_test.sh" || status=1
   run_step "temp files" "$folder/temp-files.log" complete_test_file "$root/scripts/ci/temp-files_test.sh" || status=1
@@ -738,7 +738,7 @@ usage() {
   echo "                 tac.dependencies.check on, and no view.html view holds a ? : expression or" >&2
   echo "                 builds a value with +; every app's steps check that server/application.json keeps" >&2
   echo "                 dependencies.check on and .env and .env.example never turn TAC_DEPENDENCIES_CHECK off)" >&2
-  echo "  FYLO roots go under ~/Developer/AtlasFylo/mesail/slice-<id>: <id> is MESAIL_SLICE when set, else" >&2
+  echo "  BYCKR roots go under ~/Developer/AtlasFylo/mesail/slice-<id>: <id> is MESAIL_SLICE when set, else" >&2
   echo "  the worktree folder's name without a slice- prefix (e12-kit-errors -> slice-e12-kit-errors);" >&2
   echo "  MESAIL_BYCKR_ROOT overrides the whole folder. A worktree that set MESAIL_SLICE before keeps" >&2
   echo "  its folder only while it still sets it; otherwise the old slice-<id> folder is left behind," >&2

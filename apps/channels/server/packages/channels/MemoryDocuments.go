@@ -78,7 +78,7 @@ func (memory *MemoryDocuments) open(collection string, document any) (map[string
 		return nil, err
 	}
 	if memory.collections[collection] == nil {
-		return nil, fmt.Errorf("FYLO collection %s does not exist", collection)
+		return nil, fmt.Errorf("BYCKR collection %s does not exist", collection)
 	}
 	return memory.fieldsOf(document)
 }

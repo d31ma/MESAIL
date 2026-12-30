@@ -2000,7 +2000,7 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
   shell wrapper in place of `byckr` (the real binary renamed) that writes
   one line with the UTC start time, the pid and the subcommand (never the
   arguments or the environment), then sends only byckr's stderr to
-  `/tmp/fylo-trace-<pid>.log` in the container (a timestamp helper on a
+  `/tmp/byckr-trace-<pid>.log` in the container (a timestamp helper on a
   pipe is fine), and ends with `exec` into the real `byckr`, so it keeps
   byckr's pid. stdin and stdout stay untouched (they carry the `exec --loop`
   protocol). The `exec` is required: YCKR stops a timed-out store call
@@ -2017,9 +2017,9 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
   argument on, the container's start script, BEFORE it starts the app
   process (so no `byckr` of this container runs yet), writes a tar of the
   root and its owner files `.<root>.fylo-root-owner.lock*` to
-  `/tmp/fylo-root-at-start.tar` in the container, reading only, and writes
+  `/tmp/byckr-root-at-start.tar` in the container, reading only, and writes
   one line with the UTC time, the size and the seconds it took to
-  `/tmp/fylo-trace-start.log`. It skips the copy, and says so in that line,
+  `/tmp/byckr-trace-start.log`. It skips the copy, and says so in that line,
   when the root is over 200 MB. The copy costs nothing inside any store
   call, so it does not change what it measures. Two other ways were
   refused: copying when a `byckr` start passes a few seconds copies a root
@@ -2051,7 +2051,7 @@ Also found by OP6: the SMTP edge has no deployment in the Floci stack, so
   a real one) produces the capture folder before the first retry; each
   retry is logged with its number; with the build argument on, a Floci run
   writes one trace line per `byckr` start, each app container holds
-  `/tmp/fylo-root-at-start.tar` whose start line comes before its first
+  `/tmp/byckr-root-at-start.tar` whose start line comes before its first
   `byckr` line, and a forced MS1048's capture folder holds that snapshot and
   times `byckr` on it; a full Floci blackbox run has no router 429.
 
@@ -2864,12 +2864,12 @@ Found by PLAT-1 (2026-11-15):
 - after the Mac restarted at 09:22, the BYCKR test image
   (`/Volumes/ATLAS/Mesail/mesail-fylo-test.sparsebundle`, mounted at
   `~/Developer/AtlasFylo/mesail`) was not attached, so every app gate
-  failed at "fylo root" until it was attached by hand. A LaunchAgent cannot
+  failed at "byckr root" until it was attached by hand. A LaunchAgent cannot
   attach it, because macOS does not let a launchd-started shell read
   network volumes; `gates.sh` runs inside the jobq worker, which can.
 - **Owns, for this change only:** `scripts/go-cache.sh`, new
-  `scripts/time-limit.sh`, new `scripts/fylo-image.sh`, their tests
-  `scripts/go-cache_test.sh` and `scripts/fylo-image_test.sh`, and in
+  `scripts/time-limit.sh`, new `scripts/byckr-image.sh`, their tests
+  `scripts/go-cache_test.sh` and `scripts/byckr-image_test.sh`, and in
   `scripts/gates.sh` the sources, two shared steps, `atlas_image_attached`
   and the usage text.
 - **Builds:**
@@ -2914,17 +2914,17 @@ Found by the nightly on develop 8b824749 (failed 11-16 to 11-21).
   11-15). macOS could not open the bundle for writing on the ATLAS NFS mount
   (errno 13), logged "Keeping RO mode" and attached it read-only, yet
   `diskutil` returned 0. K18's step saw the mount and went on; every app's
-  `fylo root` step then failed with "Read-only file system". After the ATLAS
+  `byckr root` step then failed with "Read-only file system". After the ATLAS
   remount on 11-17 the image helper also kept old NFS handles and got I/O
   errors (Platform's reading).
-- **Builds:** `scripts/fylo-image.sh` checks with a write probe in the
+- **Builds:** `scripts/byckr-image.sh` checks with a write probe in the
   mount, after an attach and when the image is already mounted. A mount that
   cannot be written stops the gate at once with a clear message; gates.sh
   never re-attaches a read-only image (Platform's call). Only when the probe
   gets an I/O error (old handles) does it detach and attach again, under the
   attach lock and only when a bounded `lsof +D`
   (`MESAIL_FYLO_IMAGE_BUSY_SECONDS`, default 30) shows nothing uses it;
-  otherwise it stops and lists the processes. `scripts/fylo-image_test.sh`
+  otherwise it stops and lists the processes. `scripts/byckr-image_test.sh`
   covers these cases and removes its own test image on every exit (a failed
   run on 11-15 had left one attached).
 - **The kitsync test copies `time-limit.sh`,** which `go-cache.sh` sources
@@ -3103,7 +3103,7 @@ point is still called `~/Developer/AtlasFylo/mesail`. The name is now wrong
 (no development data is on ATLAS), and it invites a mistake under the rule
 of 2026-11-21 (HAVEN and ATLAS for production only).
 - **Builds:** a neutral mount point, for example
-  `~/Developer/MesailTestImage`, in `scripts/fylo-image.sh` (the default
+  `~/Developer/MesailTestImage`, in `scripts/byckr-image.sh` (the default
   `MESAIL_FYLO_IMAGE_MOUNT`), `scripts/gates.sh`, `scripts/native/run-all.sh`,
   `deploy/floci/README.md`, `deploy/keycloak/README.md` (the dev Keycloak's
   `MESAIL_KEYCLOAK_DATA`), the two `.env.example` files, SLICES.md and
@@ -3111,7 +3111,7 @@ of 2026-11-21 (HAVEN and ATLAS for production only).
   sessions and `.env` files in old worktrees use it, then remove the link.
 - **When:** while no gate uses the image (ask the coordinator), because
   the image is detached once and attached at the new mount point.
-- **Done when:** `scripts/fylo-image_test.sh` and one app gate pass at the
+- **Done when:** `scripts/byckr-image_test.sh` and one app gate pass at the
   new mount point; the old path still works through the link; nothing in
   the repository names `AtlasFylo` except the link's removal date.
 
@@ -3155,7 +3155,7 @@ pass on a BYCKR `develop` build.
   Mesail's BYCKR pin bump, right after BYCKR's next release, gated with
   `scripts/gates.sh --all`.
 - **Owns:**
-  - `apps/devicebox/server/packages/devicebox/fyloStorage_test.go`: its
+  - `apps/devicebox/server/packages/devicebox/byckrStorage_test.go`: its
     fake storage sends `inspectCollection`, `putData`, `patchDoc`,
     `delDoc` and `getLatest`;
   - `deploy/floci/stack.json` `captureSteps`: two `findDocs` and two
@@ -3170,7 +3170,7 @@ pass on a BYCKR `develop` build.
   refuses a root in a temp folder on the system disk unless
   `FYLO_ALLOW_SYSTEM_DISK=1` is set (BYCKR removed that variable; its flag is now `--allow-system-disk`). Checked on develop bac0ef8e:
   - the only Mesail test that starts `byckr` on a temp folder is
-    `fyloStorage_test.go` (devicebox): root `t.TempDir()`, with the flag
+    `byckrStorage_test.go` (devicebox): root `t.TempDir()`, with the flag
     already set (K17a). K30 moves that root into the HANGAR test image
     (under the gates' BYCKR folder, `MESAIL_FYLO_ROOT` or the image mount
     `slice-<id>/`), skips with a clear message when the image is not

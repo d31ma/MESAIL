@@ -14,7 +14,7 @@ subcommand() {
 }
 
 start_line() {
-  printf '%s fylo-start pid=%s subcommand=%s\n' "$(utc_time)" "$$" "$(subcommand "${1:-}")"
+  printf '%s byckr-start pid=%s subcommand=%s\n' "$(utc_time)" "$$" "$(subcommand "${1:-}")"
 }
 
 stamp_lines() {
@@ -25,10 +25,10 @@ stamp_lines() {
 }
 
 main() {
-  local log="/tmp/fylo-trace-$$.log" line
+  local log="/tmp/byckr-trace-$$.log" line
   line="$(start_line "${1:-}")"
   printf '%s\n' "$line" >> "$log"
-  printf '%s\n' "$line" >> /tmp/fylo-trace-starts.log
+  printf '%s\n' "$line" >> /tmp/byckr-trace-starts.log
   exec 2> >(stamp_lines >> "$log")
   exec /usr/local/lib/mesail/byckr.real "$@"
 }

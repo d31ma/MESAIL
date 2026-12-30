@@ -81,7 +81,7 @@ func TestExpiryRemovesBodiesLeftWithoutASlip(t *testing.T) {
 	w.directory.Owns(w.domain, "ana", "a1")
 	w.directory.Owns(w.domain, "bo", "b1")
 	w.mustPut("ana", "a1", "b1")
-	store := NewStore(NewDocuments(w.fylo))
+	store := NewStore(NewDocuments(w.byckr))
 	orphan, err := store.InsertBody(w.domain, Body{EnvelopeId: "orphan", DomainId: w.domain, ExpiresUs: w.clock.UnixMicro(), PendingEvents: []string{}, DeadEvents: []string{}})
 	if err != nil {
 		t.Fatal(err)

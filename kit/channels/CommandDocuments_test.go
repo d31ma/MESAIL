@@ -124,7 +124,7 @@ func TestCommandDocumentsAllReadsEveryPage(t *testing.T) {
 
 func TestCommandDocumentsReportAFailingStoreAsUnavailable(t *testing.T) {
 	commander := newMemoryCommander()
-	commander.failure = errors.New("fylo stopped")
+	commander.failure = errors.New("byckr stopped")
 	documents := NewCommandDocuments(commander)
 	_, insertError := documents.Insert("channels-x", ChannelDocument{})
 	_, findError := documents.Find("channels-x", "1", &ChannelDocument{})

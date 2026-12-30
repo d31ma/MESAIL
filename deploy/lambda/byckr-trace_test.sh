@@ -22,8 +22,8 @@ check_same_pid() {
   byckr version > /dev/null 2>&1 &
   pid=$!
   wait "$pid"
-  expect_line "start line with the same pid" "^[0-9T:.-]+Z fylo-start pid=$pid subcommand=version$" "/tmp/fylo-trace-$pid.log"
-  expect_line "start line in the shared list" "pid=$pid subcommand=version" /tmp/fylo-trace-starts.log
+  expect_line "start line with the same pid" "^[0-9T:.-]+Z byckr-start pid=$pid subcommand=version$" "/tmp/byckr-trace-$pid.log"
+  expect_line "start line in the shared list" "pid=$pid subcommand=version" /tmp/byckr-trace-starts.log
 }
 
 check_arguments_hidden() {
@@ -31,8 +31,8 @@ check_arguments_hidden() {
   byckr --root=/tmp/secret-value-x status > /dev/null 2>&1 &
   pid=$!
   wait "$pid"
-  expect_line "first argument not a word is hidden" "pid=$pid subcommand=other$" "/tmp/fylo-trace-$pid.log"
-  if grep -q secret-value-x "/tmp/fylo-trace-$pid.log"; then fail "arguments hidden" "an argument reached the log"; fi
+  expect_line "first argument not a word is hidden" "pid=$pid subcommand=other$" "/tmp/byckr-trace-$pid.log"
+  if grep -q secret-value-x "/tmp/byckr-trace-$pid.log"; then fail "arguments hidden" "an argument reached the log"; fi
   echo "ok   arguments hidden"
 }
 
@@ -42,7 +42,7 @@ check_stderr_logged() {
   pid=$!
   wait "$pid"
   if [ -s /tmp/visible-stderr ]; then fail "stderr only to the log" "stderr also reached the caller"; fi
-  expect_line "stderr lines have a time" "^[0-9T:.-]+Z [^f]" "/tmp/fylo-trace-$pid.log"
+  expect_line "stderr lines have a time" "^[0-9T:.-]+Z [^f]" "/tmp/byckr-trace-$pid.log"
 }
 
 real_byckr_running() {
@@ -73,7 +73,7 @@ main() {
   check_arguments_hidden
   check_stderr_logged
   check_kill_leaves_nothing
-  echo "fylo-trace_test: all passed"
+  echo "byckr-trace_test: all passed"
 }
 
 main "$@"

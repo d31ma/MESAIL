@@ -52,11 +52,11 @@ func TestListingOneDeviceReadsOnlyItsOwnEnvelopesThroughTheIndex(t *testing.T) {
 		t.Fatalf("queries %d, reads %d, writes %d", w.storage.Queries(), w.storage.Reads(), w.storage.Writes())
 	}
 	statement, _ := SqlText{}.WaitingFor(Names{}.Slips(w.domain), DeviceKey{}.Of("b1"), 0, 50)
-	plan := w.fylo.explain(statement.Sql, statement.Parameters)
+	plan := w.byckr.explain(statement.Sql, statement.Parameters)
 	access, _ := plan["access"].([]any)
 	first, _ := access[0].(map[string]any)
 	if first["kind"] != "prefix-index" || first["field"] != "waiting/"+(DeviceKey{}).Of("b1") {
-		t.Fatalf("FYLO would not use the index: %v", plan)
+		t.Fatalf("BYCKR would not use the index: %v", plan)
 	}
 }
 
@@ -81,7 +81,7 @@ func TestTheLargestPutStaysUnder512KiBPerDocument(t *testing.T) {
 	for _, collection := range []string{Names{}.Bodies(w.domain), Names{}.Slips(w.domain)} {
 		rows := []map[string]any{}
 		statement, _ := SqlText{}.firstWhere(collection, "envelopeId", id)
-		NewDocuments(w.fylo).Rows(statement, &rows)
+		NewDocuments(w.byckr).Rows(statement, &rows)
 		encoded, _ := json.Marshal(rows[0])
 		t.Logf("%s: %d bytes", collection, len(encoded))
 		if len(encoded) >= 512*1024 {
@@ -90,7 +90,7 @@ func TestTheLargestPutStaysUnder512KiBPerDocument(t *testing.T) {
 	}
 	bodies := []Body{}
 	statement, _ := SqlText{}.firstWhere(Names{}.Bodies(w.domain), "envelopeId", id)
-	NewDocuments(w.fylo).Rows(statement, &bodies)
+	NewDocuments(w.byckr).Rows(statement, &bodies)
 	if bodies[0].OutboxPending != 50 || len(bodies[0].PendingEvents) != 50 {
 		t.Fatalf("got %d waiting events", bodies[0].OutboxPending)
 	}

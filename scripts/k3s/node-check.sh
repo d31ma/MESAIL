@@ -82,21 +82,21 @@ pull_by_digest() {
 probe_manifest() {
   local digest="${1#sha256:}" mode="$2" marker="$3"
   sed -e "s/__PROBE_DIGEST__/$digest/" -e "s/__PROBE_MODE__/$mode/g" -e "s/__PROBE_MARKER__/$marker/" \
-    "$(node_check_root)/deploy/k3s/node-check/fylo-probe.yaml"
+    "$(node_check_root)/deploy/k3s/node-check/byckr-probe.yaml"
 }
 
 run_probe_job() {
   local digest="$1" mode="$2" marker="$3"
   probe_manifest "$digest" "$mode" "$marker" | kubectl_guest apply -f -
-  kubectl_guest -n node-check wait --for=condition=complete "job/fylo-probe-$mode" --timeout=180s
-  kubectl_guest -n node-check logs "job/fylo-probe-$mode"
+  kubectl_guest -n node-check wait --for=condition=complete "job/byckr-probe-$mode" --timeout=180s
+  kubectl_guest -n node-check logs "job/byckr-probe-$mode"
 }
 
 clear_probe_jobs() {
-  kubectl_guest -n node-check delete job fylo-probe-write fylo-probe-read --ignore-not-found
+  kubectl_guest -n node-check delete job byckr-probe-write byckr-probe-read --ignore-not-found
 }
 
-check_fylo_root() {
+check_byckr_root() {
   local digest="$1" marker
   marker="k41-$(date +%s)"
   clear_probe_jobs
@@ -175,7 +175,7 @@ run_checks() {
   echo "pushed $image as $digest"
   step_end push 0
   run_step pull-by-digest pull_by_digest "$digest"
-  run_step fylo-root check_fylo_root "$digest"
+  run_step byckr-root check_byckr_root "$digest"
   run_step flux check_flux
   run_step numbers report_numbers
   echo "node-check: all steps passed"

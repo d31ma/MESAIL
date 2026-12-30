@@ -263,7 +263,7 @@ func TestWriteRetryReportsAFailedCreate(t *testing.T) {
 	}
 }
 
-func TestANameFyloWouldRefuseIsNeverMarked(t *testing.T) {
+func TestANameByckrWouldRefuseIsNeverMarked(t *testing.T) {
 	known, store := knownIn(t), newCountingStore("../escape")
 	known.Exists(store, "../escape")
 	known.Exists(store, "../escape")

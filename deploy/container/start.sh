@@ -36,7 +36,7 @@ start_server() {
   /usr/local/lib/mesail/rewrite-config.sh "$MESAIL_APP_ROOT/server/application.json" "$MESAIL_KEYCLOAK_URL" "$MESAIL_SERVICE_BASE" "${MESAIL_DNS_RESOLVER:-}"
   write_container_profile
   prepare_data_root
-  /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
+  /usr/local/lib/mesail/byckr-start-snapshot.sh "$MESAIL_DATA_ROOT"
   echo "mesail: starting $MESAIL_SERVICE (data root: ${MESAIL_DATA_ROOT:-none})"
   /usr/local/lib/mesail/forwards.sh
   exec /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --host 0.0.0.0 --allow-non-loopback --port "$MESAIL_PORT" --profile "$(profiles)"

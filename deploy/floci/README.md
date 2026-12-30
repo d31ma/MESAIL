@@ -521,28 +521,28 @@ With `MESAIL_BYCKR_TRACE=1`, `build.sh` passes the build argument
 `MESAIL_BYCKR_TRACE=1` to the Lambda and realtime images (default `0`: the
 image is unchanged). Then:
 
-- `/usr/local/bin/byckr` is a bash wrapper (`deploy/lambda/fylo-trace.sh`);
+- `/usr/local/bin/byckr` is a bash wrapper (`deploy/lambda/byckr-trace.sh`);
   the real binary is `/usr/local/lib/mesail/byckr.real`. It writes one line
-  `<UTC time> fylo-start pid=<pid> subcommand=<word>` (never the arguments
-  or the environment) to `/tmp/fylo-trace-<pid>.log` and to
-  `/tmp/fylo-trace-starts.log`, sends only the stderr of `byckr`, with a UTC time
-  on each line, to `/tmp/fylo-trace-<pid>.log`, and ends with `exec`, so
+  `<UTC time> byckr-start pid=<pid> subcommand=<word>` (never the arguments
+  or the environment) to `/tmp/byckr-trace-<pid>.log` and to
+  `/tmp/byckr-trace-starts.log`, sends only the stderr of `byckr`, with a UTC time
+  on each line, to `/tmp/byckr-trace-<pid>.log`, and ends with `exec`, so
   `byckr` keeps the wrapper's pid and KYCKR's SIGKILL reaches `byckr` itself.
   stdin and stdout are not touched (they carry `exec --loop`). A trace with
   no end and an MS1048 means KYCKR killed that `byckr`.
 - The start scripts (`start.sh`, `realtime-start.sh`) run
-  `deploy/lambda/fylo-start-snapshot.sh` BEFORE the app starts (so no `byckr`
+  `deploy/lambda/byckr-start-snapshot.sh` BEFORE the app starts (so no `byckr`
   of this container runs yet): a read-only tar of the root and its owner
-  files `.<root>.fylo-root-owner.lock*` to `/tmp/fylo-root-at-start.tar`,
-  and one line (UTC time, bytes, seconds) to `/tmp/fylo-trace-start.log`.
+  files `.<root>.fylo-root-owner.lock*` to `/tmp/byckr-root-at-start.tar`,
+  and one line (UTC time, bytes, seconds) to `/tmp/byckr-trace-start.log`.
   A root over 200 MB is skipped, and the line says so. With
   `MESAIL_BYCKR_TRACE=1`, the start snapshot delays a cold start: 15 s was
   seen for directory's 12 MB root under Mac memory pressure (2026-11-21).
-- `build.sh` runs `deploy/lambda/fylo-trace_test.sh` in the `directory`
+- `build.sh` runs `deploy/lambda/byckr-trace_test.sh` in the `directory`
   image (`trace-wrapper-check.log`): same pid, hidden arguments, stderr
   only to the log, and no `byckr` left after a SIGKILL.
 - `down.sh` copies each container's start line and BYCKR start list to
-  `<log dir>/fylo-trace/<container>/` and prints whether the snapshot came
+  `<log dir>/byckr-trace/<container>/` and prints whether the snapshot came
   before the first BYCKR start.
 
 **Capture before retry** (`scripts/floci/capture.sh <service> <number>`,
@@ -552,9 +552,9 @@ or other call to that app:
 1. `docker compose stop` (never `rm`) `scheduler` and `scheduler-daily`,
    and at once `docker stop` (never `rm`) the app's containers
    `floci-aws-mesail-<service>-<id>`.
-2. Into `<log dir>/capture-<HHMMSS>/`: `containers.txt`; `fylo-trace/<container>/`
+2. Into `<log dir>/capture-<HHMMSS>/`: `containers.txt`; `byckr-trace/<container>/`
    with the start snapshot, the start line, the BYCKR start list, every
-   `fylo-trace-<pid>.log` and the container log (`docker cp` from the
+   `byckr-trace-<pid>.log` and the container log (`docker cp` from the
    stopped container); `volume.txt` (the app's EFS volume, found as for the
    blob folder); `root-after.tar`, the root and its owner files read through
    a one-shot container that mounts the volume READ-ONLY; and

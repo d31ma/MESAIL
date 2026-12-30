@@ -57,7 +57,7 @@ tool_lock_test_engine_message() {
 }
 
 tool_lock_test_byckr_message() {
-  echo "set MESAIL_BYCKR_BUILDS to the folder that holds the gated BYCKR builds, for example <folder>/fylo-builds"
+  echo "set MESAIL_BYCKR_BUILDS to the folder that holds the gated BYCKR builds, for example <folder>/byckr-builds"
 }
 
 tool_lock_test_kwyckr_message() {
@@ -136,8 +136,8 @@ tool_lock_test_defaults_follow_the_lock() {
   tool_lock_test_default_folder kyckr scripts/native/run-all.sh 'Tools/kyckr-$(tool_lock_version kyckr)/kyckr}'
   tool_lock_test_default_folder byckr scripts/native/run-all.sh 'Tools/byckr-$(tool_lock_version byckr)}'
   tool_lock_test_default_folder kwyckr scripts/floci/run-all.sh 'Tools/kwyckr-$(tool_lock_version kwyckr)/kwyckr"'
-  tool_lock_test_default_folder byckr apps/devicebox/server/packages/devicebox/fyloStorage_test.go '"byckr-"+lockedVersion(t, "byckr")'
-  for file in scripts/native/run-all.sh scripts/floci/run-all.sh apps/devicebox/server/packages/devicebox/fyloStorage_test.go; do
+  tool_lock_test_default_folder byckr apps/devicebox/server/packages/devicebox/byckrStorage_test.go '"byckr-"+lockedVersion(t, "byckr")'
+  for file in scripts/native/run-all.sh scripts/floci/run-all.sh apps/devicebox/server/packages/devicebox/byckrStorage_test.go; do
     tool_lock_test_expect_equal "$file holds no tool version" 0 "$(grep -c -E '(kwyckr|kyckr|byckr)-[0-9]+\.' "$(tool_lock_test_repository_file "$file")")"
   done
   tool_lock_test_expect_equal "the integration run asks the lock for the kwyckr version" 1 "$(grep -c 'pinned_version kwyckr' "$(tool_lock_test_repository_file scripts/int/run.sh)")"

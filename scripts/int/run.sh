@@ -432,12 +432,12 @@ run_steps() {
   return "$status"
 }
 
-fylo_slice_folder() {
+byckr_slice_folder() {
   echo "$HOME/Developer/AtlasFylo/mesail/slice-$RUN_ID"
 }
 
 clean_up() {
-  if [ -d "$(fylo_slice_folder)" ]; then rm -rf "$(fylo_slice_folder)" && echo "removed $(fylo_slice_folder)"; fi
+  if [ -d "$(byckr_slice_folder)" ]; then rm -rf "$(byckr_slice_folder)" && echo "removed $(byckr_slice_folder)"; fi
   rm -rf "$RUN_LOGS/tools"
   if [ "$KEEP_WORKTREE" = 1 ] || [ ! -d "$WORKTREE" ]; then return 0; fi
   git -C "$(shared_clone)" worktree remove --force "$WORKTREE" && echo "removed $WORKTREE"

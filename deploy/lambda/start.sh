@@ -38,7 +38,7 @@ start_server() {
   copy_stored "$MESAIL_STORED_CACHE" "$MESAIL_CACHE_DIR"
   write_machine_settings
   copy_stored "$MESAIL_STORED_APP" "$MESAIL_APP_ROOT"
-  /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
+  /usr/local/lib/mesail/byckr-start-snapshot.sh "$MESAIL_DATA_ROOT"
   echo "mesail: starting $MESAIL_SERVICE (data root: ${MESAIL_DATA_ROOT:-none})"
   /usr/local/lib/mesail/forwards.sh
   exec /usr/local/lib/mesail/start-pair.sh "$MESAIL_APP_ROOT" --port "$AWS_LWA_PORT" --profile "$(profiles)"

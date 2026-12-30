@@ -18,7 +18,7 @@ write_fake() {
 
 make_fakes() {
   mkdir -p "$folder/lib" "$folder/bin"
-  write_fake "$folder/lib/fylo-start-snapshot.sh" 'exit 0'
+  write_fake "$folder/lib/byckr-start-snapshot.sh" 'exit 0'
   write_fake "$folder/lib/forwards.sh" 'exit 0'
   write_fake "$folder/lib/write-machine-settings.sh" 'exit 0'
   write_fake "$folder/lib/start-pair.sh" "echo \"\$*\" > \"$folder/pair-arguments\"; exec sleep 30"

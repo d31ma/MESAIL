@@ -210,7 +210,7 @@ func TestTheBoxCountFollowsPutsAndAcknowledgements(t *testing.T) {
 	w := newWorld(t)
 	w.directory.Owns(w.domain, "ana", "a1")
 	w.directory.Owns(w.domain, "bo", "b1")
-	counts := NewBoxCounts(NewDocuments(w.fylo))
+	counts := NewBoxCounts(NewDocuments(w.byckr))
 	id := w.mustPut("ana", "a1", "b1")
 	w.mustPut("ana", "a1", "b1")
 	key := DeviceKey{}.Of("b1")
@@ -233,7 +233,7 @@ func TestAFullBoxRefusesMoreEnvelopes(t *testing.T) {
 	w.directory.Owns(w.domain, "bo", "b1")
 	w.directory.Owns(w.domain, "cy", "c1")
 	w.mustPut("ana", "a1", "b1")
-	counts := NewBoxCounts(NewDocuments(w.fylo))
+	counts := NewBoxCounts(NewDocuments(w.byckr))
 	if _, err := counts.Add(w.domain, map[string]int{DeviceKey{}.Of("b1"): 9998}); err != nil {
 		t.Fatal(err)
 	}

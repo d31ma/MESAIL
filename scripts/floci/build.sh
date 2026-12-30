@@ -58,7 +58,7 @@ check_trace_wrapper() {
   local image
   image="$(mesail_stack .imagePrefix)directory:$MESAIL_IMAGE_TAG"
   docker run --rm --network none --user 10001:10001 --entrypoint /bin/bash "$image" \
-    -c "$(cat "$(mesail_root)/deploy/lambda/fylo-trace_test.sh")" fylo-trace_test
+    -c "$(cat "$(mesail_root)/deploy/lambda/byckr-trace_test.sh")" byckr-trace_test
 }
 
 trace_check() {
@@ -79,7 +79,7 @@ chosen_services() {
 main() {
   local service
   mesail_load_settings
-  echo "fylo trace wrapper and start snapshot: MESAIL_BYCKR_TRACE=$MESAIL_BYCKR_TRACE (1 = on, test images only)"
+  echo "byckr trace wrapper and start snapshot: MESAIL_BYCKR_TRACE=$MESAIL_BYCKR_TRACE (1 = on, test images only)"
   mesail_step build-router build_image router "mesail-router:$MESAIL_IMAGE_TAG"
   mesail_step build-scheduler build_image scheduler "mesail-scheduler:$MESAIL_IMAGE_TAG"
   mesail_step build-keycloak build_image mesail-keycloak "$(mesail_stack .keycloak.image):$MESAIL_IMAGE_TAG"
@@ -87,7 +87,7 @@ main() {
   for service in $(chosen_services "$@"); do
     mesail_step "build-$service" build_service "$service" || echo "warning: $service did not build; it is not deployed"
   done
-  trace_check || echo "warning: the fylo trace wrapper check failed; the trace may be wrong"
+  trace_check || echo "warning: the byckr trace wrapper check failed; the trace may be wrong"
   prune_step
 }
 

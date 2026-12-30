@@ -14,12 +14,12 @@ import (
 	"testing"
 )
 
-type fyloStorage struct {
+type byckrStorage struct {
 	input  io.WriteCloser
 	output *bufio.Reader
 }
 
-func fyloBinary(t *testing.T) string {
+func byckrBinary(t *testing.T) string {
 	t.Helper()
 	binary := os.Getenv("MESAIL_BYCKR")
 	if binary == "" {
@@ -82,9 +82,9 @@ func byckrRoot(t *testing.T) string {
 	return filepath.Join(folder, "root")
 }
 
-func newFyloStorage(t *testing.T) *fyloStorage {
+func newByckrStorage(t *testing.T) *byckrStorage {
 	t.Helper()
-	command := exec.Command(fyloBinary(t), "exec", "--loop", "--root", byckrRoot(t))
+	command := exec.Command(byckrBinary(t), "exec", "--loop", "--root", byckrRoot(t))
 	command.Dir = filepath.Join("..", "..", "..", "..", "..")
 	input, err := command.StdinPipe()
 	if err != nil {
@@ -101,10 +101,10 @@ func newFyloStorage(t *testing.T) *fyloStorage {
 		input.Close()
 		command.Wait()
 	})
-	return &fyloStorage{input: input, output: bufio.NewReaderSize(output, 1<<20)}
+	return &byckrStorage{input: input, output: bufio.NewReaderSize(output, 1<<20)}
 }
 
-func (storage *fyloStorage) request(fields map[string]any) (any, error) {
+func (storage *byckrStorage) request(fields map[string]any) (any, error) {
 	encoded, _ := json.Marshal(fields)
 	if _, err := storage.input.Write(append(encoded, '\n')); err != nil {
 		return nil, err
@@ -129,7 +129,7 @@ func (storage *fyloStorage) request(fields map[string]any) (any, error) {
 	return answer.Result, nil
 }
 
-func (storage *fyloStorage) Command(command map[string]any) (any, error) {
+func (storage *byckrStorage) Command(command map[string]any) (any, error) {
 	collection := command["collection"]
 	switch command["command"] {
 	case "collectionExists":
@@ -166,7 +166,7 @@ func (storage *fyloStorage) Command(command map[string]any) (any, error) {
 	return nil, fmt.Errorf("unsupported command %v", command["command"])
 }
 
-func (storage *fyloStorage) latest(collection any, id any) (any, error) {
+func (storage *byckrStorage) latest(collection any, id any) (any, error) {
 	result, err := storage.request(map[string]any{"op": "getLatest", "collection": collection, "id": id})
 	if err != nil {
 		return nil, err
@@ -178,7 +178,7 @@ func (storage *fyloStorage) latest(collection any, id any) (any, error) {
 	return rows[0], nil
 }
 
-func (storage *fyloStorage) Query(sql string, parameters []any) (any, error) {
+func (storage *byckrStorage) Query(sql string, parameters []any) (any, error) {
 	for index := len(parameters); index >= 1; index-- {
 		sql = strings.ReplaceAll(sql, fmt.Sprintf("$%d", index), storage.literal(parameters[index-1]))
 	}
@@ -189,7 +189,7 @@ func (storage *fyloStorage) Query(sql string, parameters []any) (any, error) {
 	return storage.rows(result), nil
 }
 
-func (storage *fyloStorage) explain(sql string, parameters []any) map[string]any {
+func (storage *byckrStorage) explain(sql string, parameters []any) map[string]any {
 	for index := len(parameters); index >= 1; index-- {
 		sql = strings.ReplaceAll(sql, fmt.Sprintf("$%d", index), storage.literal(parameters[index-1]))
 	}
@@ -198,7 +198,7 @@ func (storage *fyloStorage) explain(sql string, parameters []any) map[string]any
 	return plan
 }
 
-func (storage *fyloStorage) literal(value any) string {
+func (storage *byckrStorage) literal(value any) string {
 	switch typed := value.(type) {
 	case string:
 		return "'" + strings.ReplaceAll(typed, "'", "''") + "'"
@@ -207,7 +207,7 @@ func (storage *fyloStorage) literal(value any) string {
 	}
 }
 
-func (storage *fyloStorage) rows(result any) []any {
+func (storage *byckrStorage) rows(result any) []any {
 	byId, _ := result.(map[string]any)
 	ids := []string{}
 	for id := range byId {

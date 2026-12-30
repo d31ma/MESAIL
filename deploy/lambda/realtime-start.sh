@@ -110,7 +110,7 @@ main() {
   require_secret
   require_addresses
   prepare_app
-  /usr/local/lib/mesail/fylo-start-snapshot.sh "$MESAIL_DATA_ROOT"
+  /usr/local/lib/mesail/byckr-start-snapshot.sh "$MESAIL_DATA_ROOT"
   trap 'stopping=1; signal_children' TERM INT
   echo "mesail: starting realtime (data root: $MESAIL_DATA_ROOT, Yon on port $yon_port, gateway on $MESAIL_REALTIME_LISTEN)"
   /usr/local/lib/mesail/forwards.sh

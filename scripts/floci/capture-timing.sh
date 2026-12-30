@@ -99,9 +99,9 @@ unpack() {
   echo "unpack ms=$(($(now_ms) - started)) root=/mnt/data/$name files=$(find "/mnt/data/$name" -type f | wc -l)"
 }
 
-start_fylo() {
+start_byckr() {
   local name="$1"
-  coproc BYCKR { exec "$(byckr_binary)" exec --loop --root "/mnt/data/$name" --max-request-bytes 1048576 --max-response-bytes 8388608 2>> /tmp/fylo-capture-stderr.log; }
+  coproc BYCKR { exec "$(byckr_binary)" exec --loop --root "/mnt/data/$name" --max-request-bytes 1048576 --max-response-bytes 8388608 2>> /tmp/byckr-capture-stderr.log; }
 }
 
 ask() {
@@ -125,27 +125,27 @@ store_steps() {
   done < <(jq -r '.[] | "\(.name)\t\(.request | tojson)"' <<< "$steps")
 }
 
-stop_fylo() {
+stop_byckr() {
   local input="${BYCKR[1]}"
   exec {input}>&-
   wait "$BYCKR_PID" 2> /dev/null
-  echo "fylo exit rc=$?"
+  echo "byckr exit rc=$?"
 }
 
-time_fylo() {
+time_byckr() {
   local name="$1" steps="$2" started
   started="$(now_ms)"
-  start_fylo "$name"
+  start_byckr "$name"
   timed_step "start+handshake" '{"op":"handshake"}' || return 1
   echo "start+handshake total ms=$(($(now_ms) - started))"
   store_steps "$steps"
-  stop_fylo
+  stop_byckr
 }
 
-fylo_stderr() {
-  echo "--- fylo stderr"
-  cat /tmp/fylo-capture-stderr.log 2> /dev/null || true
-  echo "--- end of fylo stderr"
+byckr_stderr() {
+  echo "--- byckr stderr"
+  cat /tmp/byckr-capture-stderr.log 2> /dev/null || true
+  echo "--- end of byckr stderr"
 }
 
 main() {
@@ -156,9 +156,9 @@ main() {
   trap "remove_copy '$name' '$volume'" EXIT
   echo "byckr $("$(byckr_binary)" --version 2>&1 | head -1), user $(id -u):$(id -g), YCKR_ variables: $(env | grep -c '^YCKR_')"
   unpack "$name" "$volume" || return 1
-  time_fylo "$name" "$steps" || echo "timing stopped early (see the line above)"
+  time_byckr "$name" "$steps" || echo "timing stopped early (see the line above)"
   remember_owner_files "$name"
-  fylo_stderr
+  byckr_stderr
 }
 
 main "$@"

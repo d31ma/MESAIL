@@ -9,7 +9,7 @@ func TestMemoryDocumentsRefuseACollectionThatWasNeverEnsured(t *testing.T) {
 	documents := NewMemoryDocuments()
 	_, insertErr := documents.Insert("notes", map[string]any{"a": 1})
 	_, findErr := documents.Find("notes", "1", &map[string]any{})
-	wantContains(t, insertErr.Error(), "FYLO collection notes does not exist")
+	wantContains(t, insertErr.Error(), "BYCKR collection notes does not exist")
 	wantContains(t, findErr.Error(), "does not exist")
 	wantContains(t, documents.All("notes", map[string]any{}, &[]map[string]any{}).Error(), "does not exist")
 	wantContains(t, documents.Replace("notes", "1", map[string]any{}).Error(), "does not exist")

@@ -17,7 +17,7 @@ write_fake() {
 
 make_folder() {
   mkdir -p "$folder/lib" "$folder/cache" "$folder/app/server"
-  for name in write-machine-settings write-container-profile fylo-start-snapshot forwards start-pair; do
+  for name in write-machine-settings write-container-profile byckr-start-snapshot forwards start-pair; do
     write_fake "$folder/lib/$name.sh"
   done
   cp "$(repository)/deploy/lambda/rewrite-config.sh" "$folder/lib/rewrite-config.sh"

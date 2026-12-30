@@ -57,7 +57,7 @@ each run imports the realm from the checkout.
 
 Data roots: <mount>/<owner>/native/<service> (emptied at each start), where <mount> is the
 test image mount point.
-MESAIL_BYCKR_IMAGE_MOUNT and MESAIL_BYCKR_IMAGE (as in scripts/fylo-image.sh) name another mount point
+MESAIL_BYCKR_IMAGE_MOUNT and MESAIL_BYCKR_IMAGE (as in scripts/byckr-image.sh) name another mount point
 and image file for the test image; the run needs that image attached and never attaches or detaches it.
 Logs: ~/Library/Logs/local/MESAIL/<owner>/native-<time>/
 TEXT

@@ -37,7 +37,7 @@ func (fakeCallers) parse(authorization string, member bool) (oidc.Caller, error)
 type world struct {
 	t         *testing.T
 	storage   CountingStorage
-	fylo      *fyloStorage
+	byckr     *byckrStorage
 	directory MemoryDirectory
 	pusher    *outbox.RecordingPusher
 	clock     time.Time
@@ -52,8 +52,8 @@ func newWorld(t *testing.T) *world {
 	t.Setenv("KYCKR_APPLICATION_JSON", `{"yon":{"outbox":{"producer":"devicebox","subscribers":[`+
 		`{"name":"realtime","url":"http://127.0.0.1:1/api/v1/realtime/events"},`+
 		`{"name":"notify","url":"http://127.0.0.1:1/api/v1/notify/events"}]}}}`)
-	fylo := newFyloStorage(t)
-	w := &world{t: t, fylo: fylo, storage: NewCountingStorage(fylo), directory: NewMemoryDirectory(), pusher: outbox.NewRecordingPusher(), clock: time.Date(2026, 11, 14, 9, 0, 0, 0, time.UTC), domain: "example.com"}
+	byckr := newByckrStorage(t)
+	w := &world{t: t, byckr: byckr, storage: NewCountingStorage(byckr), directory: NewMemoryDirectory(), pusher: outbox.NewRecordingPusher(), clock: time.Date(2026, 11, 14, 9, 0, 0, 0, time.UTC), domain: "example.com"}
 	w.wire(w.storage)
 	return w
 }
@@ -139,7 +139,7 @@ func (w *world) countRows(collection string, field string, value string) int {
 	rows := []map[string]any{}
 	statement, _ := SqlText{}.firstWhere(collection, field, value)
 	statement.Sql = statement.Sql[:len(statement.Sql)-len(" LIMIT 1")] + " LIMIT 100"
-	NewDocuments(w.fylo).Rows(statement, &rows)
+	NewDocuments(w.byckr).Rows(statement, &rows)
 	return len(rows)
 }
 

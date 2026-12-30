@@ -7,7 +7,7 @@ container_prefix() {
   echo "floci-aws-$(mesail_stack .functionPrefix)$1-"
 }
 
-fylo_functions() {
+byckr_functions() {
   mesail_stack '.services[] | select((.kind // "lambda") == "lambda" and .byckr) | .name'
 }
 
@@ -34,7 +34,7 @@ stop_extra_containers() {
 
 check_once() {
   local service
-  for service in $(fylo_functions); do
+  for service in $(byckr_functions); do
     stop_extra_containers "$service"
   done
 }
@@ -49,7 +49,7 @@ stop_all_containers() {
 
 watch() {
   local seconds="$1"
-  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) writers: checking every $seconds s for a second container of a FYLO function"
+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) writers: checking every $seconds s for a second container of a BYCKR function"
   while true; do
     check_once
     sleep "$seconds"
