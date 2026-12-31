@@ -67,6 +67,14 @@ and each delivery is signed.
 - The agent sign-in design (command line slice S10) must meet the "Agent
   sessions" rules of CONTRACTS "webhooks".
 
+## Slice order (differs from the plan, section 6)
+
+- The `identity` part of H19 (the password proof route) and the proof check
+  in `webhooks` are built after H1 and **before H5 and H6**, which need them.
+- H9 also changes `messaging` code (it publishes `email.activity`) and
+  `notify` (the notification kind `webhook`, H16 shows it). Split H9 if it
+  is too big for one slice.
+
 ## Rejected
 
 - Webhooks before the joint release (the release would wait).
