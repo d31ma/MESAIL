@@ -21,6 +21,7 @@ func (changed ChangedPath) Reach(folders AppFolders) Reach {
 		WebApps:        folders.Named(changed.responsiveApp()),
 		Docs:           changed.isDocs(),
 		Shared:         changed.startsWithAny(SharedPaths{}.Prefixes()),
+		ProductTool:    changed.startsWithAny(ProductToolPaths{}.Prefixes()),
 	}
 	return facts.reach()
 }

@@ -142,6 +142,7 @@ go_modules() {
 
 is_production_module() {
   case "$1" in
+    tools/cli) return 0 ;;
     tests/* | tools/*) return 1 ;;
   esac
 }
@@ -173,7 +174,7 @@ module_vetted() {
 }
 
 module_reads_repository_files() {
-  [ "$1" = tests/kitsync ]
+  [ "$1" = tests/kitsync ] || [ "$1" = tools/gateplan ]
 }
 
 module_cache_option() {
@@ -720,8 +721,9 @@ usage() {
   echo "  and for a changed kit/<package> that its server/packages/kit.list names; web also for" >&2
   echo "  tests/responsive. Every app runs when scripts/gates.sh, go-cache.sh, kit-sync.sh, scripts/ci," >&2
   echo "  scripts/vendor, tools, .github, any go.mod or go.sum, or a path the plan does not know" >&2
-  echo "  changed, when no file differs, and when the changed files cannot be listed. Docs and" >&2
-  echo "  shared code (edge, deploy, tests, kit files no app copies) choose no app." >&2
+  echo "  changed, when no file differs, and when the changed files cannot be listed. Docs," >&2
+  echo "  shared code (edge, deploy, tests, kit files no app copies) and tools/cli, its go.mod" >&2
+  echo "  and go.sum included, choose no app." >&2
   echo "  --all          every app (also MESAIL_GATES_ALL=1); the nightly full run uses it" >&2
   echo "  --app <name>   exactly that app" >&2
   echo "  --look-changed the pictures of web or web-admin are meant to differ from the base: list them, do not fail." >&2
@@ -731,7 +733,7 @@ usage() {
   echo "  --list-apps    print every app's name (the CI matrix)" >&2
   echo "  --shared-only  needs jq, python3 and node on the PATH (checked first); versions, doctor, gofmt of role files, kit sync, and in every Go module" >&2
   echo "                 outside apps/ (found by its go.mod): gofmt, go vet (with the module's" >&2
-  echo "                 build tags), go test; modules outside tests/ and tools/ also pass CRAP <= 15" >&2
+  echo "                 build tags), go test; tools/cli and modules outside tests/ and tools/ also pass CRAP <= 15" >&2
   echo "  --apps-only    versions and the per-app steps; --app <name> limits them to one app" >&2
   echo "                 (a backend app's steps start with tools/controllers, ADR 0009, unless the app" >&2
   echo "                 is still in tools/controllers/unconverted.list)" >&2

@@ -121,3 +121,19 @@ func TestPlanRunsEverythingWhenTheChangesCannotBeListed(t *testing.T) {
 	plan := Planner{Folders: testFolders()}.Plan(ChangeList{Paths: []string{"docs/a.md"}, Failure: errors.New("git diff: exit status 128\nfatal"), Base: "origin/develop"})
 	expectPlan(t, plan.Text(), "*\tthe changed files against origin/develop could not be listed: git diff: exit status 128 fatal\n")
 }
+
+func TestPlanLeavesAProductToolToTheSharedSteps(t *testing.T) {
+	expectPlan(t, planFor("tools/cli/application/Reader.go"), "-\tno app uses the 1 changed files: docs and shared code only\n")
+}
+
+func TestPlanLeavesTheModuleFilesOfAProductToolToTheSharedSteps(t *testing.T) {
+	expectPlan(t, planFor("tools/cli/go.mod", "tools/cli/go.sum"), "-\tno app uses the 2 changed files: docs and shared code only\n")
+}
+
+func TestPlanRunsEverythingForAToolWhoseNameOnlyStartsTheSame(t *testing.T) {
+	expectPlan(t, planFor("tools/client/Check.go"), "*\ttools/client/Check.go changed\n")
+}
+
+func TestPlanChoosesOnlyTheChangedAppBesideAProductTool(t *testing.T) {
+	expectPlan(t, planFor("apps/web/client/index.html", "tools/cli/go.mod"), "web\town files: apps/web/client/index.html\n")
+}

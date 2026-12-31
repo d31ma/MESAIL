@@ -12,10 +12,13 @@ type PathFacts struct {
 	WebApps        []string
 	Docs           bool
 	Shared         bool
+	ProductTool    bool
 }
 
 func (facts PathFacts) reach() Reach {
 	switch {
+	case facts.ProductTool:
+		return Reach{Reason: facts.Path + " is checked by the shared steps"}
 	case facts.RunsEverything, facts.ModuleFile:
 		return Reach{Everything: true, Reason: facts.Path + " changed"}
 	case facts.InApp:
