@@ -836,7 +836,9 @@ recent data, works offline, and syncs when it is back online.
 
 ### Webhooks and listening (AC-WH; ADR 0015, decided 2026-12-31; planned, not built)
 - **AC-WH-1** `mesail listen` prints one line per change to the person's
-  own email, needs no public address, and is built before webhooks.
+  own email, needs no public address, and is built before webhooks. A line
+  holds the type, the conversation id, the message id and the time. No
+  other field is printed, stored or logged.
 - **AC-WH-2** Webhooks are off in every domain until its DomainAdmin turns
   them on, and only for hosts the Operator listed.
 - **AC-WH-3** A person gets events only about their own email, and a

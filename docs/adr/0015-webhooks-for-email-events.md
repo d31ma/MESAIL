@@ -43,12 +43,15 @@ and each delivery is signed.
 
 - A new app `apps/webhooks` with its own data sends the deliveries. It is
   not part of `notify`, so a slow receiver cannot block push notices.
-- It receives events from `messaging` and `directory`. It receives message
-  text inside `message.created` and must never store or log it.
+- It receives events from `messaging` and `directory`, of ids only. It never
+  receives message text: `messaging` publishes a new event `email.activity`
+  for it (EVENTS section 8). This differs from the plan, section 3.4.
 - One server key pair (Ed25519) signs every delivery. There is no password
   per webhook to show, store or leak.
 - The address is checked when it is added, when it is resumed and at every
   send.
+- A domain or host that is turned off and on again does not restart an old
+  webhook.
 - The person is checked before every send. When the check cannot be made,
   nothing is sent.
 - `mesail listen` needs no public address. It reads the existing stream and
@@ -94,9 +97,10 @@ ADR.
 1. Receivers use port 443 only.
 2. Private networks are a deployment setting, not an API route, so a stolen
    Operator session cannot open the internal network. Each named network is
-   at least a /16 (IPv4) or /48 (IPv6).
+   given with a prefix length of 16 or more (IPv4) or 48 or more (IPv6).
 3. Mesail's own cluster and host networks are refused even when they lie
-   inside a named network.
+   inside a named network. With a private network named, the host networks
+   must be named too.
 4. A change that widens sending (turn a domain on, add a host) needs the
    password check too, not only adding and resuming a webhook.
 5. The password is typed to `identity` only. `webhooks` gets a short signed
@@ -112,3 +116,11 @@ ADR.
 11. The "paused" notice is a `notify` notification of kind `webhook`.
 12. The route `GET /api/v1/webhooks/hosts` (Operator) exists, so the list
     can be read before it is changed.
+13. `webhooks` gets ids-only events, so a fault in the one app that calls
+    outside cannot send mail text. The plan had it receive `message.created`
+    with the text. Slices H7, H9, H11 and H12 build `email.activity`; H9 then
+    also changes `messaging` code, and H11 needs no list of email
+    conversations.
+14. An agent session is refused every other change that sets up a lasting
+    data flow or keeps access, and its token carries only `mesail-member`.
+15. An inactive domain stops its webhooks (`domain_inactive`).

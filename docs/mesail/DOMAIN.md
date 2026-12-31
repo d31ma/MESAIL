@@ -524,15 +524,16 @@ these collections. Routes and rules: CONTRACTS "webhooks".
 
 | Collection | Split | Holds |
 | --- | --- | --- |
-| `webhook-hosts` | install-wide | the Operator's allowed hosts. An added exception to invariant 1 |
-| `webhook-policy` | by domain | `{domainId, enabled (default false), hosts[]}` |
+| `webhook-hosts` | install-wide | the Operator's allowed hosts, each with `addedAt`. An added exception to invariant 1 |
+| `webhook-policy` | by domain | `{domainId, enabled (default false), enabledAt, hosts[] (each with addedAt)}` |
 | `webhooks` | by domain | `{id whk_, domainId, memberId, sealedUrl, host, events[], description, state, reason, createdAt, confirmedAt, lastSuccessAt, lastFailureAt, lastFailure, firstFailureAt, sequence}` |
 | `webhook-events` | by domain | `{id evt_, domainId, webhookId, type, sequence, occurredAt, conversationId, messageId, attempts, nextAttemptAt, queued}`; deleted after 7 days |
-| `webhook-proofs` | by domain | used password proof `jti` and its expiry |
+| `webhook-proofs` | install-wide | used password proof `jti` and its expiry (an Operator has no domain). An added exception to invariant 1 |
 | `events-seen` | by domain | as in every consumer |
 
 - `sealedUrl` is the address encrypted with `WEBHOOKS_DATA_KEY`. `host` is
   in clear text for the DomainAdmin's list.
 - No collection holds message content.
-- A webhook belongs to one person in one domain. Removing a person, a
-  membership or a domain deletes its webhooks and events.
+- A webhook belongs to one person in one domain. Removing a person or a
+  membership deletes its webhooks and events. Removing a domain also deletes
+  its `webhook-policy`.
