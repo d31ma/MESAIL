@@ -212,9 +212,10 @@ Settings (environment, or a `.env` file copied from `.env.example`):
   secrets as Lambda environment variables (or from a secret manager), never in
   the image. `~/.yckr/config.json` (written by `write-machine-settings.sh`)
   holds `cache.dir`.
-- Handler egress: the images set nothing, so `egress.enforcement` is `os`. Where
-  the system cannot confine handler processes, kyckr logs
-  `handler.egress_unenforced` (KYCKR ADR 0113).
+- Handler egress: the images set nothing, so `egress.enforcement` is `os`. The
+  start script runs `kyckr serve --production`, so where the system cannot
+  confine handler processes (it needs Linux 6.7 or newer with Landlock),
+  `kyckr` does not start (error KY2113; KYCKR ADR 0113).
 - **Local forwarders for private addresses.** KYCKR's outgoing request
   guard drops private (RFC 1918) addresses when it resolves a name, and in
   Docker `keycloak` and `router` resolve to such addresses, so a handler could
