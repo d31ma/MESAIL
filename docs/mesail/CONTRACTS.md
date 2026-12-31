@@ -1521,8 +1521,8 @@ MS7000-MS7499 (slice H1 adds the block to ERRORS.md). It has the usual
 | --- | --- | --- | --- |
 | `GET /api/v1/webhooks/policy` | Member | - | `WebhookPolicy{enabled, hosts[], content}` of the caller's domain; `content` is always `ids` |
 | `PUT /api/v1/webhooks/policy` | DomainAdmin | `WebhookPolicyChange{enabled, hosts[], passwordProof?}` | `200 WebhookPolicy`; `400 invalid_request` (`hosts`: not on the install list; `passwordProof`: missing or bad when the change turns the domain on or adds a host) |
-| `GET /api/v1/webhooks/hosts` | Operator | - | `WebhookHosts{hosts[], privateNetworks[]}` (`privateNetworks` is read only, from the deployment settings) |
-| `PUT /api/v1/webhooks/hosts` | Operator | `WebhookHostsChange{hosts[] (0..256), passwordProof?}` | `200 WebhookHosts`; `400 invalid_request` (`hosts`: a name that breaks "Address check"; `passwordProof`: needed when a host is added) |
+| `GET /api/v1/webhooks/hosts` | Operator, install-wide | - | `WebhookHosts{hosts[], privateNetworks[]}` (`privateNetworks` is read only, from the deployment settings) |
+| `PUT /api/v1/webhooks/hosts` | Operator, install-wide | `WebhookHostsChange{hosts[] (0..256), passwordProof?}` | `200 WebhookHosts`; `400 invalid_request` (`hosts`: a name that breaks "Address check"; `passwordProof`: needed when a host is added) |
 | `POST /api/v1/webhooks` | Member | `WebhookRequest{url, events[], description?, passwordProof}` | `201 Webhook`; `400 invalid_request` (`url`, `events`, `description`, `passwordProof`); `403 forbidden` when the domain or the install has webhooks off; `409 duplicate` (the caller has this address); `409 conflict` (limit reached); `503 unavailable` (no signing or data key) |
 | `GET /api/v1/webhooks` | Member | - | `[]Webhook`, the caller's own |
 | `POST /api/v1/webhooks/{webhookId}/test` | Member, owner | - | `202`: queues one `webhook.test`; `409 conflict` unless `active`; `429 rate_limited` after 5 in a minute |
@@ -1536,7 +1536,8 @@ MS7000-MS7499 (slice H1 adds the block to ERRORS.md). It has the usual
 `Webhook{webhookId, url, host, events[], description, state, reason,
 createdAt, confirmedAt, lastSuccessAt, lastFailureAt, lastFailure}`.
 `state` is `active`, `paused` or `stopped`. `reason` is `""`, `failing`,
-`queue_full`, `sessions_ended`, `host_not_allowed` or `address_refused`.
+`queue_full`, `sessions_ended`, `host_not_allowed`, `address_refused` or
+`domain_inactive`.
 `confirmedAt` is the time of the add or of the latest resume. `lastFailure`
 is one of `""`, `connect`, `tls`, `timeout`, `redirect`, `http_4xx`,
 `http_5xx`, `refused_address`; it never holds an address or an answer body.
@@ -1554,6 +1555,11 @@ check. Only `identity` sees the password.
 | Route | Rule | Request | Response |
 | --- | --- | --- | --- |
 | `POST /api/v1/identity/password-proofs` | SignedIn | `PasswordProofRequest{currentPassword, oneTimeCode?}` | `200 PasswordProof{proof, expiresAt}`; `401` wrong password or code; `429 rate_limited` |
+
+`identity` ends the Keycloak session that the check opens at once, and gives
+no proof while `mustChangePassword` is true. `webhooks` refuses an add or a
+resume (`passwordProof`) when `sessionsEndedAt` is later than the `iat` of
+the access token or of the proof.
 
 `proof` is a JWT signed with `identity`'s key: `aud` `mesail-password-proof`
 (so no service takes it as an access token), `sub`, `domain`, `sid`, `jti`,
@@ -1640,14 +1646,23 @@ A type is accepted only once its slice is built.
 made, nothing is sent, the event waits, and it is not counted as a receiver
 failure.
 
-1. The install has at least one allowed host and the domain has webhooks on.
+The install list keeps `addedAt` for every host. A domain policy keeps
+`enabledAt` (set each time it goes from off to on) and `addedAt` for every
+host. So a webhook never starts again by itself when a domain or a host is
+turned off and on again.
+
+1. The domain (`GET /api/v1/directory/domains/{domainId}`, service token) is
+   `active`. `404` or `removing`: delete the domain's policy, webhooks,
+   queue and kept events. Another state: `stopped` (`domain_inactive`).
 2. The person (`GET /api/v1/directory/people/{personId}`, install-wide
    service token) is `active` and still has the domain in `domainIds`. If
    not: delete the person's webhooks of that domain.
 3. The person's `sessionsEndedAt` is empty or before `confirmedAt`. If not:
    `stopped` (`sessions_ended`).
-4. The host is on the install list and on the domain list. If not (also when
-   the domain or the feature is off): `stopped` (`host_not_allowed`).
+4. The domain has webhooks on, the host is on the install list and on the
+   domain list, and `confirmedAt` is later than the domain's `enabledAt` and
+   than the host's `addedAt` in both lists. If not: `stopped`
+   (`host_not_allowed`).
 5. The address passes "Address check". If not: `stopped` (`address_refused`).
 
 ### Limits
@@ -1668,21 +1683,30 @@ Made when a webhook is added or resumed and before every attempt.
   `*.localhost`, `*.svc`, `*.cluster.local` and every name in Mesail's own
   settings (service addresses and `outgoing.hosts`). Lists hold exact names,
   no wildcard.
-- The app looks the name up itself. **Every** answer must be allowed, else
-  the address is refused. The connection goes to a checked address, so a
-  second lookup cannot change it. The certificate must match the name.
-- Always refused: loopback, unspecified, link-local (`169.254.0.0/16`,
-  `fe80::/10`), multicast, broadcast, reserved and documentation ranges,
-  benchmarking (`198.18.0.0/15`), cloud metadata addresses (also
-  `fd00:ec2::254` and `100.100.100.200`), IPv6 forms that carry an IPv4
-  address (NAT64, 6to4, Teredo; an IPv4-mapped address is checked as IPv4),
-  and `webhooks.blockednetworks`: Mesail's own cluster and host networks
-  (default `10.42.0.0/16` and `10.43.0.0/16`).
+- The app looks up the fully qualified name itself, with no search suffixes.
+  **Every** answer must be allowed, else the address is refused. Every
+  attempt opens a new connection to an address it has just checked, so a
+  second lookup or an old connection cannot change the target. The
+  certificate must match the name.
+- IPv4, always refused: `0.0.0.0/8`, `127.0.0.0/8`, `169.254.0.0/16`,
+  `192.0.0.0/24`, `192.0.2.0/24`, `192.88.99.0/24`, `198.18.0.0/15`,
+  `198.51.100.0/24`, `203.0.113.0/24`, `224.0.0.0/4`, `240.0.0.0/4`.
+- IPv6: only `2000::/3` and named `fc00::/7` networks are accepted, and of
+  `2000::/3` never `2001::/23` (also Teredo), `2001:db8::/32`, `2002::/16`
+  or `3fff::/20`. An IPv4-mapped address is checked as IPv4.
+- Also always refused: the metadata addresses `fd00:ec2::254` and
+  `100.100.100.200`; the addresses of the app's own network interfaces;
+  `webhooks.hostnetworks` (the machines Mesail runs on); and
+  `webhooks.blockednetworks`. The two built-in blocked networks,
+  `10.42.0.0/16` and `10.43.0.0/16` (cluster), are always there; the setting
+  only adds to them.
 - Private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
   `100.64.0.0/10`, `fc00::/7`) are refused unless inside a network in the
   deployment setting `webhooks.privatenetworks` (default empty). A named
-  network lies inside one of these ranges and is at least a /16 (IPv4) or
-  /48 (IPv6); else the app does not start.
+  network lies inside one of these ranges, and its prefix length is 16 or
+  more for IPv4 and 48 or more for IPv6 (a /24 is accepted, a /8 is not).
+  With `privatenetworks` set, `hostnetworks` must not be empty. A setting
+  that breaks a rule stops the app at start.
 - TLS 1.2 or newer. Trust is the system certificate set plus the Operator's
   CA file (`webhooks.cafile`). Checking is never turned off. No proxy from
   the environment is used.
@@ -1706,6 +1730,10 @@ body, an inner event payload or an answer body.
 
 For the agent sign-in (command line slices S10 to S13):
 
+- The agent mark is sealed in `sessionKey` and kept by every refresh and
+  domain switch. The agent sign-in never gives the agent the person's
+  password, an unmarked access token or an unmarked `sessionKey`. An agent
+  token carries no role but `mesail-member`.
 - An agent session gets `403 forbidden` on every route here that changes
   something (`PUT policy`, `PUT hosts`, `POST`, `test`, `resume`, `DELETE`)
   and on `POST /identity/password-proofs`.
@@ -1713,5 +1741,8 @@ For the agent sign-in (command line slices S10 to S13):
   `https://<host>`.
 - To listen it must be allowed `POST /api/v1/realtime/tickets` and
   `POST /api/v1/messaging/sync`, which read although they are `POST`.
+- S10 must also refuse an agent every other way to set up a lasting data
+  flow or to keep access: push subscriptions, devices, passkeys, the
+  2-step code, the password and every DomainAdmin or Operator change.
 - Until the mark exists, the password check is what stops an agent that
   holds a person's full session from adding a webhook.

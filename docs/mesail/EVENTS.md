@@ -410,31 +410,40 @@ format and retries are in CONTRACTS "webhooks".
 
 ### What `webhooks` consumes
 
+`webhooks` never receives message text. It does not consume
+`message.created`, `message.edited` or `message.deleted`. `messaging`
+publishes a new event of ids only for it:
+
+`email.activity{change, conversationId, messageId, authorMemberId,
+memberIds[]}`, producer `messaging`, consumer `webhooks`.
+
+- Published only for an email message in a `direct` conversation. Chat and
+  email to a channel publish nothing.
+- `change` is `created`, `edited`, `deleted`, `read` or `delivery_failed`.
+  `memberIds` are the member participants; for `read` it is the reader alone
+  and `messageId` the last message read.
+- It holds no body, subject, name, address or file name, and no other field
+  may be added that does.
+
 `POST /api/v1/webhooks/events`, as in section 3. `Catalog` gains `webhooks`
 as a consumer (slices H9, H11, H12):
 
 | Event | Use | Slice |
 | --- | --- | --- |
-| `member.upserted` | state `disabled` or `removed`: delete the person's webhooks, queue and kept events in the domain | H7, H9 |
-| `message.created` | `email.received` or `email.sent` | H7, H9 |
-| `message.edited`, `message.deleted` | `email.changed` | H11 |
-| `read-position.moved` | `conversation.read` | H11 |
-| a new event from `messaging` for a bounced or failed email, ids only | `email.delivery_failed` | H12 |
+| `member.upserted` | state `disabled` or `removed`: delete the person's webhooks, queue and kept events in the domain; then make send check 1 | H7, H9 |
+| `email.activity` `created` | `email.received` or `email.sent` | H7, H9 |
+| `email.activity` `edited`, `deleted` | `email.changed` | H11 |
+| `email.activity` `read` | `conversation.read` | H11 |
+| `email.activity` `delivery_failed` (a bounced or failed send) | `email.delivery_failed` | H12 |
 
 Rules for the intake:
 
-- A `message.created` counts only with `isEmail` true and
-  `conversationKind` `direct`. A webhook gets it only when its owner is in
-  `memberIds`. It is `email.sent` when `authorMemberId` is the owner, else
-  `email.received`. Email to a channel gives no event.
+- A webhook gets an event only when its owner is in `memberIds`. A `created`
+  email is `email.sent` when `authorMemberId` is the owner, else
+  `email.received`.
 - Events whose `occurredAt` is before the webhook's `confirmedAt` are not
   recorded.
-- Only ids are kept. The body, subject, names, addresses and file names of
-  the inner event are never stored or logged, not in a failure text either.
-  A test searches the app's data and logs for them.
 - A domain with webhooks off: the event is applied and nothing is recorded.
-- The three later events do not say whether a message is an email. H11
-  keeps a list of email conversation ids (ids only), per member.
 
 ### What `webhooks` publishes
 
