@@ -5,7 +5,7 @@
   "source": {
     "repository": "https://github.com/d31ma/DUVAY",
     "release": "develop",
-    "commit": "365761f351cb9f04cf8315e8c217475aef6631db"
+    "commit": "e8936edaf5759ee824bcafb387cf08e69ea5780b"
   },
   "components": [
     "base",
@@ -142,7 +142,7 @@
       "--minify"
     ],
     "cssLayer": "duvay",
-    "builtAt": "2026-12-29T19:09:01Z"
+    "builtAt": "2026-12-31T06:21:45Z"
   },
   "inputs": {
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba",
@@ -150,7 +150,7 @@
     "src/components/alert-title.js": "940d34d70dbde723aca7952260aa94dcb2d7b1de755e1a6b43c7d03e61ce8337",
     "src/components/alert.js": "506afd03beebc4e8734f61cbf98a679b9df537b313c8b8f040efc12cc6c0e088",
     "src/components/alerts.css": "a0461bd52f4d75cd90679411fee15eef9acc84c1e782ddd85a05570000f754f1",
-    "src/components/application.css": "46c358c7e0b3e242e9559c1201622ece73d22589ce0fe2938ecd00fbd50858a7",
+    "src/components/application.css": "54acfcaf60bc3e1827092b47b04da85f56578c3f630dd9cca3f8b9005a48d0a8",
     "src/components/autocomplete.js": "f53643a109f8cc2d98cb1e56800da57238d7af89947b8923496e96efe41f2598",
     "src/components/autocompletes.css": "73827b9ce9ba739f0c84e8663eb5499fb417f3aa5f4049602ce6ccebb23541d0",
     "src/components/avatar-group.js": "71f2ee169643e64053c456afc98f87cbcbf57885d1ee2350821a59ea864b76b0",
@@ -171,7 +171,7 @@
     "src/components/btn-group.js": "00f2143ee6d84809c408886556d65c35199e30eed840eebed12a7a2a39730b14",
     "src/components/btn-toggle.js": "26096c19a898f92f49dbc0f4784d5ff2dec251d2dde0627c920ea4b07380ea07",
     "src/components/btn.js": "532d405c3ed96ffec17bc9b5e3d25d2e4fd455b23d2335455d78e2d34d8f5ec7",
-    "src/components/button-groups.css": "744cb91488a99fad1a693f1885c03643f4a9259aa9facd0093011f38b9e889cd",
+    "src/components/button-groups.css": "801cf096fc665a7eebe5b35389d0668c12a89d7affe948d668e5fc3bbcae4df6",
     "src/components/buttons.css": "b13e95e4d7eb0372f45fa2d310c9115aae7d924561f56993686d062e36d88a03",
     "src/components/card-actions.js": "c1fa522ee6f66894a48caf37e7d804eddd15722bdd793b1d30c9ae65149c12cb",
     "src/components/card-subtitle.js": "54298c5170842c3fc6fed368ddd2a0a20e9f93aec9116178dbc03dfc76e50ade",
@@ -293,7 +293,7 @@
     "src/density.css": "f4cb5f94ed0a56f73bf57007ed63f083c9f948a3d9af9d9b0dfeac2d103c6607",
     "src/icons.js": "9b887d7abaab3b965da765ef4e5803746ed85b8d6e92e638176fb829ff77e8eb",
     "src/motion.css": "6a98f304daa4ae8ac03e94ff024a1712a6fe9a090581d6755784592065b7d07e",
-    "src/reset.css": "28bd6e30eb94818bb023a2ab04b8aa1d8d82143b4d85eb72c3ce494eb8aa0757",
+    "src/reset.css": "d9f2db0ed5f369211ab68dc00647f5181430ce8ebdfce04772c7d678ebac8572",
     "src/spacing.css": "8efa2506080c2b4fc46aa1ab8b2eeb61fa9e599291d6d751a59cd668e7f9e085",
     "src/themes.css": "2bb456cd9af9e3c1223bc68566ade772dbaaba0c8ec576858365a05a5ceee7e6",
     "src/tokens.css": "80c9094884f088bbe1cb98d508c665354105caa2f838b2163bfb130a7e2c8574",
@@ -302,7 +302,7 @@
   },
   "outputs": {
     "duvay-mesail.js": "656832363ad6783c3e55e9a7886a836e808c95b47df23979799804e2e24b4d71",
-    "duvay-mesail.css": "deec603dc87412a2fecc3b670c05eb3706d328e299a9b3ec7c80a3053228497d",
+    "duvay-mesail.css": "3ced1d5954a68ce06057a51703da51f64bee94cf9421c1b0b67713c312e47cbb",
     "duvay-layout.css": "b7d62db5c78b125ecba84276d9201bcfdd1d3d10d71995f6848d4220f8b8ecc2",
     "LICENSE": "93cd28ba8749b719039c4a15beb42af0c2b2dd1d0c48d765d3e9dc47696626ba"
   }

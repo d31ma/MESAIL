@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Tool pins and DuVay move to the develop tips of 2026-12-30** (MSL-REPIN20, MESAIL-165). On macOS arm64,
+  `kwyckr` moves to KWYCKR `e768199` and `kyckr` to KYCKR `d1d30f8`; both hold YCKR `6401de90`. The `byckr` build
+  stays at `b881dbb`, the same program code as BYCKR develop `c382c75`. DuVay moves to `e8936ed`. The Linux arm64
+  lines stay: there are no Linux builds of these commits. The Floci README now says that a production start stops
+  where handler processes cannot be confined.
 - **The operations page names only settings that are read** (MSL-ITEMS22). The call relay is described without setting
   names until it is built.
 - **A key rotation keeps the old key** (MSL-ITEMS22). `identity` did not read `IDENTITY_SIGNING_PREVIOUS` or

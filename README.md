@@ -11,8 +11,8 @@ server. You run it on your own machines; it needs no cloud account.
 - Several mail domains in one install.
 - Sign-in through Keycloak (OpenID Connect).
 
-The frontend and the backend are written in Go and built with `kwyckr` (frontend) and `kyckr` (backend), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) and [KYCKR](https://github.com/d31ma/KYCKR) develop: e4102a5 and d890579 on macOS arm64, 43bf40f and 95b3533 on Linux arm64 (each prints its version, then its commit). Data lives in
-[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build b881dbb on macOS arm64, 2cf5bb8 on Linux arm64), one database per service.
+The frontend and the backend are written in Go and built with `kwyckr` (frontend) and `kyckr` (backend), builds of [KWYCKR](https://github.com/d31ma/KWYCKR) and [KYCKR](https://github.com/d31ma/KYCKR) develop: e768199 and d1d30f8 on macOS arm64, 43bf40f and 95b3533 on Linux arm64 (each prints its version, then its commit). Data lives in
+[BYCKR](https://github.com/d31ma/BYCKR) 26.45.07 (build b881dbb on macOS arm64, the same program code as BYCKR develop c382c75; 2cf5bb8 on Linux arm64), one database per service.
 
 ## State today
 
