@@ -19,6 +19,12 @@
   runs on K3s, as kestrel's K3s pilot, with Zot, skopeo and Flux. The
   other sections stay; read the Floci rows of section 5 with ADR 0014
   section 6.
+- Note 2026-12-31, **planned, not built**
+  ([ADR 0015](0015-webhooks-for-email-events.md)): webhooks will add one
+  kind of named host to section 2. The Operator lists webhook hosts while
+  Mesail runs, so that list counts as a setting here. It is empty by
+  default, has no public default, and private networks stay a deployment
+  setting.
 - Spec: [SPEC.md](../mesail/SPEC.md) AC-OP-4 to AC-OP-8. Slices:
   [SLICES.md](../mesail/SLICES.md) "Wave 5: on-premise".
 - Amended 2026-11-12 by [ADR 0011](0011-chat-goes-device-to-device.md):

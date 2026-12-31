@@ -818,6 +818,8 @@ recent data, works offline, and syncs when it is back online.
   (when turned on) recipients' mail servers, an S3-compatible store (when
   chosen), and the push services (Q19). No such setting has a public or
   cloud host as its default.
+  (Planned, ADR 0015: also the webhook hosts that the Operator lists. The
+  list is empty by default.)
 - **AC-OP-6 Nothing downloaded at run time.** A deployed install starts
   and runs with no download of images, binaries, modules, fonts or
   scripts.
@@ -829,6 +831,24 @@ recent data, works offline, and syncs when it is back online.
   configured resolver, relay and (when on) push services, the whole stack
   starts and every blackbox test passes, except those that need external
   mail or push; no other outbound attempt happens.
+  (Planned, ADR 0015: with webhooks off, this proof does not change. A
+  webhook proof allows only the listed test receiver.)
+
+### Webhooks and listening (AC-WH; ADR 0015, decided 2026-12-31; planned, not built)
+- **AC-WH-1** `mesail listen` prints one line per change to the person's
+  own email, needs no public address, and is built before webhooks.
+- **AC-WH-2** Webhooks are off in every domain until its DomainAdmin turns
+  them on, and only for hosts the Operator listed.
+- **AC-WH-3** A person gets events only about their own email, and a
+  delivery holds ids only. Each delivery is signed.
+- **AC-WH-4** A person adds or resumes a webhook with their password. An
+  agent session cannot add, change or remove one.
+- **AC-WH-5** Mesail calls only public hosts and private networks the
+  Operator named, checked at every call. It never follows a redirect.
+- **AC-WH-6** A webhook stops sending when its owner loses access, their
+  sessions are ended, or its host is no longer allowed.
+- **AC-WH-7** A DomainAdmin sees every webhook of the domain (owner, host,
+  state; never the path) and can remove it.
 
 ## 6. Out of scope for the first release
 
@@ -844,7 +864,9 @@ recent data, works offline, and syncs when it is back online.
 - Renaming a username (prefix). It is fixed when the person is created.
 - Sub-addressing (`ana+news@example.com`) in the first release (Q6,
   decided).
-- Bots and app integrations beyond incoming webhooks.
+- Bots and app integrations beyond incoming webhooks. (Outgoing webhooks
+  for email events and `mesail listen` are planned, not built, after the
+  joint release: AC-WH, ADR 0015.)
 - IMAP and POP access for third-party mail clients. (SMTP submission for
   third-party clients is a later slice; see SLICES.md.)
 - External accounts (Gmail, Microsoft, IMAP sync), calendar and contacts

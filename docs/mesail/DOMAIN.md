@@ -516,3 +516,23 @@ email's content because `messaging` must not call `mail-in` back while
 | `email.received` | mail-in | messaging |
 | `presence.changed` | realtime | realtime (fan-out within the domain) |
 | `envelope.stored` (from G6, ADR 0011; no ciphertext, no sender) | devicebox | realtime, notify |
+
+## 5. Webhooks (planned, not built; ADR 0015)
+
+Nothing here exists yet. The service `webhooks` (`apps/webhooks`) will own
+these collections. Routes and rules: CONTRACTS "webhooks".
+
+| Collection | Split | Holds |
+| --- | --- | --- |
+| `webhook-hosts` | install-wide | the Operator's allowed hosts. An added exception to invariant 1 |
+| `webhook-policy` | by domain | `{domainId, enabled (default false), hosts[]}` |
+| `webhooks` | by domain | `{id whk_, domainId, memberId, sealedUrl, host, events[], description, state, reason, createdAt, confirmedAt, lastSuccessAt, lastFailureAt, lastFailure, firstFailureAt, sequence}` |
+| `webhook-events` | by domain | `{id evt_, domainId, webhookId, type, sequence, occurredAt, conversationId, messageId, attempts, nextAttemptAt, queued}`; deleted after 7 days |
+| `webhook-proofs` | by domain | used password proof `jti` and its expiry |
+| `events-seen` | by domain | as in every consumer |
+
+- `sealedUrl` is the address encrypted with `WEBHOOKS_DATA_KEY`. `host` is
+  in clear text for the DomainAdmin's list.
+- No collection holds message content.
+- A webhook belongs to one person in one domain. Removing a person, a
+  membership or a domain deletes its webhooks and events.

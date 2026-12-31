@@ -402,3 +402,43 @@ The Go types are in `kit/events`, one file per type. All ids are wire id strings
 
 A slice that needs another payload field changes the type in `kit/events`
 through I2 (or its successor) and updates this table in the same commit.
+
+## 8. Webhooks (planned, not built; ADR 0015)
+
+Nothing here exists yet. Outside deliveries are not Mesail events: their
+format and retries are in CONTRACTS "webhooks".
+
+### What `webhooks` consumes
+
+`POST /api/v1/webhooks/events`, as in section 3. `Catalog` gains `webhooks`
+as a consumer (slices H9, H11, H12):
+
+| Event | Use | Slice |
+| --- | --- | --- |
+| `member.upserted` | state `disabled` or `removed`: delete the person's webhooks, queue and kept events in the domain | H7, H9 |
+| `message.created` | `email.received` or `email.sent` | H7, H9 |
+| `message.edited`, `message.deleted` | `email.changed` | H11 |
+| `read-position.moved` | `conversation.read` | H11 |
+| a new event from `messaging` for a bounced or failed email, ids only | `email.delivery_failed` | H12 |
+
+Rules for the intake:
+
+- A `message.created` counts only with `isEmail` true and
+  `conversationKind` `direct`. A webhook gets it only when its owner is in
+  `memberIds`. It is `email.sent` when `authorMemberId` is the owner, else
+  `email.received`. Email to a channel gives no event.
+- Events whose `occurredAt` is before the webhook's `confirmedAt` are not
+  recorded.
+- Only ids are kept. The body, subject, names, addresses and file names of
+  the inner event are never stored or logged, not in a failure text either.
+  A test searches the app's data and logs for them.
+- A domain with webhooks off: the event is applied and nothing is recorded.
+- The three later events do not say whether a message is an email. H11
+  keeps a list of email conversation ids (ids only), per member.
+
+### What `webhooks` publishes
+
+`webhook.stopped{memberId, webhookId, reason}` when a webhook is paused or
+stopped, to `notify` (slices H8, H9). `notify` stores a notification of
+`kind` `webhook` for that member, with `webhookId` and empty
+`conversationId` and `messageId`. It holds no address.
