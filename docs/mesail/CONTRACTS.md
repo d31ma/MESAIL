@@ -1506,3 +1506,212 @@ on both sides. The hand-off (slice M1 accepts it, slice M2 sends it):
   `404`, which mail-out reports as `bounced` 550 5.1.1 ("unknown
   recipient at mail-in"); a directory failure answers `503`, which
   mail-out reports as `deferred` and retries (slice K36).
+
+## webhooks (planned, not built; ADR 0015)
+
+Nothing in this section exists yet. It is the contract for slices H1 to H19
+and for the agent sign-in design (command line slice S10). The app is
+`apps/webhooks`, the prefix `/api/v1/webhooks`, the error numbers
+MS7000-MS7499 (slice H1 adds the block to ERRORS.md). It has the usual
+`health`, `events` and `outbox/relay` routes (see "Conventions").
+
+### Routes
+
+| Route | Rule | Request | Response |
+| --- | --- | --- | --- |
+| `GET /api/v1/webhooks/policy` | Member | - | `WebhookPolicy{enabled, hosts[], content}` of the caller's domain; `content` is always `ids` |
+| `PUT /api/v1/webhooks/policy` | DomainAdmin | `WebhookPolicyChange{enabled, hosts[], passwordProof?}` | `200 WebhookPolicy`; `400 invalid_request` (`hosts`: not on the install list; `passwordProof`: missing or bad when the change turns the domain on or adds a host) |
+| `GET /api/v1/webhooks/hosts` | Operator | - | `WebhookHosts{hosts[], privateNetworks[]}` (`privateNetworks` is read only, from the deployment settings) |
+| `PUT /api/v1/webhooks/hosts` | Operator | `WebhookHostsChange{hosts[] (0..256), passwordProof?}` | `200 WebhookHosts`; `400 invalid_request` (`hosts`: a name that breaks "Address check"; `passwordProof`: needed when a host is added) |
+| `POST /api/v1/webhooks` | Member | `WebhookRequest{url, events[], description?, passwordProof}` | `201 Webhook`; `400 invalid_request` (`url`, `events`, `description`, `passwordProof`); `403 forbidden` when the domain or the install has webhooks off; `409 duplicate` (the caller has this address); `409 conflict` (limit reached); `503 unavailable` (no signing or data key) |
+| `GET /api/v1/webhooks` | Member | - | `[]Webhook`, the caller's own |
+| `POST /api/v1/webhooks/{webhookId}/test` | Member, owner | - | `202`: queues one `webhook.test`; `409 conflict` unless `active`; `429 rate_limited` after 5 in a minute |
+| `GET /api/v1/webhooks/{webhookId}/events?after=&limit=` | Member, owner | `after` is a `sequence` (default 0), `limit` 1..100 | `WebhookEventPage{items: []WebhookDelivery, nextCursor}`, oldest first |
+| `POST /api/v1/webhooks/{webhookId}/resume` | Member, owner | `WebhookResume{passwordProof}` | `200 Webhook` `active`; all add checks run again, with the same errors |
+| `DELETE /api/v1/webhooks/{webhookId}` | Member (owner) or DomainAdmin | - | `204`: the webhook, its address, its queue and its kept events are deleted |
+| `GET /api/v1/webhooks/domain` | DomainAdmin | - | `[]WebhookSummary{webhookId, ownerMemberId, host, state, reason}`; never the path |
+| `GET /api/v1/webhooks/keys` | Public | - | `WebhookKeys{keys[]}`, see "Signature"; `503 unavailable` when no key is set |
+| `POST /api/v1/webhooks/jobs/send` | Allow(Service), install-wide | - | `WebhookSendReport{sent, failed, paused, stopped, deleted, more}` |
+
+`Webhook{webhookId, url, host, events[], description, state, reason,
+createdAt, confirmedAt, lastSuccessAt, lastFailureAt, lastFailure}`.
+`state` is `active`, `paused` or `stopped`. `reason` is `""`, `failing`,
+`queue_full`, `sessions_ended`, `host_not_allowed` or `address_refused`.
+`confirmedAt` is the time of the add or of the latest resume. `lastFailure`
+is one of `""`, `connect`, `tls`, `timeout`, `redirect`, `http_4xx`,
+`http_5xx`, `refused_address`; it never holds an address or an answer body.
+`description` is at most 200 characters, `url` at most 2,048.
+
+Every route takes the domain from the token. A webhook of another person or
+domain answers `404`, except that a DomainAdmin may delete any webhook of
+their own domain.
+
+### Password check
+
+Adding, resuming and every change that widens sending need a fresh password
+check. Only `identity` sees the password.
+
+| Route | Rule | Request | Response |
+| --- | --- | --- | --- |
+| `POST /api/v1/identity/password-proofs` | SignedIn | `PasswordProofRequest{currentPassword, oneTimeCode?}` | `200 PasswordProof{proof, expiresAt}`; `401` wrong password or code; `429 rate_limited` |
+
+`proof` is a JWT signed with `identity`'s key: `aud` `mesail-password-proof`
+(so no service takes it as an access token), `sub`, `domain`, `sid`, `jti`,
+`exp` = 5 minutes. `webhooks` checks the signature, issuer, audience, expiry,
+that `sub`, `domain` and `sid` equal the access token's, and that `jti` was
+not used before. A proof works once. Password and proof are never logged or
+stored (only the used `jti` until it expires).
+
+### Delivery
+
+```
+POST <url>
+content-type: application/json
+webhook-id: evt_...
+webhook-timestamp: 1798700000
+webhook-signature: v1a,<signature>,<key id>
+
+{"schema":1,"id":"evt_...","type":"email.received","sequence":42,
+ "occurredAt":"2026-12-31T10:00:00Z","webhookId":"whk_...",
+ "domainId":"example.com",
+ "data":{"conversationId":"...","messageId":"..."}}
+```
+
+The body is `WebhookDelivery`. `data` holds ids only. It never holds a
+subject, a sender, a recipient, message text or a file name.
+
+| `type` | Means | `data` | From slice |
+| --- | --- | --- | --- |
+| `email.received` | new email for the owner | `conversationId`, `messageId` | H7 |
+| `email.sent` | email the owner sent | `conversationId`, `messageId` | H7 |
+| `email.changed` | an email was edited or deleted | `conversationId`, `messageId` | H11 |
+| `conversation.read` | the owner read up to a message | `conversationId`, `messageId` | H11 |
+| `email.delivery_failed` | the owner's email bounced or failed | `conversationId`, `messageId` | H12 |
+| `webhook.test` | a test call | empty object | H10 |
+
+`events[]` of a webhook holds one or more of these, without `webhook.test`.
+A type is accepted only once its slice is built.
+
+- `id` equals `webhook-id`. It is one per webhook and inner event and stays
+  the same on a retry. The receiver drops repeats.
+- `sequence` rises by one per webhook. Order of arrival is not guaranteed.
+- `webhook-timestamp` is the Unix time in seconds of this attempt.
+
+### Signature
+
+- Ed25519. The signed bytes are `<webhook-id>.<webhook-timestamp>.<body>`,
+  with the body exactly as sent. `<signature>` is standard base64 with
+  padding. `<key id>` is the RFC 7638 thumbprint of the key.
+- `GET /webhooks/keys` answers a JWKS of `WebhookKey{kty: OKP, crv: Ed25519,
+  kid, alg: EdDSA, use: sig, x}`: the current key, then the previous one
+  during a rotation.
+- Secrets, from the secret store only: `WEBHOOKS_SIGNING_KEY` and
+  `WEBHOOKS_SIGNING_PREVIOUS` (PKCS #8, base64 of the DER bytes on one
+  line) and `WEBHOOKS_DATA_KEY` (encrypts stored addresses, AES-256-GCM).
+  Without the signing or data key nothing is added or sent.
+- The receiver checks the signature, refuses a timestamp more than 5 minutes
+  from its own clock, drops a repeated `id`, and checks `webhookId`.
+
+### Sending, retries and pause
+
+- The send job runs at least every 30 seconds. No user request waits for a
+  receiver. It stays inside the usual job limits and answers `more: true`.
+- **Success** is any `2xx` within 5 seconds (connect, TLS and answer
+  together). The answer body is not read, kept or logged.
+- `410 Gone` deletes the webhook. A `3xx` is a failure and is never
+  followed. Every other answer, and every network error, is a failure.
+  `Retry-After` is ignored.
+- A failed event is tried again after 5 seconds, doubled each time, at most
+  900 seconds, 12 tries in all (about 66 minutes). Then it leaves the queue
+  and stays only in the kept events.
+- A webhook with only failures for 3 days, counted from the first failure
+  after the last success, is `paused` (`failing`).
+- At most 60 calls per minute per webhook; more wait. At 1,000 waiting
+  events it is `paused` (`queue_full`).
+- Kept events: 7 days, at most 10,000 per webhook (the oldest go first).
+  They hold the delivery body only.
+- A `paused` webhook keeps new events but sends none. A `stopped` webhook
+  records none. Pausing or stopping empties the queue. A resume sends only
+  events that happen after it.
+
+### Checks before each send
+
+`webhooks` makes all of these before every attempt. If a check cannot be
+made, nothing is sent, the event waits, and it is not counted as a receiver
+failure.
+
+1. The install has at least one allowed host and the domain has webhooks on.
+2. The person (`GET /api/v1/directory/people/{personId}`, install-wide
+   service token) is `active` and still has the domain in `domainIds`. If
+   not: delete the person's webhooks of that domain.
+3. The person's `sessionsEndedAt` is empty or before `confirmedAt`. If not:
+   `stopped` (`sessions_ended`).
+4. The host is on the install list and on the domain list. If not (also when
+   the domain or the feature is off): `stopped` (`host_not_allowed`).
+5. The address passes "Address check". If not: `stopped` (`address_refused`).
+
+### Limits
+
+Webhooks off by default in every domain; 3 per person in a domain; 50 per
+domain; 256 hosts on the install list; 5 test calls per minute. All are app
+settings in `server/application.json`, not environment variables.
+
+### Address check
+
+Made when a webhook is added or resumed and before every attempt.
+
+- The address is `https`, port 443 (written or left out), with no user name,
+  password, query or fragment.
+- The host is a DNS name in lowercase IDNA A-label form with at least one
+  dot and no dot at the end. Its last label is not a number. A bare IP
+  address in any written form is refused. So are `localhost`,
+  `*.localhost`, `*.svc`, `*.cluster.local` and every name in Mesail's own
+  settings (service addresses and `outgoing.hosts`). Lists hold exact names,
+  no wildcard.
+- The app looks the name up itself. **Every** answer must be allowed, else
+  the address is refused. The connection goes to a checked address, so a
+  second lookup cannot change it. The certificate must match the name.
+- Always refused: loopback, unspecified, link-local (`169.254.0.0/16`,
+  `fe80::/10`), multicast, broadcast, reserved and documentation ranges,
+  benchmarking (`198.18.0.0/15`), cloud metadata addresses (also
+  `fd00:ec2::254` and `100.100.100.200`), IPv6 forms that carry an IPv4
+  address (NAT64, 6to4, Teredo; an IPv4-mapped address is checked as IPv4),
+  and `webhooks.blockednetworks`: Mesail's own cluster and host networks
+  (default `10.42.0.0/16` and `10.43.0.0/16`).
+- Private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
+  `100.64.0.0/10`, `fc00::/7`) are refused unless inside a network in the
+  deployment setting `webhooks.privatenetworks` (default empty). A named
+  network lies inside one of these ranges and is at least a /16 (IPv4) or
+  /48 (IPv6); else the app does not start.
+- TLS 1.2 or newer. Trust is the system certificate set plus the Operator's
+  CA file (`webhooks.cafile`). Checking is never turned off. No proxy from
+  the environment is used.
+- The check is Mesail's own code. An outgoing guard of the framework is a
+  second wall, never the only one (it treats listed IP addresses as local).
+- A refused `url` always answers the same message, so the route cannot be
+  used to learn about the network.
+- The network rules of the `webhooks` pod allow only DNS, the other Mesail
+  services it needs, and TCP 443 to public addresses and the named private
+  networks. No other pod gets a new way out.
+
+### Logs
+
+A log line is written for every add, resume, pause, stop, delete and every
+policy or host list change: who, when, which webhook id and which host.
+Never logged, in Mesail's code or in an error text from a library: the full
+address or its path, a password, a proof, a key, a signature, a delivery
+body, an inner event payload or an answer body.
+
+### Agent sessions
+
+For the agent sign-in (command line slices S10 to S13):
+
+- An agent session gets `403 forbidden` on every route here that changes
+  something (`PUT policy`, `PUT hosts`, `POST`, `test`, `resume`, `DELETE`)
+  and on `POST /identity/password-proofs`.
+- It may use the `GET` routes of a Member. `url` is then only
+  `https://<host>`.
+- To listen it must be allowed `POST /api/v1/realtime/tickets` and
+  `POST /api/v1/messaging/sync`, which read although they are `POST`.
+- Until the mark exists, the password check is what stops an agent that
+  holds a person's full session from adding a webhook.
