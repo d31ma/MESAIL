@@ -50,6 +50,10 @@ func (Address) local(host string) bool {
 	return strings.EqualFold(host, "localhost") || net.ParseIP(host).IsLoopback()
 }
 
+func (address Address) Text() string {
+	return strings.TrimRight(address.base.String(), "/")
+}
+
 func (address Address) Join(segments []string) (string, error) {
 	return address.joined(segments)
 }

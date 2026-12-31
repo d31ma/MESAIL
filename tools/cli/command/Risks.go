@@ -5,3 +5,7 @@ type Risks struct{}
 func (Risks) Read() Risk {
 	return "read"
 }
+
+func (Risks) Session() Risk {
+	return "session"
+}

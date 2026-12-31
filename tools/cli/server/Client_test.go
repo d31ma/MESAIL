@@ -200,3 +200,10 @@ func TestDefaultClientUsesNoProxyFromTheEnvironment(t *testing.T) {
 		t.Errorf("got %+v", connected.HTTP)
 	}
 }
+
+func TestAddressTextHasNoEndingSlash(t *testing.T) {
+	address, err := server.Address{}.Read("https://mail.example.test/mesail/")
+	if err != nil || address.Text() != "https://mail.example.test/mesail" {
+		t.Fatalf("got %q, %v", address.Text(), err)
+	}
+}

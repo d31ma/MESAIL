@@ -21,6 +21,7 @@ func (reader Reader) Read(line Line) (command.Command, command.Request, error) {
 		return chosen, command.Request{}, err
 	}
 	request, err := reader.request(chosen, rest, line.Literal)
+	request.JSON = line.JSON
 	return chosen, request, err
 }
 
@@ -53,6 +54,7 @@ func (reader Reader) flagSet(chosen command.Command) *flag.FlagSet {
 	set := flag.NewFlagSet(chosen.Name, flag.ContinueOnError)
 	set.SetOutput(io.Discard)
 	reader.declare(set, chosen.Flags)
+	reader.declareOne(set, command.GlobalFlags{}.Server())
 	return set
 }
 

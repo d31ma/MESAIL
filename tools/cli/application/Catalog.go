@@ -18,7 +18,7 @@ type Catalog struct{}
 func (Catalog) Commands() []command.Command {
 	return about.Describe{}.With(slices.Concat(
 		[]command.Command{about.Version{}.Command()},
-		session.Commands{}.List(),
+		session.Commands{Environment: session.Environment{}.Machine()}.List(),
 		mail.Commands{}.List(),
 		find.Commands{}.List(),
 		files.Commands{}.List(),

@@ -88,7 +88,7 @@ func TestVersionPrintsText(t *testing.T) {
 }
 
 func TestDescribePrintsOneLinePerCommand(t *testing.T) {
-	expect(t, installed("describe"), run{output: "version: Print the version of this tool\ndescribe: Print every command, flag, output field and exit code\n"})
+	expect(t, installed("describe"), run{output: "version: Print the version of this tool\nsignin: Sign in, a person types the password\nsignout: End the session and delete its kept key\nstatus: Show the server, person, domain and session kind\ndomain list: List your domains\ndomain use: Switch the active domain\ndescribe: Print every command, flag, output field and exit code\n"})
 }
 
 func TestExitCode0Done(t *testing.T) {

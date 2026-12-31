@@ -7,7 +7,7 @@ func (Keychain) Name() string {
 }
 
 func (Keychain) Save(account string, secret string) Step {
-	line := "add-generic-password -U -s " + Product{}.Name() + " -a " + account + " -w " + secret + "\n"
+	line := "add-generic-password -U -s " + Product{}.Name() + " -a " + account + " -w" + secret + "\n"
 	return Step{Arguments: []string{"-i"}, Input: line}
 }
 

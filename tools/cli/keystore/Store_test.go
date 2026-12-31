@@ -85,7 +85,7 @@ func TestKeychainSavesTheSecretOnStandardInputOnly(t *testing.T) {
 	if got := tool.arguments(t); !slices.Equal(got, []string{"-i"}) {
 		t.Errorf("got %v", got)
 	}
-	want := "add-generic-password -U -s mesail -a " + owner().Account() + " -w " + testSecret + "\n"
+	want := "add-generic-password -U -s mesail -a " + owner().Account() + " -w" + testSecret + "\n"
 	if got := tool.got(t, "input"); got != want {
 		t.Errorf("got %q", got)
 	}

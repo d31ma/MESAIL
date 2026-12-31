@@ -9,3 +9,7 @@ func (Types) Text() string {
 func (Types) List() string {
 	return "array"
 }
+
+func (Types) Truth() string {
+	return "boolean"
+}
