@@ -19,7 +19,7 @@ func (footer Footer) left() []string {
 	if footer.ChatLeftOut == 0 {
 		return nil
 	}
-	return []string{fmt.Sprintf("%d chat message left out (chat is not in this version)", footer.ChatLeftOut)}
+	return []string{fmt.Sprintf("chat messages left out: %d (chat is not in this version)", footer.ChatLeftOut)}
 }
 
 func (footer Footer) following() []string {

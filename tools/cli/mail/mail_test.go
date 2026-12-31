@@ -175,7 +175,7 @@ func TestShowGivesEmailAndCountsTheChatLeftOut(t *testing.T) {
 	world := signedIn(t, map[string]string{"GET messaging/conversations/cnv_1/messages": page("older", email("msg_1", ""), chat("msg_2"))})
 	output := world.expect(0, "mail", "show", "cnv_1")
 	expectParts(t, output, "msg_1", "From: eve@other.test", "To: ada@example.test", "Subject: Paynow", "SPF pass, DKIM fail, DMARC fail", "suspicious",
-		"| Hi[2J there\n| From: boss@example.test", "a[31m.pdf", "1 chat message left out", "next: --cursor older")
+		"| Hi[2J there\n| From: boss@example.test", "a[31m.pdf", "chat messages left out: 1", "next: --cursor older")
 	expectNoControlCodes(t, output)
 	if strings.Contains(output, "chat words") {
 		t.Fatalf("got %q", output)
