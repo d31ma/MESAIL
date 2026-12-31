@@ -18,6 +18,6 @@ func (format TextFormat) Succeed(answer command.Answer) error {
 }
 
 func (format TextFormat) Refuse(failure command.Failure) error {
-	_, err := fmt.Fprintln(format.Errors, command.Tool{}.Name()+": "+failure.Message)
+	_, err := fmt.Fprintln(format.Errors, command.Tool{}.Name()+": "+command.Plain{}.Text(failure.Message))
 	return err
 }

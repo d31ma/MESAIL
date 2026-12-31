@@ -5,3 +5,7 @@ type Request struct {
 	Flags     map[string]string
 	JSON      bool
 }
+
+func (request Request) On(flag string) bool {
+	return request.Flags[flag] == "true"
+}

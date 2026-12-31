@@ -9,3 +9,7 @@ func (Risks) Read() Risk {
 func (Risks) Session() Risk {
 	return "session"
 }
+
+func (Risks) Mark() Risk {
+	return "mark"
+}

@@ -88,7 +88,7 @@ func TestVersionPrintsText(t *testing.T) {
 }
 
 func TestDescribePrintsOneLinePerCommand(t *testing.T) {
-	expect(t, installed("describe"), run{output: "version: Print the version of this tool\nsignin: Sign in, a person types the password\nsignout: End the session and delete its kept key\nstatus: Show the server, person, domain and session kind\ndomain list: List your domains\ndomain use: Switch the active domain\ndescribe: Print every command, flag, output field and exit code\n"})
+	expect(t, installed("describe"), run{output: "version: Print the version of this tool\nsignin: Sign in, a person types the password\nsignout: End the session and delete its kept key\nstatus: Show the server, person, domain and session kind\ndomain list: List your domains\ndomain use: Switch the active domain\nmail list: List your conversations\nmail show: Show the email of one conversation, newest first\nmail thread: Show the email of the thread that holds one message\nmail mark-read: Move your read position to one message\ndescribe: Print every command, flag, output field and exit code\n"})
 }
 
 func TestExitCode0Done(t *testing.T) {
@@ -213,4 +213,9 @@ func (closed) Write([]byte) (int, error) {
 func TestClosedOutputIsAnUnexpectedError(t *testing.T) {
 	code := Application{Commands: reading(), Output: closed{}, Errors: closed{}}.Run([]string{"mail", "show", "1"})
 	expectCode(t, run{code: code}, 1)
+}
+
+func TestMessageFromTheServerHasNoControlCodes(t *testing.T) {
+	failure := command.ExitCodes{}.NotFound().Failure("no\x1b[2J such\r\n\u202emessage")
+	expect(t, start(returning(failure), "probe"), run{code: 5, errors: "mesail: no[2J suchmessage\n"})
 }

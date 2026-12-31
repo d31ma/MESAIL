@@ -34,7 +34,7 @@ func (signIn SignIn) answer(request command.Request) (command.Answer, error) {
 	if err != nil {
 		return command.Answer{}, err
 	}
-	report, err := signIn.entered(ready, request.Flags[signIn.keepFlag()] != "")
+	report, err := signIn.entered(ready, request.On(signIn.keepFlag()))
 	return command.Answer{Data: report}, err
 }
 

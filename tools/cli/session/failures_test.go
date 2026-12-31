@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"mesail.dev/tools/cli/keystore"
+	"mesail.dev/tools/cli/server"
 	"mesail.dev/tools/cli/session"
 )
 
@@ -196,4 +198,28 @@ func TestTheSystemToolRefusesInputThatIsNotATerminal(t *testing.T) {
 	if err := terminal.Check(); err == nil {
 		t.Fatal("no error")
 	}
+}
+
+func TestKeepSetToFalseDoesNotKeepTheSession(t *testing.T) {
+	world := newWorld(t)
+	world.expect(0, "ada\n"+testPassword+"\n\n", "signin", "--server", world.address, "--keep=false")
+	world.expectReceived(`POST session {"login":"ada","password":"` + testPassword + `"}`)
+}
+
+func TestAccessGivesAClientWithTheNewTokenAndKeepsTheNewKey(t *testing.T) {
+	world := newWorld(t)
+	access := session.Access{Environment: session.Environment{
+		Home:      world.home,
+		Platform:  keystore.Platform{System: "darwin", Folder: world.tools},
+		Connector: server.Connector{}.Patient(),
+	}}
+	if _, err := access.Client(""); err == nil {
+		t.Fatal("a client without a session")
+	}
+	world.signedIn()
+	client, err := access.Client("")
+	if err != nil || client.AccessToken != testAccess {
+		t.Fatal(client.AccessToken == testAccess, err)
+	}
+	world.expectKeys(secondKey)
 }

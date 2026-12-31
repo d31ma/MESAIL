@@ -13,3 +13,11 @@ func (Types) List() string {
 func (Types) Truth() string {
 	return "boolean"
 }
+
+func (Types) Number() string {
+	return "number"
+}
+
+func (Types) Object() string {
+	return "object"
+}
