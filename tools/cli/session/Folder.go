@@ -11,11 +11,15 @@ type Folder struct {
 	Home string
 }
 
-func (folder Folder) File(name string) string {
-	return filepath.Join(folder.Home, ".config", "mesail", name)
+func (folder Folder) Path() string {
+	return filepath.Join(folder.Home, ".config", "mesail")
 }
 
-func (Folder) OwnerOnly() os.FileMode {
+func (folder Folder) File(name string) string {
+	return filepath.Join(folder.Path(), name)
+}
+
+func (Folder) FileMode() os.FileMode {
 	return 0o600
 }
 
@@ -34,8 +38,8 @@ func (folder Folder) homeKnown() error {
 }
 
 func (folder Folder) made() error {
-	const ownerOnly = 0o700
-	if os.MkdirAll(filepath.Dir(folder.File("session.json")), ownerOnly) != nil {
+	const folderMode = 0o700
+	if os.MkdirAll(folder.Path(), folderMode) != nil {
 		return command.ExitCodes{}.Unexpected().Failure("the settings folder cannot be made")
 	}
 	return nil

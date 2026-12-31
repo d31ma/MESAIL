@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"mesail.dev/tools/cli/session"
 )
@@ -147,5 +148,52 @@ func TestEchoThatCannotBeTurnedOffStopsSignin(t *testing.T) {
 	world.expect(7, "ada\n"+testPassword+"\n\n", "signin", "--server", world.address)
 	if len(world.server.received) != 0 {
 		t.Fatalf("got %v", world.server.received)
+	}
+}
+
+func TestADamagedSessionFileSaysWhatToDo(t *testing.T) {
+	world := newWorld(t)
+	world.file("session.json", "not json")
+	expectText(t, world.expect(1, "", "signout"), "delete ~/.config/mesail/session.json")
+}
+
+func TestSignoutSaysThatTheKeyIsGoneWhenTheServerWasNotTold(t *testing.T) {
+	world := newWorld(t).signedIn()
+	world.server.replies["DELETE session"] = refused(http.StatusServiceUnavailable, "unavailable")
+	expectText(t, world.expect(8, "", "signout"), "the key here was deleted, but the server was not told")
+}
+
+func TestACommandWaitsForTheLock(t *testing.T) {
+	world := newWorld(t).signedIn()
+	first, err := session.Lock{}.Held(world.home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ended := make(chan int, 1)
+	go func() {
+		code, _ := world.run("", "status")
+		ended <- code
+	}()
+	select {
+	case <-ended:
+		t.Fatal("status did not wait")
+	case <-time.After(200 * time.Millisecond):
+	}
+	first.Release()
+	if code := <-ended; code != 0 {
+		t.Fatalf("got %d", code)
+	}
+}
+
+func TestTheSystemToolRefusesInputThatIsNotATerminal(t *testing.T) {
+	nothing, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer nothing.Close()
+	terminal := session.Environment{}.Machine().Terminal
+	terminal.Input = nothing
+	if err := terminal.Check(); err == nil {
+		t.Fatal("no error")
 	}
 }

@@ -19,7 +19,7 @@ type Terminal struct {
 }
 
 func (terminal Terminal) Check() error {
-	_, err := terminal.settings("-g")
+	_, err := terminal.saved()
 	return err
 }
 
@@ -29,7 +29,7 @@ func (terminal Terminal) Line(prompt string) (string, error) {
 }
 
 func (terminal Terminal) Hidden(prompt string) (string, error) {
-	saved, err := terminal.settings("-g")
+	saved, err := terminal.saved()
 	if err != nil {
 		return "", err
 	}
@@ -43,6 +43,10 @@ func (terminal Terminal) Hidden(prompt string) (string, error) {
 	defer fmt.Fprintln(terminal.Output)
 	fmt.Fprint(terminal.Output, prompt)
 	return terminal.awaited(interrupted)
+}
+
+func (terminal Terminal) saved() (string, error) {
+	return terminal.settings("-g")
 }
 
 func (terminal Terminal) settings(value string) (string, error) {

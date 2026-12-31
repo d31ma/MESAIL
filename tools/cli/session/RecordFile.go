@@ -63,13 +63,13 @@ func (file RecordFile) removed(err error) error {
 func (file RecordFile) decoded(content []byte, err error) (Record, error) {
 	record := Record{}
 	if err != nil || json.Unmarshal(content, &record) != nil {
-		return Record{}, file.refused()
+		return Record{}, file.damaged()
 	}
 	return record, nil
 }
 
 func (file RecordFile) stored(content []byte) error {
-	return file.checked(os.WriteFile(file.Path, content, Folder{}.OwnerOnly()))
+	return file.checked(os.WriteFile(file.Path, content, Folder{}.FileMode()))
 }
 
 func (file RecordFile) checked(err error) error {
@@ -77,6 +77,10 @@ func (file RecordFile) checked(err error) error {
 		return file.refused()
 	}
 	return nil
+}
+
+func (RecordFile) damaged() error {
+	return command.ExitCodes{}.Unexpected().Failure("the session file is damaged, delete ~/.config/mesail/session.json and sign in again")
 }
 
 func (RecordFile) refused() error {

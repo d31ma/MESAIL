@@ -24,7 +24,7 @@ func (lock Lock) Release() {
 }
 
 func (lock Lock) opened(folder Folder) (Lock, error) {
-	file, err := os.OpenFile(folder.File("session.lock"), os.O_CREATE|os.O_RDWR, folder.OwnerOnly())
+	file, err := os.OpenFile(folder.File("session.lock"), os.O_CREATE|os.O_RDWR, folder.FileMode())
 	if err != nil {
 		return Lock{}, lock.refused()
 	}

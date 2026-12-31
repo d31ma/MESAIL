@@ -38,25 +38,34 @@ func (signOut SignOut) answer(request command.Request) (command.Answer, error) {
 		return command.Answer{}, err
 	}
 	told := signOut.ended(held)
-	return command.Answer{Data: Farewell{Server: held.Record.Server, Username: held.Record.Username}}, cmp.Or(held.Forget(), told)
+	return command.Answer{Data: Farewell{Server: held.Record.Server, Username: held.Record.Username}}, cmp.Or(held.Forget(), signOut.warned(told))
 }
 
 func (signOut SignOut) ended(held Held) error {
-	key, err := held.Keys.Read(held.Record.Owner())
-	if err != nil {
-		return signOut.judged(err)
-	}
-	return signOut.judged(held.Identity.End(key))
+	return signOut.judged(held.judged(signOut.told(held)))
 }
 
-func (signOut SignOut) judged(err error) error {
+func (SignOut) told(held Held) error {
+	key, err := held.Keys.Read(held.Record.Owner())
+	if err != nil {
+		return err
+	}
+	return held.Identity.End(key)
+}
+
+func (SignOut) judged(err error) error {
 	failure := command.Failure{}
-	if errors.As(err, &failure) && signOut.gone(failure) {
+	if errors.As(err, &failure) && failure.Exit == (command.ExitCodes{}).NotSignedIn().Number {
 		return nil
 	}
 	return err
 }
 
-func (SignOut) gone(failure command.Failure) bool {
-	return failure.Exit == command.ExitCodes{}.NotSignedIn().Number || Held{}.Ended(failure)
+func (SignOut) warned(err error) error {
+	failure := command.Failure{}
+	if errors.As(err, &failure) {
+		failure.Message = "the key here was deleted, but the server was not told: " + failure.Message
+		return failure
+	}
+	return err
 }
