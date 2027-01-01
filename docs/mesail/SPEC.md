@@ -834,11 +834,14 @@ recent data, works offline, and syncs when it is back online.
   (Planned, ADR 0015: with webhooks off, this proof does not change. A
   webhook proof allows only the listed test receiver.)
 
-### Webhooks and listening (AC-WH; ADR 0015, decided 2026-12-31; planned, not built)
+### Webhooks and listening (AC-WH; ADR 0015, decided 2026-12-31; `mesail listen` is built, webhooks are planned, not built)
 - **AC-WH-1** `mesail listen` prints one line per change to the person's
   own email, needs no public address, and is built before webhooks. A line
   holds the type, the conversation id, the message id and the time. No
   other field is printed, stored or logged.
+  As built: it reads the live stream only. A change made while it is not
+  connected is not printed. A change is also left out when its message is
+  gone, or cannot be read because the sign-in token has just ended.
 - **AC-WH-2** Webhooks are off in every domain until its DomainAdmin turns
   them on, and only for hosts the Operator listed.
 - **AC-WH-3** A person gets events only about their own email, and a
@@ -867,8 +870,8 @@ recent data, works offline, and syncs when it is back online.
 - Sub-addressing (`ana+news@example.com`) in the first release (Q6,
   decided).
 - Bots and app integrations beyond incoming webhooks. (Outgoing webhooks
-  for email events and `mesail listen` are planned, not built, after the
-  joint release: AC-WH, ADR 0015.)
+  for email events are planned, not built, after the joint release: AC-WH,
+  ADR 0015. `mesail listen` is built: AC-WH-1.)
 - IMAP and POP access for third-party mail clients. (SMTP submission for
   third-party clients is a later slice; see SLICES.md.)
 - External accounts (Gmail, Microsoft, IMAP sync), calendar and contacts

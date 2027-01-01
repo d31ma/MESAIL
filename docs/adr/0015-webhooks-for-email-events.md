@@ -1,7 +1,7 @@
 # ADR 0015: Webhooks and `mesail listen` for email events
 
-- Status: Accepted as a design. **Planned, not built.** No code, app,
-  route or setting of this ADR exists yet.
+- Status: Accepted as a design. **`mesail listen` is built. Webhooks are
+  planned, not built:** no app, route or setting of the webhooks exists yet.
 - Date: 2026-12-31
 - Deciders: the President. On 2026-12-31 the President answered the six
   open choices of the webhook plan (MESAIL-166, epic MESAIL-142) with "all
@@ -54,8 +54,10 @@ and each delivery is signed.
   webhook.
 - The person is checked before every send. When the check cannot be made,
   nothing is sent.
-- `mesail listen` needs no public address. It reads the existing stream and
-  catches up with `messaging/sync`. It stores only the last seen ids.
+- `mesail listen` needs no public address. It reads the existing stream. The
+  plan was that it also catches up with `messaging/sync` and stores the last
+  seen ids. As built, it does neither: it stores nothing, and a change made
+  while it is not connected is not printed.
 - Chat has no webhooks: after ADR 0011 the server cannot read chat.
 
 ## Release conditions
