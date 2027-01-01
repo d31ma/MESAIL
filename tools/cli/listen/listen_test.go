@@ -170,11 +170,11 @@ func TestListenKeepsTheStreamOpenLongerThanAnOrdinaryRequest(t *testing.T) {
 	world, _ := listening(t, map[string]string{read("m1"): mail})
 	world.Pages[streamRoute] = func(writer http.ResponseWriter, _ *http.Request) {
 		_ = http.NewResponseController(writer).Flush()
-		time.Sleep(400 * time.Millisecond)
+		time.Sleep(1200 * time.Millisecond)
 		_, _ = io.WriteString(writer, event("message.created", "m1"))
 	}
 	environment := world.Environment()
-	environment.Connector = server.Connector{Timeout: 200 * time.Millisecond}
+	environment.Connector = server.Connector{Timeout: time.Second}
 	if got := lines(run(world, environment, 8, "--json")); len(got) != 1 {
 		t.Fatalf("got %v", got)
 	}
