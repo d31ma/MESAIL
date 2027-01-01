@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC2329
 set -eu
 
 app=
@@ -8,13 +9,13 @@ warm=0
 profiles=
 backend_pid=
 frontend_pid=
-forwarded=0
-backend_log=
-frontend_log=
-frontend_forwarded=0
-key_file=
+backend_relay_pid=
+frontend_relay_pid=
+work=
 address=
 stopping=0
+tenths=0
+line=
 
 usage() {
   echo "usage: start-pair.sh <app folder> [--port <number>] [--host <address> --allow-non-loopback] [--warm] [--profile <name,name>]" >&2
@@ -28,6 +29,10 @@ fail() {
 
 wait_tenths() {
   echo $((${MESAIL_START_TIMEOUT:-120} * 10))
+}
+
+drain_tenths() {
+  echo 20
 }
 
 read_arguments() {
@@ -52,10 +57,18 @@ require_engines() {
   command -v kwyckr > /dev/null 2>&1 || fail "kwyckr is not on the PATH"
 }
 
+make_work_folder() {
+  work="$(mktemp -d "${TMPDIR:-/tmp}/start-pair.XXXXXX")"
+}
+
+remove_work_folder() {
+  rm -rf "$work"
+}
+
 make_key_file() {
-  key_file="$(mktemp)"
-  chmod 600 "$key_file"
-  head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n' > "$key_file"
+  : > "$work/key"
+  chmod 600 "$work/key"
+  head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n' > "$work/key"
 }
 
 profile_arguments() {
@@ -63,82 +76,148 @@ profile_arguments() {
   echo "--profile $profiles"
 }
 
+new_pipe() {
+  rm -f "$1"
+  mkfifo "$1"
+}
+
+relay_until() {
+  while IFS= read -r line && ! "$1"; do
+    printf '%s\n' "$line"
+  done
+}
+
+print_line() {
+  [ -z "$line" ] || printf '%s\n' "$line"
+}
+
+record_line() {
+  printf '%s\n' "$line" > "$1.new"
+  mv "$1.new" "$1"
+}
+
+backend_ready_line() {
+  case "$line" in
+    *' ready at 127.0.0.1:'*', waiting for a frontend'*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+frontend_ready_line() {
+  case "$line" in
+    'yckr: kwyckr '*' ready at http'*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+unlinked_line() {
+  case "$line" in
+    *', no backend:'*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+print_linked_line() {
+  unlinked_line || print_line
+}
+
+relay_backend() {
+  trap '' TERM INT
+  relay_until backend_ready_line
+  print_line
+  record_line "$work/backend.ready"
+  exec cat
+}
+
+relay_frontend_errors() {
+  trap '' TERM INT
+  relay_until frontend_ready_line
+  print_linked_line
+  record_line "$work/frontend.ready"
+  exec cat
+}
+
 start_backend() {
-  backend_log="$(mktemp)"
+  new_pipe "$work/backend.pipe"
+  relay_backend < "$work/backend.pipe" &
+  backend_relay_pid=$!
   # shellcheck disable=SC2046
-  kyckr serve "$app" --production --key-file "$key_file" --port 0 $(profile_arguments) > "$backend_log" 2>&1 &
+  kyckr serve "$app" --production --key-file "$work/key" --port 0 $(profile_arguments) > "$work/backend.pipe" 2>&1 &
   backend_pid=$!
 }
 
-forward_new_bytes() {
-  size=$(( $(wc -c < "$1") ))
-  [ "$size" -gt "$2" ] || return 0
-  tail -c "+$(($2 + 1))" "$1" | head -c "$((size - $2))" || true
-}
-
-forward_backend_output() {
-  forward_new_bytes "$backend_log" "$forwarded"
-  forwarded=$size
-}
-
-forward_frontend_output() {
-  [ -n "$frontend_log" ] || return 0
-  forward_new_bytes "$frontend_log" "$frontend_forwarded"
-  frontend_forwarded=$size
-}
-
 backend_ready() {
-  address="$(sed -n 's|.* ready at \(127\.0\.0\.1:[0-9][0-9]*\), waiting for a frontend.*|\1|p' "$backend_log" | head -1)"
+  address="$(sed -n 's|.* ready at \(127\.0\.0\.1:[0-9][0-9]*\), waiting for a frontend.*|\1|p' "$work/backend.ready" 2> /dev/null)"
   [ -n "$address" ]
 }
 
-wait_for_backend() {
+still_waiting() {
+  ! "$2" && [ "$tenths" -lt "$1" ]
+}
+
+wait_for() {
   tenths=0
-  while [ "$stopping" = 0 ] && ! backend_ready; do
-    forward_backend_output
-    kill -0 "$backend_pid" 2> /dev/null || return 1
-    [ "$tenths" -lt "$(wait_tenths)" ] || return 1
+  while still_waiting "$1" "$2"; do
     sleep 0.1
     tenths=$((tenths + 1))
   done
-  forward_backend_output
+}
+
+backend_settled() {
+  [ "$stopping" = 1 ] || backend_ready || ! kill -0 "$backend_pid" 2> /dev/null
+}
+
+wait_for_backend() {
+  wait_for "$(wait_tenths)" backend_settled
+  [ "$stopping" = 1 ] || backend_ready
 }
 
 start_frontend() {
-  frontend_log="$(mktemp)"
-  frontend_forwarded=0
+  new_pipe "$work/frontend.pipe"
+  relay_frontend_errors < "$work/frontend.pipe" >&2 &
+  frontend_relay_pid=$!
   if [ -z "$host" ]; then
-    kwyckr start "$app" --backend "http://$address" --key-file "$key_file" --port "$port" > "$frontend_log" 2>&1 &
+    kwyckr start "$app" --backend "http://$address" --key-file "$work/key" --port "$port" 2> "$work/frontend.pipe" &
   else
-    kwyckr start "$app" --backend "http://$address" --key-file "$key_file" --port "$port" --host "$host" --allow-non-loopback > "$frontend_log" 2>&1 &
+    kwyckr start "$app" --backend "http://$address" --key-file "$work/key" --port "$port" --host "$host" --allow-non-loopback 2> "$work/frontend.pipe" &
   fi
   frontend_pid=$!
 }
 
-frontend_ready() {
-  grep -q ' ready at http' "$frontend_log"
+frontend_unlinked() {
+  grep -q ', no backend:' "$work/frontend.ready" 2> /dev/null
 }
 
-frontend_unlinked() {
-  grep -q ', no backend:' "$frontend_log"
+frontend_linked() {
+  grep -q ' ready at http' "$work/frontend.ready" 2> /dev/null && ! frontend_unlinked
 }
 
 restart_frontend() {
   echo "start-pair: kwyckr started with no backend, so it starts again" >&2
   stop_process "$frontend_pid"
-  rm -f "$frontend_log"
+  link_tenths="$tenths"
+  finish_relay "$frontend_relay_pid"
+  tenths="$link_tenths"
+  rm -f "$work/frontend.ready"
   start_frontend
 }
 
+restart_unlinked_frontend() {
+  if frontend_unlinked; then restart_frontend; fi
+}
+
+frontend_settled() {
+  [ "$stopping" = 1 ] || frontend_linked || ! kill -0 "$frontend_pid" 2> /dev/null
+}
+
+frontend_settled_after_restart() {
+  restart_unlinked_frontend
+  frontend_settled
+}
+
 wait_for_frontend() {
-  tenths=0
-  while [ "$stopping" = 0 ] && kill -0 "$frontend_pid" 2> /dev/null; do
-    if frontend_ready && ! frontend_unlinked; then return 0; fi
-    [ "$tenths" -lt "$(wait_tenths)" ] || return 1
-    if frontend_unlinked; then restart_frontend; fi
-    sleep 0.1
-    tenths=$((tenths + 1))
-  done
+  wait_for "$(wait_tenths)" frontend_settled_after_restart
+  frontend_settled
 }
 
 keep_watching() {
@@ -147,14 +226,8 @@ keep_watching() {
 
 watch_children() {
   while keep_watching; do
-    forward_backend_output
-    forward_frontend_output
     sleep 0.2
   done
-}
-
-remove_files() {
-  rm -f "$key_file" "$backend_log" "$frontend_log"
 }
 
 stop_process() {
@@ -163,12 +236,27 @@ stop_process() {
   wait "$1" 2> /dev/null || true
 }
 
+relay_done() {
+  ! kill -0 "$relay" 2> /dev/null
+}
+
+discard_relay() {
+  kill -KILL "$1" 2> /dev/null || true
+  wait "$1" 2> /dev/null || true
+}
+
+finish_relay() {
+  [ -n "$1" ] || return 0
+  relay="$1"
+  wait_for "$(drain_tenths)" relay_done
+  discard_relay "$relay"
+}
+
 stop_children() {
   stop_process "$frontend_pid"
   stop_process "$backend_pid"
-  forward_backend_output
-  forward_frontend_output
-  remove_files
+  finish_relay "$frontend_relay_pid"
+  finish_relay "$backend_relay_pid"
 }
 
 ended_code() {
@@ -206,7 +294,8 @@ give_up() {
 main() {
   read_arguments "$@"
   require_engines
-  trap 'remove_files' EXIT
+  trap 'remove_work_folder' EXIT
+  make_work_folder
   make_key_file
   trap 'stopping=1' TERM INT
   start_backend
