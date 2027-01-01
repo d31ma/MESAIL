@@ -206,7 +206,7 @@ give_up() {
 main() {
   read_arguments "$@"
   require_engines
-  trap remove_files EXIT
+  trap 'remove_files' EXIT
   make_key_file
   trap 'stopping=1' TERM INT
   start_backend
