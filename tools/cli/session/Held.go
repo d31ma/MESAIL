@@ -26,8 +26,12 @@ func (Held) Open(environment Environment, flag string) (Held, error) {
 	if err != nil {
 		return Held{}, err
 	}
+	routed, err := Target{Environment: environment}.Routed(address)
+	if err != nil {
+		return Held{}, err
+	}
 	keys, err := environment.Platform.Store()
-	return Held{Record: record, File: file, Keys: keys, Identity: environment.Identity(address)}, err
+	return Held{Record: record, File: file, Keys: keys, Identity: environment.Identity(routed)}, err
 }
 
 func (held Held) address(flag string) (server.Address, error) {

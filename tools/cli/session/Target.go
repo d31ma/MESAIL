@@ -15,7 +15,19 @@ func (target Target) Configured(flag string) (server.Address, error) {
 	if err != nil {
 		return server.Address{}, err
 	}
-	return server.Address{}.Read(settings.Overridden(flag).Server)
+	address, err := server.Address{}.Read(settings.Overridden(flag).Server)
+	if err != nil {
+		return server.Address{}, err
+	}
+	return address.Through(settings.Proxy)
+}
+
+func (target Target) Routed(address server.Address) (server.Address, error) {
+	settings, err := server.SettingsFile{}.At(target.Environment.Home).Read()
+	if err != nil {
+		return server.Address{}, err
+	}
+	return address.Through(settings.Proxy)
 }
 
 func (target Target) Reachable(flag string) (server.Address, error) {

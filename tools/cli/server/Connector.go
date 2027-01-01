@@ -15,12 +15,12 @@ func (Connector) Patient() Connector {
 }
 
 func (connector Connector) Connect(address Address, accessToken string) Client {
-	return Client{Address: address, HTTP: connector.direct(), AccessToken: accessToken}
+	return Client{Address: address, HTTP: connector.sender(address.proxy), AccessToken: accessToken}
 }
 
-func (connector Connector) direct() *http.Client {
+func (connector Connector) sender(proxy Proxy) *http.Client {
 	return &http.Client{
-		Transport:     &http.Transport{Proxy: nil},
+		Transport:     &http.Transport{Proxy: proxy.route()},
 		Timeout:       connector.Timeout,
 		CheckRedirect: connector.stay,
 	}

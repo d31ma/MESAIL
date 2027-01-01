@@ -10,11 +10,17 @@ import (
 )
 
 type Address struct {
-	base *url.URL
+	base  *url.URL
+	proxy Proxy
 }
 
 func (address Address) Read(text string) (Address, error) {
 	return address.checked(url.Parse(text))
+}
+
+func (address Address) Through(setting string) (Address, error) {
+	proxy, err := Proxy{}.Read(setting)
+	return Address{base: address.base, proxy: proxy}, err
 }
 
 func (address Address) checked(base *url.URL, err error) (Address, error) {
