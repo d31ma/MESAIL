@@ -2,7 +2,6 @@ package files
 
 import (
 	"cmp"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -27,6 +26,7 @@ func (saver Saver) Save(name string, content io.Reader) (Saved, error) {
 		return Saved{}, saver.unusable()
 	}
 	defer root.Close()
+	Leftovers{Root: root}.Clear()
 	if err := saver.free(root, name); err != nil {
 		return Saved{}, saver.uncreated(err)
 	}
@@ -34,7 +34,7 @@ func (saver Saver) Save(name string, content io.Reader) (Saved, error) {
 }
 
 func (saver Saver) written(root *os.Root, name string, content io.Reader) (Saved, error) {
-	part := saver.partName()
+	part := PartName{}.New()
 	file, err := root.OpenFile(part, os.O_WRONLY|os.O_CREATE|os.O_EXCL, saver.ownerOnly())
 	if err != nil {
 		return Saved{}, saver.uncreated(err)
@@ -49,10 +49,6 @@ func (saver Saver) written(root *os.Root, name string, content io.Reader) (Saved
 	}
 	saved.Path = filepath.Join(saver.Folder, name)
 	return saved, nil
-}
-
-func (Saver) partName() string {
-	return ".mesail-part-" + rand.Text()
 }
 
 func (Saver) free(root *os.Root, name string) error {
