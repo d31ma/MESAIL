@@ -1,15 +1,18 @@
 package files_test
 
 import (
+	"errors"
 	"io"
 	"mime"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
+	"mesail.dev/tools/cli/command"
 	"mesail.dev/tools/cli/files"
 	"mesail.dev/tools/cli/internal/fake"
 )
@@ -293,6 +296,48 @@ func TestAFileOverTheLimitIsNotKept(t *testing.T) {
 	_, err := files.Saver{Folder: folder, Largest: 4}.Save("big", strings.NewReader("hello"))
 	if err == nil || entries(t, folder) != "" {
 		t.Fatalf("got %v and %q", err, entries(t, folder))
+	}
+}
+
+type looking func()
+
+func (look looking) Read([]byte) (int, error) {
+	look()
+	return 0, io.EOF
+}
+
+func halfway(between func()) io.Reader {
+	return io.MultiReader(strings.NewReader("hel"), looking(between), strings.NewReader("lo"))
+}
+
+func TestTheNameAppearsOnlyWhenTheFileIsWhole(t *testing.T) {
+	folder, during := t.TempDir(), ""
+	_, err := files.Saver{Folder: folder, Largest: 9}.Save("report", halfway(func() { during = entries(t, folder) }))
+	if err != nil || slices.Contains(strings.Split(during, "|"), "report") {
+		t.Fatalf("got %v, during the download the folder held %q", err, during)
+	}
+	holds(t, filepath.Join(folder, "report"), "hello")
+	private(t, filepath.Join(folder, "report"))
+	if got := entries(t, folder); got != "report" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestAFileThatAppearsDuringTheDownloadIsNotReplaced(t *testing.T) {
+	folder := t.TempDir()
+	taken := filepath.Join(folder, "report")
+	_, err := files.Saver{Folder: folder, Largest: 9}.Save("report", halfway(func() {
+		if failure := os.WriteFile(taken, []byte("old"), 0o600); failure != nil {
+			t.Fatal(failure)
+		}
+	}))
+	failure := command.Failure{}
+	if !errors.As(err, &failure) || failure.Exit != (command.ExitCodes{}).Conflict().Number {
+		t.Fatalf("got %v", err)
+	}
+	holds(t, taken, "old")
+	if got := entries(t, folder); got != "report" {
+		t.Fatalf("got %q", got)
 	}
 }
 

@@ -2,6 +2,7 @@ package files
 
 import (
 	"cmp"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -26,13 +27,58 @@ func (saver Saver) Save(name string, content io.Reader) (Saved, error) {
 		return Saved{}, saver.unusable()
 	}
 	defer root.Close()
-	file, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, saver.ownerOnly())
+	if err := saver.free(root, name); err != nil {
+		return Saved{}, saver.uncreated(err)
+	}
+	return saver.written(root, name, content)
+}
+
+func (saver Saver) written(root *os.Root, name string, content io.Reader) (Saved, error) {
+	part := saver.partName()
+	file, err := root.OpenFile(part, os.O_WRONLY|os.O_CREATE|os.O_EXCL, saver.ownerOnly())
 	if err != nil {
 		return Saved{}, saver.uncreated(err)
 	}
+	defer root.Remove(part)
 	saved, err := saver.filled(file, content)
+	if failure := cmp.Or(err, file.Close()); failure != nil {
+		return Saved{}, failure
+	}
+	if err := saver.published(root, part, name); err != nil {
+		return Saved{}, saver.uncreated(err)
+	}
 	saved.Path = filepath.Join(saver.Folder, name)
-	return saver.kept(root, name, saved, cmp.Or(err, file.Close()))
+	return saved, nil
+}
+
+func (Saver) partName() string {
+	return ".mesail-part-" + rand.Text()
+}
+
+func (Saver) free(root *os.Root, name string) error {
+	_, err := root.Lstat(name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	return cmp.Or(err, fs.ErrExist)
+}
+
+func (saver Saver) published(root *os.Root, part string, name string) error {
+	return saver.linkedOrMoved(root, part, name, root.Link(part, name))
+}
+
+func (saver Saver) linkedOrMoved(root *os.Root, part string, name string, failure error) error {
+	if failure == nil || errors.Is(failure, fs.ErrExist) {
+		return failure
+	}
+	return saver.moved(root, part, name)
+}
+
+func (saver Saver) moved(root *os.Root, part string, name string) error {
+	if err := saver.free(root, name); err != nil {
+		return err
+	}
+	return root.Rename(part, name)
 }
 
 func (Saver) ownerOnly() os.FileMode {
@@ -65,13 +111,6 @@ func (saver Saver) different(checksum string) error {
 		return command.ExitCodes{}.Conflict().Failure("the file does not have the expected checksum")
 	}
 	return nil
-}
-
-func (saver Saver) kept(root *os.Root, name string, saved Saved, failure error) (Saved, error) {
-	if failure != nil {
-		return Saved{}, errors.Join(failure, root.Remove(name))
-	}
-	return saved, nil
 }
 
 func (saver Saver) uncreated(err error) error {
