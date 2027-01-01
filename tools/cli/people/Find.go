@@ -1,9 +1,6 @@
 package people
 
 import (
-	"net/http"
-	"net/url"
-
 	"mesail.dev/tools/cli/command"
 	"mesail.dev/tools/cli/server"
 	"mesail.dev/tools/cli/session"
@@ -32,11 +29,10 @@ func (find Find) answer(request command.Request) (command.Answer, error) {
 	if err != nil {
 		return command.Answer{}, err
 	}
-	client, err := session.Access{Environment: find.Environment}.Open(request)
+	directory, err := Directory{}.Open(find.Environment, request)
 	if err != nil {
 		return command.Answer{}, err
 	}
-	call := server.Call{Method: http.MethodGet, Segments: []string{"directory", "members"}, Query: url.Values{"query": {request.Arguments[0]}}}
-	page, err := server.Listing[Member]{Client: client, Call: call}.Read(selection)
+	page, err := directory.Members(request.Arguments[0], selection)
 	return command.Answer{Data: MemberReport{Items: page.Items, next: page.NextCursor}, NextCursor: page.NextCursor}, err
 }

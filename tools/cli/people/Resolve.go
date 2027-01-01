@@ -1,10 +1,7 @@
 package people
 
 import (
-	"net/http"
-
 	"mesail.dev/tools/cli/command"
-	"mesail.dev/tools/cli/server"
 	"mesail.dev/tools/cli/session"
 )
 
@@ -27,16 +24,10 @@ func (resolve Resolve) Command() command.Command {
 }
 
 func (resolve Resolve) answer(request command.Request) (command.Answer, error) {
-	client, err := session.Access{Environment: resolve.Environment}.Open(request)
+	directory, err := Directory{}.Open(resolve.Environment, request)
 	if err != nil {
 		return command.Answer{}, err
 	}
-	call := server.Call{
-		Method:   http.MethodPost,
-		Segments: []string{"directory", "recipients", "resolve"},
-		Body:     ResolveRequest{Addresses: request.Arguments},
-	}
-	report := RecipientReport{Recipients: []Recipient{}}
-	err = client.Send(call, &report)
+	report, err := directory.Recipients(request.Arguments)
 	return command.Answer{Data: report}, err
 }

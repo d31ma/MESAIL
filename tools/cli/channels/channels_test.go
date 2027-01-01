@@ -28,6 +28,11 @@ func TestNoChannelsGiveAnEmptyList(t *testing.T) {
 	world.Holds(expect(world, 0, "channel", "list", "--json"), `"items":[]`)
 }
 
+func TestAnAnswerOfNullGivesAnEmptyList(t *testing.T) {
+	world := fake.SignedIn(t, map[string]string{"GET channels": `null`})
+	world.Holds(expect(world, 0, "channel", "list", "--json"), `"items":[]`)
+}
+
 func TestAnOpenChannelIsNotCalledArchived(t *testing.T) {
 	world := fake.SignedIn(t, map[string]string{"GET channels": `[{"channelId":"ch_2","visibility":"public"}]`})
 	output := expect(world, 0, "channel", "list")

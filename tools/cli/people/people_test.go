@@ -34,6 +34,11 @@ func TestResolveAsksAboutOneAddress(t *testing.T) {
 	}
 }
 
+func TestNoRecipientsGiveAnEmptyList(t *testing.T) {
+	world := fake.SignedIn(t, map[string]string{"POST directory/recipients/resolve": `{"recipients":null}`})
+	world.Holds(expect(world, 0, "people", "resolve", "a@example.test", "--json"), `"recipients":[]`)
+}
+
 func TestRefusalsAndBadInputKeepTheirExitCodes(t *testing.T) {
 	world := fake.SignedIn(t, nil)
 	expect(world, 5, "people", "find", "a")

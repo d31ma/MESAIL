@@ -15,13 +15,13 @@ type Health struct {
 func (health Health) Command() command.Command {
 	return command.Command{
 		Name:      "health",
-		Summary:   "Show which services of the server answer, no sign-in needed",
+		Summary:   "Show which services of the server work, no sign-in needed",
 		Risk:      command.Risks{}.Read(),
 		Arguments: []string{},
 		Flags:     []command.Flag{},
 		Output: []command.Field{
 			{Name: "server", Type: command.Types{}.Text(), Summary: "Address of the server"},
-			{Name: "services", Type: command.Types{}.List(), Summary: "Each service with ok, degraded or no answer"},
+			{Name: "services", Type: command.Types{}.List(), Summary: "Each service with ok, degraded or unavailable"},
 		},
 		Run: health.answer,
 	}

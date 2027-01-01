@@ -5,6 +5,10 @@ type Following struct {
 }
 
 func (following Following) Lines() []string {
+	return following.line()
+}
+
+func (following Following) line() []string {
 	if following.Cursor == "" {
 		return nil
 	}

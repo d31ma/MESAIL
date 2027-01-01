@@ -32,13 +32,13 @@ func TestHealthAsksEveryServiceWithoutSignIn(t *testing.T) {
 	}
 }
 
-func TestAServiceThatDoesNotAnswerIsNamed(t *testing.T) {
+func TestAServiceThatIsNotAvailableIsNamed(t *testing.T) {
 	replies := answering()
 	delete(replies, "GET search/health")
 	replies["GET notify/health"] = `{"service":"notify","status":"degraded\u001b[2J"}`
 	world := fake.SignedOut(t, replies)
 	output := expect(world, 0, "health", "--server", world.Address)
-	world.Holds(output, "search  no answer", "notify  degraded[2J")
+	world.Holds(output, "search  unavailable", "notify  degraded[2J")
 	world.Clean(output)
 }
 

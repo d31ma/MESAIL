@@ -1,6 +1,7 @@
 package search
 
 import (
+	"maps"
 	"net/url"
 
 	"mesail.dev/tools/cli/command"
@@ -9,40 +10,42 @@ import (
 type Filters struct{}
 
 func (filters Filters) Flags() []command.Flag {
-	return []command.Flag{
-		{Name: "from", Summary: "Only from this date or time on", TakesValue: true},
-		{Name: "to", Summary: "Only up to this date or time", TakesValue: true},
-		{Name: "author", Summary: "Only from this address or member id", TakesValue: true},
-		{Name: "attachment", Summary: "Only messages with an attachment"},
-		{Name: "email", Summary: "Only email"},
-	}
+	return filters.declared()
 }
 
 func (filters Filters) Query(request command.Request) url.Values {
-	query := url.Values{}
-	filters.addWords(query, request.Arguments[0])
-	filters.addFlags(query, request.Flags)
+	query := filters.asked(request.Flags)
+	query.Set("q", request.Arguments[0])
+	maps.DeleteFunc(query, filters.empty)
 	return query
 }
 
-func (Filters) addWords(query url.Values, words string) {
-	if words != "" {
-		query.Set("q", words)
+func (Filters) all() []Filter {
+	return []Filter{
+		{Parameter: "from", Flag: command.Flag{Name: "from", Summary: "Only from this date or time on", TakesValue: true}},
+		{Parameter: "to", Flag: command.Flag{Name: "to", Summary: "Only up to this date or time", TakesValue: true}},
+		{Parameter: "author", Flag: command.Flag{Name: "author", Summary: "Only from this address or member id", TakesValue: true}},
+		{Parameter: "hasAttachment", Flag: command.Flag{Name: "attachment", Summary: "Only messages with an attachment"}},
+		{Parameter: "isEmail", Flag: command.Flag{Name: "email", Summary: "Only email"}},
 	}
 }
 
-func (filters Filters) addFlags(query url.Values, flags map[string]string) {
-	for flag, parameter := range filters.parameters() {
-		filters.add(query, parameter, flags[flag])
+func (filters Filters) declared() []command.Flag {
+	flags := []command.Flag{}
+	for _, each := range filters.all() {
+		flags = append(flags, each.Flag)
 	}
+	return flags
 }
 
-func (Filters) add(query url.Values, parameter string, value string) {
-	if value != "" {
-		query.Set(parameter, value)
+func (filters Filters) asked(flags map[string]string) url.Values {
+	query := url.Values{}
+	for _, each := range filters.all() {
+		query.Set(each.Parameter, flags[each.Flag.Name])
 	}
+	return query
 }
 
-func (Filters) parameters() map[string]string {
-	return map[string]string{"from": "from", "to": "to", "author": "author", "attachment": "hasAttachment", "email": "isEmail"}
+func (Filters) empty(_ string, values []string) bool {
+	return values[0] == ""
 }

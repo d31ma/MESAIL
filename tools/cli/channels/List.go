@@ -31,7 +31,8 @@ func (list List) answer(request command.Request) (command.Answer, error) {
 	if err != nil {
 		return command.Answer{}, err
 	}
-	report := Report{Items: []Channel{}}
+	report := Report{}
 	err = client.Send(server.Call{Method: http.MethodGet, Segments: []string{"channels"}}, &report.Items)
+	report.Items = append([]Channel{}, report.Items...)
 	return command.Answer{Data: report}, err
 }

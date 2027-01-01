@@ -42,7 +42,7 @@ func (probe Probe) reached(services []Service) error {
 	if slices.ContainsFunc(services, probe.answering) {
 		return nil
 	}
-	return command.ExitCodes{}.Unavailable().Failure("no service of the server answers")
+	return command.ExitCodes{}.Unavailable().Failure("no service of the server is available")
 }
 
 func (probe Probe) answering(service Service) bool {
@@ -50,7 +50,7 @@ func (probe Probe) answering(service Service) bool {
 }
 
 func (Probe) silent() string {
-	return "no answer"
+	return "unavailable"
 }
 
 func (Probe) names() []string {
