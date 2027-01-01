@@ -28,7 +28,7 @@ func (Catalog) Commands() []command.Command {
 		people.Commands{Environment: environment}.List(),
 		channels.Commands{Environment: environment}.List(),
 		health.Commands{Environment: environment}.List(),
-		files.Commands{}.List(),
+		files.Commands{Environment: environment}.List(),
 		draft.Commands{}.List(),
 		adminread.Commands{}.List(),
 	))

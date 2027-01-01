@@ -50,6 +50,14 @@ func (Address) local(host string) bool {
 	return strings.EqualFold(host, "localhost") || net.ParseIP(host).IsLoopback()
 }
 
+func (address Address) Serves(link string) bool {
+	return address.sameOrigin(url.Parse(link))
+}
+
+func (address Address) sameOrigin(other *url.URL, err error) bool {
+	return err == nil && other.User == nil && other.Scheme == address.base.Scheme && strings.EqualFold(other.Host, address.base.Host)
+}
+
 func (address Address) Text() string {
 	return strings.TrimRight(address.base.String(), "/")
 }

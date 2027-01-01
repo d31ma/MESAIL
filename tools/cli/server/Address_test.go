@@ -34,3 +34,24 @@ func TestAddressRefusesWithoutRepeatingTheText(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyALinkOfTheSameOriginIsServed(t *testing.T) {
+	address, err := server.Address{}.Read("https://mail.example.test/base")
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := map[string]bool{
+		"https://MAIL.example.test/blobs/a?x=1": true,
+		"https://mail.example.test:444/blobs/a": false,
+		"http://mail.example.test/blobs/a":      false,
+		"https://other.example.test/blobs/a":    false,
+		"https://user@mail.example.test/blobs":  false,
+		"/blobs/a":                              false,
+		"://":                                   false,
+	}
+	for link, want := range served {
+		if got := address.Serves(link); got != want {
+			t.Errorf("%s: got %v", link, got)
+		}
+	}
+}

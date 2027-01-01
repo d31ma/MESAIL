@@ -10,6 +10,10 @@ func (Risks) Session() Risk {
 	return "session"
 }
 
+func (Risks) File() Risk {
+	return "file"
+}
+
 func (Risks) Mark() Risk {
 	return "mark"
 }

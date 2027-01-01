@@ -28,6 +28,7 @@ type World struct {
 	Tools    string
 	Address  string
 	Replies  map[string]string
+	Pages    map[string]http.HandlerFunc
 	Received []string
 }
 
@@ -52,6 +53,15 @@ func (world *World) ServeHTTP(writer http.ResponseWriter, request *http.Request)
 	route := request.Method + " " + strings.TrimPrefix(request.URL.RequestURI(), "/api/v1/")
 	if route == "POST identity/session/refresh" {
 		_, _ = io.WriteString(writer, `{"me":{"username":"ada"},"accessToken":"`+testAccess+`","sessionKey":"`+testKey+`"}`)
+		return
+	}
+	world.routed(writer, request, route)
+}
+
+func (world *World) routed(writer http.ResponseWriter, request *http.Request, route string) {
+	page, known := world.Pages[route]
+	if known {
+		page(writer, request)
 		return
 	}
 	world.reply(writer, request, route)
