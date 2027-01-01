@@ -7,22 +7,21 @@ import (
 )
 
 type Line struct {
-	Words   []string
-	Literal []string
-	JSON    bool
+	Words        []string
+	Literal      []string
+	JSON         bool
+	JSONRepeated bool
 }
 
 func (line Line) Read(values []string) Line {
 	before, after := line.split(values)
-	return Line{Words: line.words(before), Literal: after, JSON: line.asksForJSON(before)}
+	words := line.words(before)
+	times := len(before) - len(words)
+	return Line{Words: words, Literal: after, JSON: times > 0, JSONRepeated: times > 1}
 }
 
 func (line Line) words(values []string) []string {
 	return slices.DeleteFunc(slices.Clone(values), line.isJSONFlag)
-}
-
-func (line Line) asksForJSON(values []string) bool {
-	return slices.ContainsFunc(values, line.isJSONFlag)
 }
 
 func (Line) split(values []string) ([]string, []string) {

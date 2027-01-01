@@ -22,7 +22,7 @@ func (reader Reader) Read(line Line) (command.Command, command.Request, error) {
 	}
 	request, err := reader.request(chosen, rest, line.Literal)
 	request.JSON = line.JSON
-	return chosen, request, err
+	return chosen, request, cmp.Or(err, reader.lineFailure(line))
 }
 
 func (reader Reader) find(words []string) (command.Command, []string, error) {
@@ -47,15 +47,21 @@ func (reader Reader) request(chosen command.Command, values []string, literal []
 	set := reader.flagSet(chosen)
 	arguments, failure := reader.arguments(set, values)
 	request := command.Request{Arguments: append(arguments, literal...), Flags: reader.given(set)}
-	return request, cmp.Or(reader.flagFailure(failure), reader.countFailure(chosen, request))
+	return request, cmp.Or(reader.flagFailure(failure), reader.repeatFailure(set), reader.countFailure(chosen, request))
 }
 
 func (reader Reader) flagSet(chosen command.Command) *flag.FlagSet {
 	set := flag.NewFlagSet(chosen.Name, flag.ContinueOnError)
 	set.SetOutput(io.Discard)
+	set.Usage = func() {}
 	reader.declare(set, chosen.Flags)
 	reader.declareOne(set, command.GlobalFlags{}.Server())
+	reader.counted(set)
 	return set
+}
+
+func (Reader) counted(set *flag.FlagSet) {
+	set.VisitAll(func(each *flag.Flag) { each.Value = &Counted{Value: each.Value} })
 }
 
 func (reader Reader) declare(set *flag.FlagSet, flags []command.Flag) {
@@ -102,6 +108,30 @@ func (reader Reader) flagFailure(failure error) error {
 		return reader.usage("wrong flag, see mesail describe")
 	}
 	return nil
+}
+
+func (reader Reader) repeatFailure(set *flag.FlagSet) error {
+	var failures error
+	set.Visit(func(each *flag.Flag) { failures = cmp.Or(failures, reader.once(each)) })
+	return failures
+}
+
+func (reader Reader) once(each *flag.Flag) error {
+	if each.Value.(*Counted).Times > 1 {
+		return reader.repeated(each.Name)
+	}
+	return nil
+}
+
+func (reader Reader) lineFailure(line Line) error {
+	if line.JSONRepeated {
+		return reader.repeated(command.GlobalFlags{}.JSON().Name)
+	}
+	return nil
+}
+
+func (reader Reader) repeated(name string) error {
+	return reader.usage("the flag --" + name + " is given more than once, give it once")
 }
 
 func (reader Reader) countFailure(chosen command.Command, request command.Request) error {

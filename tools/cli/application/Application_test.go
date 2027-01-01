@@ -204,6 +204,41 @@ func TestJSONFlagAfterTheEndMarkIsAnArgument(t *testing.T) {
 	expect(t, start(reading(), "--json", "mail", "show", "--", "--json"), read(`{"words":["--json"],"flags":{}}`))
 }
 
+func twice(name string) run {
+	return run{code: 2, errors: "mesail: the flag --" + name + " is given more than once, give it once\n"}
+}
+
+func TestARepeatedValueFlagIsRefused(t *testing.T) {
+	expect(t, start(reading(), "mail", "show", "7", "--limit", "5", "--limit=9"), twice("limit"))
+}
+
+func TestARepeatedSwitchIsRefused(t *testing.T) {
+	expect(t, start(reading(), "mail", "show", "7", "--all", "--all=false"), twice("all"))
+}
+
+func TestOneDashAndTwoDashesNameTheSameFlag(t *testing.T) {
+	expect(t, start(reading(), "mail", "show", "-limit", "5", "7", "--limit", "9"), twice("limit"))
+}
+
+func TestARepeatedServerIsRefused(t *testing.T) {
+	expect(t, start(reading(), "mail", "show", "7", "--server", "hidden-one", "--server", "hidden-two"), twice("server"))
+}
+
+func TestARepeatedJSONFlagIsRefusedInJSON(t *testing.T) {
+	expect(t, start(reading(), "--json", "mail", "show", "7", "--json"), run{
+		code:   2,
+		output: `{"schema":1,"ok":false,"error":{"code":"usage","message":"the flag --json is given more than once, give it once","field":""}}` + "\n",
+	})
+}
+
+func TestAFlagAndTheSameWordAfterTheEndMarkAreNotARepeat(t *testing.T) {
+	expect(t, start(reading(), "mail", "show", "--all", "--json", "--", "--all"), read(`{"words":["--all"],"flags":{"all":"true"}}`))
+}
+
+func TestASwitchKeepsItsPlainValue(t *testing.T) {
+	expect(t, start(reading(), "mail", "show", "7", "--all=1", "--json"), read(`{"words":["7"],"flags":{"all":"true"}}`))
+}
+
 type closed struct{}
 
 func (closed) Write([]byte) (int, error) {
