@@ -15,16 +15,18 @@ type Application struct {
 
 func (application Application) Run(values []string) int {
 	line := Line{}.Read(values)
-	answer, err := application.respond(line)
-	return application.finish(application.format(line), answer, err)
+	format := application.format(line)
+	answer, err := application.respond(line, format)
+	return application.finish(format, answer, err)
 }
 
-func (application Application) respond(line Line) (answer command.Answer, err error) {
+func (application Application) respond(line Line, format Format) (answer command.Answer, err error) {
 	defer application.recovered(&err)
 	chosen, request, err := Reader{Commands: application.Commands}.Read(line)
 	if err != nil {
 		return command.Answer{}, err
 	}
+	request.Print = format.Print
 	return chosen.Run(request)
 }
 

@@ -10,6 +10,7 @@ import (
 	"mesail.dev/tools/cli/draft"
 	"mesail.dev/tools/cli/files"
 	"mesail.dev/tools/cli/health"
+	"mesail.dev/tools/cli/listen"
 	"mesail.dev/tools/cli/mail"
 	"mesail.dev/tools/cli/people"
 	"mesail.dev/tools/cli/search"
@@ -30,6 +31,7 @@ func (Catalog) Commands() []command.Command {
 		health.Commands{Environment: environment}.List(),
 		files.Commands{Environment: environment}.List(),
 		draft.Commands{Environment: environment}.List(),
+		listen.Commands{Environment: environment}.List(),
 		adminread.Commands{}.List(),
 	))
 }

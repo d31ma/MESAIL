@@ -207,3 +207,36 @@ func TestAddressTextHasNoEndingSlash(t *testing.T) {
 		t.Fatalf("got %q, %v", address.Text(), err)
 	}
 }
+
+func TestClientStreamGivesTheBodyWithoutTheToken(t *testing.T) {
+	credential := "unset"
+	fake := client(t, func(writer http.ResponseWriter, request *http.Request) {
+		credential = request.Header.Get("Authorization")
+		io.WriteString(writer, "data: {}\n")
+	})
+	body, err := fake.Stream(read(), time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer body.Close()
+	got, _ := io.ReadAll(body)
+	if string(got) != "data: {}\n" || credential != "" || fake.HTTP.Timeout != 30*time.Second {
+		t.Fatalf("got %q %q %v", got, credential, fake.HTTP.Timeout)
+	}
+}
+
+func TestClientStreamKeepsTheRefusal(t *testing.T) {
+	_, err := client(t, answering(http.StatusForbidden, "")).Stream(read(), time.Minute)
+	assertExit(t, err, 4)
+}
+
+func TestClientStreamRefusesABadName(t *testing.T) {
+	_, err := client(t, answering(http.StatusOK, "")).Stream(server.Call{Method: http.MethodGet, Segments: []string{".."}}, time.Minute)
+	assertExit(t, err, 2)
+}
+
+func TestClientStreamSaysWhenTheServerCannotBeReached(t *testing.T) {
+	fake := client(t, func(http.ResponseWriter, *http.Request) { time.Sleep(200 * time.Millisecond) })
+	_, err := fake.Stream(read(), 20*time.Millisecond)
+	assertExit(t, err, 8)
+}

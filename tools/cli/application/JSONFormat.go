@@ -11,6 +11,10 @@ type JSONFormat struct {
 	Output io.Writer
 }
 
+func (format JSONFormat) Print(data command.Data) error {
+	return format.write(data)
+}
+
 func (format JSONFormat) Succeed(answer command.Answer) error {
 	return format.write(Success{Schema: format.schema(), Ok: true, Data: answer.Data, NextCursor: answer.NextCursor})
 }

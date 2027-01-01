@@ -12,9 +12,13 @@ type TextFormat struct {
 	Errors io.Writer
 }
 
-func (format TextFormat) Succeed(answer command.Answer) error {
-	_, err := fmt.Fprintln(format.Output, answer.Data.Text())
+func (format TextFormat) Print(data command.Data) error {
+	_, err := fmt.Fprintln(format.Output, data.Text())
 	return err
+}
+
+func (format TextFormat) Succeed(answer command.Answer) error {
+	return format.Print(answer.Data)
 }
 
 func (format TextFormat) Refuse(failure command.Failure) error {

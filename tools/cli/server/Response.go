@@ -16,6 +16,18 @@ func (response Response) Read(into any) error {
 	return response.judged(into)
 }
 
+func (response Response) Body() (io.ReadCloser, error) {
+	return response.opened()
+}
+
+func (response Response) opened() (io.ReadCloser, error) {
+	if !response.succeeded() {
+		defer response.Received.Body.Close()
+		return nil, Refusal{}.Read(response.Received)
+	}
+	return response.Received.Body, nil
+}
+
 func (response Response) judged(into any) error {
 	if !response.succeeded() {
 		return Refusal{}.Read(response.Received)
