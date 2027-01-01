@@ -23,8 +23,5 @@ func (footer Footer) left() []string {
 }
 
 func (footer Footer) following() []string {
-	if footer.Next == "" {
-		return nil
-	}
-	return []string{"next: --cursor " + command.Plain{}.Text(footer.Next)}
+	return command.Following{Cursor: footer.Next}.Lines()
 }

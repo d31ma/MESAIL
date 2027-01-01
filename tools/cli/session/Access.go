@@ -1,9 +1,16 @@
 package session
 
-import "mesail.dev/tools/cli/server"
+import (
+	"mesail.dev/tools/cli/command"
+	"mesail.dev/tools/cli/server"
+)
 
 type Access struct {
 	Environment Environment
+}
+
+func (access Access) Open(request command.Request) (server.Client, error) {
+	return access.Client(request.Flags[command.GlobalFlags{}.Server().Name])
 }
 
 func (access Access) Client(serverFlag string) (server.Client, error) {

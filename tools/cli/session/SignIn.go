@@ -51,19 +51,11 @@ func (signIn SignIn) prepared(request command.Request) (Held, error) {
 	if err != nil {
 		return Held{}, err
 	}
-	address, err := signIn.address(request.Flags[command.GlobalFlags{}.Server().Name])
+	address, err := Target{Environment: signIn.Environment}.Configured(request.Flags[command.GlobalFlags{}.Server().Name])
 	if err != nil {
 		return Held{}, err
 	}
 	return signIn.asking(request, file, keys, address)
-}
-
-func (signIn SignIn) address(flag string) (server.Address, error) {
-	settings, err := server.SettingsFile{}.At(signIn.Environment.Home).Read()
-	if err != nil {
-		return server.Address{}, err
-	}
-	return server.Address{}.Read(settings.Overridden(flag).Server)
 }
 
 func (signIn SignIn) asking(request command.Request, file RecordFile, keys keystore.Store, address server.Address) (Held, error) {
