@@ -22,7 +22,7 @@
         "adapter": "local",
         "folder": "/mnt/data/blobs",
         "link": {
-          "base": "http://mesail-router.develop.svc.cluster.local:8080/blobs"
+          "base": "http://127.0.0.1:28080/blobs"
         }
       }
     }

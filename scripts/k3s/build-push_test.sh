@@ -90,13 +90,20 @@ build_push_test_image_settings() {
     '{"attachments":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://127.0.0.1:28080/blobs"},"messaging":"http://mesail-router.develop.svc.cluster.local:8080"}}' \
     "$(build_push_test_settings "$folder" attachments)"
   build_push_test_expect_equal "mail-in gets the K3s blob folder and link base" \
-    '{"mailin":{"blobs":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://mesail-router.develop.svc.cluster.local:8080/blobs"}}}}' \
+    '{"mailin":{"blobs":{"adapter":"local","folder":"/mnt/data/blobs","link":{"base":"http://127.0.0.1:28080/blobs"}}}}' \
     "$(build_push_test_settings "$folder" mail-in)"
   build_push_test_expect_equal "mail-out gets the K3s blob folder and relay address" \
     '{"mailout":{"blobfolder":"/mnt/data/blobs","relayaddress":"127.0.0.1:12526","relayrequiretls":"false"}}' \
     "$(build_push_test_settings "$folder" mail-out)"
   build_push_test_expect_equal "an app without K3s settings keeps its app settings" \
     '{"directory":{"developmentseed":"true"}}' "$(build_push_test_settings "$folder" directory)"
+}
+
+build_push_test_link_bases() {
+  local settings
+  settings="$(dirname "$(build_push_test_script)")/../../deploy/k3s/settings.json"
+  build_push_test_expect_equal "every file link of K3s is signed for the one address a person can open" \
+    "http://127.0.0.1:28080/blobs" "$(jq -r '[.. | objects | .link? | .base? // empty] | unique | join(" ")' "$settings")"
 }
 
 build_push_test_floci_settings() {
@@ -169,6 +176,7 @@ build_push_test_main() {
   build_push_test_expect_equal "a moved tag is refused" "1:1" "$(build_push_test_run "$folder" "$b" "$b"):$(build_push_test_lines "$folder")"
   build_push_test_registry_wait "$folder" "$a"
   build_push_test_int_mark "$folder" "$a"
+  build_push_test_link_bases
   build_push_test_image_settings "$folder"
   build_push_test_floci_settings
   build_push_test_relay_sink "$folder"
