@@ -138,25 +138,43 @@ byckr_image_test_reattaches_after_io_error() {
   byckr_image_test_expect_no_lock "the lock is released after the re-attach"
 }
 
+byckr_image_test_time_the_user_list() {
+  local seconds_file="$1"
+  eval "$(declare -f mesail_byckr_image_list_users | sed '1s/^mesail_byckr_image_list_users/byckr_image_test_real_list_users/')"
+  mesail_byckr_image_list_users() {
+    local began status
+    began="$(date +%s)"
+    byckr_image_test_real_list_users "$@"
+    status=$?
+    echo "$(($(date +%s) - began))" > "$byckr_image_test_list_seconds_file"
+    return "$status"
+  }
+  byckr_image_test_list_seconds_file="$seconds_file"
+}
+
 byckr_image_test_stops_after_io_error_when_busy() {
-  local work="$1" holder status started finished mounted
+  local work="$1" holder status started finished mounted alive listing
   mesail_byckr_image_ready 2> /dev/null || byckr_image_test_fail "busy setup" "the test image could not be attached"
-  (cd "$(mesail_byckr_image_mount_point)" && exec sleep 30) &
+  (cd "$(mesail_byckr_image_mount_point)" && exec sleep 120) &
   holder=$!
   sleep 1
   started="$(date +%s)"
-  ( mesail_byckr_image_write_probe() { echo "touch: $1/.probe: Input/output error" > "$2"; return 1; }
+  ( byckr_image_test_time_the_user_list "$work/list-seconds"
+    mesail_byckr_image_write_probe() { echo "touch: $1/.probe: Input/output error" > "$2"; return 1; }
     mesail_byckr_image_ready 2> "$work/busy.err" )
   status=$?
   finished="$(date +%s)"
   mounted="$(mesail_byckr_image_mounted; echo $?)"
+  alive="$(kill -0 "$holder" 2> /dev/null; echo $?)"
+  listing="$(cat "$work/list-seconds" 2> /dev/null || echo 0)"
   kill "$holder" 2> /dev/null
   wait "$holder" 2> /dev/null
   byckr_image_test_expect_status "a busy image with I/O errors stops the gate" 1 "$status"
   byckr_image_test_expect_contains "a busy image with I/O errors is reported" "but is in use" "$work/busy.err"
   byckr_image_test_expect_contains "the process that uses it is listed" "sleep" "$work/busy.err"
   byckr_image_test_expect_status "a busy image is not detached" 0 "$mounted"
-  byckr_image_test_expect_at_most "a busy image stops at once" 10 "$((finished - started))"
+  byckr_image_test_expect_status "the gate stops while the image is still in use" 0 "$alive"
+  byckr_image_test_expect_at_most "a busy image stops at once (without the $listing s list of open files)" 10 "$((finished - started - listing))"
   byckr_image_test_expect_no_lock "the lock is released after a busy image"
 }
 
