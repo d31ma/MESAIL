@@ -29,7 +29,7 @@ func (Catalog) Commands() []command.Command {
 		channels.Commands{Environment: environment}.List(),
 		health.Commands{Environment: environment}.List(),
 		files.Commands{Environment: environment}.List(),
-		draft.Commands{}.List(),
+		draft.Commands{Environment: environment}.List(),
 		adminread.Commands{}.List(),
 	))
 }

@@ -1,9 +1,18 @@
 package draft
 
-import "mesail.dev/tools/cli/command"
+import (
+	"mesail.dev/tools/cli/command"
+	"mesail.dev/tools/cli/session"
+)
 
-type Commands struct{}
+type Commands struct {
+	Environment session.Environment
+}
 
-func (Commands) List() []command.Command {
-	return []command.Command{}
+func (commands Commands) List() []command.Command {
+	return []command.Command{
+		New{}.Command(),
+		Show{}.Command(),
+		Check{Environment: commands.Environment}.Command(),
+	}
 }
