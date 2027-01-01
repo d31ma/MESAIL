@@ -44,11 +44,13 @@ cp "$5" "$FAKE_STATE/key.seen"
 ls -l "$5" | cut -c1-10 > "$FAKE_STATE/key.mode"
 trap 'if [ "${FAKE_BACKEND:-normal}" = last-words ]; then echo "backend last words"; fi; exit 0' TERM
 case "${FAKE_BACKEND:-normal}" in
+  leaves-child) (trap '' TERM; exec sleep 30) & echo $! > "$FAKE_STATE/child.pid" ;;
   die-early) exit 3 ;;
   no-ready) while :; do sleep 0.1; done ;;
 esac
 echo "yckr: kyckr 26.46.02 ready at 127.0.0.1:41001, waiting for a frontend"
 if [ "${FAKE_BACKEND:-normal}" = die-later ]; then sleep 1; exit 4; fi
+if [ "${FAKE_BACKEND:-normal}" = chatty ]; then awk 'BEGIN { for (i = 1; i <= 2000; i++) print "backend line " i }'; fi
 while :; do sleep 0.1; done
 EOF
 }
@@ -61,15 +63,17 @@ echo $$ > "$FAKE_STATE/kwyckr.pid"
 echo $$ >> "$FAKE_STATE/kwyckr.starts"
 trap 'exit 0' TERM
 unlinked() {
-  echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41003/, no backend: start it with yckr --k serve $2"
+  echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41003/, no backend: start it with yckr --k serve $2" >&2
   while :; do sleep 0.1; done
 }
 case "${FAKE_FRONTEND:-normal}" in
   unlinked) unlinked "$@" ;;
   unlinked-once) [ "$(wc -l < "$FAKE_STATE/kwyckr.starts")" -gt 1 ] || unlinked "$@" ;;
 esac
-echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41002/, linked to kyckr 26.46.02 at 127.0.0.1:41001"
+echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41002/, linked to kyckr 26.46.02 at 127.0.0.1:41001" >&2
 if [ "${FAKE_FRONTEND:-normal}" = die ]; then sleep 1; exit 5; fi
+if [ "${FAKE_FRONTEND:-normal}" = complains ]; then echo "frontend warning" >&2; fi
+if [ "${FAKE_FRONTEND:-normal}" = chatty ]; then sleep 1; awk 'BEGIN { for (i = 1; i <= 2000; i++) print "frontend line " i }'; awk 'BEGIN { for (i = 1; i <= 2000; i++) print "frontend error " i }' >&2; fi
 while :; do sleep 0.1; done
 EOF
 }
@@ -259,6 +263,62 @@ start_pair_test_frontend_never_links() {
   rm -rf "$folder"
 }
 
+start_pair_test_write_temp_maker() {
+  cat > "$1/bin/mktemp" <<'EOF'
+#!/bin/sh
+case "$#" in
+  0) exec /usr/bin/mktemp "$TMPDIR/XXXXXX" ;;
+esac
+exec /usr/bin/mktemp "$@"
+EOF
+  chmod 755 "$1/bin/mktemp"
+}
+
+start_pair_test_output_does_not_pile_up() {
+  local shell="$1" folder pid bytes
+  folder="$(start_pair_test_make_case)"
+  mkdir "$folder/temp"
+  start_pair_test_write_temp_maker "$folder"
+  start_pair_test_start "FAKE_BACKEND=chatty FAKE_FRONTEND=chatty TMPDIR=$folder/temp" "$shell" "$folder" "$folder/app"
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "frontend error 2000" || start_pair_test_fail "the frontend's lines reach the caller" "$(tail -3 "$folder/out")"
+  start_pair_test_expect_equal "every backend line reaches the caller" 2000 "$(($(grep -c '^backend line ' "$folder/out")))"
+  start_pair_test_expect_equal "every frontend line reaches the caller" 2000 "$(($(grep -c '^frontend line ' "$folder/out")))"
+  start_pair_test_expect_equal "every frontend error line reaches the caller" 2000 "$(($(grep -c '^frontend error ' "$folder/out")))"
+  start_pair_test_expect_equal "the key file is in the measured temp folder" 1 "$(($(find "$folder/temp" -type f -exec grep -l -E '^[A-Za-z0-9_-]{43}$' {} + | wc -l)))"
+  bytes="$(($(find "$folder/temp" -type f -exec cat {} + | wc -c)))"
+  if [ "$bytes" -ge 1000 ]; then start_pair_test_fail "the output does not pile up in the temp folder" "$bytes bytes"; fi
+  start_pair_test_pass "the output does not pile up in the temp folder"
+  start_pair_test_stop "$pid"
+  start_pair_test_expect_equal "nothing is left in the temp folder" 0 "$(($(find "$folder/temp" -mindepth 1 | wc -l)))"
+  rm -rf "$folder"
+}
+
+start_pair_test_frontend_errors_stay_errors() {
+  local shell="$1" folder pid
+  folder="$(start_pair_test_make_case)"
+  env PATH="$folder/bin:/usr/bin:/bin" FAKE_STATE="$folder/state" FAKE_FRONTEND=complains "$shell" "$(start_pair_test_script)" "$folder/app" > "$folder/out" 2> "$folder/err" &
+  pid=$!
+  echo "$pid" > "$folder/state/start-pair.pid"
+  start_pair_test_wait_for_text "$folder/err" "frontend warning" || start_pair_test_wait_for_text "$folder/out" "frontend warning" || start_pair_test_fail "the frontend's warning reaches the caller" "$(cat "$folder/out" "$folder/err")"
+  start_pair_test_expect_contains "the frontend's warning is on stderr" "frontend warning" "$(cat "$folder/err")"
+  start_pair_test_expect_missing "the frontend's warning is not on stdout" "frontend warning" "$(cat "$folder/out")"
+  start_pair_test_stop "$pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_leftover_child_does_not_hold_the_script() {
+  local shell="$1" folder pid
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_BACKEND=leaves-child "$shell" "$folder" "$folder/app"
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "kwyckr 26.46.02 ready at" || start_pair_test_fail "the frontend started" "$(cat "$folder/out")"
+  start_pair_test_stop "$pid"
+  start_pair_test_pass "a child that keeps the backend's output open does not keep the script running"
+  kill -KILL "$(cat "$folder/state/child.pid")" 2> /dev/null
+  rm -rf "$folder"
+}
+
 start_pair_test_write_sleeping_follower() {
   cat > "$1/bin/tail" <<'EOF'
 #!/bin/sh
@@ -342,6 +402,9 @@ start_pair_test_with_shell() {
   start_pair_test_frontend_stops "$shell"
   start_pair_test_frontend_links_on_the_second_start "$shell"
   start_pair_test_frontend_never_links "$shell"
+  start_pair_test_output_does_not_pile_up "$shell"
+  start_pair_test_frontend_errors_stay_errors "$shell"
+  start_pair_test_leftover_child_does_not_hold_the_script "$shell"
   start_pair_test_backend_lines_without_a_follower "$shell"
   start_pair_test_backend_stops_later "$shell"
   start_pair_test_warm_up "$shell"
