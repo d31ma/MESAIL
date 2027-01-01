@@ -58,7 +58,16 @@ start_pair_test_write_frontend() {
 #!/bin/sh
 echo "$@" > "$FAKE_STATE/kwyckr.args"
 echo $$ > "$FAKE_STATE/kwyckr.pid"
+echo $$ >> "$FAKE_STATE/kwyckr.starts"
 trap 'exit 0' TERM
+unlinked() {
+  echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41003/, no backend: start it with yckr --k serve $2"
+  while :; do sleep 0.1; done
+}
+case "${FAKE_FRONTEND:-normal}" in
+  unlinked) unlinked "$@" ;;
+  unlinked-once) [ "$(wc -l < "$FAKE_STATE/kwyckr.starts")" -gt 1 ] || unlinked "$@" ;;
+esac
 echo "yckr: kwyckr 26.46.02 ready at http://127.0.0.1:41002/, linked to kyckr 26.46.02 at 127.0.0.1:41001"
 if [ "${FAKE_FRONTEND:-normal}" = die ]; then sleep 1; exit 5; fi
 while :; do sleep 0.1; done
@@ -222,6 +231,34 @@ start_pair_test_frontend_stops() {
   rm -rf "$folder"
 }
 
+start_pair_test_frontend_links_on_the_second_start() {
+  local shell="$1" folder pid first
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start FAKE_FRONTEND=unlinked-once "$shell" "$folder" "$folder/app"
+  pid="$started_pid"
+  start_pair_test_wait_for_text "$folder/out" "linked to kyckr" || start_pair_test_fail "a frontend with no backend is started again" "$(cat "$folder/out")"
+  start_pair_test_expect_equal "the frontend is started twice" 2 "$(($(wc -l < "$folder/state/kwyckr.starts")))"
+  first="$(head -1 "$folder/state/kwyckr.starts")"
+  if kill -0 "$first" 2> /dev/null; then start_pair_test_fail "the unlinked frontend is stopped" "process $first still runs"; fi
+  start_pair_test_pass "the unlinked frontend is stopped"
+  start_pair_test_expect_missing "the unlinked ready line does not reach the caller" "41003" "$(cat "$folder/out")"
+  start_pair_test_stop "$pid"
+  start_pair_test_gone "the linked frontend is stopped" "$folder/state/kwyckr.pid"
+  rm -rf "$folder"
+}
+
+start_pair_test_frontend_never_links() {
+  local shell="$1" folder
+  folder="$(start_pair_test_make_case)"
+  start_pair_test_start "FAKE_FRONTEND=unlinked MESAIL_START_TIMEOUT=1" "$shell" "$folder" "$folder/app"
+  start_pair_test_finish "$started_pid"
+  start_pair_test_expect_equal "a frontend that never links ends the script with a failure" 1 "$finished_code"
+  start_pair_test_expect_contains "the link time limit is named" "kwyckr did not link to kyckr within 1 s" "$(cat "$folder/out")"
+  start_pair_test_gone "the unlinked frontend is stopped at the end" "$folder/state/kwyckr.pid"
+  start_pair_test_gone "the backend is stopped at the end" "$folder/state/kyckr.pid"
+  rm -rf "$folder"
+}
+
 start_pair_test_write_sleeping_follower() {
   cat > "$1/bin/tail" <<'EOF'
 #!/bin/sh
@@ -303,6 +340,8 @@ start_pair_test_with_shell() {
   start_pair_test_backend_stops_first "$shell"
   start_pair_test_backend_never_ready "$shell"
   start_pair_test_frontend_stops "$shell"
+  start_pair_test_frontend_links_on_the_second_start "$shell"
+  start_pair_test_frontend_never_links "$shell"
   start_pair_test_backend_lines_without_a_follower "$shell"
   start_pair_test_backend_stops_later "$shell"
   start_pair_test_warm_up "$shell"

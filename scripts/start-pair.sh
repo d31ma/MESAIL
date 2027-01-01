@@ -10,6 +10,8 @@ backend_pid=
 frontend_pid=
 forwarded=0
 backend_log=
+frontend_log=
+frontend_forwarded=0
 key_file=
 address=
 stopping=0
@@ -68,11 +70,21 @@ start_backend() {
   backend_pid=$!
 }
 
+forward_new_bytes() {
+  size=$(( $(wc -c < "$1") ))
+  [ "$size" -gt "$2" ] || return 0
+  tail -c "+$(($2 + 1))" "$1" | head -c "$((size - $2))" || true
+}
+
 forward_backend_output() {
-  size=$(( $(wc -c < "$backend_log") ))
-  [ "$size" -gt "$forwarded" ] || return 0
-  tail -c "+$((forwarded + 1))" "$backend_log" | head -c "$((size - forwarded))" || true
+  forward_new_bytes "$backend_log" "$forwarded"
   forwarded=$size
+}
+
+forward_frontend_output() {
+  [ -n "$frontend_log" ] || return 0
+  forward_new_bytes "$frontend_log" "$frontend_forwarded"
+  frontend_forwarded=$size
 }
 
 backend_ready() {
@@ -93,12 +105,40 @@ wait_for_backend() {
 }
 
 start_frontend() {
+  frontend_log="$(mktemp)"
+  frontend_forwarded=0
   if [ -z "$host" ]; then
-    kwyckr start "$app" --backend "http://$address" --key-file "$key_file" --port "$port" &
+    kwyckr start "$app" --backend "http://$address" --key-file "$key_file" --port "$port" > "$frontend_log" 2>&1 &
   else
-    kwyckr start "$app" --backend "http://$address" --key-file "$key_file" --port "$port" --host "$host" --allow-non-loopback &
+    kwyckr start "$app" --backend "http://$address" --key-file "$key_file" --port "$port" --host "$host" --allow-non-loopback > "$frontend_log" 2>&1 &
   fi
   frontend_pid=$!
+}
+
+frontend_ready() {
+  grep -q ' ready at http' "$frontend_log"
+}
+
+frontend_unlinked() {
+  grep -q ', no backend:' "$frontend_log"
+}
+
+restart_frontend() {
+  echo "start-pair: kwyckr started with no backend, so it starts again" >&2
+  stop_process "$frontend_pid"
+  rm -f "$frontend_log"
+  start_frontend
+}
+
+wait_for_frontend() {
+  tenths=0
+  while [ "$stopping" = 0 ] && kill -0 "$frontend_pid" 2> /dev/null; do
+    if frontend_ready && ! frontend_unlinked; then return 0; fi
+    [ "$tenths" -lt "$(wait_tenths)" ] || return 1
+    if frontend_unlinked; then restart_frontend; fi
+    sleep 0.1
+    tenths=$((tenths + 1))
+  done
 }
 
 keep_watching() {
@@ -108,8 +148,13 @@ keep_watching() {
 watch_children() {
   while keep_watching; do
     forward_backend_output
+    forward_frontend_output
     sleep 0.2
   done
+}
+
+remove_files() {
+  rm -f "$key_file" "$backend_log" "$frontend_log"
 }
 
 stop_process() {
@@ -122,7 +167,8 @@ stop_children() {
   stop_process "$frontend_pid"
   stop_process "$backend_pid"
   forward_backend_output
-  rm -f "$key_file" "$backend_log"
+  forward_frontend_output
+  remove_files
 }
 
 ended_code() {
@@ -145,6 +191,11 @@ finish_warm_up() {
   exit 0
 }
 
+give_up_on_link() {
+  stop_children
+  fail "kwyckr did not link to kyckr within ${MESAIL_START_TIMEOUT:-120} s"
+}
+
 give_up() {
   reason="stopped before it was ready"
   if kill -0 "$backend_pid" 2> /dev/null; then reason="did not report a ready address within ${MESAIL_START_TIMEOUT:-120} s"; fi
@@ -155,7 +206,7 @@ give_up() {
 main() {
   read_arguments "$@"
   require_engines
-  trap 'rm -f "$key_file" "$backend_log"' EXIT
+  trap remove_files EXIT
   make_key_file
   trap 'stopping=1' TERM INT
   start_backend
@@ -163,6 +214,7 @@ main() {
   [ "$stopping" = 0 ] || { stop_children; exit 0; }
   [ "$warm" = 0 ] || finish_warm_up
   start_frontend
+  wait_for_frontend || give_up_on_link
   watch_children
   finish
 }
