@@ -65,7 +65,6 @@ rotation_test_wait() {
     kill -0 "$ROTATION_TEST_SERVER" 2> /dev/null || break
     sleep 0.1
   done
-  tail -20 "$ROTATION_TEST_WORK/identity.log" >&2
   rotation_test_fail "identity did not start with profiles $(profile_list identity)"
 }
 
@@ -129,10 +128,21 @@ rotation_test_launchers() {
     container,deploy,secrets,rotation,secretrotation "$(rotation_test_launcher deploy/container/start.sh)"
 }
 
+rotation_test_show_log() {
+  [ "$1" = 0 ] || cat "$ROTATION_TEST_WORK/identity.log" >&2
+}
+
+rotation_test_clean_up() {
+  local status=$?
+  rotation_test_stop
+  rotation_test_show_log "$status"
+  rm -rf "$ROTATION_TEST_WORK"
+}
+
 rotation_test_main() {
   rotation_test_load_runner
   ROTATION_TEST_WORK="$(mktemp -d "${TMPDIR:-/tmp}/mesail-rotation-test.XXXXXX")"
-  trap 'rotation_test_stop; rm -rf "$ROTATION_TEST_WORK"' EXIT
+  trap 'rotation_test_clean_up' EXIT
   export TMPDIR="$ROTATION_TEST_WORK"
   MESAIL_OWNER=rotation-test
   rotation_test_prepare
