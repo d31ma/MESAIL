@@ -32,6 +32,6 @@ func (Catalog) Commands() []command.Command {
 		files.Commands{Environment: environment}.List(),
 		draft.Commands{Environment: environment}.List(),
 		listen.Commands{Environment: environment}.List(),
-		adminread.Commands{}.List(),
+		adminread.Commands{Environment: environment}.List(),
 	))
 }
