@@ -3,8 +3,8 @@
 ## Unreleased
 
 - **`mesail listen` catches up after a lost connection** (MESAIL-203). After each connection it prints the email
-  changes made while it was not connected, as ADR 0015 planned. It keeps ids and times, and nothing of a message, in
-  `~/.config/mesail/listen.json`. The first run prints nothing old.
+  changes made while it was not connected, the oldest email first and before the live ones, as ADR 0015 planned. It
+  keeps ids and times, and nothing of a message, in `~/.config/mesail/listen.json`. The first run prints nothing old.
 - **The Docker host lock is named by the coordinator only** (MESAIL-206). `scripts/int/run.sh` and
   `scripts/floci/run-all.sh` no longer set the lock folder of `mac-heavy` themselves.
 - **Tool pins and DuVay move to the develop tips of 2026-12-30** (MSL-REPIN20, MESAIL-165). On macOS arm64,

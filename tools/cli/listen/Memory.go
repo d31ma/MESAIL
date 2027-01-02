@@ -43,8 +43,8 @@ func (memory Memory) Further(synced Synced) []SyncCursor {
 	return memory.unfinished(synced)
 }
 
-func (memory Memory) Advance(conversation string, cursor string) {
-	memory.Cursors[conversation] = cursor
+func (memory Memory) Advance(cursors map[string]string) {
+	maps.Copy(memory.Cursors, cursors)
 }
 
 func (memory Memory) Forget(conversation string) {

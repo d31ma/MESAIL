@@ -46,38 +46,44 @@ func (catchUp CatchUp) recovered(memory *Memory, summaries []Summary) error {
 }
 
 func (catchUp CatchUp) missed(memory *Memory, summaries []Summary) error {
-	if err := catchUp.synced(memory, memory.Changed(summaries)); err != nil {
+	found, err := catchUp.synced(memory, memory.Changed(summaries))
+	if err != nil {
 		return err
 	}
+	if err := catchUp.reported(memory, found.Ordered()); err != nil {
+		return err
+	}
+	memory.Advance(found.Cursors)
 	return catchUp.reads(memory, summaries)
 }
 
-func (catchUp CatchUp) synced(memory *Memory, pending []SyncCursor) error {
+func (catchUp CatchUp) synced(memory *Memory, pending []SyncCursor) (Missed, error) {
 	const mostCursors = 50
+	found := Missed{Cursors: map[string]string{}}
 	for len(pending) > 0 {
 		size := min(len(pending), mostCursors)
-		further, err := catchUp.batch(memory, pending[:size])
+		further, err := catchUp.batch(memory, &found, pending[:size])
 		if err != nil {
-			return err
+			return Missed{}, err
 		}
 		pending = append(pending[size:], further...)
 	}
-	return nil
+	return found, nil
 }
 
-func (catchUp CatchUp) batch(memory *Memory, cursors []SyncCursor) ([]SyncCursor, error) {
+func (catchUp CatchUp) batch(memory *Memory, found *Missed, cursors []SyncCursor) ([]SyncCursor, error) {
 	call := server.Call{Method: http.MethodPost, Segments: []string{"messaging", "sync"}, Body: SyncRequest{Cursors: cursors}}
 	response := SyncResponse{}
 	if err := catchUp.Mailbox.Client.Send(call, &response); err != nil {
 		return nil, err
 	}
-	return catchUp.applied(memory, response.Conversations)
+	return catchUp.applied(memory, found, response.Conversations)
 }
 
-func (catchUp CatchUp) applied(memory *Memory, conversations []Synced) ([]SyncCursor, error) {
+func (catchUp CatchUp) applied(memory *Memory, found *Missed, conversations []Synced) ([]SyncCursor, error) {
 	further := []SyncCursor{}
 	for _, conversation := range conversations {
-		next, err := catchUp.conversation(memory, conversation)
+		next, err := catchUp.conversation(memory, found, conversation)
 		if err != nil {
 			return nil, err
 		}
@@ -86,23 +92,20 @@ func (catchUp CatchUp) applied(memory *Memory, conversations []Synced) ([]SyncCu
 	return further, nil
 }
 
-func (catchUp CatchUp) conversation(memory *Memory, synced Synced) ([]SyncCursor, error) {
+func (catchUp CatchUp) conversation(memory *Memory, found *Missed, synced Synced) ([]SyncCursor, error) {
 	if synced.State == "gone" {
 		memory.Forget(synced.ConversationID)
 		return nil, nil
 	}
-	return catchUp.delivered(memory, synced)
+	return catchUp.delivered(memory, found, synced)
 }
 
-func (catchUp CatchUp) delivered(memory *Memory, synced Synced) ([]SyncCursor, error) {
+func (catchUp CatchUp) delivered(memory *Memory, found *Missed, synced Synced) ([]SyncCursor, error) {
 	messages, err := catchUp.current(synced)
 	if err != nil {
 		return nil, err
 	}
-	if err := catchUp.reported(memory, messages); err != nil {
-		return nil, err
-	}
-	memory.Advance(synced.ConversationID, synced.Next)
+	found.Keep(synced, messages)
 	return memory.Further(synced), nil
 }
 

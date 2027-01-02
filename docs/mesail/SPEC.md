@@ -839,8 +839,9 @@ recent data, works offline, and syncs when it is back online.
   own email, needs no public address, and is built before webhooks. A line
   holds the type, the conversation id, the message id and the time. No
   other field is printed, stored or logged.
-  As built: it reads the live stream, and after each connection it prints the
-  changes made while it was not connected (`messaging/sync`). For this it keeps
+  As built: it reads the live stream, and after each connection it first prints
+  the changes made while it was not connected (`messaging/sync`), the oldest
+  email first, then the read positions that moved. For this it keeps
   ids, change positions and times in `~/.config/mesail/listen.json`, with the
   server address and username, and nothing of a message. The first run prints
   nothing old. A change is left out when its message is gone. In a conversation

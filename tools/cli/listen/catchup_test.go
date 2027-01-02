@@ -107,6 +107,17 @@ func TestListenPrintsALaterChangeOfAnEmailItCaughtUp(t *testing.T) {
 	expect(t, heard(world, 4, "--json"), notice("message.edited", "m9"), notice("message.edited", "m9"))
 }
 
+func TestListenPrintsMissedEmailsInTimeOrderBeforeTheLiveOnes(t *testing.T) {
+	missed := `{"conversations":[{"conversationId":"c1","state":"changed","messages":[` + emailAt("m2", after, "") + `],"next":"ch2"},` +
+		`{"conversationId":"c2","state":"changed","messages":[{"messageId":"m1","conversationId":"c2","createdAt":"2026-12-31T09:30:00Z","email":{}}],"next":"d2"}]}`
+	world, _ := listening(t, map[string]string{syncRoute: missed, read("m3"): emailAt("m3", "2026-12-31T11:00:00Z", "")},
+		over, event("message.created", "m3")+over, over)
+	inTurn(world, conversationsRoute, listed(conversation("c1", "ch1", ""), conversation("c2", "d1", "")),
+		listed(conversation("c1", "ch2", ""), conversation("c2", "d2", "")))
+	expect(t, heard(world, 4, "--json"),
+		`{"type":"message.created","conversationId":"c2","messageId":"m1"`, notice("message.created", "m2"), notice("message.created", "m3"))
+}
+
 func TestListenSaysWhatHappenedToEachMissedEmail(t *testing.T) {
 	missed := synced("ch2",
 		emailAt("old-edit", "2026-12-31T08:00:00Z", `,"editedAt":"`+after+`"`),
