@@ -384,7 +384,7 @@ floci_settings() {
 floci_stack() {
   floci_settings
   cd "$WORKTREE" && heavy -- "$WORKTREE/scripts/floci/run-all.sh" --bundle-only || return 1
-  TACHYON_LOCK_ROOT="$HOME/Library/Caches/mac-locks/mesail-docker" MAC_HEAVY_COORDINATOR=mesail-docker \
+  MAC_HEAVY_COORDINATOR=mesail-docker \
     heavy --weight 1 -- "$WORKTREE/scripts/int/floci.sh"
 }
 

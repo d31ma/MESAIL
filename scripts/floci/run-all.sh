@@ -44,7 +44,7 @@ docker_job() {
 locked_docker_job() {
   local lock
   read -ra lock <<< "$(engine_lock)"
-  TACHYON_LOCK_ROOT="$HOME/Library/Caches/mac-locks/mesail-docker" MAC_HEAVY_COORDINATOR=mesail-docker \
+  MAC_HEAVY_COORDINATOR=mesail-docker \
     "$HOME/.local/bin/mac-heavy" --owner "$MESAIL_OWNER" "${lock[@]}" -- "$@"
 }
 

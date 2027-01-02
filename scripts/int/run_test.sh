@@ -117,12 +117,22 @@ int_test_kyckr_summary() {
   int_test_expect_contains "the linux kyckr is staged under its release name" "/tools/linux/kyckr-linux-arm64: sha256 $hash ok" "$(dirname "$summary")/builds.log"
 }
 
+int_test_dev_host_lock() {
+  local scripts name
+  scripts="$(cd "$(dirname "$0")/.." && pwd)"
+  for name in int/run.sh floci/run-all.sh; do
+    int_test_expect_status "$name sets no lock root path" 0 "$(grep -c 'LOCK_ROOT=' "$scripts/$name")"
+    int_test_expect_status "$name names the dev host coordinator" 1 "$(grep -c 'MAC_HEAVY_COORDINATOR=mesail-docker' "$scripts/$name")"
+  done
+}
+
 main() {
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/mesail-int-test.XXXXXX")"
   INT_TEST_WORK="$work"
   trap 'rm -rf "$INT_TEST_WORK"' EXIT
   printf 'not a real kwyckr\n' > "$work/kwyckr"
+  int_test_dev_host_lock
   int_test_arguments "$work"
   int_test_checksum_mismatch "$work"
   int_test_missing_clone "$work"
