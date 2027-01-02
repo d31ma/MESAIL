@@ -54,10 +54,13 @@ and each delivery is signed.
   webhook.
 - The person is checked before every send. When the check cannot be made,
   nothing is sent.
-- `mesail listen` needs no public address. It reads the existing stream. The
-  plan was that it also catches up with `messaging/sync` and stores the last
-  seen ids. As built, it does neither: it stores nothing, and a change made
-  while it is not connected is not printed.
+- `mesail listen` needs no public address. It reads the existing stream. After
+  it opens the stream it catches up: it lists the conversations, calls
+  `messaging/sync` for those that changed and prints what it missed. It keeps
+  the last seen ids, change positions and times in
+  `~/.config/mesail/listen.json`, with the server address and username they
+  belong to, and nothing of a message. The first run, or a file that cannot be
+  used, starts from that moment and prints nothing old.
 - Chat has no webhooks: after ADR 0011 the server cannot read chat.
 
 ## Release conditions

@@ -13,9 +13,9 @@ type Mailbox struct {
 	Client server.Client
 }
 
-func (mailbox Mailbox) Holds(change Change) (bool, error) {
+func (mailbox Mailbox) Holds(change Change) (mail.Message, error) {
 	message, err := mailbox.message(change)
-	return message.Email != nil, mailbox.judged(err)
+	return message, mailbox.judged(err)
 }
 
 func (mailbox Mailbox) message(change Change) (mail.Message, error) {

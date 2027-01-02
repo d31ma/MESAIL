@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"mesail.dev/tools/cli/command"
+	"mesail.dev/tools/cli/mail"
 	"mesail.dev/tools/cli/server"
 	"mesail.dev/tools/cli/session"
 )
@@ -16,6 +17,7 @@ import (
 type Connection struct {
 	Environment session.Environment
 	Request     command.Request
+	Said        map[Change]string
 }
 
 func (connection Connection) Follow() error {
@@ -28,7 +30,20 @@ func (connection Connection) Follow() error {
 		return err
 	}
 	defer stream.Close()
-	return connection.followed(Mailbox{Client: client}, bufio.NewScanner(stream))
+	mailbox := Mailbox{Client: client}
+	connection.Said = map[Change]string{}
+	if err := connection.recovered(mailbox); err != nil {
+		return err
+	}
+	return connection.followed(mailbox, bufio.NewScanner(stream))
+}
+
+func (connection Connection) recovered(mailbox Mailbox) error {
+	return mailbox.judged(CatchUp{Mailbox: mailbox, Request: connection.Request, Journal: connection.journal(), Said: connection.Said}.Run())
+}
+
+func (connection Connection) journal() Journal {
+	return Journal{Home: connection.Environment.Home}
 }
 
 func (connection Connection) stream(client server.Client) (io.ReadCloser, error) {
@@ -61,16 +76,34 @@ func (connection Connection) followed(mailbox Mailbox, lines *bufio.Scanner) err
 }
 
 func (connection Connection) announced(mailbox Mailbox, change Change) error {
-	email, err := mailbox.Holds(change)
+	message, err := mailbox.Holds(change)
 	if err != nil {
 		return err
 	}
-	return connection.printed(email, change)
+	return connection.printed(message, change)
 }
 
-func (connection Connection) printed(email bool, change Change) error {
-	if !email {
+func (connection Connection) printed(message mail.Message, change Change) error {
+	if message.Email == nil || connection.echo(message, change) {
 		return nil
 	}
-	return connection.Request.Print(Notice{}.Of(change, time.Now()))
+	if err := connection.Request.Print(Notice{}.Of(change, time.Now())); err != nil {
+		return err
+	}
+	return connection.remembered(message, change)
+}
+
+func (connection Connection) echo(message mail.Message, change Change) bool {
+	stamp, said := connection.Said[change]
+	delete(connection.Said, change)
+	return said && stamp == Memory{}.Stamp(message)
+}
+
+func (connection Connection) remembered(message mail.Message, change Change) error {
+	memory, err := connection.journal().Load()
+	if err != nil {
+		return err
+	}
+	memory.Heard(change, message)
+	return connection.journal().Save(memory)
 }

@@ -839,9 +839,13 @@ recent data, works offline, and syncs when it is back online.
   own email, needs no public address, and is built before webhooks. A line
   holds the type, the conversation id, the message id and the time. No
   other field is printed, stored or logged.
-  As built: it reads the live stream only. A change made while it is not
-  connected is not printed. A change is also left out when its message is
-  gone, or cannot be read because the sign-in token has just ended.
+  As built: it reads the live stream, and after each connection it prints the
+  changes made while it was not connected (`messaging/sync`). For this it keeps
+  ids, change positions and times in `~/.config/mesail/listen.json`, with the
+  server address and username, and nothing of a message. The first run prints
+  nothing old. A change is left out when its message is gone. In a conversation
+  too far behind to be synced, only the newest 100 messages are checked. Two
+  changes of one email within one second can show as one line.
 - **AC-WH-2** Webhooks are off in every domain until its DomainAdmin turns
   them on, and only for hosts the Operator listed.
 - **AC-WH-3** A person gets events only about their own email, and a

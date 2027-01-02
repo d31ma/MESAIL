@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`mesail listen` catches up after a lost connection** (MESAIL-203). After each connection it prints the email
+  changes made while it was not connected, as ADR 0015 planned. It keeps ids and times, and nothing of a message, in
+  `~/.config/mesail/listen.json`. The first run prints nothing old.
+- **The Docker host lock is named by the coordinator only** (MESAIL-206). `scripts/int/run.sh` and
+  `scripts/floci/run-all.sh` no longer set the lock folder of `mac-heavy` themselves.
 - **Tool pins and DuVay move to the develop tips of 2026-12-30** (MSL-REPIN20, MESAIL-165). On macOS arm64,
   `kwyckr` moves to KWYCKR `e768199` and `kyckr` to KYCKR `d1d30f8`; both hold YCKR `6401de90`. The `byckr` build
   stays at `b881dbb`, the same program code as BYCKR develop `c382c75`. DuVay moves to `e8936ed`. The Linux arm64

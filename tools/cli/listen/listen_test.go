@@ -41,7 +41,7 @@ func (given *streams) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 
 func listening(t *testing.T, replies map[string]string, frames ...string) (*fake.World, *streams) {
 	t.Helper()
-	all := map[string]string{ticketRoute: ticket}
+	all := map[string]string{ticketRoute: ticket, conversationsRoute: `{"items":[]}`}
 	for route, reply := range replies {
 		all[route] = reply
 	}
@@ -121,7 +121,7 @@ func TestListenDoesNotReadOtherEvents(t *testing.T) {
 	world, _ := listening(t, nil, event("typing", "m1")+event("presence.changed", "m1")+event("reaction.changed", "m1")+
 		event("hello", "m1")+event("notification", "m1")+event("message.created", "")+over)
 	output := heard(world, 4, "--json")
-	if len(lines(output)) != 0 || strings.Contains(strings.Join(world.Received, " "), "messaging") {
+	if len(lines(output)) != 0 || strings.Contains(strings.Join(world.Received, " "), "messaging/messages") {
 		t.Fatalf("got %s %v", output, world.Received)
 	}
 }
