@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`mesail listen` connects again by itself** (MESAIL-207). After a lost connection it tries again after 10, 20 and
+  40 seconds and then every minute, and prints what it missed. When the waits would pass 10 minutes, it ends with
+  exit 8 as before. A refused sign-in still ends it at once.
 - **`mesail listen` catches up after a lost connection** (MESAIL-203). After each connection it prints the email
   changes made while it was not connected, the oldest email first and before the live ones, as ADR 0015 planned. It
   keeps ids and times, and nothing of a message, in `~/.config/mesail/listen.json`. The first run prints nothing old.

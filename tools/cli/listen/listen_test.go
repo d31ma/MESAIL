@@ -53,7 +53,8 @@ func listening(t *testing.T, replies map[string]string, frames ...string) (*fake
 
 func run(world *fake.World, environment session.Environment, want int, values ...string) string {
 	world.T.Helper()
-	commands := listen.Commands{Environment: environment, Spacing: time.Millisecond}
+	never := listen.Patience{First: time.Millisecond, Longest: time.Millisecond, Limit: time.Nanosecond}
+	commands := listen.Commands{Environment: environment, Spacing: time.Millisecond, Patience: never}
 	return world.Expect(commands.List(), want, append([]string{"listen"}, values...)...)
 }
 

@@ -20,22 +20,22 @@ type Connection struct {
 	Said        map[Change]string
 }
 
-func (connection Connection) Follow() error {
+func (connection Connection) Follow() (bool, error) {
 	client, err := session.Access{Environment: connection.Environment}.Open(connection.Request)
 	if err != nil {
-		return err
+		return false, err
 	}
 	stream, err := connection.stream(client)
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer stream.Close()
 	mailbox := Mailbox{Client: client}
 	connection.Said = map[Change]string{}
 	if err := connection.recovered(mailbox); err != nil {
-		return err
+		return false, err
 	}
-	return connection.followed(mailbox, bufio.NewScanner(stream))
+	return true, connection.followed(mailbox, bufio.NewScanner(stream))
 }
 
 func (connection Connection) recovered(mailbox Mailbox) error {

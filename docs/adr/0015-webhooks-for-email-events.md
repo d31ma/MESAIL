@@ -60,7 +60,10 @@ and each delivery is signed.
   the last seen ids, change positions and times in
   `~/.config/mesail/listen.json`, with the server address and username they
   belong to, and nothing of a message. The first run, or a file that cannot be
-  used, starts from that moment and prints nothing old.
+  used, starts from that moment and prints nothing old. When the server cannot
+  be reached, it tries again with growing waits (10 seconds, doubled up to one
+  minute) and catches up. When the waits would pass 10 minutes, it ends with
+  exit 8.
 - Chat has no webhooks: after ADR 0011 the server cannot read chat.
 
 ## Release conditions

@@ -841,9 +841,12 @@ recent data, works offline, and syncs when it is back online.
   other field is printed, stored or logged.
   As built: it reads the live stream, and after each connection it first prints
   the changes made while it was not connected (`messaging/sync`), the oldest
-  email first, then the read positions that moved. For this it keeps
-  ids, change positions and times in `~/.config/mesail/listen.json`, with the
-  server address and username, and nothing of a message. The first run prints
+  email first, then the read positions that moved. A lost connection is tried
+  again after 10, 20 and 40 seconds and then every minute; when the waits would
+  pass 10 minutes, it ends with exit 8. A refused sign-in ends it at once.
+  For this it keeps ids, change positions and times in
+  `~/.config/mesail/listen.json`, with the server address and username, and
+  nothing of a message. The first run prints
   nothing old. A change is left out when its message is gone. In a conversation
   too far behind to be synced, only the newest 100 messages are checked. Two
   changes of one email within one second can show as one line.

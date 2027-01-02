@@ -10,6 +10,7 @@ import (
 type Listen struct {
 	Environment session.Environment
 	Spacing     time.Duration
+	Patience    Patience
 }
 
 func (listen Listen) Command() command.Command {
@@ -36,10 +37,15 @@ func (listen Listen) answer(request command.Request) (command.Answer, error) {
 func (listen Listen) repeated(connection Connection) error {
 	pace := time.NewTicker(listen.Spacing)
 	defer pace.Stop()
-	failure := connection.Follow()
-	for failure == nil {
-		<-pace.C
-		failure = connection.Follow()
+	absence, failure := listen.attempt(connection, Absence{Patience: listen.Patience})
+	for absence.bearable(failure) {
+		absence.rest(pace.C)
+		absence, failure = listen.attempt(connection, absence)
 	}
 	return failure
+}
+
+func (listen Listen) attempt(connection Connection, absence Absence) (Absence, error) {
+	opened, failure := connection.Follow()
+	return absence.after(opened, failure), failure
 }
