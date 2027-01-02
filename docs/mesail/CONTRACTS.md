@@ -932,6 +932,10 @@ or close callback and has no timer):
   `data: {"code":4401}` when the token behind the ticket ends; the client
   then gets a new ticket and reconnects.
 
+The event stream does not count for presence: opening it does not make a
+member active, and an open stream does not keep a member online. Only a socket
+counts.
+
 Presence is per domain: a caller sees presence only of members in its own
 domain, and member ids from another domain are left out of the answer. When
 none of the asked ids is found the answer is `404`, so a query for a member

@@ -12,3 +12,7 @@ type Connection struct {
 	Linked       bool   `json:"linked,omitempty"`
 	CheckedAt    string `json:"deviceCheckedAt,omitempty"`
 }
+
+func (connection Connection) isStream() bool {
+	return connection.Kind == Sessions{}.streamKind()
+}

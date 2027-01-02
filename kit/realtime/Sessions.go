@@ -56,7 +56,14 @@ func (sessions Sessions) open(request GatewayMessage, grant Grant, kind string, 
 	if err != nil {
 		return err
 	}
-	return sessions.Presence.Connected(grant.DomainId, grant.MemberId)
+	return sessions.present(connection)
+}
+
+func (sessions Sessions) present(connection Connection) error {
+	if connection.isStream() {
+		return nil
+	}
+	return sessions.Presence.Connected(connection.DomainId, connection.MemberId)
 }
 
 func (sessions Sessions) renew(request GatewayMessage, grant Grant, deviceId string) error {

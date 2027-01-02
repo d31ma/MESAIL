@@ -16,7 +16,7 @@ type Listen struct {
 func (listen Listen) Command() command.Command {
 	return command.Command{
 		Name:      "listen",
-		Summary:   "Print one line for each change to your email until stopped; you can look active meanwhile",
+		Summary:   "Print one line for each change to your email until stopped",
 		Risk:      command.Risks{}.Read(),
 		Arguments: []string{},
 		Flags:     []command.Flag{},

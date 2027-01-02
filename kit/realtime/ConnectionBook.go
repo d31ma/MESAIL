@@ -52,7 +52,7 @@ func (book ConnectionBook) Remove(domainId string, connectionId string) (Connect
 
 func (book ConnectionBook) CountForMember(domainId string, memberId string) (int, error) {
 	found, err := book.scan(domainId, map[string]any{book.memberField(): memberId})
-	return len(found), err
+	return len(slices.DeleteFunc(found, Connection.isStream)), err
 }
 
 func (book ConnectionBook) ForMembers(domainId string, memberIds []string) ([]Connection, error) {

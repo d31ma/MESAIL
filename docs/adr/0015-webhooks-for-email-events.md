@@ -64,6 +64,8 @@ and each delivery is signed.
   be reached, it tries again with growing waits (10 seconds, doubled up to one
   minute) and catches up. When the waits would pass 10 minutes, it ends with
   exit 8.
+- A running `mesail listen` does not count as the person being active: the
+  server leaves event streams out of presence, so phone notices keep coming.
 - Chat has no webhooks: after ADR 0011 the server cannot read chat.
 
 ## Release conditions

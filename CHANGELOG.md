@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A running `mesail listen` no longer makes a person look active** (MESAIL-196). The server leaves event streams
+  out of presence, so phone notices keep coming. The command's help line about this is gone.
 - **`mesail listen` connects again by itself** (MESAIL-207). After a lost connection it tries again after 10, 20 and
   40 seconds and then every minute, and prints what it missed. When the waits would pass 10 minutes, it ends with
   exit 8 as before. A refused sign-in still ends it at once.

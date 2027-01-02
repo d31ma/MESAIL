@@ -563,7 +563,8 @@ stable; tests name them.
 ### Presence and notifications (AC-PN)
 - **AC-PN-1** Presence states are `active`, `idle` (no input for 10
   minutes), `dnd` (set by the user, with an end time) and `offline` (no
-  connection for 60 seconds). Presence is visible only inside the member's
+  socket connection for 60 seconds; an event stream, which `mesail listen`
+  reads, does not count). Presence is visible only inside the member's
   domain. A presence query for a member of another domain gets `404`.
 - **AC-PN-2** A mention, a DM, or a reply in a thread the member takes part
   in creates a notification. Muted conversations create notifications only
